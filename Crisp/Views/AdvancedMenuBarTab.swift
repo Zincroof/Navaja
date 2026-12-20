@@ -8,6 +8,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var quickToggles = QuickTogglesService.shared
     @ObservedObject private var audioGuard = AudioGuardService.shared
     @ObservedObject private var clipboard = ClipboardHistoryService.shared
+    @ObservedObject private var colorDropper = ColorDropperService.shared
     @State private var showingClipboard = false
     @State private var clipboardQuery = ""
 
@@ -32,6 +33,7 @@ struct AdvancedMenuBarTab: View {
             }
             if hiding.isSupported { hidingSection }
             quickTogglesSection
+            creatorSection
         }
         .formStyle(.grouped)
         .onAppear {
@@ -98,6 +100,49 @@ struct AdvancedMenuBarTab: View {
             Text("Quick Toggles")
         } footer: {
             footer("On-demand switches with zero background cost and no extra permissions. Headphone Guard listens only while turned on. Clipboard History stays 100% in memory on your Mac and skips password managers. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
+        }
+    }
+
+    private var creatorSection: some View {
+        Section {
+            HStack {
+                Button(colorDropper.isSampling ? "Picking…" : "Pick Color From Screen") {
+                    colorDropper.pickColor()
+                }
+                .disabled(colorDropper.isSampling)
+                Spacer()
+                Picker("Copy As", selection: $colorDropper.format) {
+                    ForEach(ColorDropperService.OutputFormat.allCases) { fmt in
+                        Text(fmt.rawValue).tag(fmt)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 96)
+            }
+            ActionShortcutRow(label: "Color Dropper Shortcut", action: .pickColor)
+            if !colorDropper.recent.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(colorDropper.recent) { swatch in
+                        Button {
+                            colorDropper.copy(swatch)
+                        } label: {
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color(red: swatch.red, green: swatch.green, blue: swatch.blue))
+                                .frame(width: 22, height: 22)
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.secondary.opacity(0.3)))
+                        }
+                        .buttonStyle(.plain)
+                        .help(swatch.value(for: colorDropper.format))
+                    }
+                    Spacer()
+                    Button("Clear") { colorDropper.clear() }
+                        .controlSize(.small)
+                }
+            }
+        } header: {
+            Text("Design & Color")
+        } footer: {
+            footer("Uses macOS's built-in color sampler — zero background cost and no Screen Recording permission needed. Click any swatch to copy it again.")
         }
     }
 

@@ -193,6 +193,8 @@ final class HotkeyService {
             QuickTogglesService.shared.toggleScreenShareSafe()
         case .togglePrivacyDim:
             PrivacyDimService.shared.toggle()
+        case .pickColor:
+            ColorDropperService.shared.pickColor()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:
