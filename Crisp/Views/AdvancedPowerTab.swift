@@ -7,6 +7,8 @@ struct AdvancedPowerTab: View {
     @State private var ports: [PortInfo] = []
     @State private var devices: [USBDeviceInfo] = []
     @ObservedObject private var wiggler = MouseWigglerService.shared
+    @ObservedObject private var privacyDim = PrivacyDimService.shared
+    @ObservedObject private var keyboardClean = KeyboardCleanService.shared
 
     var body: some View {
         Form {
@@ -55,10 +57,35 @@ struct AdvancedPowerTab: View {
                     Text("Never").tag(0)
                 }
             }
+            Toggle("Privacy Peek Dim", isOn: $privacyDim.isEnabled)
+            if privacyDim.isEnabled {
+                LabeledContent("Tint Strength") {
+                    Slider(value: $privacyDim.strength, in: 0.35...0.85)
+                        .frame(width: 140)
+                }
+                ActionShortcutRow(label: "Privacy Dim Shortcut", action: .togglePrivacyDim)
+            }
+            HStack {
+                Text("Clean Keyboard Lock")
+                Spacer()
+                if keyboardClean.isLocked {
+                    Button("Unlock (\(keyboardClean.secondsRemaining)s)") {
+                        keyboardClean.unlock()
+                    }
+                } else {
+                    Button("Lock 30s") { keyboardClean.lock(seconds: 30) }
+                    Button("60s") { keyboardClean.lock(seconds: 60) }
+                }
+            }
+            if let message = keyboardClean.statusMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
         } header: {
             Text("Work From Home")
         } footer: {
-            Text("Keeps your Mac active with an invisible 1 px nudge and back. Runs no timer while off and requires no extra permissions.")
+            Text("Wiggler uses an invisible 1 px nudge with no permissions. Privacy Dim adds a click-through shade on every display. Clean Keyboard Lock needs Accessibility to pause keys temporarily.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

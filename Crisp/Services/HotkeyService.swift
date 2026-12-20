@@ -191,6 +191,8 @@ final class HotkeyService {
             MicMuteService.shared.toggle()
         case .toggleScreenShareSafe:
             QuickTogglesService.shared.toggleScreenShareSafe()
+        case .togglePrivacyDim:
+            PrivacyDimService.shared.toggle()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:
