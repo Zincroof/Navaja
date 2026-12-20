@@ -149,6 +149,29 @@ struct AdvancedGeneralTab: View {
                     CenteredToggle(title: "Keep Displays On",
                                    detail: Text("Off, the Mac stays awake and the displays still sleep on their normal timer"),
                                    isOn: $settings.keepAwakeDisplaysOn)
+                    CenteredToggle(title: "Stop on Battery Power",
+                                   detail: Text("Turns Keep Awake off when unplugged"),
+                                   isOn: $settings.keepAwakeOnlyOnPower)
+                    CenteredRow(title: "Stop Below Battery",
+                                detail: Text("Turns Keep Awake off on battery at or below this level")) {
+                        Picker("Stop Below Battery", selection: $settings.keepAwakeBatteryFloor) {
+                            Text("Off").tag(0)
+                            ForEach([10, 15, 20, 30, 50], id: \.self) { Text(verbatim: "\($0)%").tag($0) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    .disabled(settings.keepAwakeOnlyOnPower)
+                }
+            }
+            Section("Quick Fixes") {
+                CenteredRow(title: "Reset Menu Bar",
+                            detail: Text("Fixes a frozen menu bar, wrong display, or dark gray bar after waking")) {
+                    Button("Reset") { Self.restartProcess("MenuBarAgent") }
+                }
+                CenteredRow(title: "Restart Dock",
+                            detail: Text("Fixes stuck Spaces, Mission Control, or Dock icons")) {
+                    Button("Restart") { Self.restartProcess("Dock") }
                 }
             }
             if CrispctlInstaller.isAvailable {
@@ -172,6 +195,17 @@ struct AdvancedGeneralTab: View {
             settings.launchAtLogin = LaunchService.shared.isEnabled  // may change in System Settings
         }
         .frame(maxWidth: .infinity)  // the window sets the width, scroll bar included
+    }
+
+    private static func restartProcess(_ name: String) {
+        guard name == "MenuBarAgent" || name == "Dock" else { return }
+        Task.detached {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+            process.arguments = name == "MenuBarAgent" ? ["-KILL", name] : [name]
+            try? process.run()
+            process.waitUntilExit()
+        }
     }
 }
 

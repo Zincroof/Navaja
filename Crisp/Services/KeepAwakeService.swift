@@ -18,6 +18,10 @@ final class KeepAwakeService: ObservableObject {
     @Published private(set) var until: Date?
     private var assertionID: IOPMAssertionID = 0
     private var expiry: Timer?
+    /// Runs only while active with a power rule on, so the rules cost nothing otherwise.
+    private var powerTimer: Timer?
+    /// Bumped on every stop, so a battery read still in flight is dropped.
+    private var powerCheckGeneration: UInt64 = 0
 
     /// True when a configuration profile sets `crisp.disableKeepAwake` = true; managed
     /// values outrank the user's own, so a `defaults write` cannot switch it back on.
@@ -34,12 +38,57 @@ final class KeepAwakeService: ObservableObject {
         if on {
             guard !Self.isDisabledByPolicy, createAssertion() else { return }
             isActive = true
+            updatePowerMonitor()
         } else {
+            stopPowerMonitor()
             if assertionID != 0 {
                 IOPMAssertionRelease(assertionID)
                 assertionID = 0
             }
             isActive = false
+        }
+    }
+
+    /// Stop on Battery Power or Stop Below Battery changed: starts or stops the check.
+    func powerRulesChanged() {
+        guard isActive else { return }
+        updatePowerMonitor()
+    }
+
+    private func updatePowerMonitor() {
+        let settings = SettingsService.shared
+        guard settings.keepAwakeOnlyOnPower || settings.keepAwakeBatteryFloor > 0 else {
+            stopPowerMonitor()
+            return
+        }
+        if powerTimer == nil {
+            let timer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in
+                Task { @MainActor in self?.checkPower() }
+            }
+            timer.tolerance = 5
+            RunLoop.main.add(timer, forMode: .common)
+            powerTimer = timer
+        }
+        checkPower()
+    }
+
+    private func stopPowerMonitor() {
+        powerTimer?.invalidate()
+        powerTimer = nil
+        powerCheckGeneration &+= 1
+    }
+
+    /// Reads the battery off the main thread; a Mac without one is never stopped.
+    private func checkPower() {
+        let generation = powerCheckGeneration
+        Task { @MainActor in
+            let battery = await Task.detached { PowerReader.battery() }.value
+            guard isActive, powerCheckGeneration == generation, let b = battery else { return }
+            let settings = SettingsService.shared
+            let floor = settings.keepAwakeBatteryFloor
+            if !b.isPluggedIn && (settings.keepAwakeOnlyOnPower || (floor > 0 && b.percent <= floor)) {
+                setActive(false)
+            }
         }
     }
 

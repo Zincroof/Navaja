@@ -58,6 +58,8 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         static let showConnectionSwitches = "crisp.connectionSwitches"
         static let showKeepAwakeInMenuBar = "crisp.showKeepAwakeInMenuBar"
         static let keepAwakeDisplaysOn    = "crisp.keepAwakeDisplaysOn"
+        static let keepAwakeOnlyOnPower   = "crisp.keepAwakeOnlyOnPower"
+        static let keepAwakeBatteryFloor  = "crisp.keepAwakeBatteryFloor"
         static let crossDisplayGaps       = "crisp.crossDisplayGaps"
         static let disconnectBuiltinWhenDocked = "crisp.disconnectBuiltinWhenDocked"
         static let ddcCacheTTL            = "crisp.ddcCacheTTL"
@@ -154,6 +156,22 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         didSet {
             defaults.set(keepAwakeDisplaysOn, forKey: Keys.keepAwakeDisplaysOn)
             KeepAwakeService.shared.displaysOnChanged()
+        }
+    }
+
+    /// Keep Awake turns itself off when the Mac is unplugged.
+    @Published var keepAwakeOnlyOnPower: Bool = false {
+        didSet {
+            defaults.set(keepAwakeOnlyOnPower, forKey: Keys.keepAwakeOnlyOnPower)
+            KeepAwakeService.shared.powerRulesChanged()
+        }
+    }
+
+    /// On battery at or below this percent, Keep Awake turns itself off. 0 is off.
+    @Published var keepAwakeBatteryFloor: Int = 0 {
+        didSet {
+            defaults.set(keepAwakeBatteryFloor, forKey: Keys.keepAwakeBatteryFloor)
+            KeepAwakeService.shared.powerRulesChanged()
         }
     }
 
@@ -424,6 +442,8 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         showKeepAwakeInMenuBar = defaults.bool(forKey: Keys.showKeepAwakeInMenuBar)
         keepAwakeDisplaysOn = defaults.object(forKey: Keys.keepAwakeDisplaysOn) != nil
             ? defaults.bool(forKey: Keys.keepAwakeDisplaysOn) : true
+        keepAwakeOnlyOnPower = defaults.bool(forKey: Keys.keepAwakeOnlyOnPower)
+        keepAwakeBatteryFloor = max(0, min(100, defaults.integer(forKey: Keys.keepAwakeBatteryFloor)))
         crossDisplayGaps = defaults.bool(forKey: Keys.crossDisplayGaps)
         disconnectBuiltinWhenDocked = defaults.bool(forKey: Keys.disconnectBuiltinWhenDocked)
         ddcCacheTTL = defaults.object(forKey: Keys.ddcCacheTTL) != nil

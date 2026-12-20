@@ -8,8 +8,12 @@ struct AdvancedAboutTab: View {
     @EnvironmentObject var displayManager: DisplayManager
     @State private var copying = false
     @State private var copied = false
+    @State private var updateStatus: String?
+    @State private var latestReleaseURL: URL?
+    @State private var checkingUpdates = false
 
     private static let repo = "https://github.com/officenotfound/Navaja"
+    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/officenotfound/Navaja/releases/latest")!
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,8 +36,23 @@ struct AdvancedAboutTab: View {
             HStack(spacing: 8) {
                 Button(copied ? "Copied" : copying ? "Copying…" : "Copy Debug Info") { copyDebugInfo() }
                     .disabled(copying)
+                Button(checkingUpdates ? "Checking…" : "Check for Updates") { checkForUpdates() }
+                    .disabled(checkingUpdates)
             }
             .padding(.top, 18)
+            if let updateStatus {
+                HStack(spacing: 6) {
+                    Text(verbatim: updateStatus)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let latestReleaseURL {
+                        Link("Download", destination: latestReleaseURL)
+                            .handCursor()
+                            .font(.caption)
+                    }
+                }
+                .padding(.top, 6)
+            }
             Text("Copies versions, displays and the last 30 minutes of Navaja's log to the clipboard, for a bug report.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -95,6 +114,34 @@ struct AdvancedAboutTab: View {
             copied = true
             try? await Task.sleep(for: .seconds(2))
             copied = false
+        }
+    }
+
+    /// Runs only when clicked, so Navaja stays offline unless the user asks.
+    private func checkForUpdates() {
+        checkingUpdates = true
+        updateStatus = nil
+        latestReleaseURL = nil
+        Task {
+            defer { checkingUpdates = false }
+            var request = URLRequest(url: Self.latestReleaseAPI, timeoutInterval: 10)
+            request.setValue("Navaja/\(AppInfo.version)", forHTTPHeaderField: "User-Agent")
+            guard let (data, response) = try? await URLSession.shared.data(for: request),
+                  (response as? HTTPURLResponse)?.statusCode == 200,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let tag = json["tag_name"] as? String else {
+                updateStatus = String(localized: "Could not check for updates.")
+                return
+            }
+            let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+            if latest.compare(AppInfo.version, options: .numeric) == .orderedDescending {
+                updateStatus = String(localized: "Version \(latest) is available.")
+                if let urlString = json["html_url"] as? String, let url = URL(string: urlString), url.scheme == "https" {
+                    latestReleaseURL = url
+                }
+            } else {
+                updateStatus = String(localized: "You're up to date (\(AppInfo.version)).")
+            }
         }
     }
 }
