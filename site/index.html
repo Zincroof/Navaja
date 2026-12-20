@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Navaja for macOS</title>
+  <meta name="description" content="One lightweight, offline native Swift app for displays, audio, power, windows, clipboard, and cleanup on macOS.">
+  <meta property="og:title" content="Navaja for macOS">
+  <meta property="og:description" content="One quiet, offline app for your Mac. Native Swift. Off by default.">
+  <meta property="og:url" content="https://navaja.ca">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="./assets/icon-dark.png?v=2">
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script src="./app.js?v=2" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <picture>
+          <source srcset="./assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+          <img src="./assets/icon-light.png?v=2" alt="Navaja" width="26" height="26">
+        </picture>
+        <span>Navaja</span>
+      </a>
+      <div class="nav-right">
+        <a class="nav-link" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#early">Early access</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <picture class="app-icon">
+        <source srcset="./assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+        <img src="./assets/icon-light.png?v=2" alt="Navaja app icon" width="112" height="112">
+      </picture>
+
+      <h1>One quiet app for your Mac.</h1>
+      <p class="subtitle">
+        Stop running 5–10 separate menu bar apps. Replace them with one lightweight, native Swift app — low resource, zero clutter, and off until you turn a tool on.
+      </p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="#early">Join first 100 lifetime</a>
+        <a class="btn btn-secondary" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">View source</a>
+      </div>
+
+      <p class="meta">macOS 14+ &nbsp;·&nbsp; Apple Silicon &nbsp;·&nbsp; Low resource &nbsp;·&nbsp; 100% offline &nbsp;·&nbsp; No internet required &nbsp;·&nbsp; No telemetry</p>
+
+      <div class="shot">
+        <picture>
+          <source srcset="./assets/app-dark.png" media="(prefers-color-scheme: dark)">
+          <img src="./assets/app-light.png" alt="Navaja menu bar interface" width="840" height="596" loading="eager">
+        </picture>
+      </div>
+    </section>
+
+    <section class="features" aria-label="Included tools">
+      <div class="feature">
+        <h2>Displays</h2>
+        <p>DDC brightness, HiDPI scaling, refresh rates, and presets.</p>
+      </div>
+      <div class="feature">
+        <h2>Audio &amp; Mic</h2>
+        <p>Per-app volume, EQ, mic mute hotkey, disconnect guard.</p>
+      </div>
+      <div class="feature">
+        <h2>Power &amp; Focus</h2>
+        <p>Smart keep-awake rules, mouse wiggler, and break timer.</p>
+      </div>
+      <div class="feature">
+        <h2>Low resource</h2>
+        <p>One native process instead of ten background agents. Anything switched off stays completely unloaded.</p>
+      </div>
+      <div class="feature">
+        <h2>Private by design</h2>
+        <p>100% offline, no internet required, no telemetry, no accounts. RAM-only clipboard skips password managers.</p>
+      </div>
+      <div class="feature">
+        <h2>Less clutter</h2>
+        <p>Displays, audio, power, windows, clipboard, and cleanup — all in one quiet menu bar home.</p>
+      </div>
+    </section>
+
+    <section id="early" class="early">
+      <h2>First 100 get lifetime access.</h2>
+      <p>Leave your email for the notarized macOS release on navaja.ca.</p>
+      <form class="form" id="waitlistForm">
+        <label class="sr-only" for="waitlistEmail">Email address</label>
+        <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@domain.com" required>
+        <button type="submit" class="btn btn-primary">Notify me</button>
+      </form>
+      <p class="form-note" id="waitlistFeedback" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span>© 2026 Navaja · Powered by <a href="https://zincroof.dev" target="_blank" rel="noopener">Zincroof</a></span>
+    <div class="footer-links">
+      <a href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://buymeacoffee.com/zincroof" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      <button type="button" class="link-btn" id="openCryptoBtn">Crypto</button>
+    </div>
+  </footer>
+
+  <dialog id="cryptoDialog" closedby="any" aria-labelledby="cryptoTitle">
+    <div class="dialog-head">
+      <h2 id="cryptoTitle">Crypto donations</h2>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="Close">✕</button>
+      </form>
+    </div>
+    <ul class="crypto-list" id="cryptoList"></ul>
+    <form method="dialog" class="dialog-foot">
+      <button type="submit" class="btn btn-secondary btn-sm">Done</button>
+    </form>
+  </dialog>
+</body>
+</html>

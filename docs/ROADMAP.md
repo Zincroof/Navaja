@@ -64,6 +64,22 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Battery Charge Limiter (AlDente style)** (cap charging at e.g. 80% while docked to preserve battery health)
 - [ ] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
 - [ ] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
+- [ ] **Gamer Pack & Controller Tools** (`GameController` + `CoreHaptics`, strictly opt-in)
+  - Rumble/vibration intensity slider, global disable, and haptic test button
+  - DualSense lightbar color / battery indicator & adaptive trigger presets (via HID)
+  - Stick deadzone & response curve tuning per controller (drift fix)
+  - Controller → keyboard/mouse remapping with per-game profiles
+  - Controller low-battery whisper & couch media mode (volume/brightness/pause)
+  - Auto Game Profile (native refresh rate, Night Shift/True Tone/tint off, headset switch, mouse accel off, auto-restore on exit)
+  - Accidental exit guard (block `Cmd+Q`, `Cmd+H`, `Cmd+Tab`, hot corners in fullscreen games)
+  - Click-through crosshair overlay, mini thermals/power HUD, quiet polling mode, and game shader/launcher cache cleaner (Steam/Epic/CrossOver)
+- [ ] **Offline Command Palette (Raycast-style Core)** (opt-in hotkey launcher tying Navaja together, 100% offline)
+  - Fuzzy app & file search with quick actions, aliases, and global hotkeys / optional Caps Lock Hyper Key
+  - Built-in access to Navaja toggles, Clipboard History, Window Snapping, Color Dropper, and System Commands (lock, sleep, trash, Dark Mode, Bluetooth, eject, quit all)
+  - Snippets / text expansion with dynamic placeholders (`{date}`, `{clipboard}`, `{cursor}`)
+  - Inline calculator, unit/currency/time-zone conversions, and natural-language dates
+  - Quicklinks (URLs, folders, parameterized search queries), Emoji & Symbol picker
+  - Floating scratchpad Notes, app/website Focus blocker, quick webcam preview, and local Script Commands (Bash/Python/Swift/AppleScript)
 
 ## Back Burner (Future Separate / Signed Releases)
 
@@ -91,6 +107,6 @@ Every feature follows the **Porsche Rule**:
 - **Digital Marketer**: Screen-Share Safe, World Clock, Private Clipboard History, Color Dropper, Break Timer, Keep Awake
 - **Call Center / Support Rep**: Mic Mute, Headphone Guard, Private Clipboard History, Keep Awake, Mouse Wiggler, World Clock, Screen-Share Safe
 - **Lawyer / Finance / Exec**: Privacy Peek Dim, Screen-Share Safe, Offline Memory-Only Clipboard, Mic Mute, World Clock
-- **Gamer**: GPU/Temp/Fan stats, Mouse accel tweaks, Keep Awake, EDR Boost, Headphone Guard
+- **Gamer**: GPU/Temp/Fan stats, Mouse accel tweaks, Keep Awake, EDR Boost, Headphone Guard, Controller tools (rumble/deadzone/remap/LED), Auto Game Profile, Exit Guard, Crosshair overlay
 - **Presenter / Teacher**: Screen-Share Safe, Virtual Displays, Mirror toggle, HiDPI scaler, Mic Mute
 - **Family / Kid Mode**: Family DNS filter (`1.1.1.3`/`1.0.0.3`), Bedtime Dim, Volume Cap, Clean Keyboard Lock
