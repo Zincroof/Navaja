@@ -314,6 +314,32 @@ h1 {
   color: var(--muted);
 }
 
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+}
+
+.zincroof-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  color: var(--text) !important;
+  font-weight: 500;
+}
+
+.zincroof-link img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.zincroof-link strong {
+  font-weight: 680;
+}
+
 .footer-links {
   display: flex;
   align-items: center;
