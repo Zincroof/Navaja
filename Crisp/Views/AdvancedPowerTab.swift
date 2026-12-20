@@ -17,6 +17,8 @@ struct AdvancedPowerTab: View {
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
+    @State private var showingDiskAnalyzer = false
+    @State private var showingPrivacyHardening = false
 
     var body: some View {
         Form {
@@ -134,6 +136,14 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingDNSPicker = true }
             }
             .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
+            CenteredRow(title: "Disk Analyzer", detail: Text("On-demand folder size breakdown with zero background scanning")) {
+                Button("Open…") { showingDiskAnalyzer = true }
+            }
+            .sheet(isPresented: $showingDiskAnalyzer) { DiskAnalyzerView() }
+            CenteredRow(title: "Privacy Hardening", detail: Text("Reversible switches for Apple Ads, Look Up web calls & Siri analytics")) {
+                Button("Open…") { showingPrivacyHardening = true }
+            }
+            .sheet(isPresented: $showingPrivacyHardening) { PrivacyHardeningView() }
         } header: {
             Text("Work From Home")
         } footer: {
