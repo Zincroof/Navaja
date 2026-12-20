@@ -12,7 +12,7 @@ Displays, sound, keyboard, mouse and menu bar, in one native menu bar app.
 
 Free and open source · macOS 14 or later · Apple silicon · Works offline
 
-[Features](#features) · [Keyboards and mice](#keyboards-and-mice) · [Build it](#build-it) · [Privacy](#privacy) · [Credits](#credits)
+[Download](#download) · [Features](#features) · [Keyboards and mice](#keyboards-and-mice) · [Build it](#build-it) · [Privacy](#privacy) · [Credits](#credits)
 
 <br>
 
@@ -28,7 +28,18 @@ Free and open source · macOS 14 or later · Apple silicon · Works offline
 *Navaja* (nah-VAH-hah) is Spanish for pocketknife. Open the tools you need and leave the rest folded: a feature you leave off does nothing and asks for no permission.
 
 > [!NOTE]
-> Navaja is in development and there is no download yet, so for now you [build it yourself](#build-it). Not every feature has been tried on every Mac, monitor, keyboard or mouse.
+> Navaja is in beta. Not every feature has been tried on every Mac, monitor, keyboard or mouse. If something misbehaves, please [open an issue](https://github.com/officenotfound/Navaja/issues).
+
+## Download
+
+Get the DMG from the [latest beta](https://github.com/officenotfound/Navaja/releases), open it and drag Navaja to Applications.
+
+The beta is not notarized by Apple, so macOS blocks it the first time. To allow it:
+
+1. Open Navaja once and close the message.
+2. Go to System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+
+There are no automatic updates. After installing a newer beta, macOS may ask you for Navaja's permissions again. You can also [build it yourself](#build-it).
 
 ## Features
 
