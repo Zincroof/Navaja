@@ -19,12 +19,18 @@ final class LogitechMouseService: ObservableObject {
             guard isEnabled != oldValue else { return }
             UserDefaults.standard.set(isEnabled, forKey: Keys.enabled)
             if isEnabled {
+                disableGeneration &+= 1
                 requestAccess()
                 connectSoon()
             } else {
+                disableGeneration &+= 1
+                let generation = disableGeneration
                 let original = original
+                let link = open?.link
                 Task {
-                    if let original { await self.write(original) }
+                    guard self.disableGeneration == generation else { return }
+                    if let original, let link, self.open?.link === link { await self.write(original) }
+                    guard self.disableGeneration == generation else { return }
                     self.close()
                 }
             }
@@ -49,6 +55,7 @@ final class LogitechMouseService: ObservableObject {
     private var open: (link: LogitechHIDPPLink, index: UInt8, control: MouseDPIControl)?
     private var connecting: Task<Void, Never>?
     private var sending = false
+    private var disableGeneration: UInt64 = 0
 
     private init() {}
 
@@ -168,17 +175,25 @@ final class LogitechMouseService: ObservableObject {
             if open == nil { link.close() }
         }
         guard let open else { return }
-        let link = open.link, control = open.control
+        let link = open.link, control = open.control, index = open.index
         if range == nil {
-            range = await readRange(link, open.index, control)
-            name = await link.name(open.index)
+            let readRange = await readRange(link, index, control)
+            let readName = await link.name(index)
+            guard self.open?.link === link, isEnabled else { return }
+            range = readRange
+            name = readName
             // A receiver calls itself "USB Receiver"; the mouse behind it knows its name.
             if let name, let product = IOHIDDeviceGetProperty(link.device, kIOHIDProductIDKey as CFString) as? Int {
                 MouseService.shared.learnName("Logitech \(name.components(separatedBy: " ").first ?? name)", for: "\(LogitechHIDPP.vendorID):\(product)")
             }
         }
-        if let level = await readBattery(link, open.index), (1...100).contains(level) { battery = Int(level) }
-        guard let range, let answer = await link.ask(open.index, control.feature, control.readFunction, [0]), answer.count > 2 else { return }
+        if let level = await readBattery(link, index), (1...100).contains(level) {
+            guard self.open?.link === link, isEnabled else { return }
+            battery = Int(level)
+        }
+        guard self.open?.link === link, isEnabled, let range,
+              let answer = await link.ask(index, control.feature, control.readFunction, [0]), answer.count > 2 else { return }
+        guard self.open?.link === link, isEnabled else { return }
         let now = Int(answer[1]) << 8 | Int(answer[2])
         if original == nil, now > 0 { original = now }
         if dpi == 0 {

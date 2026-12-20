@@ -118,10 +118,19 @@ case let .help(topic):
     }
     Darwin.exit(EXIT_SUCCESS)
 case .version:
-    print("crispctl \(bundledVersion())")
+    let version = bundledVersion()
+    if jsonOutput, let data = try? JSONSerialization.data(withJSONObject: ["ok": true, "version": version], options: [.sortedKeys]) {
+        FileHandle.standardOutput.write(data + Data("\n".utf8))
+    } else {
+        print("crispctl \(version)")
+    }
     Darwin.exit(EXIT_SUCCESS)
 case .showSkill:
-    print(CrispControlSkill.text, terminator: "")
+    if jsonOutput, let data = try? JSONSerialization.data(withJSONObject: ["ok": true, "skill": CrispControlSkill.text], options: [.sortedKeys]) {
+        FileHandle.standardOutput.write(data + Data("\n".utf8))
+    } else {
+        print(CrispControlSkill.text, terminator: "")
+    }
     Darwin.exit(EXIT_SUCCESS)
 case let .failure(message): fail(message, code: 2)
 }

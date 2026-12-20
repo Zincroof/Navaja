@@ -40,7 +40,11 @@ final class LogitechHIDPPLink {
 
     /// One question at a time, nil if the device refuses or sleeps through it.
     func ask(_ index: UInt8, _ feature: UInt8, _ function: UInt8, _ arguments: [UInt8] = []) async -> [UInt8]? {
-        while waiting != nil { try? await Task.sleep(nanoseconds: 5_000_000) }
+        while waiting != nil {
+            guard !Task.isCancelled else { return nil }
+            try? await Task.sleep(nanoseconds: 5_000_000)
+        }
+        guard !Task.isCancelled else { return nil }
         let request = LogitechHIDPP.request(device: index, index: feature, function: function, arguments, software: software)
         let timeout = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_000_000_000)

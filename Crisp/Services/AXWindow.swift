@@ -17,8 +17,9 @@ struct AXWindow {
     static var focused: AXWindow? {
         guard AXIsProcessTrusted(), let app = NSWorkspace.shared.frontmostApplication else { return nil }
         let element = application(app.processIdentifier)
-        return (value(element, kAXFocusedWindowAttribute) ?? value(element, kAXMainWindowAttribute))
-            .map { AXWindow(element: $0 as! AXUIElement) } // swiftlint:disable:this force_cast - the attribute is an element
+        guard let window = value(element, kAXFocusedWindowAttribute) ?? value(element, kAXMainWindowAttribute),
+              CFGetTypeID(window) == AXUIElementGetTypeID() else { return nil }
+        return AXWindow(element: window as! AXUIElement) // swiftlint:disable:this force_cast - checked above
     }
 
     static func all(of pid: pid_t) -> [AXWindow] {
