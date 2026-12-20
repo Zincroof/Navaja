@@ -17,6 +17,9 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var trackerZapper = TrackerZapperService.shared
     @ObservedObject private var grayscale = GrayscaleService.shared
     @ObservedObject private var screenCleaner = ScreenCleanerService.shared
+    @ObservedObject private var watchdog = LaunchAgentWatchdogService.shared
+    @ObservedObject private var clickguard = ClickguardService.shared
+    @ObservedObject private var micMonitor = MicCameraMonitorService.shared
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
@@ -196,6 +199,73 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingInstallerSweeper = true }
             }
             .sheet(isPresented: $showingInstallerSweeper) { InstallerSweeperView() }
+            Toggle("LaunchAgent Watchdog", isOn: $watchdog.isEnabled)
+            if watchdog.isEnabled {
+                HStack {
+                    if let msg = watchdog.statusMessage {
+                        Text(msg).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Accept Baseline") { watchdog.acceptCurrentAsBaseline() }
+                        .controlSize(.small)
+                }
+                ForEach(watchdog.alerts) { alert in
+                    HStack {
+                        Text(verbatim: alert.name)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.orange)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Button("Reveal") { watchdog.reveal(alert) }
+                            .controlSize(.mini)
+                        Button("Allow") { watchdog.dismissAlert(alert) }
+                            .controlSize(.mini)
+                    }
+                }
+            }
+            Toggle("Mic Activity Monitor", isOn: $micMonitor.isEnabled)
+            if micMonitor.isEnabled {
+                HStack {
+                    Circle()
+                        .fill(micMonitor.isMicInUse ? Color.orange : Color.secondary.opacity(0.4))
+                        .frame(width: 8, height: 8)
+                    Text(micMonitor.isMicInUse ? "Microphone is active" : "Microphone is idle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if !micMonitor.events.isEmpty {
+                        Button("Clear") { micMonitor.clearLog() }
+                            .controlSize(.mini)
+                    }
+                }
+                ForEach(micMonitor.events.prefix(4)) { event in
+                    HStack {
+                        Text(event.timestamp, style: .time)
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.tertiary)
+                        Text(event.message)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                    }
+                }
+            }
+            Toggle("Clickguard (Mouse Bounce Fix)", isOn: $clickguard.isEnabled)
+            if clickguard.isEnabled {
+                Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
+                    .font(.caption.monospacedDigit())
+                if clickguard.blockedCount > 0 {
+                    Text("Filtered \(clickguard.blockedCount) phantom click\(clickguard.blockedCount == 1 ? "" : "s").")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let cgMsg = clickguard.statusMessage, !clickguard.isEnabled {
+                Text(cgMsg)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
         } header: {
             Text("Work From Home")
         } footer: {
