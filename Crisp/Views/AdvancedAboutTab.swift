@@ -3,7 +3,7 @@ import OSLog
 import SwiftUI
 
 /// Advanced Settings > About: what Navaja is, its version, a debug report for bug reports,
-/// and the donation links of Crisp's author.
+/// update check, and support links.
 struct AdvancedAboutTab: View {
     @EnvironmentObject var displayManager: DisplayManager
     @State private var copying = false
@@ -11,9 +11,21 @@ struct AdvancedAboutTab: View {
     @State private var updateStatus: String?
     @State private var latestReleaseURL: URL?
     @State private var checkingUpdates = false
+    @State private var showingCrypto = false
+    @State private var copiedCoin: String?
 
     private static let repo = "https://github.com/officenotfound/Navaja"
     private static let supportURL = URL(string: "https://buymeacoffee.com/zincroof")!
+    private static let cryptoWallets: [(symbol: String, address: String)] = [
+        ("BTC", "bc1q6wtv7efs5j9p5gu693slp5xm5nn43dc44vjq6l"),
+        ("ETH", "0x352C5B5d9ac6fd1EAfFc8d795b0A0C7dD50299e6"),
+        ("SOL", "6Em2Fxx36s8xn58TrCyakvmar6HzgnNpeAcGY5JC3qpo"),
+        ("BNB", "0x352C5B5d9ac6fd1EAfFc8d795b0A0C7dD50299e6"),
+        ("TRON", "TW24DFNYZsaWzKMJ8Fzxf119ENz1wXRd6z"),
+        ("ARB", "0x352C5B5d9ac6fd1EAfFc8d795b0A0C7dD50299e6"),
+        ("DOGE", "DP7YSU4cn9DNQZf7rit3aoDFTQe16L4VDz"),
+        ("APTOS", "0x9b634e2f1f4ac53331ae295a9483a4454b66f5cb7f4eef47a68bf6d3653f06b4")
+    ]
     private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/officenotfound/Navaja/releases/latest")!
 
     var body: some View {
@@ -41,6 +53,32 @@ struct AdvancedAboutTab: View {
                     .disabled(checkingUpdates)
                 Link("Buy Me a Coffee", destination: Self.supportURL)
                     .handCursor()
+                Button("Crypto") { showingCrypto.toggle() }
+                    .popover(isPresented: $showingCrypto) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Support Navaja with Crypto")
+                                .font(.headline)
+                            ForEach(Self.cryptoWallets, id: \.symbol) { wallet in
+                                HStack(spacing: 8) {
+                                    Text(verbatim: wallet.symbol)
+                                        .font(.caption.monospaced().bold())
+                                        .frame(width: 46, alignment: .leading)
+                                    Text(verbatim: wallet.address)
+                                        .font(.caption2.monospaced())
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                        .textSelection(.enabled)
+                                    Button(copiedCoin == wallet.symbol ? "Copied" : "Copy") {
+                                        copyWallet(wallet.symbol, wallet.address)
+                                    }
+                                    .controlSize(.small)
+                                }
+                            }
+                        }
+                        .padding(14)
+                        .frame(width: 380)
+                    }
             }
             .padding(.top, 18)
             if let updateStatus {
@@ -60,25 +98,6 @@ struct AdvancedAboutTab: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
-
-            Text("Built on Crisp by Didrik Galteland. Support its author:")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.top, 22)
-            HStack(spacing: 6) {
-                if SupportRow.prefersChinese {
-                    Link(SupportRow.afdianTitle, destination: URL(string: SupportRow.afdian)!).handCursor()
-                    Text(verbatim: "·").foregroundStyle(.secondary)
-                }
-                Link(destination: URL(string: SupportRow.kofi)!) { Text(verbatim: "Ko-fi") }.handCursor()
-                Text(verbatim: "·").foregroundStyle(.secondary)
-                Link(destination: URL(string: SupportRow.github)!) { Text(verbatim: "GitHub Sponsors") }.handCursor()
-                if !SupportRow.prefersChinese {
-                    Text(verbatim: "·").foregroundStyle(.secondary)
-                    Link(SupportRow.afdianTitle, destination: URL(string: SupportRow.afdian)!).handCursor()
-                }
-            }
-            .padding(.top, 4)
 
             HStack(spacing: 4) {
                 Text(verbatim: "© 2026 Didrik Galteland ·")
@@ -117,6 +136,16 @@ struct AdvancedAboutTab: View {
             copied = true
             try? await Task.sleep(for: .seconds(2))
             copied = false
+        }
+    }
+
+    private func copyWallet(_ symbol: String, _ address: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(address, forType: .string)
+        copiedCoin = symbol
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            if copiedCoin == symbol { copiedCoin = nil }
         }
     }
 

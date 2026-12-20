@@ -304,28 +304,6 @@ struct SettingSwitchRow: View {
     }
 }
 
-/// Donation links of Crisp's author, shown in Advanced Settings > About.
-enum SupportRow {
-    static let kofi = "https://ko-fi.com/didriksg"
-    static let afdian = "https://ifdian.net/a/didriksg"
-    static let github = "https://github.com/sponsors/didriksg"
-
-    /// Payment region can't be detected reliably in a sideloaded app, so the submenu
-    /// lists every link and this only orders them: mainland China needs Afdian's
-    /// WeChat/Alipay over the Stripe-based Ko-fi/GitHub checkouts.
-    static var prefersChinese: Bool {
-        Locale.current.region?.identifier == "CN"
-            || Bundle.main.preferredLocalizations.first?.hasPrefix("zh-Hans") == true
-    }
-
-    /// Drop the "(Afdian)" romanization when the UI itself is Chinese (keyed on UI
-    /// language, not region).
-    static var afdianTitle: String {
-        Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true
-            ? "爱发电" : "爱发电 (Afdian)"
-    }
-}
-
 /// The last Settings row: opens the Advanced Settings window, which holds what Crisp
 /// works without (docs/DESIGN.md). An action, not a disclosure, so no chevron.
 private struct AdvancedSettingsRow: View {
