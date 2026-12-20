@@ -25,12 +25,14 @@ Every feature follows the **Porsche Rule**:
 
 - [x] **Break / Focus / Pomodoro Timer** (`BreakTimerService` — 20-20-20 eye break, 25m Pomodoro, 50m deep work, floating reminder)
 - [x] **Pixel Ruler** (`PixelRulerService` — on-demand drag-to-measure overlay, pt & Retina px, copies W×H, zero Screen Recording permission)
-- [ ] **Café / Flight Battery Mode** (one-click preset: cap brightness, disable Boost, battery floor, pause heavy stats)
+- [x] **Café / Flight Battery Mode** (`BatteryModeService` — one-click preset: cap brightness, disable Boost, persist/restore across relaunch)
 - [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
 - [ ] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
 - [ ] **Per-App Mouse & Scroll Rules** (custom scroll direction, speed, or buttons per app)
 - [ ] **Window Switcher** (fast lightweight app/window switcher)
 - [ ] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
+- [ ] **Apple Telemetry & Privacy Hardening** (reversible opt-in toggles for Apple Ads, Siri analytics, Spotlight/Look Up web suggestions, Safari preload hints, plus 1-click links to macOS Analytics & Improvements settings — zero SIP bypass, never breaks updates/App Store)
+- [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)
 - [ ] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
 - [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
 - [ ] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
@@ -57,7 +59,7 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
 - [ ] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
 - [ ] **Mole-Style "Clean" & Cache Reclaimer** (preview-before-clean for user caches, logs, dev caches, Trash)
-- [ ] **Mole-Style "Optimize" Suite** (rebuild LaunchServices/QuickLook/DNS cache, safe launch-agent inspection)
+- [x] **Mole-Style "Optimize" Suite** (`MacOptimizeService` — rebuild LaunchServices, safe DNS flush, read-only `~/Library/LaunchAgents` inspection)
 - [ ] **Full Disk Analyzer** (visual treemap/folder breakdown like DaisyDisk/Mole, strictly on-demand)
 - [ ] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)
 - [ ] **Manual Fan Controls** (temperature curves & silent/balanced/max presets using existing SMC access)
@@ -73,13 +75,13 @@ Every feature follows the **Porsche Rule**:
   - Auto Game Profile (native refresh rate, Night Shift/True Tone/tint off, headset switch, mouse accel off, auto-restore on exit)
   - Accidental exit guard (block `Cmd+Q`, `Cmd+H`, `Cmd+Tab`, hot corners in fullscreen games)
   - Click-through crosshair overlay, mini thermals/power HUD, quiet polling mode, and game shader/launcher cache cleaner (Steam/Epic/CrossOver)
-- [ ] **Offline Command Palette (Raycast-style Core)** (opt-in hotkey launcher tying Navaja together, 100% offline)
-  - Fuzzy app & file search with quick actions, aliases, and global hotkeys / optional Caps Lock Hyper Key
-  - Built-in access to Navaja toggles, Clipboard History, Window Snapping, Color Dropper, and System Commands (lock, sleep, trash, Dark Mode, Bluetooth, eject, quit all)
-  - Snippets / text expansion with dynamic placeholders (`{date}`, `{clipboard}`, `{cursor}`)
-  - Inline calculator, unit/currency/time-zone conversions, and natural-language dates
+- [ ] **Offline Command Palette (Raycast-style Core — zero AI/backend cost)** (opt-in hotkey launcher tying Navaja together, 100% offline)
+  - Fuzzy app & file search with quick actions, aliases, global hotkeys, and optional Caps Lock Hyper Key
+  - Built-in access to Navaja toggles, unlimited local Clipboard History (optional encrypted export), Window Snapping/Layouts, Color Dropper, DNS Picker, and System Commands (lock, sleep, trash, Dark Mode, Bluetooth, eject, quit all)
+  - Snippets / text expansion with dynamic placeholders (`{date}`, `{clipboard}`, `{cursor}`) and import/export
+  - Inline calculator, unit/time-zone conversions, and natural-language dates
   - Quicklinks (URLs, folders, parameterized search queries), Emoji & Symbol picker
-  - Floating scratchpad Notes, app/website Focus blocker, quick webcam preview, and local Script Commands (Bash/Python/Swift/AppleScript)
+  - Floating scratchpad Notes (unlimited local), Focus app/website blocker, quick webcam preview, custom themes, and local Script Commands (Bash/Python/Swift/AppleScript)
 
 ## Back Burner (Future Separate / Signed Releases)
 
@@ -92,7 +94,8 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Local Password Vault** (encrypted on-device Keychain/AES-256-GCM vault, zero cloud, auto-clear clipboard)
 - [ ] **Local 2FA / TOTP Authenticator** (100% offline RFC 6238 codes stored in macOS Keychain, zero cloud)
 - [ ] **Secure Sticky Notes** (local-only floating notes with optional password/Touch ID lock, zero cloud)
-- [ ] **LuLu-Style Outbound Firewall** (Network Extension / System Extension — requires Developer ID signing + notarization)
+- [ ] **LuLu-Style Outbound Firewall** (real-time approve/deny popup alerts when apps hit the internet: Allow/Block Once, Session, or Forever; per-app/domain rules & local log; `NetworkExtension` System Extension — requires Developer ID signing + notarization)
+- [ ] **WireGuard & AmneziaWG VPN Client** (import your own `.conf` files, one-click connect/disconnect, kill-switch option; requires `NetworkExtension` `PacketTunnelProvider` + Developer ID signing + notarization)
 
 ## `navaja.ca` Starter Packs / Personas
 

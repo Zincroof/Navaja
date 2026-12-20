@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings > Power & Cables: the battery, what each port is doing, and USB devices.
 /// Read every two seconds, and only while the page is open.
 struct AdvancedPowerTab: View {
+    @EnvironmentObject var displayManager: DisplayManager
     @State private var battery: BatteryInfo?
     @State private var ports: [PortInfo] = []
     @State private var devices: [USBDeviceInfo] = []
@@ -10,14 +11,19 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var privacyDim = PrivacyDimService.shared
     @ObservedObject private var keyboardClean = KeyboardCleanService.shared
     @ObservedObject private var breakTimer = BreakTimerService.shared
+    @ObservedObject private var batteryMode = BatteryModeService.shared
     @ObservedObject private var rescue = MacRescueService.shared
+    @ObservedObject private var optimize = MacOptimizeService.shared
     @State private var showingMoleTools = false
+    @State private var showingLaunchAgents = false
+    @State private var showingDNSPicker = false
 
     var body: some View {
         Form {
             if let battery { batterySection(battery) }
             wfhSection
             rescueSection
+            optimizeSection
             ForEach(ports) { port in
                 Section { PortRows(port: port) }
             }
@@ -46,6 +52,27 @@ struct AdvancedPowerTab: View {
 
     private var wfhSection: some View {
         Section {
+            if displayManager.displays.contains(where: { $0.isBuiltin }) || batteryMode.isActive {
+                Toggle("Café / Flight Mode", isOn: Binding(
+                    get: { batteryMode.isActive },
+                    set: { batteryMode.setActive($0, displays: displayManager.displays) }
+                ))
+                if batteryMode.isActive {
+                    Picker("Brightness Cap", selection: $batteryMode.targetPercent) {
+                        ForEach([30, 40, 45, 50, 60, 70], id: \.self) { level in
+                            Text(verbatim: "\(level)%").tag(level)
+                        }
+                    }
+                    .onChange(of: batteryMode.targetPercent) { _, _ in
+                        batteryMode.reapplyCapIfActive(displays: displayManager.displays)
+                    }
+                }
+                if let message = batteryMode.statusMessage {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Toggle("Mouse Wiggler (Look Active)", isOn: $wiggler.isEnabled)
             if wiggler.isEnabled {
                 Picker("Nudge Every", selection: $wiggler.intervalSeconds) {
@@ -103,6 +130,10 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingMoleTools = true }
             }
             .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
+            CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
+                Button("Open…") { showingDNSPicker = true }
+            }
+            .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
         } header: {
             Text("Work From Home")
         } footer: {
@@ -131,6 +162,72 @@ struct AdvancedPowerTab: View {
             Text("Fix My Mac")
         } footer: {
             Text("Safe one-click resets that never ask for your password and run zero code until clicked.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var optimizeSection: some View {
+        Section {
+            ForEach(MacOptimizeService.Action.allCases) { action in
+                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
+                    Button(optimize.runningAction == action ? "Running…" : "Run") {
+                        optimize.run(action)
+                    }
+                    .disabled(optimize.runningAction != nil)
+                }
+            }
+            CenteredRow(title: "User LaunchAgents", detail: Text("Inspect login items in ~/Library/LaunchAgents")) {
+                Button(optimize.isScanningAgents ? "Scanning…" : "Inspect…") {
+                    optimize.scanUserLaunchAgents()
+                    showingLaunchAgents = true
+                }
+                .disabled(optimize.isScanningAgents)
+            }
+            .popover(isPresented: $showingLaunchAgents) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("User LaunchAgents")
+                        .font(.headline)
+                    if optimize.isScanningAgents {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else if optimize.launchAgents.isEmpty {
+                        Text("No .plist files found in ~/Library/LaunchAgents.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ForEach(optimize.launchAgents) { entry in
+                                    HStack {
+                                        Text(entry.name)
+                                            .font(.caption)
+                                            .lineLimit(1)
+                                            .truncationMode(.middle)
+                                        Spacer()
+                                        Button("Reveal") {
+                                            optimize.reveal(entry)
+                                        }
+                                        .controlSize(.mini)
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxHeight: 220)
+                    }
+                }
+                .padding(12)
+                .frame(width: 320)
+            }
+            if let message = optimize.statusMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Optimize")
+        } footer: {
+            Text("On-demand maintenance with zero sudo and zero background cost. Nothing is deleted automatically.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "suites": [
+    {
+      "id": "remote-worker",
+      "name": "Remote Worker",
+      "tagline": "Calls, screen-share safety, and staying active.",
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer"]
+    },
+    {
+      "id": "digital-nomad",
+      "name": "Digital Nomad",
+      "tagline": "Battery stretch, privacy shade, and travel essentials.",
+      "features": ["displays", "cafe-mode", "world-clock", "privacy-dim", "headphone-guard", "keyboard-clean", "keep-awake", "dns-picker"]
+    },
+    {
+      "id": "gamer",
+      "name": "Gamer",
+      "tagline": "Performance stats, sharp scaling, and controller tools.",
+      "features": ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "gamer-pack", "window-snap"]
+    },
+    {
+      "id": "developer",
+      "name": "Developer",
+      "tagline": "Fast windowing, CLI control, and clean dev caches.",
+      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "command-palette"]
+    },
+    {
+      "id": "vibe-coder",
+      "name": "Vibe Coder",
+      "tagline": "Flow-first setup: quick commands, clipboard, and cleanup.",
+      "features": ["displays", "window-snap", "clipboard", "color-dropper", "pixel-ruler", "quick-toggles", "break-timer", "mac-rescue", "command-palette"]
+    },
+    {
+      "id": "writer",
+      "name": "Writer & Focus",
+      "tagline": "Zero clutter, soft dimming, and gentle breaks.",
+      "features": ["focus-dim", "privacy-dim", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard"]
+    },
+    {
+      "id": "content-creator",
+      "name": "Content Creator",
+      "tagline": "Clean captures, screen-share prep, and audio guards.",
+      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "menu-bar-stats", "disk-cleaner"]
+    },
+    {
+      "id": "digital-artist",
+      "name": "Digital Artist",
+      "tagline": "Color accuracy, rulers, and distraction-free canvas.",
+      "features": ["displays", "color-dropper", "pixel-ruler", "extra-dim", "edr-boost", "focus-dim", "keyboard-clean"]
+    },
+    {
+      "id": "designer",
+      "name": "Designer",
+      "tagline": "Retina pixel measurements, swatches, and HiDPI control.",
+      "features": ["displays", "pixel-ruler", "color-dropper", "window-snap", "clipboard", "extra-dim", "mac-rescue"]
+    },
+    {
+      "id": "photographer",
+      "name": "Photographer",
+      "tagline": "Consistent luminance, profiles, and quick cleanup.",
+      "features": ["displays", "extra-dim", "edr-boost", "color-dropper", "disk-cleaner", "keep-awake"]
+    },
+    {
+      "id": "streamer",
+      "name": "Streamer",
+      "tagline": "Mic safety, live stats, and clean scenes.",
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles"]
+    },
+    {
+      "id": "family",
+      "name": "Family & Kid Mode",
+      "tagline": "Safe defaults, bedtime dim, and keyboard lock.",
+      "features": ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "displays",
+      "name": "Displays",
+      "items": [
+        {
+          "id": "displays",
+          "name": "Core Display Control",
+          "summary": "DDC brightness, HiDPI scaling, refresh rates, and presets.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "extra-dim",
+          "name": "Extra Dim & Night Shade",
+          "summary": "Dim below macOS minimum without washing out colors.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "edr-boost",
+          "name": "HDR / EDR Brightness Boost",
+          "summary": "Unlock extra peak luminance on supported displays.",
+          "tier": "addon",
+          "price": 4,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "focus-dim",
+          "name": "Focus Dim",
+          "summary": "Softly dim inactive monitors to keep eyes on your work.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "privacy-dim",
+          "name": "Privacy Peek Dim",
+          "summary": "One-hotkey privacy shade across every connected display.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Audio & Mic",
+      "items": [
+        {
+          "id": "mic-mute",
+          "name": "Global Mic Mute",
+          "summary": "System-wide CoreAudio input mute with hotkey and OSD.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "headphone-guard",
+          "name": "Headphone Disconnect Guard",
+          "summary": "Auto-mutes speakers if Bluetooth or USB headphones unplug.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "screen-share-safe",
+          "name": "Screen-Share Safe",
+          "summary": "One click hides desktop icons, mutes mic, and restores later.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "name": "Power & Focus",
+      "items": [
+        {
+          "id": "keep-awake",
+          "name": "Smart Keep Awake",
+          "summary": "Timers, power-only rules, and automatic battery floor.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "cafe-mode",
+          "name": "Café / Flight Mode",
+          "summary": "One-click battery saver: caps brightness, drops boost, restores later.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "mouse-wiggler",
+          "name": "Mouse Wiggler (Look Active)",
+          "summary": "Invisible 1 px nudge with interval and auto-stop.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "break-timer",
+          "name": "Break & Pomodoro Timer",
+          "summary": "20-20-20 eye breaks and focus blocks without notification prompts.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "world-clock",
+          "name": "World Clock",
+          "summary": "Lightweight time zone readout in the menu bar.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows & Input",
+      "items": [
+        {
+          "id": "window-snap",
+          "name": "Window Snapping",
+          "summary": "Halves, thirds, maximize, center, and move across displays.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "clipboard",
+          "name": "Private Clipboard History",
+          "summary": "RAM-only history that automatically skips password managers.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "color-dropper",
+          "name": "Color Dropper",
+          "summary": "Native picker with HEX, RGB, SwiftUI output, and recent swatches.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "pixel-ruler",
+          "name": "Pixel Ruler",
+          "summary": "Drag-to-measure overlay in pt and Retina px. Copies W×H.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "keyboard-clean",
+          "name": "Clean Keyboard Lock",
+          "summary": "Temporarily lock keys for 30s or 60s to wipe your keyboard.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "quick-toggles",
+          "name": "Quick Toggles",
+          "summary": "Desktop icons, hidden files, and sleep display in one click.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "menu-bar-hide",
+          "name": "Menu Bar Icon Hider",
+          "summary": "Keep your menu bar calm and uncluttered.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "menu-bar-stats",
+          "name": "Menu Bar System Stats",
+          "summary": "CPU, GPU, temp, memory, and network — only sampled when visible.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "name": "Rescue & Cleanup",
+      "items": [
+        {
+          "id": "mac-rescue",
+          "name": "Fix My Mac",
+          "summary": "Safe zero-sudo restarts for Menu Bar, Dock, Finder, and QuickLook.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": true
+        },
+        {
+          "id": "mac-optimize",
+          "name": "Optimize Suite",
+          "summary": "Rebuild LaunchServices and inspect user LaunchAgents safely.",
+          "tier": "addon",
+          "price": 4,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "disk-cleaner",
+          "name": "App Uninstaller & Cache Cleaner",
+          "summary": "Find app leftovers and reclaim caches safely via Trash.",
+          "tier": "addon",
+          "price": 5,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "dns-picker",
+          "name": "Private DNS Picker & Speed Test",
+          "summary": "Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS ID, and live latency test.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    },
+    {
+      "id": "pro",
+      "name": "Specialty Packs (Coming Soon)",
+      "items": [
+        {
+          "id": "command-palette",
+          "name": "Offline Command Palette",
+          "summary": "Instant launcher, snippets, calculator, and Navaja toggles.",
+          "tier": "addon",
+          "price": 7,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "gamer-pack",
+          "name": "Gamer & Controller Pack",
+          "summary": "Rumble tuning, deadzone fix, exit guard, and crosshair overlay.",
+          "tier": "addon",
+          "price": 6,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "family-dns",
+          "name": "Family & Kid Mode",
+          "summary": "Safe DNS filter preset, bedtime dim, and volume ceiling.",
+          "tier": "addon",
+          "price": 3,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "wireguard-vpn",
+          "name": "WireGuard & AmneziaWG",
+          "summary": "Import your own .conf files for one-click private tunnels.",
+          "tier": "addon",
+          "price": 6,
+          "permission": "Network Extension",
+          "defaultOn": false
+        },
+        {
+          "id": "outbound-firewall",
+          "name": "Outbound Firewall",
+          "summary": "Popup alerts to approve or block apps accessing the internet.",
+          "tier": "addon",
+          "price": 6,
+          "permission": "Network Extension",
+          "defaultOn": false
+        },
+        {
+          "id": "privacy-hardening",
+          "name": "macOS Telemetry Hardening",
+          "summary": "Reversible switches for Apple Ads, Spotlight web suggestions, and analytics.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        }
+      ]
+    }
+  ]
+}
