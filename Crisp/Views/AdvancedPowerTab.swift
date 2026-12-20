@@ -16,6 +16,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var optimize = MacOptimizeService.shared
     @ObservedObject private var trackerZapper = TrackerZapperService.shared
     @ObservedObject private var grayscale = GrayscaleService.shared
+    @ObservedObject private var screenCleaner = ScreenCleanerService.shared
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
@@ -25,6 +26,8 @@ struct AdvancedPowerTab: View {
     @State private var showingTerminalThemes = false
     @State private var showingColorContrast = false
     @State private var showingBulkRenamer = false
+    @State private var showingArtifactPurger = false
+    @State private var showingInstallerSweeper = false
 
     var body: some View {
         Form {
@@ -180,6 +183,19 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingBulkRenamer = true }
             }
             .sheet(isPresented: $showingBulkRenamer) { BulkRenamerView() }
+            CenteredRow(title: "Screen Cleaner Mode", detail: Text("Matte black wipe overlay across all displays (Esc or double-click to exit)")) {
+                Button(screenCleaner.isActive ? "Stop" : "Start") {
+                    screenCleaner.toggle()
+                }
+            }
+            CenteredRow(title: "Project Artifact Purger", detail: Text("Find stale node_modules, target, .build, .venv & DerivedData")) {
+                Button("Open…") { showingArtifactPurger = true }
+            }
+            .sheet(isPresented: $showingArtifactPurger) { ArtifactPurgerView() }
+            CenteredRow(title: "Leftover Installers", detail: Text("Find forgotten .dmg, .pkg, .iso & .xip files in Downloads/Desktop")) {
+                Button("Open…") { showingInstallerSweeper = true }
+            }
+            .sheet(isPresented: $showingInstallerSweeper) { InstallerSweeperView() }
         } header: {
             Text("Work From Home")
         } footer: {
