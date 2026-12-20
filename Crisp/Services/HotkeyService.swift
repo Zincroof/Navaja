@@ -195,6 +195,8 @@ final class HotkeyService {
             PrivacyDimService.shared.toggle()
         case .pickColor:
             ColorDropperService.shared.pickColor()
+        case .measurePixels:
+            PixelRulerService.shared.toggle()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

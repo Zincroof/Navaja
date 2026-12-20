@@ -24,7 +24,7 @@ Every feature follows the **Porsche Rule**:
 ## In Progress / Next Up
 
 - [x] **Break / Focus / Pomodoro Timer** (`BreakTimerService` — 20-20-20 eye break, 25m Pomodoro, 50m deep work, floating reminder)
-- [ ] **Pixel Ruler** (on-screen measure overlay for designers, photographers, marketers)
+- [x] **Pixel Ruler** (`PixelRulerService` — on-demand drag-to-measure overlay, pt & Retina px, copies W×H, zero Screen Recording permission)
 - [ ] **Café / Flight Battery Mode** (one-click preset: cap brightness, disable Boost, battery floor, pause heavy stats)
 - [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
 - [ ] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
@@ -46,7 +46,7 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
 - [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
 - [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
-- [ ] **"Fix My Mac" One-Click Rescue Buttons** (restart MenuBarAgent, restart audio daemon, backup/reset display prefs, refresh appearance)
+- [x] **"Fix My Mac" One-Click Rescue Buttons** (`MacRescueService` — restart Menu Bar, Dock & Spaces, Finder, Notifications, QuickLook cache; zero sudo)
 - [ ] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
 - [ ] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
 - [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)

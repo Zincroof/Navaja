@@ -10,12 +10,14 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var privacyDim = PrivacyDimService.shared
     @ObservedObject private var keyboardClean = KeyboardCleanService.shared
     @ObservedObject private var breakTimer = BreakTimerService.shared
+    @ObservedObject private var rescue = MacRescueService.shared
     @State private var showingMoleTools = false
 
     var body: some View {
         Form {
             if let battery { batterySection(battery) }
             wfhSection
+            rescueSection
             ForEach(ports) { port in
                 Section { PortRows(port: port) }
             }
@@ -105,6 +107,30 @@ struct AdvancedPowerTab: View {
             Text("Work From Home")
         } footer: {
             Text("Wiggler uses an invisible 1 px nudge with no permissions. Privacy Dim adds a click-through shade on every display. Break Timer shows a floating reminder without Notification permission. Clean Keyboard Lock needs Accessibility to pause keys temporarily.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var rescueSection: some View {
+        Section {
+            ForEach(MacRescueService.Action.allCases) { action in
+                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
+                    Button(rescue.runningAction == action ? "Running…" : "Restart") {
+                        rescue.run(action)
+                    }
+                    .disabled(rescue.runningAction != nil)
+                }
+            }
+            if let message = rescue.statusMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Fix My Mac")
+        } footer: {
+            Text("Safe one-click resets that never ask for your password and run zero code until clicked.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

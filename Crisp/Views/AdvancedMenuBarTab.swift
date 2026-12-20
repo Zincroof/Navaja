@@ -9,6 +9,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var audioGuard = AudioGuardService.shared
     @ObservedObject private var clipboard = ClipboardHistoryService.shared
     @ObservedObject private var colorDropper = ColorDropperService.shared
+    @ObservedObject private var pixelRuler = PixelRulerService.shared
     @State private var showingClipboard = false
     @State private var clipboardQuery = ""
 
@@ -120,6 +121,18 @@ struct AdvancedMenuBarTab: View {
                 .frame(width: 96)
             }
             ActionShortcutRow(label: "Color Dropper Shortcut", action: .pickColor)
+            HStack {
+                Button(pixelRuler.isActive ? "Close Pixel Ruler" : "Measure With Pixel Ruler") {
+                    pixelRuler.toggle()
+                }
+                Spacer()
+                if let last = pixelRuler.lastMeasurement {
+                    Text(verbatim: last)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            ActionShortcutRow(label: "Pixel Ruler Shortcut", action: .measurePixels)
             if !colorDropper.recent.isEmpty {
                 HStack(spacing: 8) {
                     ForEach(colorDropper.recent) { swatch in
