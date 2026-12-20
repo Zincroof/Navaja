@@ -1,0 +1,387 @@
+import AppKit
+import IOKit.hid
+import IOKit.hidsystem
+import os.log
+
+/// Pointer speed per mouse, and actions for the buttons past left and right.
+///
+/// The speed is a property macOS keeps for each mouse (how to set it: LinearMouse, MIT);
+/// nothing runs while the mouse moves. The button tap exists only while a button has an
+/// action, and hears no movement, scrolling, or left and right clicks.
+@MainActor
+final class MouseService: ObservableObject {
+    static let shared = MouseService()
+
+    struct Mouse: Identifiable, Equatable {
+        let id: String  // vendor:product
+        let name: String
+    }
+
+    @Published private(set) var mice: [Mouse] = []
+    @Published private(set) var lastWriteFailed = false
+    @Published private(set) var isTrusted = AXIsProcessTrusted()
+
+    @Published private(set) var pointer: [String: MousePointerSettings] = load(Keys.pointer) ?? [:]
+    @Published private(set) var actions: [MouseButton: MouseButtonAction] = load(Keys.actions) ?? [:]
+
+    /// What one mouse does differently from `actions`.
+    @Published private(set) var ownActions: [String: [MouseButton: MouseButtonAction]] = load(Keys.ownActions) ?? [:]
+    @Published private(set) var names: [String: String] = load(Keys.names) ?? [:]
+    /// By mouse; under `allMice` what the others use.
+    @Published private(set) var scrolling: [String: ScrollSettings] = load(Keys.scrolling) ?? [:]
+    static let allMice = "all"
+
+    /// False if a macOS update took the private call away; the settings then hide.
+    var canSetSpeed: Bool { Self.createClient != nil }
+
+    private enum Keys {
+        static let pointer = "crisp.mouse.pointer"
+        static let originals = "crisp.mouse.originals"
+        static let actions = "crisp.mouse.buttons"
+        static let ownActions = "crisp.mouse.ownButtons"
+        static let names = "crisp.mouse.names"
+        static let scrolling = "crisp.mouse.scrolling"
+    }
+
+    /// What a mouse had before the app changed it. Saved first, so it survives a crash.
+    private struct Original: Codable {
+        var resolution: Double
+        var linear: Int
+    }
+
+    private static let log = Logger(subsystem: "com.crisp.app", category: "mouse")
+    private var originals: [String: Original] = load(Keys.originals) ?? [:]
+    private var manager: IOHIDManager?
+    private var refreshTask: Task<Void, Never>?
+    /// Which mouse each event service belongs to, to tell whose event one is.
+    private var senders: [UInt64: String] = [:]
+    private var tap: CFMachPort?
+    private var tapSource: CFRunLoopSource?
+
+    private init() {}
+
+    private static func load<T: Decodable>(_ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+
+    private static func save(_ value: some Encodable, _ key: String) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key)
+    }
+
+    // MARK: - Lifecycle
+
+    func start() {
+        // Only tells when a mouse comes or goes: never opened, so it hears no input.
+        let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
+        IOHIDManagerSetDeviceMatching(manager, [
+            kIOHIDDeviceUsagePageKey: kHIDPage_GenericDesktop, kIOHIDDeviceUsageKey: kHIDUsage_GD_Mouse
+        ] as CFDictionary)
+        let changed: IOHIDDeviceCallback = { _, _, _, _ in
+            MainActor.assumeIsolated { MouseService.shared.refreshSoon() }
+        }
+        IOHIDManagerRegisterDeviceMatchingCallback(manager, changed, nil)
+        IOHIDManagerRegisterDeviceRemovalCallback(manager, changed, nil)
+        IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
+        self.manager = manager
+
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.refreshSoon() } }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.updateTap() } }
+        DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.updateTapSoon() } }
+        refresh()
+        updateTap()
+    }
+
+    /// Every mouse back to how macOS had it. The settings stay for the next launch.
+    func restore() {
+        removeTap()
+        ScrollService.shared.update(needed: false)
+        for (id, service) in services() { putBack(id, service) }
+    }
+
+    /// The event system lists a mouse a moment after the device shows up.
+    private func refreshSoon() {
+        refreshTask?.cancel()
+        refreshTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            guard !Task.isCancelled else { return }
+            self?.refresh()
+        }
+    }
+
+    func refresh() {
+        var found: [Mouse] = []
+        senders = [:]
+        for (id, service) in services() {
+            if let registry = IOHIDServiceClientGetRegistryID(service) as? NSNumber { senders[registry.uint64Value] = id }
+            if !found.contains(where: { $0.id == id }) {
+                found.append(Mouse(id: id, name: Self.property(service, kIOHIDProductKey) as? String ?? "Mouse"))
+            }
+            if let settings = pointer[id] { write(settings, id, service) }
+        }
+        found.sort { $0.name < $1.name }
+        if found != mice { mice = found }
+    }
+
+    // MARK: - Pointer
+
+    func settings(for id: String) -> MousePointerSettings { pointer[id] ?? MousePointerSettings() }
+
+    func set(_ settings: MousePointerSettings, for id: String) {
+        pointer[id] = settings.isStandard ? nil : settings
+        Self.save(pointer, Keys.pointer)
+        for (found, service) in services() where found == id {
+            if settings.isStandard { putBack(id, service) } else { write(settings, id, service) }
+        }
+    }
+
+    private func write(_ settings: MousePointerSettings, _ id: String, _ service: IOHIDServiceClient) {
+        if originals[id] == nil {
+            originals[id] = Original(
+                resolution: Self.fixed(service, kIOHIDPointerResolutionKey) ?? 400,
+                linear: Self.property(service, Self.linearKey) as? Int ?? 0)
+            Self.save(originals, Keys.originals)
+        }
+        guard let original = originals[id] else { return }
+        apply(resolution: settings.resolution(from: original.resolution),
+              linear: settings.noAcceleration ? 1 : original.linear, service)
+    }
+
+    private func putBack(_ id: String, _ service: IOHIDServiceClient) {
+        guard let original = originals[id] else { return }
+        if apply(resolution: original.resolution, linear: original.linear, service) {
+            originals[id] = nil
+            Self.save(originals, Keys.originals)
+        }
+    }
+
+    @discardableResult
+    private func apply(resolution: Double, linear: Int, _ service: IOHIDServiceClient) -> Bool {
+        var done = IOHIDServiceClientSetProperty(service, kIOHIDPointerResolutionKey as CFString,
+                                                 Int(resolution * 65_536) as CFNumber)
+        done = IOHIDServiceClientSetProperty(service, Self.linearKey as CFString, linear as CFNumber) && done
+        // A new resolution counts only once the acceleration is written again.
+        let type = Self.property(service, kIOHIDPointerAccelerationTypeKey) as? String ?? kIOHIDMouseAccelerationTypeKey
+        if let acceleration = Self.property(service, type) as? NSNumber {
+            done = IOHIDServiceClientSetProperty(service, type as CFString, acceleration) && done
+        }
+        if !done { Self.log.error("macOS refused a pointer setting") }
+        if lastWriteFailed == done { lastWriteFailed = !done }
+        return done
+    }
+
+    // MARK: - Event system
+
+    private static let linearKey = "HIDUseLinearScalingMouseAcceleration"
+
+    /// The public "simple" client may read these properties but not write them.
+    private typealias CreateClient = @convention(c) (CFAllocator?) -> Unmanaged<IOHIDEventSystemClient>?
+    private static let createClient: CreateClient? = dlsym(
+        UnsafeMutableRawPointer(bitPattern: -2), "IOHIDEventSystemClientCreate"
+    ).map { unsafeBitCast($0, to: CreateClient.self) }
+
+    private lazy var client: IOHIDEventSystemClient? = Self.createClient?(kCFAllocatorDefault)?.takeRetainedValue()
+
+    /// The connected mice, without trackpads, which macOS scales in its own way.
+    private func services() -> [(String, IOHIDServiceClient)] {
+        guard let client, let all = IOHIDEventSystemClientCopyServices(client) as? [IOHIDServiceClient] else { return [] }
+        return all.compactMap { service in
+            guard IOHIDServiceClientConformsTo(service, UInt32(kHIDPage_GenericDesktop), UInt32(kHIDUsage_GD_Mouse)) != 0,
+                  Self.property(service, kIOHIDPointerAccelerationTypeKey) as? String != kIOHIDTrackpadAccelerationType,
+                  let vendor = Self.property(service, kIOHIDVendorIDKey) as? Int, vendor != 0,
+                  let product = Self.property(service, kIOHIDProductIDKey) as? Int else { return nil }
+            return ("\(vendor):\(product)", service)
+        }
+    }
+
+    private static func property(_ service: IOHIDServiceClient, _ key: String) -> Any? {
+        IOHIDServiceClientCopyProperty(service, key as CFString)
+    }
+
+    private static func fixed(_ service: IOHIDServiceClient, _ key: String) -> Double? {
+        (property(service, key) as? NSNumber).map { $0.doubleValue / 65_536 }
+    }
+
+    // MARK: - Buttons
+
+    func action(for button: MouseButton) -> MouseButtonAction { actions[button] ?? .standard }
+
+    func set(_ action: MouseButtonAction, for button: MouseButton) {
+        actions[button] = action == .standard ? nil : action
+        Self.save(actions, Keys.actions)
+        updateTap()
+    }
+
+    /// nil: as all mice.
+    func ownAction(for button: MouseButton, of id: String) -> MouseButtonAction? { ownActions[id]?[button] }
+
+    func setOwn(_ action: MouseButtonAction?, for button: MouseButton, of id: String) {
+        ownActions[id, default: [:]][button] = action
+        if ownActions[id]?.isEmpty == true { ownActions[id] = nil }
+        Self.save(ownActions, Keys.ownActions)
+        updateTap()
+    }
+
+    // MARK: - Names and scrolling
+
+    func name(of mouse: Mouse) -> String { names[mouse.id] ?? mouse.name }
+
+    func rename(_ id: String, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        names[id] = name.isEmpty ? nil : name
+        Self.save(names, Keys.names)
+    }
+
+    /// The mouse's own answer, unless the user chose a name.
+    func learnName(_ name: String, for id: String) { if names[id] == nil { rename(id, to: name) } }
+
+    func scroll(for id: String) -> ScrollSettings { scrolling[id] ?? scrolling[Self.allMice] ?? ScrollSettings() }
+    func hasOwnScroll(_ id: String) -> Bool { scrolling[id] != nil }
+
+    /// nil for a mouse: as all mice.
+    func setScroll(_ settings: ScrollSettings?, for id: String) {
+        scrolling[id] = settings
+        Self.save(scrolling, Keys.scrolling)
+        updateTap()
+    }
+
+    func scroll(sentBy event: CGEvent) -> ScrollSettings { scroll(for: sender(of: event) ?? Self.allMice) }
+
+    private typealias CopyHIDEvent = @convention(c) (CGEvent) -> Unmanaged<AnyObject>?
+    private typealias GetSender = @convention(c) (AnyObject) -> UInt64
+    private static let copyHIDEvent: CopyHIDEvent? = dlsym(
+        UnsafeMutableRawPointer(bitPattern: -2), "CGEventCopyIOHIDEvent"
+    ).map { unsafeBitCast($0, to: CopyHIDEvent.self) }
+    private static let getSender: GetSender? = dlsym(
+        UnsafeMutableRawPointer(bitPattern: -2), "IOHIDEventGetSenderID"
+    ).map { unsafeBitCast($0, to: GetSender.self) }
+
+    /// nil if macOS does not say (a private call, as LinearMouse uses): the settings for all then count.
+    private func sender(of event: CGEvent) -> String? {
+        guard let getSender = Self.getSender, let origin = Self.copyHIDEvent?(event)?.takeRetainedValue() else { return nil }
+        return senders[getSender(origin)]
+    }
+
+    /// AXIsProcessTrusted() lags its own notification by a second or two.
+    func updateTapsSoon() { updateTapSoon() }
+
+    private func updateTapSoon() {
+        Task { [weak self] in
+            for _ in 0..<3 {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                self?.updateTap()
+            }
+        }
+    }
+
+    private func updateTap() {
+        let trusted = AXIsProcessTrusted()
+        if trusted != isTrusted { isTrusted = trusted }
+        ScrollService.shared.update(needed: scrolling.values.contains(where: \.isActive))
+        if !trusted || (actions.isEmpty && ownActions.isEmpty) { removeTap() } else if tap == nil { installTap() }
+    }
+
+    private func installTap() {
+        let types: [CGEventType] = [.otherMouseDown, .otherMouseUp, .otherMouseDragged]
+        guard let tap = CGEvent.tapCreate(
+            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+            eventsOfInterest: types.reduce(0) { $0 | CGEventMask(1 << $1.rawValue) },
+            callback: { _, type, event, _ in MouseService.shared.handle(type: type, event: event) },
+            userInfo: nil) else { return }
+        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        self.tap = tap
+        tapSource = source
+    }
+
+    private func removeTap() {
+        guard let tap else { return }
+        CGEvent.tapEnable(tap: tap, enable: false)
+        CFRunLoopRemoveSource(CFRunLoopGetMain(), tapSource, .commonModes)
+        CFMachPortInvalidate(tap)
+        self.tap = nil
+        tapSource = nil
+    }
+
+    /// Called on the main run loop, where the tap is scheduled.
+    nonisolated func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            // Not switched back on here: after a revoked grant that can freeze clicks.
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self.removeTap()
+                    self.updateTapSoon()
+                }
+            }
+            return Unmanaged.passUnretained(event)
+        }
+        let button = Int(event.getIntegerValueField(.mouseEventButtonNumber))
+        let isPress = type == .otherMouseDown
+        nonisolated(unsafe) let event = event
+        let verdict = MainActor.assumeIsolated {
+            let own = self.ownActions.isEmpty ? [:] : self.sender(of: event).flatMap { self.ownActions[$0] } ?? [:]
+            return MouseButtonVerdict.of(button: button, isPress: isPress, actions: self.actions.merging(own) { $1 })
+        }
+        switch verdict {
+        case .pass:
+            return Unmanaged.passUnretained(event)
+        case .swallow:
+            return nil
+        case .middle:
+            event.setIntegerValueField(.mouseEventButtonNumber, value: Int64(MouseButton.middle.rawValue))
+            return Unmanaged.passUnretained(event)
+        case .perform(let action):
+            Task { @MainActor in self.perform(action) }
+            return nil
+        }
+    }
+
+    private func perform(_ action: MouseButtonAction) {
+        switch action {
+        case .back: press(33)      // Command-[
+        case .forward: press(30)   // Command-]
+        case .copy: press(8)
+        case .paste: press(9)
+        case .missionControl: Self.dock("com.apple.expose.awake")
+        case .appWindows: Self.dock("com.apple.expose.front.awake")
+        case .showDesktop: Self.dock("com.apple.showdesktop.awake")
+        case .playPause: playPause()
+        case .brighter: BrightnessKeyService.shared.adjustFromShortcut(up: true)
+        case .dimmer: BrightnessKeyService.shared.adjustFromShortcut(up: false)
+        case .standard, .middleClick, .nothing: break
+        }
+    }
+
+    private func press(_ key: CGKeyCode) {
+        for down in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
+            event?.flags = .maskCommand
+            event?.post(tap: .cgSessionEventTap)
+        }
+    }
+
+    private func playPause() {
+        for state in [0xA, 0xB] {  // down, up
+            NSEvent.otherEvent(
+                with: .systemDefined, location: .zero, modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state << 8)),
+                timestamp: 0, windowNumber: 0, context: nil, subtype: 8,
+                data1: (16 << 16) | (state << 8), data2: -1
+            )?.cgEvent?.post(tap: .cgSessionEventTap)
+        }
+    }
+
+    private typealias DockSend = @convention(c) (CFString, Int32) -> Int32
+    private static let dockSend: DockSend? = dlsym(
+        UnsafeMutableRawPointer(bitPattern: -2), "CoreDockSendNotification"
+    ).map { unsafeBitCast($0, to: DockSend.self) }
+
+    private static func dock(_ name: String) {
+        guard let dockSend else { NSSound.beep(); return }
+        _ = dockSend(name as CFString, 0)
+    }
+}

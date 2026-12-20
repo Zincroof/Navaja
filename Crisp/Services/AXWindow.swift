@@ -1,0 +1,134 @@
+import AppKit
+import ApplicationServices
+
+/// One window of any app, through Accessibility. Frames have a top left origin.
+@MainActor
+struct AXWindow {
+    let element: AXUIElement
+
+    /// Links Accessibility to the window server's ids. Private, so it may be gone one day:
+    /// `id` is then nil and remembered positions switch off.
+    private typealias GetWindow = @convention(c) (AXUIElement, UnsafeMutablePointer<CGWindowID>) -> AXError
+    private static let getWindow: GetWindow? = dlsym(
+        UnsafeMutableRawPointer(bitPattern: -2), "_AXUIElementGetWindow"
+    ).map { unsafeBitCast($0, to: GetWindow.self) }
+    static var hasIDs: Bool { getWindow != nil }
+
+    static var focused: AXWindow? {
+        guard AXIsProcessTrusted(), let app = NSWorkspace.shared.frontmostApplication else { return nil }
+        let element = application(app.processIdentifier)
+        return (value(element, kAXFocusedWindowAttribute) ?? value(element, kAXMainWindowAttribute))
+            .map { AXWindow(element: $0 as! AXUIElement) } // swiftlint:disable:this force_cast - the attribute is an element
+    }
+
+    static func all(of pid: pid_t) -> [AXWindow] {
+        (value(application(pid), kAXWindowsAttribute) as? [AXUIElement] ?? []).map(AXWindow.init)
+    }
+
+    private static func application(_ pid: pid_t) -> AXUIElement {
+        let element = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(element, 0.3)  // a hung app must not hang this one
+        return element
+    }
+
+    private static func value(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
+    }
+
+    var id: CGWindowID? {
+        var id: CGWindowID = 0
+        guard let getWindow = Self.getWindow, getWindow(element, &id) == .success, id != 0 else { return nil }
+        return id
+    }
+
+    var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }
+
+    var frame: CGRect? {
+        guard let position = Self.value(element, kAXPositionAttribute), CFGetTypeID(position) == AXValueGetTypeID(),
+              let size = Self.value(element, kAXSizeAttribute), CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
+        var origin = CGPoint.zero, extent = CGSize.zero
+        // swiftlint:disable force_cast - checked above
+        guard AXValueGetValue(position as! AXValue, .cgPoint, &origin),
+              AXValueGetValue(size as! AXValue, .cgSize, &extent) else { return nil }
+        // swiftlint:enable force_cast
+        return CGRect(origin: origin, size: extent)
+    }
+
+    /// Size, place, size again: an app limits the size by the screen the window is on when asked.
+    func setFrame(_ frame: CGRect) {
+        guard !isFullScreen else { return }
+        var origin = frame.origin, size = frame.size
+        guard let position = AXValueCreate(.cgPoint, &origin), let extent = AXValueCreate(.cgSize, &size) else { return }
+        AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, extent)
+        AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, position)
+        AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, extent)
+    }
+}
+
+/// Tells when the window in front changes, moves or is resized. Runs only while a feature
+/// listens, and only on the app in front, so nothing happens while the user does nothing.
+@MainActor
+final class FrontWindowObserver {
+    static let shared = FrontWindowObserver()
+    enum Change { case front, moved }
+
+    private var listeners: [String: (Change) -> Void] = [:]
+    private var observer: AXObserver?
+    private var pid: pid_t = 0
+    private var tokens: [NSObjectProtocol] = []
+
+    private init() {}
+
+    func listen(_ name: String, _ listener: ((Change) -> Void)?) {
+        listeners[name] = listener
+        if listeners.isEmpty { stop() } else if tokens.isEmpty { start() }
+    }
+
+    private func start() {
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification,
+                     NSWorkspace.didHideApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            tokens.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.follow()
+                    self?.tell(.front)
+                }
+            })
+        }
+        follow()
+    }
+
+    private func stop() {
+        tokens.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+        tokens = []
+        detach()
+    }
+
+    private func detach() {
+        if let observer { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes) }
+        observer = nil
+        pid = 0
+    }
+
+    private func follow() {
+        guard let app = NSWorkspace.shared.frontmostApplication, AXIsProcessTrusted() else { return detach() }
+        guard app.processIdentifier != pid || observer == nil else { return }
+        detach()
+        var created: AXObserver?
+        guard AXObserverCreate(app.processIdentifier, { _, _, name, _ in
+            let moved = [kAXWindowMovedNotification, kAXWindowResizedNotification].contains(name as String)
+            MainActor.assumeIsolated { FrontWindowObserver.shared.tell(moved ? .moved : .front) }
+        }, &created) == .success, let created else { return }
+        let element = AXUIElementCreateApplication(app.processIdentifier)
+        for name in [kAXFocusedWindowChangedNotification, kAXMainWindowChangedNotification, kAXWindowCreatedNotification,
+                     kAXWindowMiniaturizedNotification, kAXWindowMovedNotification, kAXWindowResizedNotification] {
+            AXObserverAddNotification(created, element, name as CFString, nil)
+        }
+        CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(created), .commonModes)
+        observer = created
+        pid = app.processIdentifier
+    }
+
+    private func tell(_ change: Change) { listeners.values.forEach { $0(change) } }
+}

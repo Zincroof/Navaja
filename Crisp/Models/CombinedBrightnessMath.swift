@@ -1,0 +1,201 @@
+import Foundation
+
+/// Pure absolute-luminance mapping for the combined brightness control.
+/// Display slider percentages are not comparable: Apple panels use a strongly
+/// perceptual curve while DDC exposes the monitor's luminance control directly.
+enum CombinedBrightnessMath {
+    /// Fine tuning after the nits-based match. 1.0 means equal estimated nits.
+    static let builtinAdjustmentRange: ClosedRange<Double> = 0.1...1.5
+    static let defaultBuiltinAdjustment = 1.0
+    /// Must stay aligned with BrightnessService's DDC + gamma blend boundary.
+    static let externalGammaBlendThreshold = 15.0
+
+    static func targetNits(combined: Double, referenceMaxNits: Double) -> Double {
+        guard combined.isFinite, referenceMaxNits.isFinite, referenceMaxNits > 0 else { return 0 }
+        return min(100.0, max(0.0, combined)) / 100.0 * referenceMaxNits
+    }
+
+    static func targetBrightness(
+        combined: Double,
+        maxBrightness: Double,
+        displayMaxNits: Double?,
+        referenceMaxNits: Double?
+    ) -> Double {
+        guard maxBrightness.isFinite, maxBrightness > 0, combined.isFinite else { return 0 }
+        // Combined 0...100% stays within the normal SDR range even when Extra Brightness
+        // expands display.maxBrightness past 100%, leaving the boost region to the
+        // display's own slider.
+        let sdrMax = min(maxBrightness, 100.0)
+        guard let displayMaxNits, displayMaxNits.isFinite, displayMaxNits > 0,
+              let referenceMaxNits, referenceMaxNits.isFinite, referenceMaxNits > 0 else {
+            return min(sdrMax, max(0.0, combined / 100.0 * sdrMax))
+        }
+        let fraction = targetNits(combined: combined, referenceMaxNits: referenceMaxNits)
+            / displayMaxNits
+        let percent = externalBrightness(forLuminanceFraction: fraction)
+        return min(sdrMax, max(0.0, percent))
+    }
+
+    static func controlValue(
+        brightness: Double,
+        maxBrightness: Double,
+        displayMaxNits: Double?,
+        referenceMaxNits: Double?
+    ) -> Double {
+        guard brightness.isFinite, maxBrightness.isFinite, maxBrightness > 0 else { return 0 }
+        let sdrMax = min(maxBrightness, 100.0)
+        let clampedBrightness = min(sdrMax, max(0.0, brightness))
+        guard let displayMaxNits, displayMaxNits.isFinite, displayMaxNits > 0,
+              let referenceMaxNits, referenceMaxNits.isFinite, referenceMaxNits > 0 else {
+            return min(100.0, max(0.0, clampedBrightness / sdrMax * 100.0))
+        }
+        let fraction = externalLuminanceFraction(forBrightness: clampedBrightness)
+        let nits = fraction * displayMaxNits
+        return min(100.0, max(0.0, nits / referenceMaxNits * 100.0))
+    }
+
+    /// Forced-software counterpart of `targetBrightness`: the whole range goes
+    /// through the gamma table, whose linear factors the panel curves into
+    /// luminance ∝ factor², so the percent for a desired luminance fraction is
+    /// its square root — the DDC-linear mapping leaves such a display far
+    /// darker than the combined handle asks for. Without nits metadata the
+    /// square root stays on a 1:1 scale (the curve belongs to the route, not
+    /// to the metadata).
+    static func forcedSoftwareTargetBrightness(
+        combined: Double,
+        maxBrightness: Double,
+        displayMaxNits: Double?,
+        referenceMaxNits: Double?
+    ) -> Double {
+        guard maxBrightness.isFinite, maxBrightness > 0 else { return 0 }
+        let sdrMax = min(maxBrightness, 100.0)
+        if let displayMaxNits, displayMaxNits.isFinite, displayMaxNits > 0,
+           let referenceMaxNits, referenceMaxNits.isFinite, referenceMaxNits > 0 {
+            let fraction = targetNits(combined: combined, referenceMaxNits: referenceMaxNits) / displayMaxNits
+            let percent = sqrt(min(1.0, max(0.0, fraction))) * 100.0
+            return min(sdrMax, max(0.0, percent))
+        }
+        // No nits metadata: keep the route's curve on the display's own SDR scale,
+        // like targetBrightness's proportional fallback.
+        let proportional = combined.isFinite ? combined / 100.0 : 0
+        let percent = sqrt(min(1.0, max(0.0, proportional))) * sdrMax
+        return min(sdrMax, max(0.0, percent))
+    }
+
+    /// Forced-software counterpart of `controlValue`: brightness percent back
+    /// to the combined scale through the gamma square instead of the DDC-
+    /// linear percent. Without nits metadata the square stays on a 1:1 scale.
+    static func forcedSoftwareControlValue(
+        brightness: Double,
+        displayMaxNits: Double?,
+        referenceMaxNits: Double?
+    ) -> Double {
+        guard brightness.isFinite else { return 0 }
+        let factor = min(1.0, max(0.0, brightness / 100.0))
+        guard let displayMaxNits, displayMaxNits.isFinite, displayMaxNits > 0,
+              let referenceMaxNits, referenceMaxNits.isFinite, referenceMaxNits > 0 else {
+            return factor * factor * 100.0
+        }
+        let nits = factor * factor * displayMaxNits
+        return min(100.0, max(0.0, nits / referenceMaxNits * 100.0))
+    }
+
+    /// Linear native-panel level (0...1) for the same absolute target. This is
+    /// passed to DisplayServicesSetLinearBrightness so macOS performs its own
+    /// nonlinear user-slider conversion instead of Crisp guessing the curve.
+    static func builtinLinearTarget(
+        combined: Double,
+        referenceMaxNits: Double,
+        builtinMaxNits: Double,
+        adjustment: Double
+    ) -> Double {
+        guard builtinMaxNits.isFinite, builtinMaxNits > 0 else { return 0 }
+        let safeAdjustment = adjustment.isFinite
+            ? min(builtinAdjustmentRange.upperBound, max(builtinAdjustmentRange.lowerBound, adjustment))
+            : defaultBuiltinAdjustment
+        let nits = targetNits(combined: combined, referenceMaxNits: referenceMaxNits) * safeAdjustment
+        return min(1.0, max(0.0, nits / builtinMaxNits))
+    }
+
+    /// Absolute-mode auto brightness runs in the opposite direction: derive
+    /// the external target from the built-in panel's current linear level.
+    static func externalBrightnessMatchingBuiltin(
+        builtinLinear: Double,
+        builtinMaxNits: Double,
+        externalMaxNits: Double,
+        builtinAdjustment: Double,
+        softwareRoute: Bool = false
+    ) -> Double {
+        guard builtinLinear.isFinite, builtinMaxNits.isFinite, builtinMaxNits > 0,
+              externalMaxNits.isFinite, externalMaxNits > 0 else { return 0 }
+        let safeAdjustment = builtinAdjustment.isFinite
+            ? min(builtinAdjustmentRange.upperBound,
+                  max(builtinAdjustmentRange.lowerBound, builtinAdjustment))
+            : defaultBuiltinAdjustment
+        let externalNits = builtinLinear * builtinMaxNits / safeAdjustment
+        let fraction = externalNits / externalMaxNits
+        // The whole range goes through gamma on the Software route: the forced-software curve.
+        guard !softwareRoute else { return sqrt(min(1.0, max(0.0, fraction))) * 100.0 }
+        return externalBrightness(forLuminanceFraction: fraction)
+    }
+
+    /// Below 15%, Crisp layers gamma dimming on top of DDC backlight dimming.
+    /// The two factors multiply, so this inverse square root is required for
+    /// the requested nits instead of treating the low range as linear.
+    private static func externalBrightness(forLuminanceFraction fraction: Double) -> Double {
+        let clamped = min(1.0, max(0.0, fraction))
+        let thresholdFraction = externalGammaBlendThreshold / 100.0
+        guard clamped < thresholdFraction else { return clamped * 100.0 }
+        return sqrt(clamped * 100.0 * externalGammaBlendThreshold)
+    }
+
+    private static func externalLuminanceFraction(forBrightness brightness: Double) -> Double {
+        let percent = min(100.0, max(0.0, brightness))
+        guard percent < externalGammaBlendThreshold else { return percent / 100.0 }
+        return percent / 100.0 * percent / externalGammaBlendThreshold
+    }
+}
+
+/// The user's own correction of one display on the combined slider, set by eye at three levels
+/// and blended between them: two displays that match when bright often do not when dark.
+struct CombinedTrim: Codable, Equatable {
+    enum Level: Double, CaseIterable { case dark = 10, medium = 50, bright = 100 }
+
+    var dark = 1.0, medium = 1.0, bright = 1.0
+
+    /// As powers of two, so the slider's middle changes nothing and both sides are alike.
+    static let range = -1.5...1.5
+
+    subscript(level: Level) -> Double {
+        get { switch level { case .dark: dark; case .medium: medium; case .bright: bright } }
+        set { switch level { case .dark: dark = newValue; case .medium: medium = newValue; case .bright: bright = newValue } }
+    }
+
+    /// Each level's corrected value. Never falling, or the slider would run backwards between two.
+    private var points: [(x: Double, y: Double)] {
+        var points = [(x: 0.0, y: 0.0)]
+        for level in Level.allCases {
+            let factor = self[level].isFinite ? max(0.1, self[level]) : 1
+            points.append((level.rawValue, max(points.last!.y + 0.5, level.rawValue * factor)))
+        }
+        return points
+    }
+
+    /// What this display gets in place of `combined`.
+    func apply(_ combined: Double) -> Double {
+        guard self != CombinedTrim() else { return combined }
+        return min(100, Self.along(points, min(max(combined, 0), 100)))
+    }
+
+    /// Back from this display's own value to the slider's.
+    func undo(_ value: Double) -> Double {
+        guard self != CombinedTrim() else { return value }
+        return Self.along(points.map { ($0.y, $0.x) }, min(max(value, 0), points.last!.y))
+    }
+
+    private static func along(_ points: [(x: Double, y: Double)], _ x: Double) -> Double {
+        let end = points.indices.dropFirst().first { x <= points[$0].x } ?? points.count - 1
+        let a = points[end - 1], b = points[end]
+        return a.y + (x - a.x) / (b.x - a.x) * (b.y - a.y)
+    }
+}
