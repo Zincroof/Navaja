@@ -9,6 +9,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var wiggler = MouseWigglerService.shared
     @ObservedObject private var privacyDim = PrivacyDimService.shared
     @ObservedObject private var keyboardClean = KeyboardCleanService.shared
+    @ObservedObject private var breakTimer = BreakTimerService.shared
 
     var body: some View {
         Form {
@@ -82,10 +83,23 @@ struct AdvancedPowerTab: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
+            Toggle("Break / Focus Timer", isOn: $breakTimer.isRunning)
+            if breakTimer.isRunning {
+                HStack {
+                    Picker("Interval", selection: $breakTimer.preset) {
+                        ForEach(BreakTimerService.Preset.allCases) { preset in
+                            Text(preset.title).tag(preset)
+                        }
+                    }
+                    Text(breakTimer.formattedRemaining)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
         } header: {
             Text("Work From Home")
         } footer: {
-            Text("Wiggler uses an invisible 1 px nudge with no permissions. Privacy Dim adds a click-through shade on every display. Clean Keyboard Lock needs Accessibility to pause keys temporarily.")
+            Text("Wiggler uses an invisible 1 px nudge with no permissions. Privacy Dim adds a click-through shade on every display. Break Timer shows a floating reminder without Notification permission. Clean Keyboard Lock needs Accessibility to pause keys temporarily.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

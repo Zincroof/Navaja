@@ -1,0 +1,83 @@
+# Navaja Roadmap & Feature Bundles
+
+Every feature follows the **Porsche Rule**:
+- **Off by default, zero cost when off** (no timers, no listeners, no memory bloat, no permission prompts).
+- **Progressive disclosure** (sub-options stay hidden until the main toggle is turned on).
+- **100% private & offline** (only outbound call in the app is manual *Check for Updates*).
+- **Plain-English help** on every section explaining what it does and if it needs any macOS permission.
+
+## Shipped on `origin/main`
+
+- [x] Crypto Donations popover (8 coins, one-click copy) + Buy Me a Coffee
+- [x] Removed upstream Crisp support links while preserving MIT copyright
+- [x] **Global Mic Mute** (`MicMuteService`, CoreAudio input mute, OSD, global hotkey)
+- [x] **Quick Toggles** (`QuickTogglesService`: Desktop Icons, Hidden Files, Sleep Display Now)
+- [x] **Mouse Wiggler / Look Active** (`MouseWigglerService`: `IOPMAssertionDeclareUserActivity` + 1 px nudge, interval + auto-stop)
+- [x] **Headphone Disconnect Guard** (`AudioGuardService`: auto-mutes built-in speakers when BT/USB/AirPlay unplugs)
+- [x] **World Clock** menu bar stat (`MenuBarStat.worldClock`, zero sampler overhead when solo)
+- [x] **Screen-Share Safe** (snapshots & restores Desktop Icons, Mic Mute, Focus Dim across relaunches + hotkey)
+- [x] **Privacy Peek Dim** (`PrivacyDimService`: click-through privacy shade across all displays + hotkey)
+- [x] **Clean Keyboard Lock** (`KeyboardCleanService`: 30s/60s input lock with floating countdown + mouse Unlock)
+- [x] **Private Clipboard History** (`ClipboardHistoryService`: memory-only, skips password managers, filter + Clear All)
+- [x] **Color Dropper** (`ColorDropperService`: native `NSColorSampler`, HEX/RGB/SwiftUI, 8 recent swatches, hotkey)
+
+## In Progress / Next Up
+
+- [ ] **Break / Focus Timer** (`BreakTimerService` — 20-20-20 eye break, 25m focus, 50m deep work, floating reminder)
+- [ ] **Pixel Ruler** (on-screen measure overlay for designers, photographers, marketers)
+- [ ] **Café / Flight Battery Mode** (one-click preset: cap brightness, disable Boost, battery floor, pause heavy stats)
+- [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
+- [ ] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
+- [ ] **Per-App Mouse & Scroll Rules** (custom scroll direction, speed, or buttons per app)
+- [ ] **Window Switcher** (fast lightweight app/window switcher)
+- [ ] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
+- [ ] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
+- [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
+- [ ] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
+- [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
+- [ ] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
+- [ ] **Silent Slow Charger & Downgraded Hub Watchdog** (alerts only on lower wattage, 120→60 Hz drop, or lost HiDPI)
+- [ ] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
+- [ ] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)
+- [ ] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
+- [ ] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
+- [ ] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
+- [ ] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
+- [ ] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
+- [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
+- [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
+- [ ] **"Fix My Mac" One-Click Rescue Buttons** (restart MenuBarAgent, restart audio daemon, backup/reset display prefs, refresh appearance)
+- [ ] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
+- [ ] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
+- [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
+- [ ] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor — partially shipped)
+- [ ] **Per-App Audio Polish** (mono/balance toggle, auto-switch output when headset/monitor connects)
+- [ ] **Quick Toggles Extras** (Dark Mode, one-click Bluetooth headset connect, Low Power Mode)
+- [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)
+- [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
+
+## Back Burner (Future Separate / Signed Releases)
+
+- [ ] **navaja.ca "Build Your Own Mac Utility"** site (Cloudflare Workers + D1/KV + Stripe)
+  - Single notarized `Navaja.dmg` + instant signed `navaja://activate?...` feature token email
+  - First 10 free features / starter packs, tiered add-on pricing, flat discounted Full Suite
+  - Live counter for **first 100 lifetime Full Suite** founders
+- [ ] **Customizable Voice Isolation** (adjustable noise gate, EQ, and isolation strength beyond macOS's built-in toggle)
+- [ ] **Looping Virtual Camera Extension** (`CMIOExtension` — requires Developer ID signing + notarization + System Extension approval)
+
+## `navaja.ca` Starter Packs / Personas
+
+- **Remote Worker**: Screen-Share Safe, Mic Mute, Mouse Wiggler, Keep Awake, Headphone Guard, *(later: Voice Isolation)*
+- **Digital Nomad**: World Clock, Privacy Peek Dim, Headphone Guard, Clean Keyboard Lock, Café/Flight Battery Mode
+- **Artist / Designer**: Color Dropper, Pixel Ruler, HiDPI toggle, Color Profiles, Luminance Match, Extra Dim/Boost
+- **Photographer**: Color Dropper, Color Profiles, Luminance Match, Extra Dim / EDR Boost, HiDPI toggle
+- **Video Editor**: Color Dropper, Virtual Display reference, GPU/Temp/Fan stats, Keep Awake, Window Snapping, EQ
+- **Streamer / Podcaster**: Mic Mute, Headphone Guard, Screen-Share Safe, CPU/GPU/Upload stats, *(later: "ON AIR" light + Voice Isolation)*
+- **Developer / Coder**: `crispctl` CLI, Hidden Files, Private Clipboard History, Window Snapping, Menu Bar Stats
+- **Writer / Student / Focus**: Focus Dim, Menu Bar Icon Hider, Clean Keyboard Lock, Break Timer, Keep Awake, Privacy Dim
+- **Digital Marketer**: Screen-Share Safe, World Clock, Private Clipboard History, Color Dropper, Break Timer, Keep Awake
+- **Call Center / Support Rep**: Mic Mute, Headphone Guard, Private Clipboard History, Keep Awake, Mouse Wiggler, World Clock, Screen-Share Safe
+- **Lawyer / Finance / Exec**: Privacy Peek Dim, Screen-Share Safe, Offline Memory-Only Clipboard, Mic Mute, World Clock
+- **Gamer**: GPU/Temp/Fan stats, Mouse accel tweaks, Keep Awake, EDR Boost, Headphone Guard
+- **Presenter / Teacher**: Screen-Share Safe, Virtual Displays, Mirror toggle, HiDPI scaler, Mic Mute
+- **Family / Kid Mode**: Family DNS filter (`1.1.1.3`/`1.0.0.3`), Bedtime Dim, Volume Cap, Clean Keyboard Lock
