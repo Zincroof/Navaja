@@ -390,13 +390,17 @@ final class SoundService: ObservableObject {
             while let self, !Task.isCancelled, !self.routes.isEmpty {
                 let all = self.routes.values.compactMap { $0 as? AudioRoute }
                 if all.contains(where: \.processor.hasHeardSound) {
+                    Self.log.notice("Sound arrives, so the route takes over")
                     self.isProven = true
                     self.seemsBlocked = false
                     for route in all where !route.silenceOriginal() { Self.log.error("An app could not be silenced") }
                     break
                 }
                 waited += 1
-                if waited == 50, !self.seemsBlocked { self.seemsBlocked = true }
+                if waited == 50, !self.seemsBlocked {
+                    Self.log.notice("No sound arrives: silence, or macOS withholds it")
+                    self.seemsBlocked = true
+                }
                 try? await Task.sleep(nanoseconds: waited < 100 ? 100_000_000 : 1_000_000_000)
             }
             self?.proving = nil

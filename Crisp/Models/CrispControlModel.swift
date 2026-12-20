@@ -952,7 +952,7 @@ enum CrispControlCLIModel {
             The same as moving that slider in the menu: applied, saved, and it clears the
             active preset. <setting> is contrast, gamma, gain, temperature, red-gamma,
             green-gamma, blue-gamma, red-gain, green-gain or blue-gain (-100 to 100, 0 is
-            neutral; temperature -100 is 2000 K, 100 is 12000 K), quantization (2 to 256,
+            neutral; temperature 100 is 2000 K, -100 is 12000 K), quantization (2 to 256,
             256 is off) or invert (on or off). Values out of range are refused, not
             clamped. The display must be connected.
             """),

@@ -2,7 +2,7 @@ import XCTest
 
 final class FormerNameTests: XCTestCase {
     func testSettingsAndFilesComeAlongOnce() throws {
-        let old = "test.former.\(UUID().uuidString)", new = "test.navaja.\(UUID().uuidString)"
+        let old = "test.navaja.former", new = "test.navaja.current"
         let support = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let source = support.appendingPathComponent("Crisp")
         try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
