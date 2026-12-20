@@ -14,11 +14,14 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var batteryMode = BatteryModeService.shared
     @ObservedObject private var rescue = MacRescueService.shared
     @ObservedObject private var optimize = MacOptimizeService.shared
+    @ObservedObject private var trackerZapper = TrackerZapperService.shared
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
     @State private var showingDiskAnalyzer = false
     @State private var showingPrivacyHardening = false
+    @State private var showingFileInspector = false
+    @State private var showingTerminalThemes = false
 
     var body: some View {
         Form {
@@ -144,6 +147,22 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingPrivacyHardening = true }
             }
             .sheet(isPresented: $showingPrivacyHardening) { PrivacyHardeningView() }
+            CenteredRow(title: "Clean Copied URL", detail: Text("Strip utm_*, fbclid, gclid & tracking tags from clipboard")) {
+                Button("Clean") { trackerZapper.cleanClipboard() }
+            }
+            if let zapStatus = trackerZapper.lastStatus {
+                Text(zapStatus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            CenteredRow(title: "File Signature & SHA-256", detail: Text("Inspect codesign, notarization, quarantine & checksum")) {
+                Button("Inspect…") { showingFileInspector = true }
+            }
+            .sheet(isPresented: $showingFileInspector) { FileInspectorView() }
+            CenteredRow(title: "Terminal Themes", detail: Text("Curated color schemes for Ghostty and Terminal.app")) {
+                Button("Open…") { showingTerminalThemes = true }
+            }
+            .sheet(isPresented: $showingTerminalThemes) { TerminalThemeView() }
         } header: {
             Text("Work From Home")
         } footer: {
