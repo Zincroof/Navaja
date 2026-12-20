@@ -189,6 +189,8 @@ final class HotkeyService {
             FocusDimService.shared.isEnabled.toggle()
         case .toggleMicMute:
             MicMuteService.shared.toggle()
+        case .toggleScreenShareSafe:
+            QuickTogglesService.shared.toggleScreenShareSafe()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

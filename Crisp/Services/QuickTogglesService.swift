@@ -8,8 +8,22 @@ final class QuickTogglesService: ObservableObject {
 
     @Published private(set) var desktopIconsVisible: Bool = true
     @Published private(set) var hiddenFilesVisible: Bool = false
+    @Published private(set) var screenShareSafe: Bool = false
+
+    private struct ScreenShareSnapshot: Codable {
+        let desktopIconsVisible: Bool
+        let micMuted: Bool
+        let focusDimEnabled: Bool
+    }
+    private static let snapshotKey = "navaja.screenShareSnapshot"
+    private var snapshot: ScreenShareSnapshot?
 
     private init() {
+        if let data = UserDefaults.standard.data(forKey: Self.snapshotKey),
+           let decoded = try? JSONDecoder().decode(ScreenShareSnapshot.self, from: data) {
+            snapshot = decoded
+            screenShareSafe = true
+        }
         refresh()
     }
 
@@ -33,6 +47,41 @@ final class QuickTogglesService: ObservableObject {
     func sleepDisplay() {
         Task.detached(priority: .userInitiated) {
             Self.run("/usr/bin/pmset", ["displaysleepnow"])
+        }
+    }
+
+    /// One-click call prep: saves current desktop, mic, and Focus Dim state, then hides
+    /// desktop icons, mutes mic, and enables Focus Dim. Turning off restores the snapshot.
+    /// Snapshot is persisted so restoring still works after an app relaunch.
+    func toggleScreenShareSafe() {
+        if screenShareSafe {
+            screenShareSafe = false
+            let snap = snapshot
+            snapshot = nil
+            UserDefaults.standard.removeObject(forKey: Self.snapshotKey)
+            if let snap {
+                if desktopIconsVisible != snap.desktopIconsVisible {
+                    setDesktopIcons(visible: snap.desktopIconsVisible)
+                }
+                MicMuteService.shared.setMuted(snap.micMuted)
+                FocusDimService.shared.isEnabled = snap.focusDimEnabled
+            }
+        } else {
+            let snap = ScreenShareSnapshot(
+                desktopIconsVisible: desktopIconsVisible,
+                micMuted: MicMuteService.shared.isMuted,
+                focusDimEnabled: FocusDimService.shared.isEnabled
+            )
+            snapshot = snap
+            if let data = try? JSONEncoder().encode(snap) {
+                UserDefaults.standard.set(data, forKey: Self.snapshotKey)
+            }
+            screenShareSafe = true
+            if desktopIconsVisible {
+                setDesktopIcons(visible: false)
+            }
+            MicMuteService.shared.setMuted(true)
+            FocusDimService.shared.isEnabled = true
         }
     }
 

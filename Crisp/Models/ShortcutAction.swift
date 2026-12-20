@@ -4,7 +4,7 @@ import Foundation
 enum ShortcutAction: String, CaseIterable, Codable {
     case keyboardLightUp, keyboardLightDown, toggleExtraDim, toggleExtraBrightness, toggleFullScreenMenuBar
     case disconnectDisplay, reconnectDisplays
-    case toggleFocusDim, nextFavoriteResolution, toggleMicMute
+    case toggleFocusDim, nextFavoriteResolution, toggleMicMute, toggleScreenShareSafe
     case windowLeftHalf, windowRightHalf, windowTopHalf, windowBottomHalf
     case windowLeftThird, windowCenterThird, windowRightThird, windowLeftTwoThirds, windowRightTwoThirds
     case windowMaximize, windowCenter, windowNextDisplay, windowRestore

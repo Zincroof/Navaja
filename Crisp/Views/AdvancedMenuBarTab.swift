@@ -15,6 +15,13 @@ struct AdvancedMenuBarTab: View {
                     Toggle(Self.title(stat), isOn: Binding(
                         get: { stats.shown.contains(stat) }, set: { stats.set(stat, shown: $0) }))
                 }
+                if stats.shown.contains(.worldClock) {
+                    Picker("Second Time Zone", selection: $stats.worldClockZoneID) {
+                        ForEach(MenuBarStatsService.worldClockZones, id: \.id) { zone in
+                            Text("\(zone.name) (\(zone.code))").tag(zone.id)
+                        }
+                    }
+                }
             } header: {
                 Text("Show Beside the Icon")
             } footer: {
@@ -57,6 +64,13 @@ struct AdvancedMenuBarTab: View {
                 get: { quickToggles.hiddenFilesVisible },
                 set: { quickToggles.setHiddenFiles(visible: $0) }
             ))
+            Toggle("Screen-Share Safe", isOn: Binding(
+                get: { quickToggles.screenShareSafe },
+                set: { _ in quickToggles.toggleScreenShareSafe() }
+            ))
+            if quickToggles.screenShareSafe {
+                ActionShortcutRow(label: "Screen-Share Shortcut", action: .toggleScreenShareSafe)
+            }
             Toggle("Mute Speakers When Headphones Unplug", isOn: $audioGuard.isEnabled)
             Button("Sleep Display Now") {
                 quickToggles.sleepDisplay()
@@ -115,6 +129,7 @@ struct AdvancedMenuBarTab: View {
         case .upload: "Upload"
         case .charging: "Charging Watts"
         case .battery: "Battery Use"
+        case .worldClock: "World Clock"
         }
     }
 }

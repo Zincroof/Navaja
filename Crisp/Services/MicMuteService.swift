@@ -12,6 +12,7 @@ final class MicMuteService: ObservableObject {
     @Published private(set) var isSupported: Bool = false
     private var savedVolume: (device: AudioObjectID, volume: Float32)?
     private var busy = false
+    private var pendingTarget: Bool??
 
     private init() {
         refresh()
@@ -67,18 +68,30 @@ final class MicMuteService: ObservableObject {
         return State(supported: false, muted: false, savedVolume: nil, didToggle: false, succeeded: false)
     }
 
-    nonisolated private static func performToggle(saved: (device: AudioObjectID, volume: Float32)?) -> State {
+    nonisolated private static func performToggle(saved: (device: AudioObjectID, volume: Float32)?, desiredMuted: Bool? = nil) -> State {
         guard let device = defaultInput() else {
             return State(supported: false, muted: false, savedVolume: nil, didToggle: false, succeeded: false)
         }
         if canSet(device, kAudioDevicePropertyMute) {
-            let target = !(read(device, kAudioDevicePropertyMute, UInt32(0)) == 1)
+            let current = read(device, kAudioDevicePropertyMute, UInt32(0)) == 1
+            let target = desiredMuted ?? !current
+            if current == target {
+                return State(supported: true, muted: current, savedVolume: nil, didToggle: false, succeeded: true)
+            }
             let ok = write(device, kAudioDevicePropertyMute, UInt32(target ? 1 : 0))
-            return State(supported: true, muted: ok ? target : !target, savedVolume: nil, didToggle: ok, succeeded: ok)
+            return State(supported: true, muted: ok ? target : current, savedVolume: nil, didToggle: ok, succeeded: ok)
         }
         if canSet(device, kAudioDevicePropertyVolumeScalar) {
             let current = read(device, kAudioDevicePropertyVolumeScalar, Float32(1)) ?? 1
-            if current > 0.001 {
+            let isCurrentlyMuted = current <= 0.001
+            let target = desiredMuted ?? !isCurrentlyMuted
+            if current == 0 && target {
+                return State(supported: true, muted: true, savedVolume: saved?.device == device ? saved : nil, didToggle: false, succeeded: true)
+            }
+            if !isCurrentlyMuted && !target {
+                return State(supported: true, muted: false, savedVolume: nil, didToggle: false, succeeded: true)
+            }
+            if target {
                 let ok = write(device, kAudioDevicePropertyVolumeScalar, Float32(0))
                 let nextSaved: (device: AudioObjectID, volume: Float32)? = ok ? (device, current) : (saved?.device == device ? saved : nil)
                 return State(supported: true, muted: ok, savedVolume: nextSaved, didToggle: ok, succeeded: ok)
@@ -106,11 +119,20 @@ final class MicMuteService: ObservableObject {
 
     /// Toggles microphone mute on the default input device and shows brief OSD feedback.
     func toggle() {
-        guard !busy else { return }
+        setMuted(nil)
+    }
+
+    /// Sets microphone mute explicitly (or toggles when `target` is nil).
+    /// Queues the latest request if another CoreAudio operation is already in flight.
+    func setMuted(_ target: Bool?) {
+        if busy {
+            pendingTarget = .some(target)
+            return
+        }
         busy = true
         let saved = savedVolume
         Task.detached(priority: .userInitiated) {
-            let state = Self.performToggle(saved: saved)
+            let state = Self.performToggle(saved: saved, desiredMuted: target)
             await MainActor.run {
                 self.busy = false
                 self.isSupported = state.supported
@@ -118,8 +140,12 @@ final class MicMuteService: ObservableObject {
                 self.savedVolume = state.savedVolume
                 if state.didToggle {
                     self.showFeedback(muted: state.muted)
-                } else {
+                } else if target == nil {
                     NSSound.beep()
+                }
+                if let next = self.pendingTarget {
+                    self.pendingTarget = nil
+                    self.setMuted(next)
                 }
             }
         }

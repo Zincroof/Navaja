@@ -2,9 +2,10 @@ import AppKit
 import IOKit.ps
 
 enum MenuBarStat: String, CaseIterable, Codable {
-    case processor, graphics, memory, temperature, fan, disk, download, upload, charging, battery
+    case processor, graphics, memory, temperature, fan, disk, download, upload, charging, battery, worldClock
 
     var needsBattery: Bool { self == .charging || self == .battery }
+    var needsSampler: Bool { self != .worldClock && self != .charging && self != .battery }
 
     /// Short enough for two lines in the menu bar.
     var label: String {
@@ -19,6 +20,7 @@ enum MenuBarStat: String, CaseIterable, Codable {
         case .upload: "↑"
         case .charging: "PWR"
         case .battery: "BAT"
+        case .worldClock: MenuBarStatsService.worldClockLabel(for: UserDefaults.standard.string(forKey: MenuBarStatsService.worldClockKey) ?? MenuBarStatsService.defaultWorldClockID)
         }
     }
 
@@ -31,6 +33,7 @@ enum MenuBarStat: String, CaseIterable, Codable {
         case .download, .upload: "99.9 MB"
         case .battery: "99.9 W"
         case .charging: "140 W"
+        case .worldClock: "23:59"
         }
     }
 }
@@ -40,6 +43,39 @@ enum MenuBarStat: String, CaseIterable, Codable {
 @MainActor
 final class MenuBarStatsService: ObservableObject {
     static let shared = MenuBarStatsService()
+    nonisolated static let worldClockKey = "navaja.menuBarWorldClock"
+    nonisolated static let defaultWorldClockID = "Europe/London"
+
+    nonisolated static let worldClockZones: [(id: String, code: String, name: String)] = [
+        ("UTC", "UTC", "UTC"),
+        ("America/Los_Angeles", "LAX", "Los Angeles"),
+        ("America/New_York", "NYC", "New York"),
+        ("Europe/London", "LDN", "London"),
+        ("Europe/Berlin", "BER", "Berlin"),
+        ("Asia/Dubai", "DXB", "Dubai"),
+        ("Asia/Singapore", "SGP", "Singapore"),
+        ("Asia/Tokyo", "TYO", "Tokyo"),
+        ("Australia/Sydney", "SYD", "Sydney")
+    ]
+
+    nonisolated static func worldClockLabel(for id: String) -> String {
+        worldClockZones.first(where: { $0.id == id })?.code ?? "CLK"
+    }
+
+    @Published var worldClockZoneID: String = UserDefaults.standard.string(forKey: worldClockKey) ?? defaultWorldClockID {
+        didSet {
+            UserDefaults.standard.set(worldClockZoneID, forKey: Self.worldClockKey)
+            worldClockFormatter.timeZone = TimeZone(identifier: worldClockZoneID) ?? .gmt
+            if shown.contains(.worldClock) { lastText = []; read() }
+        }
+    }
+
+    private let worldClockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        formatter.timeZone = TimeZone(identifier: UserDefaults.standard.string(forKey: worldClockKey) ?? defaultWorldClockID) ?? .gmt
+        return formatter
+    }()
 
     @Published private(set) var shown: Set<MenuBarStat> = Set(
         (UserDefaults.standard.stringArray(forKey: "crisp.menuBarStats") ?? []).compactMap(MenuBarStat.init))
@@ -88,8 +124,13 @@ final class MenuBarStatsService: ObservableObject {
 
     private func updateTimer() {
         let needed = !shown.subtracting([.charging]).isEmpty || (shown.contains(.charging) && isPluggedIn)
+        let needsSampler = shown.contains(where: \.needsSampler)
         if needed {
-            if sampler == nil { sampler = SystemSampler() }
+            if needsSampler {
+                if sampler == nil { sampler = SystemSampler() }
+            } else {
+                sampler = nil
+            }
             if timer == nil {
                 let timer = Timer(timeInterval: 3, repeats: true) { _ in
                     MainActor.assumeIsolated { MenuBarStatsService.shared.read() }
@@ -108,27 +149,30 @@ final class MenuBarStatsService: ObservableObject {
     }
 
     private func read() {
-        guard let sampler else { return }
         let shown = shown
         let charging = shown.contains(.charging) && isPluggedIn
+        let needsSampler = shown.contains(where: \.needsSampler)
+        let needsBattery = charging || shown.contains(.battery)
+        let activeSampler = sampler
         readGeneration &+= 1
         let generation = readGeneration
         Task {
-            let sample = await sampler.quick(shown)
-            let battery = charging || shown.contains(.battery) ? await Task.detached { PowerReader.battery() }.value : nil
+            let sample = needsSampler ? await activeSampler?.quick(shown) : nil
+            let battery = needsBattery ? await Task.detached { PowerReader.battery() }.value : nil
             guard self.timer != nil, self.readGeneration == generation else { return }
             self.draw(MenuBarStat.allCases.filter(shown.contains).compactMap { stat in
                 switch stat {
-                case .processor: (stat, SystemStatsModel.percent(sample.cpu))
-                case .memory: (stat, SystemStatsModel.percent(Double(sample.memoryUsed) / Double(max(1, sample.memoryTotal))))
-                case .temperature: sample.temperature.map { (stat, "\(Int($0.rounded()))°") }
-                case .graphics: sample.gpu.map { (stat, SystemStatsModel.percent($0)) }
-                case .fan: sample.fans.max().map { (stat, "\($0)") }
-                case .disk: (stat, SystemStatsModel.percent(1 - Double(sample.diskFree) / Double(max(1, sample.diskTotal))))
-                case .download: (stat, SystemStatsModel.fileBytes(Int64(sample.bytesIn)))
-                case .upload: (stat, SystemStatsModel.fileBytes(Int64(sample.bytesOut)))
+                case .processor: sample.map { (stat, SystemStatsModel.percent($0.cpu)) }
+                case .memory: sample.map { (stat, SystemStatsModel.percent(Double($0.memoryUsed) / Double(max(1, $0.memoryTotal)))) }
+                case .temperature: sample?.temperature.map { (stat, "\(Int($0.rounded()))°") }
+                case .graphics: sample?.gpu.map { (stat, SystemStatsModel.percent($0)) }
+                case .fan: sample?.fans.max().map { (stat, "\($0)") }
+                case .disk: sample.map { (stat, SystemStatsModel.percent(1 - Double($0.diskFree) / Double(max(1, $0.diskTotal)))) }
+                case .download: sample.map { (stat, SystemStatsModel.fileBytes(Int64($0.bytesIn))) }
+                case .upload: sample.map { (stat, SystemStatsModel.fileBytes(Int64($0.bytesOut))) }
                 case .charging: charging ? battery?.inputWatts.map { (stat, "\(Int($0.rounded())) W") } : nil
                 case .battery: battery.map { (stat, AdvancedPowerTab.watts(abs($0.watts))) }
+                case .worldClock: (stat, self.worldClockFormatter.string(from: Date()))
                 }
             })
         }
