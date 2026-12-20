@@ -113,6 +113,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             Self.log.error("Could not start local control socket: \(error.localizedDescription, privacy: .public)")
         }
 
+        AudioGuardService.startIfEnabled()
+
         // Route brightness keys to the display under the cursor, but only if
         // Accessibility is already granted: creating the tap surfaces the OS
         // prompt. New users opt in via the Brightness Keys toggle. (jv1b)

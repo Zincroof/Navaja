@@ -6,6 +6,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var hiding = MenuBarHideService.shared
     @ObservedObject private var mic = MicMuteService.shared
     @ObservedObject private var quickToggles = QuickTogglesService.shared
+    @ObservedObject private var audioGuard = AudioGuardService.shared
 
     var body: some View {
         Form {
@@ -56,13 +57,14 @@ struct AdvancedMenuBarTab: View {
                 get: { quickToggles.hiddenFilesVisible },
                 set: { quickToggles.setHiddenFiles(visible: $0) }
             ))
+            Toggle("Mute Speakers When Headphones Unplug", isOn: $audioGuard.isEnabled)
             Button("Sleep Display Now") {
                 quickToggles.sleepDisplay()
             }
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("On-demand switches with zero background cost and no extra permissions. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
+            footer("On-demand switches with zero background cost and no extra permissions. Headphone Guard listens only while turned on. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
         }
     }
 

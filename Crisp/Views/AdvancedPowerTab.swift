@@ -6,10 +6,12 @@ struct AdvancedPowerTab: View {
     @State private var battery: BatteryInfo?
     @State private var ports: [PortInfo] = []
     @State private var devices: [USBDeviceInfo] = []
+    @ObservedObject private var wiggler = MouseWigglerService.shared
 
     var body: some View {
         Form {
             if let battery { batterySection(battery) }
+            wfhSection
             ForEach(ports) { port in
                 Section { PortRows(port: port) }
             }
@@ -33,6 +35,32 @@ struct AdvancedPowerTab: View {
                 if devices != now.2 { devices = now.2 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
+        }
+    }
+
+    private var wfhSection: some View {
+        Section {
+            Toggle("Mouse Wiggler (Look Active)", isOn: $wiggler.isEnabled)
+            if wiggler.isEnabled {
+                Picker("Nudge Every", selection: $wiggler.intervalSeconds) {
+                    Text("15 seconds").tag(15)
+                    Text("30 seconds").tag(30)
+                    Text("1 minute").tag(60)
+                    Text("2 minutes").tag(120)
+                }
+                Picker("Auto-Stop After", selection: $wiggler.autoStopMinutes) {
+                    Text("30 minutes").tag(30)
+                    Text("1 hour").tag(60)
+                    Text("2 hours").tag(120)
+                    Text("Never").tag(0)
+                }
+            }
+        } header: {
+            Text("Work From Home")
+        } footer: {
+            Text("Keeps your Mac active with an invisible 1 px nudge and back. Runs no timer while off and requires no extra permissions.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
