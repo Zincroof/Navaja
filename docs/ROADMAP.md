@@ -23,7 +23,7 @@ Every feature follows the **Porsche Rule**:
 
 ## In Progress / Next Up
 
-- [ ] **Break / Focus Timer** (`BreakTimerService` — 20-20-20 eye break, 25m focus, 50m deep work, floating reminder)
+- [x] **Break / Focus / Pomodoro Timer** (`BreakTimerService` — 20-20-20 eye break, 25m Pomodoro, 50m deep work, floating reminder)
 - [ ] **Pixel Ruler** (on-screen measure overlay for designers, photographers, marketers)
 - [ ] **Café / Flight Battery Mode** (one-click preset: cap brightness, disable Boost, battery floor, pause heavy stats)
 - [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
@@ -55,6 +55,15 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Quick Toggles Extras** (Dark Mode, one-click Bluetooth headset connect, Low Power Mode)
 - [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)
 - [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
+- [ ] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
+- [ ] **Mole-Style "Clean" & Cache Reclaimer** (preview-before-clean for user caches, logs, dev caches, Trash)
+- [ ] **Mole-Style "Optimize" Suite** (rebuild LaunchServices/QuickLook/DNS cache, safe launch-agent inspection)
+- [ ] **Full Disk Analyzer** (visual treemap/folder breakdown like DaisyDisk/Mole, strictly on-demand)
+- [ ] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)
+- [ ] **Manual Fan Controls** (temperature curves & silent/balanced/max presets using existing SMC access)
+- [ ] **Battery Charge Limiter (AlDente style)** (cap charging at e.g. 80% while docked to preserve battery health)
+- [ ] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
+- [ ] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
 
 ## Back Burner (Future Separate / Signed Releases)
 
@@ -64,6 +73,10 @@ Every feature follows the **Porsche Rule**:
   - Live counter for **first 100 lifetime Full Suite** founders
 - [ ] **Customizable Voice Isolation** (adjustable noise gate, EQ, and isolation strength beyond macOS's built-in toggle)
 - [ ] **Looping Virtual Camera Extension** (`CMIOExtension` — requires Developer ID signing + notarization + System Extension approval)
+- [ ] **Local Password Vault** (encrypted on-device Keychain/AES-256-GCM vault, zero cloud, auto-clear clipboard)
+- [ ] **Local 2FA / TOTP Authenticator** (100% offline RFC 6238 codes stored in macOS Keychain, zero cloud)
+- [ ] **Secure Sticky Notes** (local-only floating notes with optional password/Touch ID lock, zero cloud)
+- [ ] **LuLu-Style Outbound Firewall** (Network Extension / System Extension — requires Developer ID signing + notarization)
 
 ## `navaja.ca` Starter Packs / Personas
 

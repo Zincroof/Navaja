@@ -10,6 +10,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var privacyDim = PrivacyDimService.shared
     @ObservedObject private var keyboardClean = KeyboardCleanService.shared
     @ObservedObject private var breakTimer = BreakTimerService.shared
+    @State private var showingMoleTools = false
 
     var body: some View {
         Form {
@@ -96,6 +97,10 @@ struct AdvancedPowerTab: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            CenteredRow(title: "Apps & Cleanup", detail: Text("Visual uninstaller, leftover remnants, and safe cache cleaner")) {
+                Button("Open…") { showingMoleTools = true }
+            }
+            .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
         } header: {
             Text("Work From Home")
         } footer: {
