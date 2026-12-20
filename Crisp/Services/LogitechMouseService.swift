@@ -1,6 +1,5 @@
 import AppKit
 import IOKit.hid
-import os.log
 
 /// The real DPI of a Logitech mouse, set in the mouse itself as Logitech's software does.
 /// Off until turned on: before that the app only notices that one is plugged in, and asks
@@ -45,13 +44,9 @@ final class LogitechMouseService: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: Keys.original) }
     }
 
-    private nonisolated static let log = Logger(subsystem: "com.crisp.app", category: "logitech-mouse")
     private var manager: IOHIDManager?
     private var devices: [IOHIDDevice] = []
-    private var open: (device: IOHIDDevice, index: UInt8, dpiFeature: UInt8)?
-    private let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
-    private let queue = DispatchQueue(label: "com.crisp.logitech-mouse", qos: .userInitiated)
-    private var waiting: (request: [UInt8], done: CheckedContinuation<[UInt8]?, Never>)?
+    private var open: (link: LogitechHIDPPLink, index: UInt8, control: MouseDPIControl)?
     private var connecting: Task<Void, Never>?
     private var sending = false
 
@@ -93,9 +88,9 @@ final class LogitechMouseService: ObservableObject {
         if !hasAccess { _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent) }
     }
 
-    /// The G213's lighting answers on the same page; it is not a mouse.
+    /// The G213 answers on the same page; it is not a mouse.
     private func added(_ device: IOHIDDevice) {
-        guard IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int != G213Lighting.productID else { return }
+        guard IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int != LogitechLighting.g213ProductID else { return }
         devices.append(device)
         isConnected = true
         connectSoon()
@@ -103,7 +98,7 @@ final class LogitechMouseService: ObservableObject {
 
     private func removed(_ device: IOHIDDevice) {
         devices.removeAll { CFEqual($0, device) }
-        if let open, CFEqual(open.device, device) { close() }
+        if let open, CFEqual(open.link.device, device) { close() }
         isConnected = !devices.isEmpty
     }
 
@@ -131,20 +126,15 @@ final class LogitechMouseService: ObservableObject {
     /// Quitting: no time to wait for the answer.
     func restore() {
         guard isEnabled, let original, let open else { return }
-        let report = LogitechHIDPP.request(device: open.index, index: open.dpiFeature, function: 3, [0] + Self.bytes(original))
-        nonisolated(unsafe) let device = open.device
-        queue.sync {
-            _ = IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(LogitechHIDPP.reportID), report, report.count)
-        }
+        open.link.sendNow(LogitechHIDPP.request(device: open.index, index: open.control.feature, function: open.control.setFunction,
+                                                open.control.arguments(original)))
     }
 
     // MARK: - Talking to the mouse
 
-    private static func bytes(_ value: Int) -> [UInt8] { [UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF)] }
-
     private func write(_ value: Int) async {
         guard let open else { return }
-        let answer = await ask(open.device, open.index, open.dpiFeature, 3, [0] + Self.bytes(value))
+        let answer = await open.link.ask(open.index, open.control.feature, open.control.setFunction, open.control.arguments(value))
         lastSendFailed = answer == nil
     }
 
@@ -160,35 +150,30 @@ final class LogitechMouseService: ObservableObject {
 
     private func connect() async {
         for device in devices where open == nil {
-            guard IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone)) == kIOReturnSuccess else { continue }
-            IOHIDDeviceRegisterInputReportCallback(device, buffer, 64, { _, _, _, _, _, bytes, count in
-                let report = Array(UnsafeBufferPointer(start: bytes, count: count))
-                MainActor.assumeIsolated { LogitechMouseService.shared.received(report) }
-            }, nil)
-            IOHIDDeviceScheduleWithRunLoop(device, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
+            guard let link = LogitechHIDPPLink(device, software: 0xA, event: { [weak self] in
+                if LogitechHIDPP.isReconnect($0) { self?.connectSoon() }
+            }) else { continue }
             // A receiver numbers its devices from 1, and refuses an empty place at once. On a
             // cable or Bluetooth the mouse is the device itself. The first one with a DPI counts.
             for index in [UInt8(1), 0xFF, 2, 3, 4, 5, 6] {
-                guard let feature = await feature(.dpi, device, index) else { continue }
-                open = (device, index, feature)
+                guard let control = await control(link, index) else { continue }
+                open = (link, index, control)
                 break
             }
-            if open == nil { release(device) }
+            if open == nil { link.close() }
         }
         guard let open else { return }
+        let link = open.link, control = open.control
         if range == nil {
-            range = await ask(open.device, open.index, open.dpiFeature, 1, [0]).flatMap(MouseDPIRange.init)
-            name = await readName(open.device, open.index)
+            range = await readRange(link, open.index, control)
+            name = await link.name(open.index)
             // A receiver calls itself "USB Receiver"; the mouse behind it knows its name.
-            if let name, let product = IOHIDDeviceGetProperty(open.device, kIOHIDProductIDKey as CFString) as? Int {
+            if let name, let product = IOHIDDeviceGetProperty(link.device, kIOHIDProductIDKey as CFString) as? Int {
                 MouseService.shared.learnName("Logitech \(name.components(separatedBy: " ").first ?? name)", for: "\(LogitechHIDPP.vendorID):\(product)")
             }
         }
-        if let feature = await feature(.battery, open.device, open.index),
-           let level = await ask(open.device, open.index, feature, 0)?.first, (1...100).contains(level) {
-            battery = Int(level)
-        }
-        guard let range, let answer = await ask(open.device, open.index, open.dpiFeature, 2, [0]), answer.count > 2 else { return }
+        if let level = await readBattery(link, open.index), (1...100).contains(level) { battery = Int(level) }
+        guard let range, let answer = await link.ask(open.index, control.feature, control.readFunction, [0]), answer.count > 2 else { return }
         let now = Int(answer[1]) << 8 | Int(answer[2])
         if original == nil, now > 0 { original = now }
         if dpi == 0 {
@@ -198,72 +183,39 @@ final class LogitechMouseService: ObservableObject {
         if now != dpi { sendLatest() }
     }
 
-    private func feature(_ feature: LogitechHIDPP.Feature, _ device: IOHIDDevice, _ index: UInt8) async -> UInt8? {
-        await ask(device, index, 0, 0, Self.bytes(feature.rawValue))?.first.flatMap { $0 == 0 ? nil : $0 }
+    private func control(_ link: LogitechHIDPPLink, _ index: UInt8) async -> MouseDPIControl? {
+        if let feature = await link.feature(.dpi, index) { return MouseDPIControl(feature: feature) }
+        guard let feature = await link.feature(.extendedDPI, index),
+              let answer = await link.ask(index, feature, 5, [0]), answer.count > 9 else { return nil }
+        return MouseDPIControl(feature: feature, isExtended: true, liftOff: answer[9])
     }
 
-    private func readName(_ device: IOHIDDevice, _ index: UInt8) async -> String? {
-        guard let feature = await feature(.name, device, index),
-              let length = await ask(device, index, feature, 0)?.first, length > 0 else { return nil }
-        var name: [UInt8] = []
-        while name.count < Int(length), let part = await ask(device, index, feature, 1, [UInt8(name.count)])?.prefix(while: { $0 != 0 }),
-              !part.isEmpty { name += part }
-        return String(decoding: name.prefix(Int(length)), as: UTF8.self)
+    private func readRange(_ link: LogitechHIDPPLink, _ index: UInt8, _ control: MouseDPIControl) async -> MouseDPIRange? {
+        guard control.isExtended else {
+            return await link.ask(index, control.feature, 1, [0]).flatMap { MouseDPIRange(list: Array($0.dropFirst())) }
+        }
+        // Sensor, direction and page, then the list, which can take several messages.
+        var list: [UInt8] = []
+        for page in UInt8(0)..<16 where !MouseDPIRange.isComplete(list) {
+            guard let answer = await link.ask(index, control.feature, 2, [0, 0, page]), answer.count > 3 else { break }
+            list += answer.dropFirst(3)
+        }
+        return MouseDPIRange(list: list)
+    }
+
+    private func readBattery(_ link: LogitechHIDPPLink, _ index: UInt8) async -> UInt8? {
+        if let feature = await link.feature(.battery, index) { return await link.ask(index, feature, 0)?.first }
+        guard let feature = await link.feature(.unifiedBattery, index) else { return nil }
+        return await link.ask(index, feature, 1)?.first
     }
 
     private func close() {
         connecting?.cancel()
-        finish(nil)
-        if let open { release(open.device) }
+        open?.link.close()
         open = nil
         original = isEnabled ? original : nil
         battery = nil
         range = nil
         name = nil
-    }
-
-    private func release(_ device: IOHIDDevice) {
-        IOHIDDeviceUnscheduleFromRunLoop(device, CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue)
-        IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone))
-    }
-
-    /// One question at a time, nil if the mouse refuses or sleeps through it.
-    private func ask(_ device: IOHIDDevice, _ index: UInt8, _ feature: UInt8, _ function: UInt8,
-                     _ arguments: [UInt8] = []) async -> [UInt8]? {
-        while waiting != nil { try? await Task.sleep(nanoseconds: 5_000_000) }
-        let request = LogitechHIDPP.request(device: index, index: feature, function: function, arguments)
-        nonisolated(unsafe) let target = device
-        let timeout = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
-            if !Task.isCancelled { self?.finish(nil) }
-        }
-        defer { timeout.cancel() }
-        return await withCheckedContinuation { done in
-            waiting = (request, done)
-            queue.async {
-                let result = IOHIDDeviceSetReport(target, kIOHIDReportTypeOutput, CFIndex(LogitechHIDPP.reportID), request, request.count)
-                if result != kIOReturnSuccess {
-                    Self.log.error("HID++ request failed: \(String(result, radix: 16), privacy: .public)")
-                    Task { @MainActor in self.finish(nil) }
-                }
-            }
-        }
-    }
-
-    private func finish(_ answer: [UInt8]?) {
-        guard let waiting else { return }
-        self.waiting = nil
-        waiting.done.resume(returning: answer)
-    }
-
-    private func received(_ report: [UInt8]) {
-        if let waiting {
-            switch LogitechHIDPP.reply(report, to: waiting.request) {
-            case .answer(let answer): return finish(answer)
-            case .failed: return finish(nil)
-            case .unrelated: break
-            }
-        }
-        if LogitechHIDPP.isReconnect(report) { connectSoon() }
     }
 }

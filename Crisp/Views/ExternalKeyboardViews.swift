@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The G213's brightness and colour in the panel, once it is turned on and plugged in.
+/// A Logitech keyboard's brightness and colour in the panel, once it is turned on and plugged in.
 struct ExternalKeyboardBlock: View {
     @ObservedObject private var service = ExternalKeyboardLightService.shared
 
-    private static let presets: [(name: LocalizedStringKey, color: G213Lighting.Color)] = [
+    private static let presets: [(name: LocalizedStringKey, color: LogitechLighting.Color)] = [
         ("White", .white),
         ("Red", .init(red: 255, green: 0, blue: 0)),
         ("Orange", .init(red: 255, green: 60, blue: 0)),
@@ -18,7 +18,7 @@ struct ExternalKeyboardBlock: View {
         if service.isActive {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
-                    Text(verbatim: "Logitech G213").fontWeight(.semibold)
+                    Text(verbatim: service.name ?? "Logitech Keyboard").fontWeight(.semibold).lineLimit(1)
                     Spacer()
                     if service.effect.usesColor {
                         ForEach(Self.presets.indices, id: \.self) { index in
@@ -33,7 +33,7 @@ struct ExternalKeyboardBlock: View {
                         BrightnessStepButton(systemName: "light.min") { service.step(up: false) }
                         Slider(value: $service.level, in: 0...1)
                             .controlSize(SystemLook.isMacOS27OrLater ? .regular : .small)
-                            .accessibilityLabel("Logitech G213 light")
+                            .accessibilityLabel("Keyboard light")
                         BrightnessStepButton(systemName: "light.max") { service.step(up: true) }
                     }
                     .padding(.horizontal, 12)
@@ -50,7 +50,7 @@ struct ExternalKeyboardBlock: View {
         }
     }
 
-    private func swatch(_ name: LocalizedStringKey, _ color: G213Lighting.Color) -> some View {
+    private func swatch(_ name: LocalizedStringKey, _ color: LogitechLighting.Color) -> some View {
         Button { service.color = color } label: {
             Circle()
                 .fill(color == .white ? Color.white : color.swiftUI)
@@ -70,10 +70,10 @@ struct KeyboardEffectControls: View {
     var body: some View {
         VStack(spacing: 8) {
             Picker("Effect", selection: $service.effect) {
-                Text("Steady").tag(G213Lighting.Effect.steady)
-                Text("Breathing").tag(G213Lighting.Effect.breathing)
-                Text("Cycle").tag(G213Lighting.Effect.cycle)
-                Text("Wave").tag(G213Lighting.Effect.wave)
+                if service.effects.contains(.steady) { Text("Steady").tag(LogitechLighting.Effect.steady) }
+                if service.effects.contains(.breathing) { Text("Breathing").tag(LogitechLighting.Effect.breathing) }
+                if service.effects.contains(.cycle) { Text("Cycle").tag(LogitechLighting.Effect.cycle) }
+                if service.effects.contains(.wave) { Text("Wave").tag(LogitechLighting.Effect.wave) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -98,23 +98,27 @@ struct ExternalKeyboardSettingsSection: View {
         if service.isConnected || service.isEnabled {
             Section {
                 CenteredToggle(title: "Control its light",
-                               detail: Text("Needs Input Monitoring, because macOS guards the light together with the keys. Keystrokes are never read."),
+                               detail: Text("Needs Input Monitoring, because macOS guards the light together with the keys. Your typing is never looked at or kept."),
                                isOn: $service.isEnabled)
                 if service.isEnabled {
-                    if service.hasAccess {
+                    if service.hasAccess, !service.isActive {
+                        Text("No Logitech keyboard with lights Navaja can control was found yet. Press a key to wake it, then turn this off and on.")
+                            .foregroundStyle(.secondary)
+                    } else if service.hasAccess {
                         ColorPicker("Colour", selection: Binding(
                             get: { service.color.swiftUI },
-                            set: { service.color = G213Lighting.Color($0) }), supportsOpacity: false)
+                            set: { service.color = LogitechLighting.Color($0) }), supportsOpacity: false)
                         .disabled(!service.effect.usesColor)
                         KeyboardEffectControls()
-                        Picker("Wave direction", selection: $service.waveDirection) {
-                            Text("Left to right").tag(G213Lighting.WaveDirection.right)
-                            Text("Right to left").tag(G213Lighting.WaveDirection.left)
-                            Text("Vertical").tag(G213Lighting.WaveDirection.vertical)
-                            Text("From the centre").tag(G213Lighting.WaveDirection.outwards)
-                            Text("From the edges").tag(G213Lighting.WaveDirection.inwards)
+                        if service.effect == .wave {
+                            Picker("Wave direction", selection: $service.waveDirection) {
+                                Text("Left to right").tag(LogitechLighting.WaveDirection.right)
+                                Text("Right to left").tag(LogitechLighting.WaveDirection.left)
+                                Text("Vertical").tag(LogitechLighting.WaveDirection.vertical)
+                                Text("From the centre").tag(LogitechLighting.WaveDirection.outwards)
+                                Text("From the edges").tag(LogitechLighting.WaveDirection.inwards)
+                            }
                         }
-                        .disabled(service.effect != .wave)
                         if service.lastSendFailed {
                             Text("The keyboard did not accept the last change.").foregroundStyle(.orange)
                         }
@@ -122,12 +126,12 @@ struct ExternalKeyboardSettingsSection: View {
                         Button("Open System Settings") { ExternalKeyboardLightService.openSettings() }
                     }
                 }
-            } header: { Text(verbatim: "Logitech G213") }
+            } header: { Text(verbatim: service.name ?? "Logitech Keyboard") }
         }
     }
 }
 
-extension G213Lighting.Color {
+extension LogitechLighting.Color {
     var swiftUI: Color { Color(.sRGB, red: Double(red) / 255, green: Double(green) / 255, blue: Double(blue) / 255) }
 
     init(_ color: Color) {

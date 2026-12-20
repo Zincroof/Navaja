@@ -3,16 +3,19 @@ import IOKit.hid
 import IOKit.hidsystem
 import os.log
 
-/// Brightness and colour of a Logitech G213, opt-in.
+/// Brightness and colour of a Logitech keyboard, opt-in.
 ///
-/// macOS guards a keyboard's lighting channel with Input Monitoring, as it shares an
-/// interface with the keys. The device is opened only to send a command and closed
-/// again, with no input callback, so this app never receives a keystroke.
+/// macOS guards a keyboard's lighting channel with Input Monitoring, as it can share an
+/// interface with the keys. A keyboard on a cable is opened to ask once what its lights can do,
+/// which `LogitechHIDPPLink` does without looking at anything else, and then only to send a command.
 @MainActor
 final class ExternalKeyboardLightService: ObservableObject {
     static let shared = ExternalKeyboardLightService()
 
+    /// Something that could be such a keyboard is plugged in. A receiver tells only when asked.
     @Published private(set) var isConnected = false
+    @Published private(set) var effects: [LogitechLighting.Effect] = []
+    @Published private(set) var name: String?
     @Published private(set) var hasAccess = false
     @Published private(set) var lastSendFailed = false
 
@@ -23,9 +26,10 @@ final class ExternalKeyboardLightService: ObservableObject {
             if isEnabled {
                 requestAccess()
                 apply()
+                lookSoon()
             } else {
                 // What it had before cannot be read, so back to how it powers on.
-                send(G213Lighting.cycle(milliseconds: 10_000))
+                if let target { send(LogitechLighting.handBack(target.layout)) }
             }
         }
     }
@@ -39,7 +43,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     }
 
     @Published var color = UserDefaults.standard.data(forKey: Keys.color)
-        .flatMap { try? JSONDecoder().decode(G213Lighting.Color.self, from: $0) } ?? .white {
+        .flatMap { try? JSONDecoder().decode(LogitechLighting.Color.self, from: $0) } ?? .white {
         didSet {
             UserDefaults.standard.set(try? JSONEncoder().encode(color), forKey: Keys.color)
             apply()
@@ -47,7 +51,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     }
 
     @Published var effect = UserDefaults.standard.string(forKey: Keys.effect)
-        .flatMap(G213Lighting.Effect.init) ?? .steady {
+        .flatMap(LogitechLighting.Effect.init) ?? .steady {
         didSet {
             UserDefaults.standard.set(effect.rawValue, forKey: Keys.effect)
             apply()
@@ -62,7 +66,7 @@ final class ExternalKeyboardLightService: ObservableObject {
         }
     }
 
-    @Published var waveDirection = G213Lighting.WaveDirection(
+    @Published var waveDirection = LogitechLighting.WaveDirection(
         rawValue: UInt8(clamping: UserDefaults.standard.integer(forKey: Keys.waveDirection))) ?? .right {
         didSet {
             UserDefaults.standard.set(Int(waveDirection.rawValue), forKey: Keys.waveDirection)
@@ -70,7 +74,7 @@ final class ExternalKeyboardLightService: ObservableObject {
         }
     }
 
-    var isActive: Bool { isEnabled && isConnected }
+    var isActive: Bool { isEnabled && !effects.isEmpty }
 
     private enum Keys {
         static let enabled = "crisp.g213.enabled"
@@ -83,9 +87,15 @@ final class ExternalKeyboardLightService: ObservableObject {
 
     private static let log = Logger(subsystem: "com.crisp.app", category: "external-keyboard")
     private var manager: IOHIDManager?
-    private var device: IOHIDDevice?
+    private var candidates: [IOHIDDevice] = []
+    private var target: (device: IOHIDDevice, layout: LogitechLighting.Layout)? {
+        didSet { effects = target?.layout.effects ?? [] }
+    }
+    /// Kept only for a receiver, which tells when its keyboard is switched on again. No keys pass here.
+    private var link: LogitechHIDPPLink?
+    private var looking: Task<Void, Never>?
     private let queue = DispatchQueue(label: "com.crisp.external-keyboard", qos: .userInitiated)
-    private var pending: [UInt8]?
+    private var pending: [[UInt8]]?
     private var sending = false
 
     private init() {}
@@ -94,10 +104,9 @@ final class ExternalKeyboardLightService: ObservableObject {
     func start() {
         refreshAccess()
         let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
-        IOHIDManagerSetDeviceMatching(manager, [
-            kIOHIDVendorIDKey: G213Lighting.vendorID, kIOHIDProductIDKey: G213Lighting.productID,
-            kIOHIDDeviceUsagePageKey: G213Lighting.usagePage
-        ] as CFDictionary)
+        IOHIDManagerSetDeviceMatchingMultiple(manager, LogitechHIDPP.usagePages.map {
+            [kIOHIDVendorIDKey: LogitechHIDPP.vendorID, kIOHIDDeviceUsagePageKey: $0]
+        } as CFArray)
         // Both fire on the main run loop, where the manager is scheduled.
         IOHIDManagerRegisterDeviceMatchingCallback(manager, { _, _, _, device in
             nonisolated(unsafe) let device = device
@@ -111,7 +120,7 @@ final class ExternalKeyboardLightService: ObservableObject {
         self.manager = manager
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
-        ) { [weak self] _ in MainActor.assumeIsolated { self?.apply() } }
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.apply(); self?.lookSoon() } }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.refreshAccess() } }
@@ -121,7 +130,7 @@ final class ExternalKeyboardLightService: ObservableObject {
         let granted = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
         guard granted != hasAccess else { return }
         hasAccess = granted
-        if granted { apply() }
+        if granted { apply(); lookSoon() }
     }
 
     /// The system prompt the first time; after that only System Settings can change it.
@@ -141,57 +150,135 @@ final class ExternalKeyboardLightService: ObservableObject {
     }
 
     private func connected(_ device: IOHIDDevice) {
-        self.device = device
+        let product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? ""
+        guard !["mouse", "headset"].contains(where: product.lowercased().contains) else { return }
+        candidates.append(device)
         isConnected = true
-        apply()
+        if IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int == LogitechLighting.g213ProductID {
+            found(device, LogitechLighting.g213, product)
+        } else {
+            lookSoon()
+        }
     }
 
     private func removed(_ device: IOHIDDevice) {
-        guard let current = self.device, CFEqual(current, device) else { return }
-        self.device = nil
-        isConnected = false
+        candidates.removeAll { CFEqual($0, device) }
+        isConnected = !candidates.isEmpty
+        guard let target, CFEqual(target.device, device) else { return }
+        link?.close()
+        link = nil
+        self.target = nil
+        name = nil
+        lookSoon()
+    }
+
+    private func found(_ device: IOHIDDevice, _ layout: LogitechLighting.Layout, _ name: String?) {
+        target = (device, layout)
+        self.name = name.flatMap { $0.isEmpty ? nil : $0 }
+        apply()
+    }
+
+    /// A device needs a moment after it is plugged in or wakes.
+    private func lookSoon() {
+        guard isEnabled, hasAccess, target == nil, !candidates.isEmpty else { return }
+        looking?.cancel()
+        looking = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if !Task.isCancelled { await self?.look() }
+        }
+    }
+
+    private func look() async {
+        for device in candidates where target == nil && !Task.isCancelled {
+            guard let link = LogitechHIDPPLink(device, software: 0xB, event: { [weak self] in
+                if LogitechHIDPP.isReconnect($0) { self?.apply() }
+            }) else { continue }
+            let isReceiver = (IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String)?.contains("Receiver") == true
+            for index in isReceiver ? Array(1...6) : [UInt8(0xFF)] {
+                guard await link.isKeyboard(index), let layout = await Self.layout(link, index) else { continue }
+                let name = await link.name(index)
+                // It may have been unplugged, or the feature turned off, in the meantime.
+                guard isEnabled, candidates.contains(where: { CFEqual($0, device) }) else { break }
+                if isReceiver { self.link = link }
+                found(device, layout, name)
+                break
+            }
+            if self.link !== link { link.close() }
+        }
+    }
+
+    private static func layout(_ link: LogitechHIDPPLink, _ index: UInt8) async -> LogitechLighting.Layout? {
+        var layout: LogitechLighting.Layout
+        if let feature = await link.feature(.rgbEffects, index) {
+            layout = .init(device: index, feature: feature, isNewer: true, zones: [])
+        } else if let feature = await link.feature(.colorEffects, index) {
+            layout = .init(device: index, feature: feature, zones: [])
+        } else {
+            return nil
+        }
+        // The same three questions, asked and answered a little differently by the newer kind.
+        let newer = layout.isNewer, feature = layout.feature
+        guard let info = await link.ask(index, feature, 0, newer ? [0xFF, 0xFF, 0] : []), info.count > 4 else { return nil }
+        for zone in 0..<min(8, info[newer ? 2 : 0]) {
+            guard let answer = await link.ask(index, feature, newer ? 0 : 1, newer ? [zone, 0xFF, 0] : [zone]), answer.count > 4 else { continue }
+            var places: [LogitechLighting.Effect: UInt8] = [:]
+            for place in 0..<min(32, answer[newer ? 4 : 3]) {
+                guard let effect = await link.ask(index, feature, newer ? 0 : 2, [zone, place, 0]), effect.count > 3 else { continue }
+                let id = Int(effect[2]) << 8 | Int(effect[3])
+                if let known = LogitechLighting.Effect.allCases.first(where: { $0.id == id }) { places[known] = place }
+            }
+            if !places.isEmpty { layout.zones.append(.init(index: zone, effects: places)) }
+        }
+        return layout.zones.isEmpty ? nil : layout
     }
 
     private func apply() {
-        guard isEnabled else { return }
-        send(G213Lighting.command(effect, color: color, level: level, speed: speed, direction: waveDirection))
+        guard isEnabled, let target else { return }
+        send(LogitechLighting.commands(effect, color: color, level: level, speed: speed, direction: waveDirection, on: target.layout))
     }
 
-    /// Hands the keyboard back to its own colour cycle before the app quits.
+    /// Hands the keyboard back to its own lighting before the app quits.
     func restore() {
-        guard isEnabled, hasAccess, let device else { return }
+        guard isEnabled, hasAccess, let target else { return }
         pending = nil
-        nonisolated(unsafe) let target = device
-        queue.sync { _ = Self.write(G213Lighting.cycle(milliseconds: 10_000), to: target) }
+        nonisolated(unsafe) let device = target.device
+        let isOpen = link != nil
+        queue.sync { _ = Self.write(LogitechLighting.handBack(target.layout), to: device, isOpen: isOpen) }
     }
 
-    private nonisolated static func write(_ report: [UInt8], to device: IOHIDDevice) -> IOReturn {
-        let opened = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
-        guard opened == kIOReturnSuccess else { return opened }
-        defer { IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone)) }
-        return IOHIDDeviceSetReport(device, kIOHIDReportTypeOutput, CFIndex(G213Lighting.reportID),
-                                    report, report.count)
+    private nonisolated static func write(_ reports: [[UInt8]], to device: IOHIDDevice, isOpen: Bool) -> IOReturn {
+        if !isOpen {
+            let opened = IOHIDDeviceOpen(device, IOOptionBits(kIOHIDOptionsTypeNone))
+            guard opened == kIOReturnSuccess else { return opened }
+        }
+        defer { if !isOpen { IOHIDDeviceClose(device, IOOptionBits(kIOHIDOptionsTypeNone)) } }
+        for report in reports {
+            let result = LogitechHIDPPLink.write(report, to: device)
+            if result != kIOReturnSuccess { return result }
+        }
+        return kIOReturnSuccess
     }
 
     /// Latest wins: a slider drag never queues up behind the keyboard.
-    private func send(_ report: [UInt8]) {
-        guard hasAccess, device != nil else { return }
-        pending = report
+    private func send(_ reports: [[UInt8]]) {
+        guard hasAccess, target != nil else { return }
+        pending = reports
         if !sending { sendPending() }
     }
 
     private func sendPending() {
-        guard let report = pending, let device else { pending = nil; return }
+        guard let reports = pending, let target else { pending = nil; return }
         pending = nil
         sending = true
-        nonisolated(unsafe) let target = device
+        nonisolated(unsafe) let device = target.device
+        let isOpen = link != nil
         queue.async {
-            let result = Self.write(report, to: target)
+            let result = Self.write(reports, to: device, isOpen: isOpen)
             Task { @MainActor in
                 self.sending = false
                 self.lastSendFailed = result != kIOReturnSuccess
                 if result != kIOReturnSuccess {
-                    Self.log.error("G213 lighting command failed: \(String(result, radix: 16), privacy: .public)")
+                    Self.log.error("Lighting command failed: \(String(result, radix: 16), privacy: .public)")
                 }
                 self.sendPending()
             }
