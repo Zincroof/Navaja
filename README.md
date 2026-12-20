@@ -1,64 +1,103 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/icon-dark.png">
+  <img src="docs/images/icon-light.png" width="140" alt="Navaja icon: four colored tools opening like a pocketknife">
+</picture>
+
 # Navaja
 
-A pocketknife for your Mac: displays, sound, keyboard, mouse and menu bar, in one native menu bar app.
+**A pocketknife for your Mac.**<br>
+Displays, sound, keyboard, mouse and menu bar, in one native menu bar app.
 
-*Navaja* (nah-VAH-hah) is Spanish for pocketknife. Features you leave off do nothing and ask for no permissions. Navaja has no analytics, no accounts and no automatic updates.
+Free and open source · macOS 14 or later · Apple silicon · Works offline
 
-**Navaja is in development.** There is no download yet, so for now you build it yourself. Not every feature has been tried on every Mac, monitor or mouse. If something misbehaves, please open an issue.
+[Features](#features) · [Keyboards and mice](#keyboards-and-mice) · [Build it](#build-it) · [Privacy](#privacy) · [Credits](#credits)
 
-## What it does
+<br>
 
-**Displays**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
+  <img src="docs/images/app-light.png" width="880" alt="Navaja's display settings, system view and menu bar numbers">
+</picture>
+
+</div>
+
+<br>
+
+*Navaja* (nah-VAH-hah) is Spanish for pocketknife. Open the tools you need and leave the rest folded: a feature you leave off does nothing and asks for no permission.
+
+> [!NOTE]
+> Navaja is in development and there is no download yet, so for now you [build it yourself](#build-it). Not every feature has been tried on every Mac, monitor, keyboard or mouse.
+
+## Features
+
+### 🖥️ Displays
+
 - Brightness for built-in and external displays, with the keys changing the display under the pointer
 - One slider for all displays, with fine tuning for each one
-- Extra brightness on displays that support it, and dimming below the normal minimum
+- Extra brightness where the display supports it, and dimming below the normal minimum
 - Software dimming for monitors that cannot be controlled over the cable
 - Resolutions including HiDPI, refresh rate, rotation, arrangement and monitor inputs
 - Disconnect and reconnect displays, virtual displays, and picture in picture of a display
 - Presets that can switch by app, and layout protection that puts your arrangement back
 
-**Day and night**
-- Warmer colors, light and dark mode and wallpapers on a schedule, by sunrise and sunset or by fixed times
+### 🌗 Day and night
+
+- Warmer colors, light and dark mode, and wallpapers on a schedule: sunrise and sunset, or your own times
 - True Tone and ProMotion controls
 
-**Sound**
-- Volume for each app, and volume past the system maximum
-- Headphone sound profiles, chosen automatically when a known headphone connects
+### 🔊 Sound
 
-**Keyboard and mouse**
-- Dimmer keyboard backlight, with the Option and brightness keys if you like
-- Lighting colors and effects on the Logitech G213
-- Pointer speed, scrolling, buttons, and DPI on supported Logitech mice
+- A volume slider for each app, and volume past the system maximum
+- Thousands of headphone sound profiles, chosen automatically when known headphones connect
 
-**Windows and menu bar**
+### ⌨️ Keyboard and mouse
+
+- Logitech keyboard and mouse support: lighting colors and effects, DPI and battery level
+- Pointer speed, scrolling and button actions, saved for each mouse
+- A dimmer keyboard backlight, with Option and the brightness keys if you like
+
+### 🪟 Windows and menu bar
+
 - Window snapping, remembered window positions and focus dimming
-- Hide menu bar icons, and show the system numbers you choose
-- System view with charger, cable, battery and memory details
-- Notch area controls
+- Hidden menu bar icons, and the system numbers you choose, from none to a full row
+- A system view with charger, cable, battery and memory details
+- Controls around the notch
 
-Extra brightness and extra volume can be hard on your eyes, ears and hardware. Navaja explains this before you first turn them on.
+> [!WARNING]
+> Extra brightness and extra volume can be hard on your eyes, ears and hardware. Navaja explains this before you first turn them on.
 
-## Requirements
+## Keyboards and mice
 
-- A Mac with Apple silicon
-- macOS 14 or later. Some features need a newer version or certain hardware.
+| | What you can change |
+| --- | --- |
+| **Logitech keyboards** with color lighting | Brightness, color, and the effects the keyboard offers |
+| **Logitech mice** with adjustable DPI | DPI across the range the mouse reports, and battery level if it reports one |
+| **Other mice**, USB or Bluetooth | Pointer speed, scrolling and buttons |
 
-Navaja uses some private macOS interfaces, because Apple offers no public ones for these jobs. A macOS update can break them.
+Navaja asks each Logitech device what it can do and shows only that. Only a few have been tried so far, so yours may behave differently. It may also work with peripherals from other brands.
+
+Tried one? [Open an issue](https://github.com/officenotfound/Navaja/issues) and say what worked and what didn't.
 
 ## Build it
 
-With the Xcode Command Line Tools installed:
+You need a Mac with Apple silicon, macOS 14 or later, and the Xcode Command Line Tools.
 
 ```sh
+git clone https://github.com/officenotfound/Navaja.git
+cd Navaja
 make build
 open build/Navaja.app
 ```
 
-[docs/BUILDING.md](docs/BUILDING.md) explains how to sign your build so macOS keeps its permissions.
+The first build takes several minutes. [docs/BUILDING.md](docs/BUILDING.md) explains how to sign your build so macOS keeps its permissions.
+
+Some features need a newer macOS or certain hardware. Navaja also uses private macOS interfaces where Apple offers no public ones, and a macOS update can break those.
 
 ## Command line
 
-Navaja includes `crispctl`. The app must be running.
+Navaja includes `crispctl`, which talks to the running app:
 
 ```sh
 crispctl display list
@@ -70,7 +109,7 @@ crispctl preset apply Night
 
 ## Privacy
 
-Navaja works offline. It collects nothing. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
+Navaja works offline. It has no analytics, no accounts and no automatic updates, and it collects nothing. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
 
 ## Credits
 
