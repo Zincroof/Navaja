@@ -15,6 +15,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var rescue = MacRescueService.shared
     @ObservedObject private var optimize = MacOptimizeService.shared
     @ObservedObject private var trackerZapper = TrackerZapperService.shared
+    @ObservedObject private var grayscale = GrayscaleService.shared
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
@@ -22,6 +23,8 @@ struct AdvancedPowerTab: View {
     @State private var showingPrivacyHardening = false
     @State private var showingFileInspector = false
     @State private var showingTerminalThemes = false
+    @State private var showingColorContrast = false
+    @State private var showingBulkRenamer = false
 
     var body: some View {
         Form {
@@ -163,6 +166,20 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingTerminalThemes = true }
             }
             .sheet(isPresented: $showingTerminalThemes) { TerminalThemeView() }
+            if grayscale.isSupported {
+                Toggle("Grayscale Focus Mode", isOn: Binding(
+                    get: { grayscale.isEnabled },
+                    set: { grayscale.setEnabled($0) }
+                ))
+            }
+            CenteredRow(title: "Color Contrast Checker", detail: Text("WCAG AA/AAA ratio check with screen eyedropper")) {
+                Button("Open…") { showingColorContrast = true }
+            }
+            .sheet(isPresented: $showingColorContrast) { ColorContrastView() }
+            CenteredRow(title: "Bulk File Renamer", detail: Text("Find/replace, prefix/suffix & numbering with live preview")) {
+                Button("Open…") { showingBulkRenamer = true }
+            }
+            .sheet(isPresented: $showingBulkRenamer) { BulkRenamerView() }
         } header: {
             Text("Work From Home")
         } footer: {
