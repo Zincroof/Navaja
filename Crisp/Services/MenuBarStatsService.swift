@@ -111,10 +111,12 @@ final class MenuBarStatsService: ObservableObject {
         guard let sampler else { return }
         let shown = shown
         let charging = shown.contains(.charging) && isPluggedIn
+        readGeneration &+= 1
+        let generation = readGeneration
         Task {
             let sample = await sampler.quick(shown)
             let battery = charging || shown.contains(.battery) ? await Task.detached { PowerReader.battery() }.value : nil
-            guard self.timer != nil else { return }
+            guard self.timer != nil, self.readGeneration == generation else { return }
             self.draw(MenuBarStat.allCases.filter(shown.contains).compactMap { stat in
                 switch stat {
                 case .processor: (stat, SystemStatsModel.percent(sample.cpu))
@@ -132,6 +134,7 @@ final class MenuBarStatsService: ObservableObject {
         }
     }
 
+    private var readGeneration: UInt64 = 0
     private func draw(_ stats: [(MenuBarStat, String)]) {
         let text = stats.map { $0.0.label + $0.1 }
         guard text != lastText, let item, let icon else { return }
@@ -143,10 +146,11 @@ final class MenuBarStatsService: ObservableObject {
 }
 
 /// The icon with the numbers to its right, two lines high, as a template the menu bar tints.
+@MainActor
 enum MenuBarStatsImage {
+    private static let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .semibold)
+    private static let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
     static func make(icon: NSImage, stats: [(stat: MenuBarStat, value: String)]) -> NSImage {
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .semibold)
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
         func width(_ text: String) -> CGFloat { ceil((text as NSString).size(withAttributes: attributes).width) }
         let columns = stride(from: 0, to: stats.count, by: 2).map { Array(stats[$0..<min($0 + 2, stats.count)]) }
         let sizes = columns.map { column in

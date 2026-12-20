@@ -127,6 +127,8 @@ final class ScrollService: NSObject {
         _ = CGGetDisplaysWithPoint(point, 1, &display, &count)
         guard link == nil || display != linkScreen else { return }
         link?.invalidate()
+        self.link = nil
+        linkScreen = 0
         guard let screen = NSScreen.screen(for: display) ?? NSScreen.main else { return }
         let link = screen.displayLink(target: self, selector: #selector(frame))
         let most = Float(max(30, screen.maximumFramesPerSecond))
@@ -140,6 +142,7 @@ final class ScrollService: NSObject {
     private func stopGliding() {
         link?.invalidate()
         link = nil
+        linkScreen = 0
         vertical.reset()
         horizontal.reset()
     }

@@ -53,6 +53,7 @@ final class MouseService: ObservableObject {
     private var originals: [String: Original] = load(Keys.originals) ?? [:]
     private var manager: IOHIDManager?
     private var refreshTask: Task<Void, Never>?
+    private var tapRetryTask: Task<Void, Never>?
     /// Which mouse each event service belongs to, to tell whose event one is.
     private var senders: [UInt64: String] = [:]
     private var tap: CFMachPort?
@@ -271,9 +272,11 @@ final class MouseService: ObservableObject {
     func updateTapsSoon() { updateTapSoon() }
 
     private func updateTapSoon() {
-        Task { [weak self] in
+        tapRetryTask?.cancel()
+        tapRetryTask = Task { [weak self] in
             for _ in 0..<3 {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard !Task.isCancelled else { return }
                 self?.updateTap()
             }
         }
@@ -324,8 +327,14 @@ final class MouseService: ObservableObject {
         let isPress = type == .otherMouseDown
         nonisolated(unsafe) let event = event
         let verdict = MainActor.assumeIsolated {
-            let own = self.ownActions.isEmpty ? [:] : self.sender(of: event).flatMap { self.ownActions[$0] } ?? [:]
-            return MouseButtonVerdict.of(button: button, isPress: isPress, actions: self.actions.merging(own) { $1 })
+            let own = self.ownActions.isEmpty ? nil : self.sender(of: event).flatMap { self.ownActions[$0] }
+            let effective: [MouseButton: MouseButtonAction]
+            if let own, !own.isEmpty {
+                effective = self.actions.merging(own) { $1 }
+            } else {
+                effective = self.actions
+            }
+            return MouseButtonVerdict.of(button: button, isPress: isPress, actions: effective)
         }
         switch verdict {
         case .pass:

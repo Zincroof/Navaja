@@ -97,7 +97,8 @@ final class LogitechMouseService: ObservableObject {
 
     /// The G213 answers on the same page; it is not a mouse.
     private func added(_ device: IOHIDDevice) {
-        guard IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int != LogitechLighting.g213ProductID else { return }
+        guard IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int != LogitechLighting.g213ProductID,
+              !devices.contains(where: { CFEqual($0, device) }) else { return }
         devices.append(device)
         isConnected = true
         connectSoon()

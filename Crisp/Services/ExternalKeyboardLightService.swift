@@ -37,6 +37,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     /// 0...1; 0 is off.
     @Published var level = UserDefaults.standard.object(forKey: Keys.level) as? Double ?? 0.5 {
         didSet {
+            guard level != oldValue else { return }
             UserDefaults.standard.set(level, forKey: Keys.level)
             apply()
         }
@@ -45,6 +46,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     @Published var color = UserDefaults.standard.data(forKey: Keys.color)
         .flatMap { try? JSONDecoder().decode(LogitechLighting.Color.self, from: $0) } ?? .white {
         didSet {
+            guard color != oldValue else { return }
             UserDefaults.standard.set(try? JSONEncoder().encode(color), forKey: Keys.color)
             apply()
         }
@@ -53,6 +55,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     @Published var effect = UserDefaults.standard.string(forKey: Keys.effect)
         .flatMap(LogitechLighting.Effect.init) ?? .steady {
         didSet {
+            guard effect != oldValue else { return }
             UserDefaults.standard.set(effect.rawValue, forKey: Keys.effect)
             apply()
         }
@@ -61,6 +64,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     /// 0...1, slow to fast, for the effects that move.
     @Published var speed = UserDefaults.standard.object(forKey: Keys.speed) as? Double ?? 0.5 {
         didSet {
+            guard speed != oldValue else { return }
             UserDefaults.standard.set(speed, forKey: Keys.speed)
             if effect != .steady { apply() }
         }
@@ -69,6 +73,7 @@ final class ExternalKeyboardLightService: ObservableObject {
     @Published var waveDirection = LogitechLighting.WaveDirection(
         rawValue: UInt8(clamping: UserDefaults.standard.integer(forKey: Keys.waveDirection))) ?? .right {
         didSet {
+            guard waveDirection != oldValue else { return }
             UserDefaults.standard.set(Int(waveDirection.rawValue), forKey: Keys.waveDirection)
             if effect == .wave { apply() }
         }
@@ -151,7 +156,8 @@ final class ExternalKeyboardLightService: ObservableObject {
 
     private func connected(_ device: IOHIDDevice) {
         let product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? ""
-        guard !["mouse", "headset"].contains(where: product.lowercased().contains) else { return }
+        guard !["mouse", "headset"].contains(where: product.lowercased().contains),
+              !candidates.contains(where: { CFEqual($0, device) }) else { return }
         candidates.append(device)
         isConnected = true
         if IOHIDDeviceGetProperty(device, kIOHIDProductIDKey as CFString) as? Int == LogitechLighting.g213ProductID {
@@ -165,6 +171,8 @@ final class ExternalKeyboardLightService: ObservableObject {
         candidates.removeAll { CFEqual($0, device) }
         isConnected = !candidates.isEmpty
         guard let target, CFEqual(target.device, device) else { return }
+        looking?.cancel()
+        pending = nil
         link?.close()
         link = nil
         self.target = nil
@@ -198,6 +206,7 @@ final class ExternalKeyboardLightService: ObservableObject {
             }) else { continue }
             let isReceiver = (IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String)?.contains("Receiver") == true
             for index in isReceiver ? Array(1...6) : [UInt8(0xFF)] {
+                guard !Task.isCancelled else { break }
                 guard await link.isKeyboard(index), let layout = await Self.layout(link, index) else { continue }
                 let name = await link.name(index)
                 // It may have been unplugged, or the feature turned off, in the meantime.

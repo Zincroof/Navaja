@@ -221,7 +221,7 @@ final class SoundService: ObservableObject {
     }()
     private var matches: [String: String?] = [:]
 
-    var headphoneNames: [String] { headphones.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
+    private(set) lazy var headphoneNames: [String] = headphones.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
 
     func match(for output: Output) -> String? {
         if let known = matches[output.name] { return known }
@@ -276,7 +276,8 @@ final class SoundService: ObservableObject {
             if found[app.id] == nil || app.isPlaying { found[app.id] = app }
         }
         // Playing ones, and those that were set before.
-        let shown = found.values.filter { $0.isPlaying || appSounds[$0.id] != nil || apps.map(\.id).contains($0.id) }
+        let previousIDs = Set(apps.map(\.id))
+        let shown = found.values.filter { $0.isPlaying || appSounds[$0.id] != nil || previousIDs.contains($0.id) }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         if shown != apps { apps = shown }
     }
