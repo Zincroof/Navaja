@@ -54,6 +54,9 @@ for s in 16 32 128 256 512; do
     cp "$ICONS/icon_$((s * 2)).png" "$SET/icon_${s}x${s}@2x.png"
 done
 iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
+# The light and dark icon for macOS 26, compiled from Crisp/AppIcon.icon on GitHub
+# (.github/workflows/icon.yml) because that needs Xcode. Older systems use the icns.
+cp Crisp/Resources/Assets.car "$APP/Contents/Resources/"
 
 LOC=""
 for l in $(python3 scripts/xcstrings-compile.py Crisp/Resources/Localizable.xcstrings "$APP/Contents/Resources"); do
@@ -72,6 +75,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
 	<key>CFBundleExecutable</key><string>$EXE</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIconName</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>

@@ -18,6 +18,7 @@ targets:
     sources:
       - path: Crisp
         excludes:
+          - "Resources/Assets.car"  # for scripts/build-app.sh; Xcode compiles AppIcon.icon itself
           - "**/*.md"
     settings:
       base:
