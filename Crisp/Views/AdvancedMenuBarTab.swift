@@ -7,6 +7,9 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var mic = MicMuteService.shared
     @ObservedObject private var quickToggles = QuickTogglesService.shared
     @ObservedObject private var audioGuard = AudioGuardService.shared
+    @ObservedObject private var clipboard = ClipboardHistoryService.shared
+    @State private var showingClipboard = false
+    @State private var clipboardQuery = ""
 
     var body: some View {
         Form {
@@ -72,14 +75,78 @@ struct AdvancedMenuBarTab: View {
                 ActionShortcutRow(label: "Screen-Share Shortcut", action: .toggleScreenShareSafe)
             }
             Toggle("Mute Speakers When Headphones Unplug", isOn: $audioGuard.isEnabled)
+            Toggle("Private Clipboard History", isOn: $clipboard.isEnabled)
+            if clipboard.isEnabled {
+                HStack {
+                    Button("View History (\(clipboard.entries.count))") {
+                        showingClipboard.toggle()
+                    }
+                    .popover(isPresented: $showingClipboard) {
+                        clipboardPopover
+                    }
+                    Spacer()
+                    Button("Clear") {
+                        clipboard.clear()
+                    }
+                    .disabled(clipboard.entries.isEmpty)
+                }
+            }
             Button("Sleep Display Now") {
                 quickToggles.sleepDisplay()
             }
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("On-demand switches with zero background cost and no extra permissions. Headphone Guard listens only while turned on. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
+            footer("On-demand switches with zero background cost and no extra permissions. Headphone Guard listens only while turned on. Clipboard History stays 100% in memory on your Mac and skips password managers. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
         }
+    }
+
+    private var clipboardPopover: some View {
+        let filtered = clipboardQuery.isEmpty
+            ? clipboard.entries
+            : clipboard.entries.filter { $0.text.localizedCaseInsensitiveContains(clipboardQuery) }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Clipboard History")
+                    .font(.headline)
+                Spacer()
+                Button("Clear All") { clipboard.clear() }
+                    .controlSize(.small)
+                    .disabled(clipboard.entries.isEmpty)
+            }
+            TextField("Filter copied text…", text: $clipboardQuery)
+                .textFieldStyle(.roundedBorder)
+            if filtered.isEmpty {
+                Text(clipboard.entries.isEmpty ? "Nothing copied yet." : "No matches.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 16)
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 6) {
+                        ForEach(filtered) { entry in
+                            Button {
+                                clipboard.copy(entry)
+                                showingClipboard = false
+                            } label: {
+                                Text(verbatim: entry.text)
+                                    .lineLimit(2)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .font(.caption)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+                }
+                .frame(maxHeight: 240)
+            }
+            Text("Stored only in memory on this Mac. Never written to disk or sent anywhere.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(width: 340)
     }
 
     private var hidingSection: some View {

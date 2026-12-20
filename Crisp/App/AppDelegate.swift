@@ -114,6 +114,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         AudioGuardService.startIfEnabled()
+        ClipboardHistoryService.startIfEnabled()
 
         // Route brightness keys to the display under the cursor, but only if
         // Accessibility is already granted: creating the tap surfaces the OS
