@@ -890,7 +890,7 @@ enum CrispControlCLIModel {
     static let entries: [Entry] = [
         Entry(group: .display, usage: "display list", summary: "List displays", detail: """
             Each display carries id, uuid, name, resolution, brightness, maxBrightness,
-            brightnessBackend and connected, which is false while Crisp holds it off.
+            brightnessBackend and connected, which is false while Navaja holds it off.
             """),
         Entry(group: .display, usage: "display connect <display>", summary: "Put a disconnected display back", detail: """
             Asking for the state a display is already in succeeds and changes nothing.
@@ -909,7 +909,7 @@ enum CrispControlCLIModel {
         Entry(group: .display, usage: "display input list <display>", summary: "List a monitor's inputs", detail: """
             Each input carries value and name, from the list the monitor reports, or a
             standard list when it reports none. current is the input this Mac is on, or
-            null when Crisp cannot read it. The first call for a monitor reads its list,
+            null when Navaja cannot read it. The first call for a monitor reads its list,
             which can take half a minute.
             """),
         Entry(group: .display, usage: "display input set <display> <input>", summary: "Switch a monitor to another input", detail: """
@@ -932,7 +932,7 @@ enum CrispControlCLIModel {
             <percent> is 0-100, or up to maxBrightness while Extra Brightness is enabled
             and eligible; boosted values past the live maximum are refused, not clamped.
             A set is a manual change like the slider and clears the active preset. The
-            reply means Crisp accepted the request, not that the panel was read back.
+            reply means Navaja accepted the request, not that the panel was read back.
             """),
         Entry(group: .brightness, usage: "brightness boost get <display>", summary: "Read Extra Brightness state",
               detail: "Whether the display is eligible for Extra Brightness and whether it is on."),
@@ -1007,7 +1007,7 @@ enum CrispControlCLIModel {
     ]
 
     static let intro = """
-        Control a running Crisp from the command line. Crisp must be running for the
+        Control a running Navaja from the command line. Navaja must be running for the
         same user; crispctl talks to it over a local socket and never launches it.
         """
     static let displayNote = """
@@ -1020,7 +1020,7 @@ enum CrispControlCLIModel {
         add --json to any command: one JSON object per call, {"ok":true,...} or
         {"ok":false,"error":"..."}, which is what the field names in each command's help
         describe.
-        Exit codes: 0 ok, 1 Crisp unreachable, 2 bad arguments, 3 Crisp refused.
+        Exit codes: 0 ok, 1 Navaja unreachable, 2 bad arguments, 3 Navaja refused.
         """
 
     /// The top-level reference: one line per command, the way docker and gh lay
