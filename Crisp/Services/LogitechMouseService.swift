@@ -141,8 +141,11 @@ final class LogitechMouseService: ObservableObject {
     /// A mouse needs a moment after it wakes or reconnects.
     private func connectSoon() {
         guard isEnabled, hasAccess, !devices.isEmpty else { return }
-        connecting?.cancel()
+        let previous = connecting
+        previous?.cancel()
         connecting = Task { [weak self] in
+            // Never two at once: each would open the same device.
+            await previous?.value
             try? await Task.sleep(nanoseconds: 800_000_000)
             if !Task.isCancelled { await self?.connect() }
         }
@@ -157,6 +160,8 @@ final class LogitechMouseService: ObservableObject {
             // cable or Bluetooth the mouse is the device itself. The first one with a DPI counts.
             for index in [UInt8(1), 0xFF, 2, 3, 4, 5, 6] {
                 guard let control = await control(link, index) else { continue }
+                // It may have been unplugged, or the feature turned off, in the meantime.
+                guard isEnabled, devices.contains(where: { CFEqual($0, device) }) else { break }
                 open = (link, index, control)
                 break
             }

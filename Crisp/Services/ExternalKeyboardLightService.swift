@@ -181,8 +181,11 @@ final class ExternalKeyboardLightService: ObservableObject {
     /// A device needs a moment after it is plugged in or wakes.
     private func lookSoon() {
         guard isEnabled, hasAccess, target == nil, !candidates.isEmpty else { return }
-        looking?.cancel()
+        let previous = looking
+        previous?.cancel()
         looking = Task { [weak self] in
+            // Never two at once: each would open the same device.
+            await previous?.value
             try? await Task.sleep(nanoseconds: 800_000_000)
             if !Task.isCancelled { await self?.look() }
         }

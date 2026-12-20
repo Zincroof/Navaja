@@ -2,14 +2,14 @@ import AppKit
 import OSLog
 import SwiftUI
 
-/// Advanced Settings > About: what Crisp is, its version, an update check, a debug report
-/// for bug reports, and the donation links (the panel's Support Crisp row has the same).
+/// Advanced Settings > About: what Navaja is, its version, a debug report for bug reports,
+/// and the donation links of Crisp's author.
 struct AdvancedAboutTab: View {
     @EnvironmentObject var displayManager: DisplayManager
     @State private var copying = false
     @State private var copied = false
 
-    private static let repo = "https://github.com/didriksg/Crisp"
+    private static let repo = "https://github.com/officenotfound/Navaja"
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +24,7 @@ struct AdvancedAboutTab: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
             VStack(spacing: 2) {
-                Text("Every display control macOS hides, in one menu bar panel.")
+                Text("A pocketknife for your Mac: displays, sound, keyboard, mouse and menu bar.")
                 Text("Free and open source.")
             }
             .padding(.top, 14)
@@ -68,7 +68,7 @@ struct AdvancedAboutTab: View {
             .foregroundStyle(.secondary)
             .tint(.secondary)
             .padding(.top, 26)
-            Link(destination: URL(string: Self.repo)!) { Text(verbatim: "github.com/didriksg/Crisp") }
+            Link(destination: URL(string: Self.repo)!) { Text(verbatim: "github.com/officenotfound/Navaja") }
                 .handCursor()
                 .font(.caption)
                 .padding(.top, 4)
