@@ -13,6 +13,7 @@ struct AdvancedAboutTab: View {
     @State private var checkingUpdates = false
 
     private static let repo = "https://github.com/officenotfound/Navaja"
+    private static let supportURL = URL(string: "https://buymeacoffee.com/zincroof")!
     private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/officenotfound/Navaja/releases/latest")!
 
     var body: some View {
@@ -38,6 +39,8 @@ struct AdvancedAboutTab: View {
                     .disabled(copying)
                 Button(checkingUpdates ? "Checking…" : "Check for Updates") { checkForUpdates() }
                     .disabled(checkingUpdates)
+                Link("Buy Me a Coffee", destination: Self.supportURL)
+                    .handCursor()
             }
             .padding(.top, 18)
             if let updateStatus {
