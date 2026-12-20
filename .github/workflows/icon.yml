@@ -1,0 +1,33 @@
+# Compiles Crisp/AppIcon.icon, the light and dark app icon, which needs full Xcode.
+# Put the Assets.car it uploads in Crisp/Resources.
+name: Icon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [Crisp/AppIcon.icon/**, .github/workflows/icon.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  icon:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild -version
+          mkdir out
+          xcrun actool Crisp/AppIcon.icon --compile out --app-icon AppIcon --platform macosx \
+            --minimum-deployment-target 14.0 --output-partial-info-plist out/partial.plist \
+            --output-format human-readable-text --errors --warnings --notices
+          cat out/partial.plist
+          ls -l out
+          test -f out/Assets.car
+          xcrun assetutil --info out/Assets.car
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icon
+          path: out
