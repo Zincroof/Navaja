@@ -187,6 +187,8 @@ final class HotkeyService {
             BrightnessKeyService.shared.nextFavoriteResolutionUnderPointer()
         case .toggleFocusDim:
             FocusDimService.shared.isEnabled.toggle()
+        case .toggleMicMute:
+            MicMuteService.shared.toggle()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

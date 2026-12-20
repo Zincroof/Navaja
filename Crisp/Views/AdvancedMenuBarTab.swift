@@ -4,6 +4,8 @@ import SwiftUI
 struct AdvancedMenuBarTab: View {
     @ObservedObject private var stats = MenuBarStatsService.shared
     @ObservedObject private var hiding = MenuBarHideService.shared
+    @ObservedObject private var mic = MicMuteService.shared
+    @ObservedObject private var quickToggles = QuickTogglesService.shared
 
     var body: some View {
         Form {
@@ -18,8 +20,13 @@ struct AdvancedMenuBarTab: View {
                 footer("Read every three seconds while something is on. Charging watts appear only while a charger is connected. Beside a notch, macOS hides icons that do not fit. Right-click or tap the icon with two fingers for the full system view.")
             }
             if hiding.isSupported { hidingSection }
+            quickTogglesSection
         }
         .formStyle(.grouped)
+        .onAppear {
+            mic.refresh()
+            quickToggles.refresh()
+        }
         .task {
             while !Task.isCancelled {
                 await hiding.refresh()
@@ -27,6 +34,36 @@ struct AdvancedMenuBarTab: View {
             }
         }
         .scrollDisabled(true)  // the window's scroll view scrolls
+    }
+
+    private var quickTogglesSection: some View {
+        Section {
+            if mic.isSupported {
+                Toggle("Mute Microphone", isOn: Binding(
+                    get: { mic.isMuted },
+                    set: { _ in mic.toggle() }
+                ))
+                ActionShortcutRow(label: "Mic Mute Shortcut", action: .toggleMicMute)
+            } else {
+                Text("No muteable microphone detected.")
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Show Desktop Icons", isOn: Binding(
+                get: { quickToggles.desktopIconsVisible },
+                set: { quickToggles.setDesktopIcons(visible: $0) }
+            ))
+            Toggle("Show Hidden Files in Finder", isOn: Binding(
+                get: { quickToggles.hiddenFilesVisible },
+                set: { quickToggles.setHiddenFiles(visible: $0) }
+            ))
+            Button("Sleep Display Now") {
+                quickToggles.sleepDisplay()
+            }
+        } header: {
+            Text("Quick Toggles")
+        } footer: {
+            footer("On-demand switches with zero background cost and no extra permissions. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
+        }
     }
 
     private var hidingSection: some View {
