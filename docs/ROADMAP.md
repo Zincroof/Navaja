@@ -113,6 +113,8 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Secure Sticky Notes** (local-only floating notes with optional password/Touch ID lock, zero cloud)
 - [ ] **LuLu-Style Outbound Firewall** (real-time approve/deny popup alerts when apps hit the internet: Allow/Block Once, Session, or Forever; per-app/domain rules & local log; `NetworkExtension` System Extension — requires Developer ID signing + notarization)
 - [ ] **WireGuard & AmneziaWG VPN Client** (import your own `.conf` files, one-click connect/disconnect, kill-switch option; requires `NetworkExtension` `PacketTunnelProvider` + Developer ID signing + notarization)
+- [ ] **Remote Input (Mobile Companion — iOS & Android)** (100% local LAN WebSocket server with Bonjour discovery, QR/PIN pairing, trackpad/keyboard/media/couch controls & Navaja toggles — zero cloud, zero paygates; Phase 1: built-in mobile web remote served over LAN, Phase 2: ultra-lite native SwiftUI iOS + Kotlin Android apps)
+- [ ] **Software KVM (macOS · Linux · Windows)** (bigger milestone sharing the same encrypted LAN input protocol as Remote Input: screen-edge cursor warp, keyboard sharing, `⌘` ↔ `Ctrl` modifier mapping, scroll direction matching, clipboard sync, zero-config QR/PIN pairing with pinned TLS/Ed25519; tiny ~2–4 MB Rust tray agent for Windows & Linux with Wayland `libei`/`uinput` + X11 support)
 
 ## `navaja.ca` Starter Packs / Personas
 
