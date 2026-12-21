@@ -10,12 +10,17 @@ struct GoonModeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("GoonMode", systemImage: "eye.slash")
-                    .font(.headline)
+                Label("GoonerDash", systemImage: "eye.slash.fill")
+                    .font(.system(size: 16, weight: .black, design: .rounded))
                 Spacer()
-                Text(service.isActive ? "Active" : "Hidden · Local only")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(service.isActive ? Color.green : Color.secondary)
+                Text(service.isActive ? "● LIVE" : "STEALTH")
+                    .font(.caption2.weight(.heavy))
+                    .tracking(1.0)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(service.isActive ? Color.green.opacity(0.18) : Color.pink.opacity(0.15))
+                    .foregroundStyle(service.isActive ? Color.green : Color.pink)
+                    .clipShape(Capsule())
                 Button { dismiss() } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
@@ -23,6 +28,43 @@ struct GoonModeView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
             }
+
+            // Minimalist "Keep Calm and Goon On" poster banner
+            VStack(spacing: 3) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.bottom, 1)
+                Text("KEEP CALM")
+                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .tracking(2.2)
+                    .foregroundStyle(.white)
+                Text("AND")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .tracking(3.0)
+                    .foregroundStyle(.white.opacity(0.8))
+                Text("GOON ON")
+                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .tracking(2.2)
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.14, green: 0.12, blue: 0.24),
+                        Color(red: 0.42, green: 0.14, blue: 0.28),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+            )
 
             HStack(spacing: 8) {
                 statusBadge("Headphones", ok: service.headphonesConnected, onText: "Connected", offText: "None")
@@ -101,17 +143,44 @@ struct GoonModeView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
+            Button {
+                dismiss()
+                BossKeyService.shared.activate()
+            } label: {
+                VStack(spacing: 2) {
+                    Text("EMERGENCY")
+                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                        .tracking(2.0)
+                        .foregroundStyle(.white.opacity(0.9))
+                    Label("BOSS / WIFE / GF MODE", systemImage: "exclamationmark.octagon.fill")
+                        .font(.system(size: 16, weight: .black, design: .rounded))
+                        .tracking(1.2)
+                        .foregroundStyle(.white)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(
+                    LinearGradient(
+                        colors: [Color(red: 0.90, green: 0.14, blue: 0.14), Color(red: 0.65, green: 0.05, blue: 0.05)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color(red: 0.98, green: 0.80, blue: 0.08), lineWidth: 2.5)
+                )
+                .shadow(color: Color.red.opacity(0.35), radius: 6, y: 2)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Emergency Boss Mode")
+
             HStack(spacing: 8) {
                 Button("Emergency Clean (60s)") {
                     dismiss()
                     ScreenCleanerService.shared.start()
                     KeyboardCleanService.shared.lock(seconds: 60)
-                }
-                .buttonStyle(.bordered)
-
-                Button("Boss Key (Work Sheet)") {
-                    dismiss()
-                    BossKeyService.shared.activate()
                 }
                 .buttonStyle(.bordered)
 
@@ -131,6 +200,17 @@ struct GoonModeView: View {
         }
         .padding(16)
         .frame(width: 470)
+        .background(
+            LinearGradient(
+                colors: [
+                    Color(red: 0.08, green: 0.06, blue: 0.13),
+                    Color(red: 0.13, green: 0.07, blue: 0.17),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+        .preferredColorScheme(.dark)
         .onAppear {
             customKeywordsDraft = service.config.customKeywords.joined(separator: ", ")
             service.refreshStatus()
