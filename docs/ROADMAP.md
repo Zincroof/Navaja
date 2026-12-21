@@ -83,6 +83,13 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Battery Charge Limiter (AlDente / `mole.fit` Battery Care)** (60%–95% cap + resume threshold + wattage curve — requires signed privileged SMC helper daemon)
 - [ ] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
 - [ ] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
+- [ ] **Lightweight Podcast Manager & Player** (free/open-source Pocket Casts alternative — pure native Swift, zero deps, zero accounts, dormant when off)
+  - OPML import/export (`XMLParser`) & conditional RSS 2.0/iTunes sync (`URLSession` ETag/`If-Modified-Since`)
+  - Instant streaming + lightweight local downloads (`AVPlayer`), per-show auto-download, auto-delete played episodes, and disk cache cap
+  - Variable speed (`0.5×–3×`), skip silence, per-show skip intro/outro, ±15s/30s jumps, and sleep timer
+  - 100% local listening stats (total time listened, time saved via speed + silence skip, streak, completed episodes, top shows)
+  - Native macOS new-episode notifications (`UNUserNotificationCenter`)
+  - Plugs directly into the existing **Notch Player** (`NotchService` / `NowPlayingService`), Control Center, and media keys via `MPNowPlayingInfoCenter` + `MPRemoteCommandCenter`
 - [ ] **Gamer Pack & Controller Tools** (`GameController` + `CoreHaptics`, strictly opt-in)
   - Rumble/vibration intensity slider, global disable, and haptic test button
   - DualSense lightbar color / battery indicator & adaptive trigger presets (via HID)
