@@ -1,10 +1,14 @@
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Hidden local-only privacy guard sheet ("GoonMode").
 /// Revealed only by typing "goon" or "discreet" in the Command Palette.
 struct GoonModeView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var service = GoonModeService.shared
+    @AppStorage("navaja.goonMode.customBackgroundPath") private var customBackgroundPath = ""
+    @AppStorage("navaja.goonMode.customBackgroundOpacity") private var customBackgroundOpacity = 0.35
     @State private var customKeywordsDraft = ""
 
     var body: some View {
@@ -139,6 +143,23 @@ struct GoonModeView: View {
                     }
             }
 
+            HStack(spacing: 8) {
+                Button("Choose Local Image…") {
+                    chooseCustomBackground()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                if !customBackgroundPath.isEmpty {
+                    Slider(value: $customBackgroundOpacity, in: 0.1...0.85, step: 0.05)
+                    Button("Reset BG") {
+                        customBackgroundPath = ""
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+                Spacer()
+            }
+
             Text("Zero history, zero disk logs, zero network. macOS cannot forcibly shut off another app's camera, so GoonMode warns you immediately if one turns on.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -200,20 +221,80 @@ struct GoonModeView: View {
         }
         .padding(16)
         .frame(width: 470)
-        .background(
-            LinearGradient(
-                colors: [
-                    Color(red: 0.08, green: 0.06, blue: 0.13),
-                    Color(red: 0.13, green: 0.07, blue: 0.17),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
+        .background(vaporwaveBackdrop)
         .preferredColorScheme(.dark)
         .onAppear {
             customKeywordsDraft = service.config.customKeywords.joined(separator: ", ")
             service.refreshStatus()
+        }
+    }
+
+    @ViewBuilder
+    private var vaporwaveBackdrop: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    Color(red: 0.11, green: 0.04, blue: 0.18),
+                    Color(red: 0.24, green: 0.07, blue: 0.29),
+                    Color(red: 0.44, green: 0.10, blue: 0.36),
+                    Color(red: 0.10, green: 0.04, blue: 0.14),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            GeometryReader { geo in
+                let w = geo.size.width
+                let h = geo.size.height
+                let horizonY = h * 0.72
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(red: 0.99, green: 0.88, blue: 0.28), Color(red: 0.98, green: 0.44, blue: 0.52), Color(red: 0.75, green: 0.15, blue: 0.83)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .opacity(0.38)
+                        .frame(width: min(w, h) * 0.52, height: min(w, h) * 0.52)
+                        .position(x: w * 0.5, y: horizonY - h * 0.08)
+
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: horizonY))
+                        path.addLine(to: CGPoint(x: w, y: horizonY))
+                        for i in -3...3 {
+                            path.move(to: CGPoint(x: w * 0.5, y: horizonY))
+                            path.addLine(to: CGPoint(x: w * 0.5 + CGFloat(i) * (w * 0.35), y: h))
+                        }
+                        for step in [0.06, 0.13, 0.21, 0.28] {
+                            let y = horizonY + h * step
+                            path.move(to: CGPoint(x: 0, y: y))
+                            path.addLine(to: CGPoint(x: w, y: y))
+                        }
+                    }
+                    .stroke(Color(red: 0.96, green: 0.45, blue: 0.71).opacity(0.28), lineWidth: 1)
+                }
+            }
+            if !customBackgroundPath.isEmpty, let nsImage = NSImage(contentsOfFile: customBackgroundPath) {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .scaledToFit()
+                    .opacity(customBackgroundOpacity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .clipped()
+    }
+
+    private func chooseCustomBackground() {
+        let panel = NSOpenPanel()
+        panel.title = "Choose a local background image"
+        panel.allowedContentTypes = [.image]
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let url = panel.url {
+            customBackgroundPath = url.path
         }
     }
 
