@@ -115,6 +115,16 @@ Every feature follows the **Porsche Rule**:
 - [ ] **WireGuard & AmneziaWG VPN Client** (import your own `.conf` files, one-click connect/disconnect, kill-switch option; requires `NetworkExtension` `PacketTunnelProvider` + Developer ID signing + notarization)
 - [ ] **Remote Input (Mobile Companion — iOS & Android)** (100% local LAN WebSocket server with Bonjour discovery, QR/PIN pairing, trackpad/keyboard/media/couch controls & Navaja toggles — zero cloud, zero paygates; Phase 1: built-in mobile web remote served over LAN, Phase 2: ultra-lite native SwiftUI iOS + Kotlin Android apps)
 - [ ] **Software KVM (macOS · Linux · Windows)** (bigger milestone sharing the same encrypted LAN input protocol as Remote Input: screen-edge cursor warp, keyboard sharing, `⌘` ↔ `Ctrl` modifier mapping, scroll direction matching, clipboard sync, zero-config QR/PIN pairing with pinned TLS/Ed25519; tiny ~2–4 MB Rust tray agent for Windows & Linux with Wayland `libei`/`uinput` + X11 support)
+- [ ] **PowerToys-Inspired Utilities** (zero-sudo / offline-first unless noted)
+  - [ ] **Text Extractor (Offline OCR)** (drag region anywhere on screen → copy text via Apple Vision `VNRecognizeTextRequest`, 100% offline)
+  - [ ] **Paste as Plain Text** (global hotkey to strip formatting, fonts, and links before pasting)
+  - [ ] **File Locksmith ("Why won't it eject?")** (on-demand `lsof` check showing which app is locking a file, folder, or external drive)
+  - [ ] **Image Resizer & Converter** (batch resize, PNG/JPEG/HEIC/WebP convert, and offline EXIF/location strip)
+  - [ ] **Find My Mouse / Click Highlighter** (double-tap `⌃` or hotkey spotlights cursor with optional click rings for demos)
+  - [ ] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
+  - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
+  - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
+  - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
 
 ## `navaja.ca` Starter Packs / Personas
 
