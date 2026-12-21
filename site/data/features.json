@@ -6,7 +6,7 @@
       "id": "remote-worker",
       "name": "Remote Worker",
       "tagline": "Calls, screen-share safety, and staying active.",
-      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode"]
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode", "type-swap"]
     },
     {
       "id": "digital-nomad",
@@ -24,19 +24,19 @@
       "id": "developer",
       "name": "Developer",
       "tagline": "Fast windowing, CLI control, and clean dev caches.",
-      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "command-palette"]
+      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "type-swap", "command-palette"]
     },
     {
       "id": "vibe-coder",
       "name": "Vibe Coder",
       "tagline": "Flow-first setup: quick commands, clipboard, and cleanup.",
-      "features": ["displays", "window-snap", "clipboard", "color-dropper", "pixel-ruler", "quick-toggles", "break-timer", "mac-rescue", "terminal-themes", "artifact-purger", "command-palette"]
+      "features": ["displays", "window-snap", "clipboard", "color-dropper", "pixel-ruler", "quick-toggles", "break-timer", "mac-rescue", "terminal-themes", "artifact-purger", "type-swap", "command-palette"]
     },
     {
       "id": "writer",
       "name": "Writer & Focus",
       "tagline": "Zero clutter, soft dimming, and gentle breaks.",
-      "features": ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard", "private-translate"]
+      "features": ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard", "private-translate", "type-swap"]
     },
     {
       "id": "content-creator",
@@ -408,6 +408,15 @@
           "id": "shortcut-cheatsheet",
           "name": "Shortcut Cheat Sheet",
           "summary": "On-demand searchable list of keyboard shortcuts for any running app.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "type-swap",
+          "name": "TypeSwap",
+          "summary": "Alt-Tab directly between active text boxes across apps and keep typing without clicking.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",

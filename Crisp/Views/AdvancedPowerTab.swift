@@ -24,6 +24,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var familyMode = FamilyModeService.shared
     @ObservedObject private var meetingMode = MeetingModeService.shared
     @ObservedObject private var gameFPSOverlay = GameFPSOverlayService.shared
+    @ObservedObject private var typeSwap = TypeSwapService.shared
     @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
     @State private var showingFamilyMode = false
@@ -32,6 +33,7 @@ struct AdvancedPowerTab: View {
     @State private var showingPrivateTranslate = false
     @State private var showingMeetingMode = false
     @State private var showingGameFPSOverlay = false
+    @State private var showingTypeSwap = false
     @State private var showingGoonMode = false
     @State private var konamiTracker = GoonModeCore.KonamiTracker()
     @State private var konamiMonitor: Any?
@@ -88,6 +90,7 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
         .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
         .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
+        .sheet(isPresented: $showingTypeSwap) { TypeSwapView() }
         .sheet(isPresented: $showingGoonMode) { GoonModeView() }
         .onAppear {
             guard konamiMonitor == nil else { return }
@@ -250,6 +253,11 @@ struct AdvancedPowerTab: View {
             if isShown("game-fps-overlay", active: gameFPSOverlay.isEnabled) {
                 CenteredRow(title: "Game FPS Overlay", detail: Text(GameFPSOverlayCore.statusSummary(isEnabled: gameFPSOverlay.isEnabled, corner: gameFPSOverlay.config.corner, minimalFPSOnly: gameFPSOverlay.config.minimalFPSOnly))) {
                     Button(gameFPSOverlay.isEnabled ? "Configure…" : "Open…") { showingGameFPSOverlay = true }
+                }
+            }
+            if isShown("type-swap", active: typeSwap.isEnabled) {
+                CenteredRow(title: "TypeSwap", detail: Text(TypeSwapCore.statusSummary(isEnabled: typeSwap.isEnabled, slotCount: typeSwap.slots.count, shortcutTitle: typeSwap.config.activeShortcutTitle))) {
+                    Button(typeSwap.isEnabled ? "Configure…" : "Open…") { showingTypeSwap = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -580,6 +588,7 @@ struct AdvancedPowerTab: View {
         case "private-translate": showingPrivateTranslate = true
         case "meeting-mode": showingMeetingMode = true
         case "game-fps-overlay": showingGameFPSOverlay = true
+        case "type-swap": showingTypeSwap = true
         case "boss-mode": BossKeyService.shared.toggle()
         case "goon-mode": showingGoonMode = true
         case "module-picker": showingModulePicker = true

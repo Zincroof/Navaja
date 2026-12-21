@@ -150,6 +150,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NotchService.shared.start()
         LayoutGuardService.shared.start()
         PresetRuleService.shared.start()
+        TypeSwapService.shared.startIfEnabled()
         quitOnSignals()
 
         // Register all global shortcuts (preset shortcuts + Toggle HiDPI, issue #61).
@@ -329,6 +330,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         LogitechMouseService.shared.restore()
         MeetingModeService.shared.restoreOnQuit()
         GameFPSOverlayService.shared.restoreOnQuit()
+        TypeSwapService.shared.stop()
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()
         SoundService.shared.stop()

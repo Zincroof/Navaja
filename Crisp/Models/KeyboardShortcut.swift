@@ -24,6 +24,12 @@ struct KeyboardShortcut: Equatable, Codable {
     private static let nsOption: UInt = 1 << 19
     private static let nsCommand: UInt = 1 << 20
 
+    init(keyCode: UInt32, carbonModifiers: UInt32, keyLabel: String) {
+        self.keyCode = keyCode
+        self.carbonModifiers = carbonModifiers
+        self.keyLabel = keyLabel
+    }
+
     /// Fails when the combo has none of ⌘, ⌥, ⌃: a bare key (or shift+key) is
     /// typing, not a shortcut, and registering it would swallow normal input.
     init?(keyCode: UInt16, nsModifierFlags: UInt, keyLabel: String) {
