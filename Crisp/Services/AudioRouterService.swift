@@ -1,0 +1,538 @@
+import AppKit
+import AudioToolbox
+import CoreAudio
+import Foundation
+import os
+
+/// Per-app audio output router + separate Alerts/Notifications output device.
+/// - Alerts → MacBook internal speakers uses CoreAudio's public
+///   `kAudioHardwarePropertyDefaultSystemOutputDevice` (macOS 14.0+, zero permissions).
+/// - Per-app routing uses CoreAudio Process Tap (`AudioHardwareCreateProcessTap`, macOS 14.2+),
+///   with zero virtual driver, zero kernel extension, and zero sudo.
+@MainActor
+final class AudioRouterService: ObservableObject {
+    static let shared = AudioRouterService()
+
+    private static let configKey = "audioRouter.config"
+
+    @Published private(set) var outputDevices: [AudioRouterCore.OutputDevice] = []
+    @Published private(set) var runningApps: [RunningAppItem] = []
+    @Published var config: AudioRouterCore.Config {
+        didSet { saveConfig() }
+    }
+    @Published private(set) var lastStatus: String?
+    @Published private(set) var isProcessTapSupported: Bool = {
+        if #available(macOS 14.2, *) { return true }
+        return false
+    }()
+
+    struct RunningAppItem: Identifiable, Equatable {
+        let id: String // bundleID
+        let bundleID: String
+        let name: String
+        let pid: pid_t
+        let icon: NSImage?
+    }
+
+    /// Lock-free gain holder read directly on CoreAudio's real-time IOProc thread.
+    private final class GainState: @unchecked Sendable {
+        private let gainPtr = UnsafeMutablePointer<Float>.allocate(capacity: 1)
+
+        init(volume: Float, isMuted: Bool) {
+            gainPtr.initialize(to: isMuted ? 0.0 : AudioRouterCore.clampedVolume(volume))
+        }
+
+        deinit {
+            gainPtr.deinitialize(count: 1)
+            gainPtr.deallocate()
+        }
+
+        func update(volume: Float, isMuted: Bool) {
+            gainPtr.pointee = isMuted ? 0.0 : AudioRouterCore.clampedVolume(volume)
+        }
+
+        func currentGain() -> Float {
+            gainPtr.pointee
+        }
+    }
+
+    private struct ActiveTap {
+        let bundleID: String
+        let targetUID: String
+        let tapID: AudioObjectID
+        let aggregateDeviceID: AudioObjectID
+        let ioProcID: AudioDeviceIOProcID
+        let gain: GainState
+    }
+
+    private var activeTaps: [String: ActiveTap] = [:]
+    private var savedAlertsDeviceID: AudioDeviceID?
+    private var workspaceObservers: [NSObjectProtocol] = []
+    private var deviceListenerBlock: AudioObjectPropertyListenerBlock?
+
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: Self.configKey),
+           let decoded = try? JSONDecoder().decode(AudioRouterCore.Config.self, from: data) {
+            self.config = decoded
+        } else {
+            self.config = AudioRouterCore.Config()
+        }
+        refresh()
+    }
+
+    func startIfNeeded() {
+        installObserversIfNeeded()
+        if config.alertsToBuiltIn {
+            applyAlertsToBuiltIn(true)
+        }
+        if !config.routes.isEmpty {
+            syncAllTaps()
+        }
+    }
+
+    func refresh() {
+        outputDevices = Self.fetchOutputDevices()
+        runningApps = Self.fetchRunningApps()
+        installObserversIfNeeded()
+    }
+
+    func setAlertsToBuiltIn(_ enabled: Bool) {
+        config.alertsToBuiltIn = enabled
+        applyAlertsToBuiltIn(enabled)
+    }
+
+    func setRoute(for app: RunningAppItem, targetDeviceUID: String?) {
+        guard let targetDeviceUID, !targetDeviceUID.isEmpty else {
+            config.routes = AudioRouterCore.removeRoute(bundleID: app.bundleID, from: config.routes)
+            teardownTap(for: app.bundleID)
+            lastStatus = "Restored \(app.name) to System Default."
+            return
+        }
+
+        let existing = config.routes.first { $0.bundleID == app.bundleID }
+        let route = AudioRouterCore.AppRoute(
+            bundleID: app.bundleID,
+            appName: app.name,
+            targetDeviceUID: targetDeviceUID,
+            volume: existing?.volume ?? 1.0,
+            isMuted: existing?.isMuted ?? false
+        )
+        config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
+        installObserversIfNeeded()
+        attachOrUpdateTap(for: route, pid: app.pid)
+    }
+
+    func updateVolume(bundleID: String, volume: Float) {
+        guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
+        route.volume = AudioRouterCore.clampedVolume(volume)
+        config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted)
+    }
+
+    func toggleMute(bundleID: String) {
+        guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
+        route.isMuted.toggle()
+        config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted)
+    }
+
+    func resetAll() {
+        for bundleID in Array(activeTaps.keys) {
+            teardownTap(for: bundleID)
+        }
+        config.routes = []
+        if config.alertsToBuiltIn {
+            setAlertsToBuiltIn(false)
+        }
+        lastStatus = "All app audio routes cleared."
+    }
+
+    func restoreOnQuit() {
+        for bundleID in Array(activeTaps.keys) {
+            teardownTap(for: bundleID)
+        }
+        if let saved = savedAlertsDeviceID {
+            Self.setDefaultSystemOutputDevice(saved)
+            savedAlertsDeviceID = nil
+        }
+        removeObservers()
+    }
+
+    // MARK: - Alerts Device
+
+    private func applyAlertsToBuiltIn(_ enabled: Bool) {
+        if enabled {
+            guard let builtIn = outputDevices.first(where: \.isBuiltIn) else {
+                lastStatus = "No built-in MacBook speaker device found."
+                return
+            }
+            if savedAlertsDeviceID == nil {
+                savedAlertsDeviceID = Self.getDefaultSystemOutputDevice()
+            }
+            if Self.setDefaultSystemOutputDevice(AudioDeviceID(builtIn.id)) {
+                lastStatus = "Alerts & notifications routed to \(builtIn.name)."
+            } else {
+                lastStatus = "Could not switch alerts output to \(builtIn.name)."
+            }
+        } else if let saved = savedAlertsDeviceID {
+            _ = Self.setDefaultSystemOutputDevice(saved)
+            savedAlertsDeviceID = nil
+            lastStatus = "Alerts & notifications restored to previous output."
+        }
+    }
+
+    // MARK: - CoreAudio Process Tap (macOS 14.2+)
+
+    private func syncAllTaps() {
+        let appsByBundle = Dictionary(grouping: Self.fetchRunningApps(), by: \.bundleID)
+            .compactMapValues(\.first)
+        for route in config.routes {
+            if let app = appsByBundle[route.bundleID] {
+                attachOrUpdateTap(for: route, pid: app.pid)
+            } else {
+                teardownTap(for: route.bundleID)
+            }
+        }
+    }
+
+    private func attachOrUpdateTap(for route: AudioRouterCore.AppRoute, pid: pid_t) {
+        guard #available(macOS 14.2, *) else {
+            lastStatus = "Per-app routing requires macOS 14.2 or later."
+            return
+        }
+
+        let targetDevice = outputDevices.first { $0.uid == route.targetDeviceUID }
+        guard let targetDevice else {
+            teardownTap(for: route.bundleID)
+            lastStatus = "Selected output device for \(route.appName) is disconnected."
+            return
+        }
+
+        if let existing = activeTaps[route.bundleID], existing.targetUID == route.targetDeviceUID {
+            existing.gain.update(volume: route.volume, isMuted: route.isMuted)
+            return
+        }
+
+        teardownTap(for: route.bundleID)
+
+        guard let processObjectID = Self.translatePIDToProcessObject(pid) else {
+            lastStatus = "\(route.appName) has no active audio session yet — start playback and retry."
+            return
+        }
+
+        let description = CATapDescription(stereoMixdownOfProcesses: [processObjectID])
+        description.uuid = UUID()
+        description.name = "Navaja Route: \(route.appName)"
+        description.isPrivate = true
+        description.muteBehavior = .mutedWhenTapped
+
+        var tapID: AudioObjectID = kAudioObjectUnknown
+        let tapStatus = AudioHardwareCreateProcessTap(description, &tapID)
+        guard tapStatus == noErr, tapID != kAudioObjectUnknown else {
+            lastStatus = "Could not create audio tap for \(route.appName) (OSStatus \(tapStatus)). Grant System Audio Recording if prompted."
+            return
+        }
+
+        let aggregateUID = "dev.zincroof.navaja.audiorouter.\(UUID().uuidString)"
+        let aggregateDict: [String: Any] = [
+            kAudioAggregateDeviceNameKey as String: "Navaja (\(route.appName))",
+            kAudioAggregateDeviceUIDKey as String: aggregateUID,
+            kAudioAggregateDeviceMainSubDeviceKey as String: targetDevice.uid,
+            kAudioAggregateDeviceIsPrivateKey as String: true,
+            kAudioAggregateDeviceIsStackedKey as String: false,
+            kAudioAggregateDeviceTapAutoStartKey as String: true,
+            kAudioAggregateDeviceSubDeviceListKey as String: [
+                [kAudioSubDeviceUIDKey as String: targetDevice.uid]
+            ],
+            kAudioAggregateDeviceTapListKey as String: [
+                [
+                    kAudioSubTapDriftCompensationKey as String: true,
+                    kAudioSubTapUIDKey as String: description.uuid.uuidString
+                ]
+            ]
+        ]
+
+        var aggregateID: AudioObjectID = kAudioObjectUnknown
+        let aggStatus = AudioHardwareCreateAggregateDevice(aggregateDict as CFDictionary, &aggregateID)
+        guard aggStatus == noErr, aggregateID != kAudioObjectUnknown else {
+            AudioHardwareDestroyProcessTap(tapID)
+            lastStatus = "Could not bind \(route.appName) to \(targetDevice.name) (OSStatus \(aggStatus))."
+            return
+        }
+
+        let gain = GainState(volume: route.volume, isMuted: route.isMuted)
+        var procID: AudioDeviceIOProcID?
+        let ioStatus = AudioDeviceCreateIOProcIDWithBlock(
+            &procID,
+            aggregateID,
+            nil
+        ) { @Sendable _, inInputData, _, outOutputData, _ in
+            let factor = gain.currentGain()
+            let inBuffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inInputData))
+            let outBuffers = UnsafeMutableAudioBufferListPointer(outOutputData)
+            for idx in 0..<outBuffers.count {
+                let outBuf = outBuffers[idx]
+                guard let outData = outBuf.mData else { continue }
+                let outBytes = Int(outBuf.mDataByteSize)
+                let outSamples = outBytes / MemoryLayout<Float>.size
+                let dst = outData.assumingMemoryBound(to: Float.self)
+                guard factor > 0, idx < inBuffers.count, let inData = inBuffers[idx].mData else {
+                    memset(outData, 0, outBytes)
+                    continue
+                }
+                let inSamples = Int(inBuffers[idx].mDataByteSize) / MemoryLayout<Float>.size
+                let copySamples = min(inSamples, outSamples)
+                let src = inData.assumingMemoryBound(to: Float.self)
+                for s in 0..<copySamples {
+                    dst[s] = src[s] * factor
+                }
+                if copySamples < outSamples {
+                    let remBytes = (outSamples - copySamples) * MemoryLayout<Float>.size
+                    memset(dst.advanced(by: copySamples), 0, remBytes)
+                }
+            }
+        }
+
+        guard ioStatus == noErr, let ioProcID = procID else {
+            AudioHardwareDestroyAggregateDevice(aggregateID)
+            AudioHardwareDestroyProcessTap(tapID)
+            lastStatus = "Could not start audio stream for \(route.appName) (OSStatus \(ioStatus))."
+            return
+        }
+
+        let startStatus = AudioDeviceStart(aggregateID, ioProcID)
+        guard startStatus == noErr else {
+            AudioDeviceDestroyIOProcID(aggregateID, ioProcID)
+            AudioHardwareDestroyAggregateDevice(aggregateID)
+            AudioHardwareDestroyProcessTap(tapID)
+            lastStatus = "Could not start output to \(targetDevice.name) (OSStatus \(startStatus))."
+            return
+        }
+
+        activeTaps[route.bundleID] = ActiveTap(
+            bundleID: route.bundleID,
+            targetUID: targetDevice.uid,
+            tapID: tapID,
+            aggregateDeviceID: aggregateID,
+            ioProcID: ioProcID,
+            gain: gain
+        )
+        lastStatus = "Routing \(route.appName) → \(targetDevice.name)."
+    }
+
+    private func teardownTap(for bundleID: String) {
+        guard let tap = activeTaps.removeValue(forKey: bundleID) else { return }
+        AudioDeviceStop(tap.aggregateDeviceID, tap.ioProcID)
+        AudioDeviceDestroyIOProcID(tap.aggregateDeviceID, tap.ioProcID)
+        AudioHardwareDestroyAggregateDevice(tap.aggregateDeviceID)
+        if #available(macOS 14.2, *) {
+            AudioHardwareDestroyProcessTap(tap.tapID)
+        }
+    }
+
+    // MARK: - Observers
+
+    private func installObserversIfNeeded() {
+        if workspaceObservers.isEmpty {
+            let center = NSWorkspace.shared.notificationCenter
+            let launch = center.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.runningApps = Self.fetchRunningApps()
+                    self.syncAllTaps()
+                }
+            }
+            let term = center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+                let bundleID = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if let bundleID { self.teardownTap(for: bundleID) }
+                    self.runningApps = Self.fetchRunningApps()
+                }
+            }
+            workspaceObservers = [launch, term]
+        }
+
+        if deviceListenerBlock == nil {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyDevices,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.outputDevices = Self.fetchOutputDevices()
+                    if self.config.alertsToBuiltIn {
+                        self.applyAlertsToBuiltIn(true)
+                    }
+                    self.syncAllTaps()
+                }
+            }
+            deviceListenerBlock = block
+            AudioObjectAddPropertyListenerBlock(
+                AudioObjectID(kAudioObjectSystemObject),
+                &addr,
+                DispatchQueue.main,
+                block
+            )
+        }
+    }
+
+    private func removeObservers() {
+        workspaceObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        workspaceObservers.removeAll()
+        if let block = deviceListenerBlock {
+            var addr = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyDevices,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            AudioObjectRemovePropertyListenerBlock(
+                AudioObjectID(kAudioObjectSystemObject),
+                &addr,
+                DispatchQueue.main,
+                block
+            )
+            deviceListenerBlock = nil
+        }
+    }
+
+    private func saveConfig() {
+        if let data = try? JSONEncoder().encode(config) {
+            UserDefaults.standard.set(data, forKey: Self.configKey)
+        }
+    }
+
+    // MARK: - CoreAudio Queries
+
+    private static func fetchRunningApps() -> [RunningAppItem] {
+        let myPID = ProcessInfo.processInfo.processIdentifier
+        return NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && $0.processIdentifier != myPID }
+            .compactMap { app -> RunningAppItem? in
+                guard let bundleID = app.bundleIdentifier,
+                      let name = app.localizedName, !name.isEmpty else { return nil }
+                return RunningAppItem(id: bundleID, bundleID: bundleID, name: name, pid: app.processIdentifier, icon: app.icon)
+            }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private static func translatePIDToProcessObject(_ pid: pid_t) -> AudioObjectID? {
+        guard #available(macOS 14.2, *) else { return nil }
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyTranslatePIDToProcessObject,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var targetPID = pid
+        var processObj: AudioObjectID = kAudioObjectUnknown
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        let status = AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject),
+            &addr,
+            UInt32(MemoryLayout<pid_t>.size),
+            &targetPID,
+            &size,
+            &processObj
+        )
+        guard status == noErr, processObj != kAudioObjectUnknown else { return nil }
+        return processObj
+    }
+
+    private static func getDefaultSystemOutputDevice() -> AudioDeviceID? {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var devID: AudioDeviceID = kAudioObjectUnknown
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &devID)
+        return (status == noErr && devID != kAudioObjectUnknown) ? devID : nil
+    }
+
+    @discardableResult
+    private static func setDefaultSystemOutputDevice(_ deviceID: AudioDeviceID) -> Bool {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var id = deviceID
+        let size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        return AudioObjectSetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, size, &id) == noErr
+    }
+
+    private static func fetchOutputDevices() -> [AudioRouterCore.OutputDevice] {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDevices,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size) == noErr,
+              size > 0 else { return [] }
+        let count = Int(size) / MemoryLayout<AudioObjectID>.size
+        var ids = [AudioObjectID](repeating: 0, count: count)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &size, &ids) == noErr else {
+            return []
+        }
+
+        return ids.compactMap { id -> AudioRouterCore.OutputDevice? in
+            guard outputChannelCount(for: id) > 0,
+                  let uid = stringProperty(id, selector: kAudioDevicePropertyDeviceUID),
+                  let name = stringProperty(id, selector: kAudioObjectPropertyName),
+                  !uid.hasPrefix("dev.zincroof.navaja.audiorouter.") else { return nil }
+            let transport = uint32Property(id, selector: kAudioDevicePropertyTransportType) ?? 0
+            return AudioRouterCore.OutputDevice(
+                id: id,
+                uid: uid,
+                name: name,
+                isBuiltIn: AudioRouterCore.isBuiltInTransport(transport),
+                isBluetooth: AudioRouterCore.isBluetoothTransport(transport)
+            )
+        }
+    }
+
+    private static func outputChannelCount(for deviceID: AudioObjectID) -> Int {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyStreamConfiguration,
+            mScope: kAudioDevicePropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(deviceID, &addr, 0, nil, &size) == noErr, size > 0 else { return 0 }
+        let raw = UnsafeMutableRawPointer.allocate(byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
+        defer { raw.deallocate() }
+        guard AudioObjectGetPropertyData(deviceID, &addr, 0, nil, &size, raw) == noErr else { return 0 }
+        let list = raw.assumingMemoryBound(to: AudioBufferList.self)
+        let buffers = UnsafeMutableAudioBufferListPointer(list)
+        return buffers.reduce(0) { $0 + Int($1.mNumberChannels) }
+    }
+
+    private static func stringProperty(_ objectID: AudioObjectID, selector: AudioObjectPropertySelector) -> String? {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var value: Unmanaged<CFString>?
+        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+        guard AudioObjectGetPropertyData(objectID, &addr, 0, nil, &size, &value) == noErr,
+              let cfStr = value?.takeRetainedValue() else { return nil }
+        return cfStr as String
+    }
+
+    private static func uint32Property(_ objectID: AudioObjectID, selector: AudioObjectPropertySelector) -> UInt32? {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: selector,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var value: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(objectID, &addr, 0, nil, &size, &value) == noErr else { return nil }
+        return value
+    }
+}

@@ -25,6 +25,8 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var meetingMode = MeetingModeService.shared
     @ObservedObject private var gameFPSOverlay = GameFPSOverlayService.shared
     @ObservedObject private var typeSwap = TypeSwapService.shared
+    @ObservedObject private var mirroredMode = MirroredModeService.shared
+    @ObservedObject private var audioRouter = AudioRouterService.shared
     @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
     @State private var showingFamilyMode = false
@@ -34,6 +36,8 @@ struct AdvancedPowerTab: View {
     @State private var showingMeetingMode = false
     @State private var showingGameFPSOverlay = false
     @State private var showingTypeSwap = false
+    @State private var showingDisplayDownscale = false
+    @State private var showingAudioRouter = false
     @State private var showingGoonMode = false
     @State private var konamiTracker = GoonModeCore.KonamiTracker()
     @State private var konamiMonitor: Any?
@@ -91,6 +95,8 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
         .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
         .sheet(isPresented: $showingTypeSwap) { TypeSwapView() }
+        .sheet(isPresented: $showingDisplayDownscale) { DisplayDownscaleView().environmentObject(displayManager) }
+        .sheet(isPresented: $showingAudioRouter) { AudioRouterView() }
         .sheet(isPresented: $showingGoonMode) { GoonModeView() }
         .onAppear {
             guard konamiMonitor == nil else { return }
@@ -258,6 +264,16 @@ struct AdvancedPowerTab: View {
             if isShown("type-swap", active: typeSwap.isEnabled) {
                 CenteredRow(title: "TypeSwap", detail: Text(TypeSwapCore.statusSummary(isEnabled: typeSwap.isEnabled, slotCount: typeSwap.slots.count, shortcutTitle: typeSwap.config.activeShortcutTitle))) {
                     Button(typeSwap.isEnabled ? "Configure…" : "Open…") { showingTypeSwap = true }
+                }
+            }
+            if isShown("display-downscale", active: !mirroredMode.activePhysicalIDs.isEmpty) {
+                CenteredRow(title: "Display Downscale", detail: Text(DisplayDownscaleCore.statusSummary(externalCount: displayManager.displays.filter { !$0.isBuiltin }.count, activeCount: mirroredMode.activePhysicalIDs.count))) {
+                    Button(!mirroredMode.activePhysicalIDs.isEmpty ? "Configure…" : "Open…") { showingDisplayDownscale = true }
+                }
+            }
+            if isShown("audio-router", active: audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty) {
+                CenteredRow(title: "Per-App Audio Output", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
+                    Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { showingAudioRouter = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -589,6 +605,8 @@ struct AdvancedPowerTab: View {
         case "meeting-mode": showingMeetingMode = true
         case "game-fps-overlay": showingGameFPSOverlay = true
         case "type-swap": showingTypeSwap = true
+        case "display-downscale": showingDisplayDownscale = true
+        case "audio-router": showingAudioRouter = true
         case "boss-mode": BossKeyService.shared.toggle()
         case "goon-mode": showingGoonMode = true
         case "module-picker": showingModulePicker = true

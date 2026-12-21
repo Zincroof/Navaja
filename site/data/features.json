@@ -6,7 +6,7 @@
       "id": "remote-worker",
       "name": "Remote Worker",
       "tagline": "Calls, screen-share safety, and staying active.",
-      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode", "type-swap"]
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "audio-router", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode", "type-swap"]
     },
     {
       "id": "digital-nomad",
@@ -18,13 +18,13 @@
       "id": "gamer",
       "name": "Gamer",
       "tagline": "Performance stats, sharp scaling, and controller tools.",
-      "features": ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "game-fps-overlay", "gamer-pack", "window-snap", "clickguard"]
+      "features": ["displays", "edr-boost", "headphone-guard", "audio-router", "keep-awake", "menu-bar-stats", "game-fps-overlay", "gamer-pack", "window-snap", "clickguard"]
     },
     {
       "id": "developer",
       "name": "Developer",
       "tagline": "Fast windowing, CLI control, and clean dev caches.",
-      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "type-swap", "command-palette"]
+      "features": ["displays", "display-downscale", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "type-swap", "command-palette"]
     },
     {
       "id": "vibe-coder",
@@ -66,7 +66,7 @@
       "id": "streamer",
       "name": "Streamer",
       "tagline": "Mic safety, live stats, and clean scenes.",
-      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "game-fps-overlay", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
+      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "audio-router", "menu-bar-stats", "game-fps-overlay", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
     },
     {
       "id": "family",
@@ -151,6 +151,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "display-downscale",
+          "name": "Display Downscale (Extra Space)",
+          "summary": "KDE-style <100% scaling (90%, 85%, 75%, 67%) for external monitors via hidden HiDPI virtual mirror.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -183,6 +192,15 @@
           "tier": "free",
           "price": 0,
           "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "audio-router",
+          "name": "Per-App Audio Output Switcher",
+          "summary": "Route different apps to different headphones or speakers simultaneously, and send alerts to MacBook speakers.",
+          "tier": "free",
+          "price": 0,
+          "permission": "System Audio Recording",
           "defaultOn": false
         }
       ]

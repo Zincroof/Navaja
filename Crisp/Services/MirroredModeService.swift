@@ -60,9 +60,12 @@ final class MirroredModeService: ObservableObject {
             // Re-arm if a wake or WindowServer reset collapsed the mirror set without telling us.
             if CGDisplayMirrorsDisplay(physicalID) != vdID {
                 Self.log.info("apply \(width)x\(height): reused virtual \(vdID), re-arming mirror")
-                return await MirrorService.shared.enableMirror(source: vdID, target: physicalID)
+                let ok = await MirrorService.shared.enableMirror(source: vdID, target: physicalID)
+                if ok { remember(width: width, height: height, for: display) }
+                return ok
             }
             Self.log.info("apply \(width)x\(height): reused virtual \(vdID)")
+            remember(width: width, height: height, for: display)
             return true
         }
 
@@ -118,7 +121,10 @@ final class MirroredModeService: ObservableObject {
     func reapplySaved(for display: DisplayInfo) async {
         guard !isActive(for: display.displayID), let size = saved[display.displayUUID] else { return }
         let parts = size.split(separator: "x").compactMap { Int($0) }
-        guard parts.count == 2, Self.beyondCapStops(for: display)
+        let (nativeW, nativeH) = display.nativeResolution
+        let validStops = Self.beyondCapStops(for: display)
+            + DisplayDownscaleCore.virtualStops(nativeWidth: nativeW, nativeHeight: nativeH)
+        guard parts.count == 2, validStops
             .contains(where: { $0.width == parts[0] && $0.height == parts[1] }) else {
             Self.log.info("reapply \(size, privacy: .public): no longer a mirror stop on \(display.displayID)")
             return
@@ -241,8 +247,6 @@ final class MirroredModeService: ObservableObject {
         let mm = CGDisplayScreenSize(display.displayID)
         descriptor.sizeInMillimeters = mm.width > 0 ? mm
             : CGSize(width: Double(nativeW) / 110.0 * 25.4, height: Double(nativeH) / 110.0 * 25.4)
-        descriptor.maxPixelsWide = UInt32(nativeW * 2)
-        descriptor.maxPixelsHigh = UInt32(nativeH * 2)
         // System UI lists the virtual while mirrored (Control Center, first-run Extend
         // picker); a distinct name reads as a feature, a duplicate "Name (2)" as a glitch.
         descriptor.name = String(localized: "\(display.name) (Navaja)")
@@ -254,9 +258,19 @@ final class MirroredModeService: ObservableObject {
 
         // The requested size is force-included in case it sits off the smooth-scaling grid.
         var stops = Self.beyondCapStops(for: display)
+        for downscaleStop in DisplayDownscaleCore.virtualStops(nativeWidth: nativeW, nativeHeight: nativeH) {
+            if !stops.contains(where: { $0.width == downscaleStop.width && $0.height == downscaleStop.height }) {
+                stops.append(downscaleStop)
+            }
+        }
         if !stops.contains(where: { $0.width == mustInclude.width && $0.height == mustInclude.height }) {
             stops.append((width: mustInclude.width, height: mustInclude.height))
         }
+
+        let maxStopW = max(nativeW, stops.map(\.width).max() ?? nativeW)
+        let maxStopH = max(nativeH, stops.map(\.height).max() ?? nativeH)
+        descriptor.maxPixelsWide = UInt32(maxStopW * 2)
+        descriptor.maxPixelsHigh = UInt32(maxStopH * 2)
 
         // One rate only (the panel's own, 60 when unreadable): a second would push the
         // dense ladder past the object ceiling. See docs/display-notes.md (MirroredModeService).

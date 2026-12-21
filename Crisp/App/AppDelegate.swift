@@ -151,6 +151,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         LayoutGuardService.shared.start()
         PresetRuleService.shared.start()
         TypeSwapService.shared.startIfEnabled()
+        AudioRouterService.shared.startIfNeeded()
         quitOnSignals()
 
         // Register all global shortcuts (preset shortcuts + Toggle HiDPI, issue #61).
@@ -331,6 +332,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MeetingModeService.shared.restoreOnQuit()
         GameFPSOverlayService.shared.restoreOnQuit()
         TypeSwapService.shared.stop()
+        AudioRouterService.shared.restoreOnQuit()
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()
         SoundService.shared.stop()

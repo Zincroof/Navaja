@@ -32,6 +32,7 @@ targets:
         INFOPLIST_KEY_NSHumanReadableCopyright: "Crisp - Free & Open Source"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Used for sunrise and sunset times, only when you click Use My Location."
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Crisp uses System Events to switch Dark Mode with the system's animated transition."
+        INFOPLIST_KEY_NSAudioCaptureUsageDescription: "Used only when you actively route an app's audio output to a different headphone or speaker."
         SWIFT_VERSION: "6.0"
         CODE_SIGN_ENTITLEMENTS: Crisp/Crisp.entitlements
         ENABLE_HARDENED_RUNTIME: YES
@@ -125,6 +126,8 @@ targets:
       - path: Crisp/Services/GameFPSOverlayCore.swift
       - path: Crisp/Services/GoonModeCore.swift
       - path: Crisp/Services/TypeSwapCore.swift
+      - path: Crisp/Services/DisplayDownscaleCore.swift
+      - path: Crisp/Services/AudioRouterCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests
