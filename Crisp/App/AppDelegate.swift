@@ -293,6 +293,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         BrightnessKeyService.shared.startIfTrusted()
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            guard let summary = ModuleStore.shared.applyConfigureURL(url) else { continue }
+            let alert = NSAlert()
+            alert.messageText = "Navaja Setup Applied"
+            alert.informativeText = summary
+            alert.alertStyle = .informational
+            alert.addButton(withTitle: "OK")
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !isReconnectingToQuit else { return .terminateLater }
         guard !PhysicalDisplayToggleService.shared.reconnectable.isEmpty else { return .terminateNow }

@@ -1,0 +1,102 @@
+import Combine
+import Foundation
+
+/// Persists the user's selected Navaja module set (driven by `navaja://configure`
+/// or the in-app picker). Off-by-default tools stay dormant when not enabled.
+@MainActor
+final class ModuleStore: ObservableObject {
+    static let shared = ModuleStore()
+    static let enabledKey = "navaja.enabledModules"
+    static let activeSuiteKey = "navaja.activeSuite"
+
+    @Published private(set) var enabledIDs: Set<String>
+    @Published private(set) var activeSuiteID: String?
+    @Published private(set) var lastConfigureSummary: String?
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        if let saved = defaults.stringArray(forKey: Self.enabledKey) {
+            self.enabledIDs = Set(saved.filter { FeatureCatalog.knownIDs.contains($0) })
+        } else {
+            self.enabledIDs = FeatureCatalog.defaultEnabledIDs
+        }
+        let savedSuite = defaults.string(forKey: Self.activeSuiteKey)
+        self.activeSuiteID = savedSuite.flatMap { FeatureCatalog.suite(id: $0)?.id }
+    }
+
+    func isEnabled(_ id: String) -> Bool {
+        enabledIDs.contains(id)
+    }
+
+    func setEnabled(_ enabled: Bool, for id: String) {
+        guard FeatureCatalog.knownIDs.contains(id) else { return }
+        if enabled {
+            enabledIDs.insert(id)
+        } else {
+            enabledIDs.remove(id)
+        }
+        activeSuiteID = nil
+        persist()
+    }
+
+    @discardableResult
+    func applySuite(_ suiteID: String) -> Bool {
+        guard let suite = FeatureCatalog.suite(id: suiteID) else { return false }
+        enabledIDs = Set(suite.featureIDs.filter { FeatureCatalog.knownIDs.contains($0) })
+        activeSuiteID = suite.id
+        lastConfigureSummary = "Applied \(suite.name) (\(enabledIDs.count) modules)."
+        persist()
+        return true
+    }
+
+    func resetToDefaults() {
+        enabledIDs = FeatureCatalog.defaultEnabledIDs
+        activeSuiteID = nil
+        lastConfigureSummary = "Reset to defaults (\(enabledIDs.count) modules)."
+        persist()
+    }
+
+    /// Applies a `navaja://configure?enable=...` (or `?suite=...`) link.
+    /// Returns a human-readable summary if valid, or `nil` if the URL was unrelated.
+    @discardableResult
+    func applyConfigureURL(_ url: URL) -> String? {
+        guard let request = FeatureCatalog.parseConfigureURL(url) else { return nil }
+        let applied = Set(request.enabledIDs)
+        guard !applied.isEmpty else {
+            let summary = "No recognized modules in setup link."
+            lastConfigureSummary = summary
+            return summary
+        }
+
+        enabledIDs = applied
+        activeSuiteID = request.suiteID
+        persist()
+
+        var summary: String
+        if let suiteID = request.suiteID, let suite = FeatureCatalog.suite(id: suiteID) {
+            summary = "Configured \(suite.name): \(applied.count) module\(applied.count == 1 ? "" : "s") enabled."
+        } else {
+            summary = "Configured Navaja: \(applied.count) module\(applied.count == 1 ? "" : "s") enabled."
+        }
+        if !request.ignoredIDs.isEmpty {
+            summary += " Ignored \(request.ignoredIDs.count) unknown ID\(request.ignoredIDs.count == 1 ? "" : "s")."
+        }
+        let comingSoon = applied.compactMap { FeatureCatalog.featuresByID[$0] }.filter { !$0.shipped }.map(\.name)
+        if !comingSoon.isEmpty {
+            summary += " Saved for upcoming release: \(comingSoon.joined(separator: ", "))."
+        }
+        lastConfigureSummary = summary
+        return summary
+    }
+
+    private func persist() {
+        defaults.set(Array(enabledIDs).sorted(), forKey: Self.enabledKey)
+        if let activeSuiteID {
+            defaults.set(activeSuiteID, forKey: Self.activeSuiteKey)
+        } else {
+            defaults.removeObject(forKey: Self.activeSuiteKey)
+        }
+    }
+}

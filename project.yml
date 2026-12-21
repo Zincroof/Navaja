@@ -115,6 +115,7 @@ targets:
       - path: Crisp/Models/ScrollSettings.swift
       - path: Crisp/Models/LogitechHIDPP.swift
       - path: Crisp/Models/CableInfo.swift
+      - path: Crisp/Models/FeatureCatalog.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

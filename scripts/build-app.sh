@@ -89,6 +89,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>NSAudioCaptureUsageDescription</key><string>Used to change the volume and sound of apps. Nothing is recorded or sent.</string>
 	<key>NSAppleEventsUsageDescription</key><string>Used to switch Dark Mode with the system's animated transition.</string>
 	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key><string>ca.navaja.configure</string>
+			<key>CFBundleURLSchemes</key><array><string>navaja</string></array>
+		</dict>
+	</array>
 </dict>
 </plist>
 PLIST
