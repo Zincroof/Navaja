@@ -121,6 +121,7 @@ targets:
       - path: Crisp/Services/FamilyModeCore.swift
       - path: Crisp/Services/ScreenshotAnnotatorCore.swift
       - path: Crisp/Services/PrivateTranslateCore.swift
+      - path: Crisp/Services/MeetingModeCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

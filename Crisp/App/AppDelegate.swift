@@ -327,6 +327,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         ExternalKeyboardLightService.shared.restore()
         MouseService.shared.restore()
         LogitechMouseService.shared.restore()
+        MeetingModeService.shared.restoreOnQuit()
         SoundService.shared.stop()
         MenuBarHideService.shared.stop()
         NotchService.shared.stop()

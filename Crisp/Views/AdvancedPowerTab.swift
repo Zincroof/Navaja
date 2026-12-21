@@ -22,12 +22,14 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var micMonitor = MicCameraMonitorService.shared
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
     @ObservedObject private var familyMode = FamilyModeService.shared
+    @ObservedObject private var meetingMode = MeetingModeService.shared
     @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
     @State private var showingFamilyMode = false
     @State private var showingMiniCalendar = false
     @State private var showingScreenshotAnnotator = false
     @State private var showingPrivateTranslate = false
+    @State private var showingMeetingMode = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -79,6 +81,7 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
         .sheet(isPresented: $showingScreenshotAnnotator) { ScreenshotAnnotatorView() }
         .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
+        .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
@@ -212,6 +215,11 @@ struct AdvancedPowerTab: View {
             if isShown("private-translate") {
                 CenteredRow(title: "Private Translate", detail: Text("100% on-device translation with zero cloud or history saved")) {
                     Button("Open…") { showingPrivateTranslate = true }
+                }
+            }
+            if isShown("meeting-mode", active: meetingMode.isActive) {
+                CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "Active — click to end and restore every change" : "One-click call prep that snapshots and auto-reverts")) {
+                    Button(meetingMode.isActive ? "Manage…" : "Open…") { showingMeetingMode = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -540,6 +548,7 @@ struct AdvancedPowerTab: View {
         case "mini-calendar": showingMiniCalendar = true
         case "screenshot-annotate": showingScreenshotAnnotator = true
         case "private-translate": showingPrivateTranslate = true
+        case "meeting-mode": showingMeetingMode = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
         case "family-dns": showingFamilyMode = true

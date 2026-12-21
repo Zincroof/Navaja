@@ -6,7 +6,7 @@
       "id": "remote-worker",
       "name": "Remote Worker",
       "tagline": "Calls, screen-share safety, and staying active.",
-      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator"]
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode"]
     },
     {
       "id": "digital-nomad",
@@ -42,7 +42,7 @@
       "id": "content-creator",
       "name": "Content Creator",
       "tagline": "Clean captures, screen-share prep, and audio guards.",
-      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "screenshot-annotate", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer"]
+      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "screenshot-annotate", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer", "meeting-mode"]
     },
     {
       "id": "digital-artist",
@@ -66,7 +66,7 @@
       "id": "streamer",
       "name": "Streamer",
       "tagline": "Mic safety, live stats, and clean scenes.",
-      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer"]
+      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
     },
     {
       "id": "family",
@@ -291,6 +291,15 @@
           "id": "private-translate",
           "name": "Private Translate",
           "summary": "100% on-device translation using Apple Translation packs. Zero cloud, never saved.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "meeting-mode",
+          "name": "Meeting Mode",
+          "summary": "One-click call prep (keep awake, normal color, mute mic, hide desktop) that auto-reverts when done.",
           "tier": "free",
           "price": 0,
           "permission": "None",
