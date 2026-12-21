@@ -9,6 +9,9 @@ struct GoonModeView: View {
     @ObservedObject private var service = GoonModeService.shared
     @AppStorage("navaja.goonMode.customBackgroundPath") private var customBackgroundPath = ""
     @AppStorage("navaja.goonMode.customBackgroundOpacity") private var customBackgroundOpacity = 0.35
+    @AppStorage("navaja.goonMode.windowOpacity") private var windowOpacity = 1.0
+    @AppStorage("navaja.goonMode.alwaysOnTop") private var alwaysOnTop = false
+    @AppStorage("navaja.goonMode.dashboardWidth") private var dashboardWidth = 470.0
     @State private var customKeywordsDraft = ""
 
     var body: some View {
@@ -178,6 +181,43 @@ struct GoonModeView: View {
                     }
             }
 
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Toggle("Always on top", isOn: $alwaysOnTop)
+                        .font(.caption)
+                    Spacer()
+                }
+                HStack {
+                    Text("Transparency")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.9))
+                        .frame(width: 82, alignment: .leading)
+                    Slider(value: $windowOpacity, in: 0.35...1.0, step: 0.05)
+                    Text("\(Int(round(windowOpacity * 100)))%")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.9))
+                        .frame(width: 34, alignment: .trailing)
+                }
+                HStack {
+                    Text("Size")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.9))
+                        .frame(width: 82, alignment: .leading)
+                    Slider(value: $dashboardWidth, in: 360...620, step: 10)
+                    Text("\(Int(dashboardWidth))pt")
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.9))
+                        .frame(width: 42, alignment: .trailing)
+                }
+            }
+            .padding(10)
+            .background(Color.black.opacity(0.42))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+            )
+
             HStack(spacing: 8) {
                 Button("Choose Local Image…") {
                     chooseCustomBackground()
@@ -255,8 +295,9 @@ struct GoonModeView: View {
             }
         }
         .padding(16)
-        .frame(width: 470)
+        .frame(width: CGFloat(dashboardWidth))
         .background(vaporwaveBackdrop)
+        .background(WindowConfigurator(alpha: windowOpacity, alwaysOnTop: alwaysOnTop))
         .preferredColorScheme(.dark)
         .onAppear {
             customKeywordsDraft = service.config.customKeywords.joined(separator: ", ")
@@ -372,3 +413,30 @@ struct GoonModeView: View {
         )
     }
 }
+
+private struct WindowConfigurator: NSViewRepresentable {
+    let alpha: Double
+    let alwaysOnTop: Bool
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            apply(to: view.window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            apply(to: nsView.window)
+        }
+    }
+
+    private func apply(to window: NSWindow?) {
+        guard let window else { return }
+        let clamped = min(max(alpha, 0.35), 1.0)
+        window.alphaValue = CGFloat(clamped)
+        window.level = alwaysOnTop ? .floating : .normal
+    }
+}
+
