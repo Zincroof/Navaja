@@ -107,6 +107,7 @@ Every feature follows the **Porsche Rule**:
   - First 10 free features / starter packs, tiered add-on pricing, flat discounted Full Suite
   - Live counter for **first 100 lifetime Full Suite** founders
 - [ ] **Customizable Voice Isolation** (adjustable noise gate, EQ, and isolation strength beyond macOS's built-in toggle)
+- [ ] **Real-Time On-Device Voice Changer** (DSP presets via Apple `AVAudioEngine` / MIT-licensed Signalsmith Stretch — pitch/formant, robot, radio, deep/chipmunk, reverb — zero download, <5 ms latency; optional user-downloaded RVC/ONNX AI voice packs so base app stays tiny; route into BlackHole or future signed `AudioServerPlugIn` virtual mic)
 - [ ] **Looping Virtual Camera Extension** (`CMIOExtension` — requires Developer ID signing + notarization + System Extension approval)
 - [ ] **Local Password Vault** (encrypted on-device Keychain/AES-256-GCM vault, zero cloud, auto-clear clipboard)
 - [ ] **Local 2FA / TOTP Authenticator** (100% offline RFC 6238 codes stored in macOS Keychain, zero cloud)
