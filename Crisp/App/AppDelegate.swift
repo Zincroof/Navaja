@@ -328,6 +328,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MouseService.shared.restore()
         LogitechMouseService.shared.restore()
         MeetingModeService.shared.restoreOnQuit()
+        GameFPSOverlayService.shared.restoreOnQuit()
         SoundService.shared.stop()
         MenuBarHideService.shared.stop()
         NotchService.shared.stop()

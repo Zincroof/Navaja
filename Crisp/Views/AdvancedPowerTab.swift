@@ -23,6 +23,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
     @ObservedObject private var familyMode = FamilyModeService.shared
     @ObservedObject private var meetingMode = MeetingModeService.shared
+    @ObservedObject private var gameFPSOverlay = GameFPSOverlayService.shared
     @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
     @State private var showingFamilyMode = false
@@ -30,6 +31,7 @@ struct AdvancedPowerTab: View {
     @State private var showingScreenshotAnnotator = false
     @State private var showingPrivateTranslate = false
     @State private var showingMeetingMode = false
+    @State private var showingGameFPSOverlay = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -82,6 +84,7 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingScreenshotAnnotator) { ScreenshotAnnotatorView() }
         .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
         .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
+        .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
@@ -220,6 +223,11 @@ struct AdvancedPowerTab: View {
             if isShown("meeting-mode", active: meetingMode.isActive) {
                 CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "Active — click to end and restore every change" : "One-click call prep that snapshots and auto-reverts")) {
                     Button(meetingMode.isActive ? "Manage…" : "Open…") { showingMeetingMode = true }
+                }
+            }
+            if isShown("game-fps-overlay", active: gameFPSOverlay.isEnabled) {
+                CenteredRow(title: "Game FPS Overlay", detail: Text(GameFPSOverlayCore.statusSummary(isEnabled: gameFPSOverlay.isEnabled, corner: gameFPSOverlay.config.corner, minimalFPSOnly: gameFPSOverlay.config.minimalFPSOnly))) {
+                    Button(gameFPSOverlay.isEnabled ? "Configure…" : "Open…") { showingGameFPSOverlay = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -549,6 +557,7 @@ struct AdvancedPowerTab: View {
         case "screenshot-annotate": showingScreenshotAnnotator = true
         case "private-translate": showingPrivateTranslate = true
         case "meeting-mode": showingMeetingMode = true
+        case "game-fps-overlay": showingGameFPSOverlay = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
         case "family-dns": showingFamilyMode = true

@@ -43,6 +43,7 @@ enum FeatureCatalog {
         Feature(id: "privacy-dim", name: "Privacy Peek Dim", summary: "One-hotkey privacy shade across every connected display.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "grayscale", name: "Grayscale Focus Toggle", summary: "One-click monochrome display toggle to reduce visual clutter.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "screen-cleaner", name: "Screen Cleaner Mode", summary: "Matte black wipe overlay across all displays; Esc or double-click to exit.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "game-fps-overlay", name: "Game FPS Overlay", summary: "Apple Metal Performance HUD toggle with corner picker, compact FPS mode, and single-game launcher.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Audio & Mic
         Feature(id: "mic-mute", name: "Global Mic Mute", summary: "System-wide CoreAudio input mute with hotkey and OSD.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
@@ -104,7 +105,7 @@ enum FeatureCatalog {
     static let suites: [Suite] = [
         Suite(id: "remote-worker", name: "Remote Worker", tagline: "Calls, screen-share safety, and staying active.", featureIDs: ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode"]),
         Suite(id: "digital-nomad", name: "Digital Nomad", tagline: "Battery stretch, privacy shade, and travel essentials.", featureIDs: ["displays", "cafe-mode", "world-clock", "privacy-dim", "headphone-guard", "keyboard-clean", "keep-awake", "dns-picker", "privacy-hardening", "tracker-zapper", "private-translate"]),
-        Suite(id: "gamer", name: "Gamer", tagline: "Performance stats, sharp scaling, and controller tools.", featureIDs: ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "gamer-pack", "window-snap", "clickguard"]),
+        Suite(id: "gamer", name: "Gamer", tagline: "Performance stats, sharp scaling, and controller tools.", featureIDs: ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "game-fps-overlay", "gamer-pack", "window-snap", "clickguard"]),
         Suite(id: "developer", name: "Developer", tagline: "Fast windowing, CLI control, and clean dev caches.", featureIDs: ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "command-palette"]),
         Suite(id: "vibe-coder", name: "Vibe Coder", tagline: "Flow-first setup: quick commands, clipboard, and cleanup.", featureIDs: ["displays", "window-snap", "clipboard", "color-dropper", "pixel-ruler", "quick-toggles", "break-timer", "mac-rescue", "terminal-themes", "artifact-purger", "command-palette"]),
         Suite(id: "writer", name: "Writer & Focus", tagline: "Zero clutter, soft dimming, and gentle breaks.", featureIDs: ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard", "private-translate"]),
@@ -112,7 +113,7 @@ enum FeatureCatalog {
         Suite(id: "digital-artist", name: "Digital Artist", tagline: "Color accuracy, rulers, and distraction-free canvas.", featureIDs: ["displays", "color-dropper", "color-contrast", "pixel-ruler", "extra-dim", "edr-boost", "focus-dim", "keyboard-clean", "screen-cleaner"]),
         Suite(id: "designer", name: "Designer", tagline: "Retina pixel measurements, swatches, and HiDPI control.", featureIDs: ["displays", "pixel-ruler", "screenshot-annotate", "color-dropper", "color-contrast", "window-snap", "clipboard", "extra-dim", "mac-rescue", "bulk-renamer"]),
         Suite(id: "photographer", name: "Photographer", tagline: "Consistent luminance, profiles, and quick cleanup.", featureIDs: ["displays", "extra-dim", "edr-boost", "color-dropper", "disk-cleaner", "disk-analyzer", "bulk-renamer", "keep-awake"]),
-        Suite(id: "streamer", name: "Streamer", tagline: "Mic safety, live stats, and clean scenes.", featureIDs: ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]),
+        Suite(id: "streamer", name: "Streamer", tagline: "Mic safety, live stats, and clean scenes.", featureIDs: ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "game-fps-overlay", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]),
         Suite(id: "family", name: "Family & Kid Mode", tagline: "Safe defaults, bedtime dim, and keyboard lock.", featureIDs: ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "family-dns", "privacy-hardening", "installer-sweeper"]),
     ]
 

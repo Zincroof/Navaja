@@ -18,7 +18,7 @@
       "id": "gamer",
       "name": "Gamer",
       "tagline": "Performance stats, sharp scaling, and controller tools.",
-      "features": ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "gamer-pack", "window-snap", "clickguard"]
+      "features": ["displays", "edr-boost", "headphone-guard", "keep-awake", "menu-bar-stats", "game-fps-overlay", "gamer-pack", "window-snap", "clickguard"]
     },
     {
       "id": "developer",
@@ -66,7 +66,7 @@
       "id": "streamer",
       "name": "Streamer",
       "tagline": "Mic safety, live stats, and clean scenes.",
-      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
+      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "game-fps-overlay", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
     },
     {
       "id": "family",
@@ -138,6 +138,15 @@
           "id": "screen-cleaner",
           "name": "Screen Cleaner Mode",
           "summary": "Matte black wipe overlay across all displays; Esc or double-click to exit.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "game-fps-overlay",
+          "name": "Game FPS Overlay",
+          "summary": "Apple Metal Performance HUD toggle with corner picker, compact FPS mode, and single-game launcher.",
           "tier": "free",
           "price": 0,
           "permission": "None",
