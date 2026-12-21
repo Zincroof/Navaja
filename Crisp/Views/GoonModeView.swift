@@ -92,14 +92,19 @@ struct GoonModeView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Session")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.white.opacity(0.75))
                         Text(GoonModeCore.formatElapsed(service.elapsedSeconds))
                             .font(.caption.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.white)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
-                    .background(Color.secondary.opacity(0.08))
+                    .background(Color.black.opacity(0.45))
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(.white.opacity(0.15), lineWidth: 1)
+                    )
                 }
             }
 
@@ -124,12 +129,21 @@ struct GoonModeView: View {
                 HStack {
                     Text("Dim level")
                         .font(.subheadline)
+                        .foregroundStyle(.white)
                     Slider(value: $service.config.targetDimLevel, in: 0...0.85, step: 0.05)
                     Text("\(Int(round(service.config.targetDimLevel * 100)))%")
                         .font(.caption.monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.9))
                         .frame(width: 36, alignment: .trailing)
                 }
             }
+            .padding(10)
+            .background(Color.black.opacity(0.42))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+            )
 
             if service.config.trackStats || service.stats.sessionCount > 0 {
                 HStack(spacing: 10) {
@@ -144,6 +158,13 @@ struct GoonModeView: View {
                     .controlSize(.small)
                     .disabled(service.stats.sessionCount == 0)
                 }
+                .padding(10)
+                .background(Color.black.opacity(0.48))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(.white.opacity(0.15), lineWidth: 1)
+                )
             }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -324,9 +345,10 @@ struct GoonModeView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.72))
             Text(value)
                 .font(.caption.monospacedDigit().weight(.semibold))
+                .foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -335,14 +357,18 @@ struct GoonModeView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption2)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.75))
             Text(ok ? onText : offText)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(ok ? Color.primary : Color.orange)
+                .foregroundStyle(ok ? Color.white : Color.orange)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .background(Color.secondary.opacity(0.08))
+        .background(Color.black.opacity(0.45))
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(.white.opacity(0.15), lineWidth: 1)
+        )
     }
 }
