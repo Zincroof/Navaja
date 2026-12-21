@@ -54,6 +54,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "mini-calendar", title: "Mini Calendar", subtitle: "Compact month grid with week numbers", symbol: "calendar", keywords: ["date", "month", "week", "itsycal"]),
         ToolItem(id: "module-picker", title: "Build Your Navaja", subtitle: "Toggle modules or apply a starter suite", symbol: "square.grid.2x2", keywords: ["modules", "suite", "ninite", "enable"]),
         ToolItem(id: "dns-picker", title: "Private DNS Picker", subtitle: "Cloudflare, Quad9, Canadian Shield, NextDNS & speed test", symbol: "network", keywords: ["dns", "nextdns", "quad9", "cloudflare", "privacy"]),
+        ToolItem(id: "family-dns", title: "Family & Kid Mode", subtitle: "Safe DNS profile, session timer, volume cap & parent PIN", symbol: "figure.and.child.holdinghands", keywords: ["kid", "family", "parent", "timer", "logout", "dns"]),
         ToolItem(id: "privacy-hardening", title: "Privacy Hardening", subtitle: "Disable Apple Ads, Look Up web calls & Siri analytics", symbol: "hand.raised", keywords: ["telemetry", "ads", "siri", "privacy"]),
         ToolItem(id: "tracker-zapper", title: "Clean Copied URL", subtitle: "Strip utm_*, fbclid, gclid & tracking tags from clipboard", symbol: "link.badge.plus", keywords: ["url", "utm", "trackers", "clipboard"]),
         ToolItem(id: "disk-analyzer", title: "Disk Analyzer", subtitle: "On-demand folder size breakdown", symbol: "internaldrive", keywords: ["storage", "space", "folders", "size"]),

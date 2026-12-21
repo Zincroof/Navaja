@@ -93,7 +93,7 @@ enum FeatureCatalog {
         // Specialty Packs (Coming Soon)
         Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "gamer-pack", name: "Gamer & Controller Pack", summary: "Rumble tuning, deadzone fix, exit guard, and crosshair overlay.", group: "pro", tier: .addon, priceUSD: 6, permission: "Accessibility", defaultOn: false, shipped: false),
-        Feature(id: "family-dns", name: "Family & Kid Mode", summary: "Safe DNS filter preset, bedtime dim, and volume ceiling.", group: "pro", tier: .addon, priceUSD: 3, permission: nil, defaultOn: false, shipped: false),
+        Feature(id: "family-dns", name: "Family & Kid Mode", summary: "Safe DNS filter preset, bedtime dim, and volume ceiling.", group: "pro", tier: .addon, priceUSD: 3, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "wireguard-vpn", name: "WireGuard & AmneziaWG", summary: "Import your own .conf files for one-click private tunnels.", group: "pro", tier: .addon, priceUSD: 6, permission: "Network Extension", defaultOn: false, shipped: false),
         Feature(id: "outbound-firewall", name: "Outbound Firewall", summary: "Popup alerts to approve or block apps accessing the internet.", group: "pro", tier: .addon, priceUSD: 6, permission: "Network Extension", defaultOn: false, shipped: false),
     ]
@@ -110,7 +110,7 @@ enum FeatureCatalog {
         Suite(id: "designer", name: "Designer", tagline: "Retina pixel measurements, swatches, and HiDPI control.", featureIDs: ["displays", "pixel-ruler", "color-dropper", "color-contrast", "window-snap", "clipboard", "extra-dim", "mac-rescue", "bulk-renamer"]),
         Suite(id: "photographer", name: "Photographer", tagline: "Consistent luminance, profiles, and quick cleanup.", featureIDs: ["displays", "extra-dim", "edr-boost", "color-dropper", "disk-cleaner", "disk-analyzer", "bulk-renamer", "keep-awake"]),
         Suite(id: "streamer", name: "Streamer", tagline: "Mic safety, live stats, and clean scenes.", featureIDs: ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer"]),
-        Suite(id: "family", name: "Family & Kid Mode", tagline: "Safe defaults, bedtime dim, and keyboard lock.", featureIDs: ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "privacy-hardening", "installer-sweeper"]),
+        Suite(id: "family", name: "Family & Kid Mode", tagline: "Safe defaults, bedtime dim, and keyboard lock.", featureIDs: ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "family-dns", "privacy-hardening", "installer-sweeper"]),
     ]
 
     static let featuresByID: [String: Feature] = Dictionary(uniqueKeysWithValues: features.map { ($0.id, $0) })

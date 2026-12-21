@@ -21,8 +21,10 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var clickguard = ClickguardService.shared
     @ObservedObject private var micMonitor = MicCameraMonitorService.shared
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
+    @ObservedObject private var familyMode = FamilyModeService.shared
     @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
+    @State private var showingFamilyMode = false
     @State private var showingMiniCalendar = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
@@ -66,6 +68,7 @@ struct AdvancedPowerTab: View {
         .scrollDisabled(true)  // the window's scroll view scrolls
         .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
         .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
+        .sheet(isPresented: $showingFamilyMode) { FamilyModeView() }
         .sheet(isPresented: $showingCommandPalette) {
             CommandPaletteView { toolID in
                 openPaletteTool(toolID)
@@ -218,6 +221,16 @@ struct AdvancedPowerTab: View {
             if isShown("dns-picker") {
                 CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
                     Button("Open…") { showingDNSPicker = true }
+                }
+            }
+            if isShown("family-dns", active: familyMode.isActive) {
+                CenteredRow(
+                    title: "Family & Kid Mode",
+                    detail: Text(familyMode.isActive && familyMode.timerEnabled
+                        ? "Active — \(FamilyModeCore.formatRemaining(familyMode.secondsRemaining)) remaining"
+                        : "Tamper-resistant DNS profile, session timer, volume cap & parent PIN")
+                ) {
+                    Button("Open…") { showingFamilyMode = true }
                 }
             }
             if isShown("disk-analyzer") {
@@ -513,6 +526,7 @@ struct AdvancedPowerTab: View {
         case "mini-calendar": showingMiniCalendar = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
+        case "family-dns": showingFamilyMode = true
         case "privacy-hardening": showingPrivacyHardening = true
         case "tracker-zapper": trackerZapper.cleanClipboard()
         case "disk-analyzer": showingDiskAnalyzer = true

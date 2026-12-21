@@ -72,7 +72,7 @@
       "id": "family",
       "name": "Family & Kid Mode",
       "tagline": "Safe defaults, bedtime dim, and keyboard lock.",
-      "features": ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "privacy-hardening", "installer-sweeper"]
+      "features": ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "family-dns", "privacy-hardening", "installer-sweeper"]
     }
   ],
   "groups": [
