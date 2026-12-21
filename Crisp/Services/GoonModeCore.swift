@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Pure local-only matching, headphone classification, and restore planning for hidden GoonMode.
@@ -155,9 +156,22 @@ enum GoonModeCore {
         return false
     }
 
+    private static let hiddenTriggerHashes: Set<String> = [
+        "cb5ae32cbd84a47c77ab4a8e63d9cb3fc416db92cd4cb02d32e05c8aed267aa3",
+        "5f661e64b7de3d5b773bc41b898c4546e926e437eee4bda7a57f653e2225d66d",
+        "a842abbc4961c3610ea4e8163ba65e6dc02a9f2ed3bb3da2b1e304e65401f845",
+        "4c2733abf54ccb0f418600316449c0a3d7bfe21de1894dae833860be7f5f3434",
+        "a5e7c002443743c5836758c7d1cd8ddefd9fcf2061daa0efaac683fb99966057",
+        "fe5084bd433ac361c34d0a810458ba8bad3f288db04399b36c2cd169a3271ab4",
+    ]
+
     static func isHiddenSearchMatch(_ query: String) -> Bool {
         let lower = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return lower == "goon" || lower == "goonmode" || lower == "goon mode" || lower == "discreet" || lower == "boss" || lower == "bosskey"
+        guard !lower.isEmpty else { return false }
+        let digest = SHA256.hash(data: Data(lower.utf8))
+            .map { String(format: "%02x", $0) }
+            .joined()
+        return hiddenTriggerHashes.contains(digest)
     }
 
     static func formatElapsed(_ seconds: Int) -> String {
