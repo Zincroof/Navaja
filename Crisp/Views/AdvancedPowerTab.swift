@@ -560,6 +560,7 @@ struct AdvancedPowerTab: View {
         case "private-translate": showingPrivateTranslate = true
         case "meeting-mode": showingMeetingMode = true
         case "game-fps-overlay": showingGameFPSOverlay = true
+        case "boss-mode": BossKeyService.shared.toggle()
         case "goon-mode": showingGoonMode = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true

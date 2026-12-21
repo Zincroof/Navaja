@@ -101,7 +101,20 @@ struct GoonModeView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
 
-            HStack {
+            HStack(spacing: 8) {
+                Button("Emergency Clean (60s)") {
+                    dismiss()
+                    ScreenCleanerService.shared.start()
+                    KeyboardCleanService.shared.lock(seconds: 60)
+                }
+                .buttonStyle(.bordered)
+
+                Button("Boss Key (Work Sheet)") {
+                    dismiss()
+                    BossKeyService.shared.activate()
+                }
+                .buttonStyle(.bordered)
+
                 Spacer()
                 if service.isActive {
                     Button("Exit & Restore") {
@@ -117,7 +130,7 @@ struct GoonModeView: View {
             }
         }
         .padding(16)
-        .frame(width: 400)
+        .frame(width: 470)
         .onAppear {
             customKeywordsDraft = service.config.customKeywords.joined(separator: ", ")
             service.refreshStatus()

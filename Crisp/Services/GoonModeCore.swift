@@ -157,7 +157,7 @@ enum GoonModeCore {
 
     static func isHiddenSearchMatch(_ query: String) -> Bool {
         let lower = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return lower == "goon" || lower == "goonmode" || lower == "goon mode" || lower == "discreet"
+        return lower == "goon" || lower == "goonmode" || lower == "goon mode" || lower == "discreet" || lower == "boss" || lower == "bosskey"
     }
 
     static func formatElapsed(_ seconds: Int) -> String {

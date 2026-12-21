@@ -330,6 +330,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MeetingModeService.shared.restoreOnQuit()
         GameFPSOverlayService.shared.restoreOnQuit()
         GoonModeService.shared.restoreOnQuit()
+        BossKeyService.shared.dismiss()
         SoundService.shared.stop()
         MenuBarHideService.shared.stop()
         NotchService.shared.stop()
