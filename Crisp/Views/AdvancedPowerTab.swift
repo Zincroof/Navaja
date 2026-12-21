@@ -26,6 +26,7 @@ struct AdvancedPowerTab: View {
     @State private var showingModulePicker = false
     @State private var showingFamilyMode = false
     @State private var showingMiniCalendar = false
+    @State private var showingScreenshotAnnotator = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -75,6 +76,7 @@ struct AdvancedPowerTab: View {
             }
         }
         .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
+        .sheet(isPresented: $showingScreenshotAnnotator) { ScreenshotAnnotatorView() }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
@@ -198,6 +200,11 @@ struct AdvancedPowerTab: View {
             if isShown("mini-calendar") {
                 CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
                     Button("Open…") { showingMiniCalendar = true }
+                }
+            }
+            if isShown("screenshot-annotate") {
+                CenteredRow(title: "Screenshot & Annotate", detail: Text("Capture, draw arrows/highlights, solidly redact & copy offline")) {
+                    Button("Open…") { showingScreenshotAnnotator = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -524,6 +531,7 @@ struct AdvancedPowerTab: View {
         case "auto-calculator": showingAutoCalculator = true
         case "shortcut-cheatsheet": showingShortcutCheatSheet = true
         case "mini-calendar": showingMiniCalendar = true
+        case "screenshot-annotate": showingScreenshotAnnotator = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
         case "family-dns": showingFamilyMode = true

@@ -42,7 +42,7 @@
       "id": "content-creator",
       "name": "Content Creator",
       "tagline": "Clean captures, screen-share prep, and audio guards.",
-      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer"]
+      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "screenshot-annotate", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer"]
     },
     {
       "id": "digital-artist",
@@ -54,7 +54,7 @@
       "id": "designer",
       "name": "Designer",
       "tagline": "Retina pixel measurements, swatches, and HiDPI control.",
-      "features": ["displays", "pixel-ruler", "color-dropper", "color-contrast", "window-snap", "clipboard", "extra-dim", "mac-rescue", "bulk-renamer"]
+      "features": ["displays", "pixel-ruler", "screenshot-annotate", "color-dropper", "color-contrast", "window-snap", "clipboard", "extra-dim", "mac-rescue", "bulk-renamer"]
     },
     {
       "id": "photographer",
@@ -273,6 +273,15 @@
           "id": "pixel-ruler",
           "name": "Pixel Ruler",
           "summary": "Drag-to-measure overlay in pt and Retina px. Copies W×H.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "screenshot-annotate",
+          "name": "Screenshot & Annotate",
+          "summary": "Capture, draw arrows/highlights, solidly redact sensitive text, and copy or save offline.",
           "tier": "free",
           "price": 0,
           "permission": "None",

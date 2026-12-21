@@ -119,6 +119,7 @@ targets:
       - path: Crisp/Services/AutoCalculatorService.swift
       - path: Crisp/Services/CommandPaletteService.swift
       - path: Crisp/Services/FamilyModeCore.swift
+      - path: Crisp/Services/ScreenshotAnnotatorCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests
