@@ -100,6 +100,16 @@ enum CommandPaletteEngine {
         let lower = query.lowercased()
         var results: [SearchResult] = []
 
+        if GoonModeCore.isHiddenSearchMatch(query) {
+            results.append(SearchResult(
+                id: "tool::goon-mode",
+                title: "GoonMode",
+                subtitle: "Hidden local-only privacy guard (dim, audio, mic, webcam check)",
+                symbol: "eye.slash",
+                kind: .tool(id: "goon-mode")
+            ))
+        }
+
         if !query.isEmpty, let eval = AutoCalculatorService.evaluate(query) {
             let detail: String = {
                 switch eval.kind {

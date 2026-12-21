@@ -32,6 +32,7 @@ struct AdvancedPowerTab: View {
     @State private var showingPrivateTranslate = false
     @State private var showingMeetingMode = false
     @State private var showingGameFPSOverlay = false
+    @State private var showingGoonMode = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -85,6 +86,7 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
         .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
         .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
+        .sheet(isPresented: $showingGoonMode) { GoonModeView() }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
@@ -558,6 +560,7 @@ struct AdvancedPowerTab: View {
         case "private-translate": showingPrivateTranslate = true
         case "meeting-mode": showingMeetingMode = true
         case "game-fps-overlay": showingGameFPSOverlay = true
+        case "goon-mode": showingGoonMode = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
         case "family-dns": showingFamilyMode = true

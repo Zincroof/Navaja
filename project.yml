@@ -123,6 +123,7 @@ targets:
       - path: Crisp/Services/PrivateTranslateCore.swift
       - path: Crisp/Services/MeetingModeCore.swift
       - path: Crisp/Services/GameFPSOverlayCore.swift
+      - path: Crisp/Services/GoonModeCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests
