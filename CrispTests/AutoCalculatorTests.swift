@@ -1,0 +1,44 @@
+import XCTest
+
+final class AutoCalculatorTests: XCTestCase {
+    func testBasicArithmeticAndPrecedence() {
+        let result = AutoCalculatorService.evaluate("2 + 3 * 4")
+        XCTAssertEqual(result?.kind, .expression)
+        XCTAssertEqual(result?.formatted, "14")
+    }
+
+    func testParenthesesAndUnicodeOperators() {
+        let result = AutoCalculatorService.evaluate("(10 + 5) × 2 ÷ 3 − 1")
+        XCTAssertEqual(result?.formatted, "9")
+    }
+
+    func testCurrencyAndCommas() {
+        let result = AutoCalculatorService.evaluate("$1,250.50 * 1.13 =")
+        XCTAssertNotNil(result)
+        XCTAssertEqual(result?.value ?? 0, 1413.065, accuracy: 0.0001)
+    }
+
+    func testPercentAndPower() {
+        XCTAssertEqual(AutoCalculatorService.evaluate("200 * 15%")?.formatted, "30")
+        XCTAssertEqual(AutoCalculatorService.evaluate("2 ^ 10")?.formatted, "1,024")
+    }
+
+    func testMultiLineListSum() {
+        let list = """
+        $12.50
+        1,000.00
+        -50
+        """
+        let result = AutoCalculatorService.evaluate(list)
+        XCTAssertEqual(result?.kind, .listSum(count: 3))
+        XCTAssertEqual(result?.formatted, "962.5")
+    }
+
+    func testRejectsInvalidAndDivisionByZero() {
+        XCTAssertNil(AutoCalculatorService.evaluate(""))
+        XCTAssertNil(AutoCalculatorService.evaluate("10 / 0"))
+        XCTAssertNil(AutoCalculatorService.evaluate("hello world"))
+        XCTAssertNil(AutoCalculatorService.evaluate("(2 + 3"))
+        XCTAssertNil(AutoCalculatorService.evaluate("12\nnot a number"))
+    }
+}

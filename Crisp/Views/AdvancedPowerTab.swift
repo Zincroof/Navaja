@@ -23,6 +23,8 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
     @State private var showingModulePicker = false
     @State private var showingMiniCalendar = false
+    @State private var showingAutoCalculator = false
+    @State private var showingShortcutCheatSheet = false
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
@@ -155,6 +157,14 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingMiniCalendar = true }
             }
             .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
+            CenteredRow(title: "Auto Calculator", detail: Text("Offline expression & pasted list-sum evaluator")) {
+                Button("Open…") { showingAutoCalculator = true }
+            }
+            .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
+            CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("On-demand keyboard shortcut list for any running app")) {
+                Button("Open…") { showingShortcutCheatSheet = true }
+            }
+            .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
             Toggle("Keystroke Visualizer", isOn: $keystrokeVisualizer.isEnabled)
             if let keyStatus = keystrokeVisualizer.statusMessage {
                 Text(keyStatus)

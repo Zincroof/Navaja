@@ -6,7 +6,7 @@
       "id": "remote-worker",
       "name": "Remote Worker",
       "tagline": "Calls, screen-share safety, and staying active.",
-      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor"]
+      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator"]
     },
     {
       "id": "digital-nomad",
@@ -24,7 +24,7 @@
       "id": "developer",
       "name": "Developer",
       "tagline": "Fast windowing, CLI control, and clean dev caches.",
-      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "command-palette"]
+      "features": ["displays", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "command-palette"]
     },
     {
       "id": "vibe-coder",
@@ -42,7 +42,7 @@
       "id": "content-creator",
       "name": "Content Creator",
       "tagline": "Clean captures, screen-share prep, and audio guards.",
-      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner"]
+      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer"]
     },
     {
       "id": "digital-artist",
@@ -66,7 +66,7 @@
       "id": "streamer",
       "name": "Streamer",
       "tagline": "Mic safety, live stats, and clean scenes.",
-      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles"]
+      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "menu-bar-stats", "keep-awake", "quick-toggles", "keystroke-visualizer"]
     },
     {
       "id": "family",
@@ -339,6 +339,42 @@
           "tier": "free",
           "price": 0,
           "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "mini-calendar",
+          "name": "Mini Calendar",
+          "summary": "Compact month grid with optional week numbers and zero Calendar permissions.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "keystroke-visualizer",
+          "name": "Keystroke Visualizer",
+          "summary": "Opt-in floating key pill for recordings; pauses automatically in password fields.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "auto-calculator",
+          "name": "Auto Calculator",
+          "summary": "Offline math expression and pasted list-sum evaluator with zero permissions.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "shortcut-cheatsheet",
+          "name": "Shortcut Cheat Sheet",
+          "summary": "On-demand searchable list of keyboard shortcuts for any running app.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
           "defaultOn": false
         }
       ]
