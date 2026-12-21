@@ -125,6 +125,8 @@ Every feature follows the **Porsche Rule**:
   - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
   - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
+- [ ] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story**
+  - Inspired by Windows PowerToys — born out of frustration with a cluttered menu bar, installing a dozen single-purpose apps, paying separate fees/subscriptions for each, and running background features you never asked for. One fast, offline, privacy-first app where you only turn on what you use.
 
 ## `navaja.ca` Starter Packs / Personas
 
