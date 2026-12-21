@@ -21,6 +21,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var clickguard = ClickguardService.shared
     @ObservedObject private var micMonitor = MicCameraMonitorService.shared
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
+    @ObservedObject private var moduleStore = ModuleStore.shared
     @State private var showingModulePicker = false
     @State private var showingMiniCalendar = false
     @State private var showingCommandPalette = false
@@ -42,8 +43,12 @@ struct AdvancedPowerTab: View {
         Form {
             if let battery { batterySection(battery) }
             wfhSection
-            rescueSection
-            optimizeSection
+            if isShown("mac-rescue", active: rescue.runningAction != nil) {
+                rescueSection
+            }
+            if isShown("mac-optimize", active: optimize.runningAction != nil || optimize.isScanningAgents) {
+                optimizeSection
+            }
             ForEach(ports) { port in
                 Section { PortRows(port: port) }
             }
@@ -59,6 +64,25 @@ struct AdvancedPowerTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)  // the window's scroll view scrolls
+        .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
+        .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
+        .sheet(isPresented: $showingCommandPalette) {
+            CommandPaletteView { toolID in
+                openPaletteTool(toolID)
+            }
+        }
+        .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
+        .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
+        .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
+        .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
+        .sheet(isPresented: $showingDiskAnalyzer) { DiskAnalyzerView() }
+        .sheet(isPresented: $showingPrivacyHardening) { PrivacyHardeningView() }
+        .sheet(isPresented: $showingFileInspector) { FileInspectorView() }
+        .sheet(isPresented: $showingTerminalThemes) { TerminalThemeView() }
+        .sheet(isPresented: $showingColorContrast) { ColorContrastView() }
+        .sheet(isPresented: $showingBulkRenamer) { BulkRenamerView() }
+        .sheet(isPresented: $showingArtifactPurger) { ArtifactPurgerView() }
+        .sheet(isPresented: $showingInstallerSweeper) { InstallerSweeperView() }
         .task {
             while !Task.isCancelled {
                 let now = await Task.detached { (PowerReader.battery(), PowerReader.ports(), PowerReader.usbDevices()) }.value
@@ -72,7 +96,11 @@ struct AdvancedPowerTab: View {
 
     private var wfhSection: some View {
         Section {
-            if displayManager.displays.contains(where: { $0.isBuiltin }) || batteryMode.isActive {
+            CenteredRow(title: "Build Your Navaja", detail: Text("\(moduleStore.enabledIDs.count) of \(FeatureCatalog.features.count) modules enabled. Disabled tools stay dormant.")) {
+                Button("Open…") { showingModulePicker = true }
+            }
+            if isShown("cafe-mode", active: batteryMode.isActive),
+               displayManager.displays.contains(where: { $0.isBuiltin }) || batteryMode.isActive {
                 Toggle("Café / Flight Mode", isOn: Binding(
                     get: { batteryMode.isActive },
                     set: { batteryMode.setActive($0, displays: displayManager.displays) }
@@ -93,219 +121,245 @@ struct AdvancedPowerTab: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Toggle("Mouse Wiggler (Look Active)", isOn: $wiggler.isEnabled)
-            if wiggler.isEnabled {
-                Picker("Nudge Every", selection: $wiggler.intervalSeconds) {
-                    Text("15 seconds").tag(15)
-                    Text("30 seconds").tag(30)
-                    Text("1 minute").tag(60)
-                    Text("2 minutes").tag(120)
-                }
-                Picker("Auto-Stop After", selection: $wiggler.autoStopMinutes) {
-                    Text("30 minutes").tag(30)
-                    Text("1 hour").tag(60)
-                    Text("2 hours").tag(120)
-                    Text("Never").tag(0)
-                }
-            }
-            Toggle("Privacy Peek Dim", isOn: $privacyDim.isEnabled)
-            if privacyDim.isEnabled {
-                LabeledContent("Tint Strength") {
-                    Slider(value: $privacyDim.strength, in: 0.35...0.85)
-                        .frame(width: 140)
-                }
-                ActionShortcutRow(label: "Privacy Dim Shortcut", action: .togglePrivacyDim)
-            }
-            HStack {
-                Text("Clean Keyboard Lock")
-                Spacer()
-                if keyboardClean.isLocked {
-                    Button("Unlock (\(keyboardClean.secondsRemaining)s)") {
-                        keyboardClean.unlock()
+            if isShown("mouse-wiggler", active: wiggler.isEnabled) {
+                Toggle("Mouse Wiggler (Look Active)", isOn: $wiggler.isEnabled)
+                if wiggler.isEnabled {
+                    Picker("Nudge Every", selection: $wiggler.intervalSeconds) {
+                        Text("15 seconds").tag(15)
+                        Text("30 seconds").tag(30)
+                        Text("1 minute").tag(60)
+                        Text("2 minutes").tag(120)
                     }
-                } else {
-                    Button("Lock 30s") { keyboardClean.lock(seconds: 30) }
-                    Button("60s") { keyboardClean.lock(seconds: 60) }
+                    Picker("Auto-Stop After", selection: $wiggler.autoStopMinutes) {
+                        Text("30 minutes").tag(30)
+                        Text("1 hour").tag(60)
+                        Text("2 hours").tag(120)
+                        Text("Never").tag(0)
+                    }
                 }
             }
-            if let message = keyboardClean.statusMessage {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+            if isShown("privacy-dim", active: privacyDim.isEnabled) {
+                Toggle("Privacy Peek Dim", isOn: $privacyDim.isEnabled)
+                if privacyDim.isEnabled {
+                    LabeledContent("Tint Strength") {
+                        Slider(value: $privacyDim.strength, in: 0.35...0.85)
+                            .frame(width: 140)
+                    }
+                    ActionShortcutRow(label: "Privacy Dim Shortcut", action: .togglePrivacyDim)
+                }
             }
-            Toggle("Break / Focus Timer", isOn: $breakTimer.isRunning)
-            if breakTimer.isRunning {
+            if isShown("keyboard-clean", active: keyboardClean.isLocked) {
                 HStack {
-                    Picker("Interval", selection: $breakTimer.preset) {
-                        ForEach(BreakTimerService.Preset.allCases) { preset in
-                            Text(preset.title).tag(preset)
+                    Text("Clean Keyboard Lock")
+                    Spacer()
+                    if keyboardClean.isLocked {
+                        Button("Unlock (\(keyboardClean.secondsRemaining)s)") {
+                            keyboardClean.unlock()
                         }
+                    } else {
+                        Button("Lock 30s") { keyboardClean.lock(seconds: 30) }
+                        Button("60s") { keyboardClean.lock(seconds: 60) }
                     }
-                    Text(breakTimer.formattedRemaining)
-                        .font(.caption.monospacedDigit())
+                }
+                if let message = keyboardClean.statusMessage {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
+                }
+            }
+            if isShown("break-timer", active: breakTimer.isRunning) {
+                Toggle("Break / Focus Timer", isOn: $breakTimer.isRunning)
+                if breakTimer.isRunning {
+                    HStack {
+                        Picker("Interval", selection: $breakTimer.preset) {
+                            ForEach(BreakTimerService.Preset.allCases) { preset in
+                                Text(preset.title).tag(preset)
+                            }
+                        }
+                        Text(breakTimer.formattedRemaining)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if isShown("disk-cleaner") {
+                CenteredRow(title: "Apps & Cleanup", detail: Text("Visual uninstaller, leftover remnants, and safe cache cleaner")) {
+                    Button("Open…") { showingMoleTools = true }
+                }
+            }
+            if isShown("command-palette") {
+                CenteredRow(title: "Command Palette", detail: Text("Offline launcher for tools, math, snippets, emoji & scratchpad")) {
+                    Button("Open…") { showingCommandPalette = true }
+                }
+            }
+            if isShown("mini-calendar") {
+                CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
+                    Button("Open…") { showingMiniCalendar = true }
+                }
+            }
+            if isShown("auto-calculator") {
+                CenteredRow(title: "Auto Calculator", detail: Text("Offline expression & pasted list-sum evaluator")) {
+                    Button("Open…") { showingAutoCalculator = true }
+                }
+            }
+            if isShown("shortcut-cheatsheet") {
+                CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("On-demand keyboard shortcut list for any running app")) {
+                    Button("Open…") { showingShortcutCheatSheet = true }
+                }
+            }
+            if isShown("keystroke-visualizer", active: keystrokeVisualizer.isEnabled) {
+                Toggle("Keystroke Visualizer", isOn: $keystrokeVisualizer.isEnabled)
+                if let keyStatus = keystrokeVisualizer.statusMessage {
+                    Text(keyStatus)
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
-            CenteredRow(title: "Apps & Cleanup", detail: Text("Visual uninstaller, leftover remnants, and safe cache cleaner")) {
-                Button("Open…") { showingMoleTools = true }
-            }
-            .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
-            CenteredRow(title: "Build Your Navaja", detail: Text("Pick a starter suite or toggle individual modules")) {
-                Button("Open…") { showingModulePicker = true }
-            }
-            .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
-            CenteredRow(title: "Command Palette", detail: Text("Offline launcher for tools, math, snippets, emoji & scratchpad")) {
-                Button("Open…") { showingCommandPalette = true }
-            }
-            .sheet(isPresented: $showingCommandPalette) {
-                CommandPaletteView { toolID in
-                    openPaletteTool(toolID)
+            if isShown("dns-picker") {
+                CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
+                    Button("Open…") { showingDNSPicker = true }
                 }
             }
-            CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
-                Button("Open…") { showingMiniCalendar = true }
+            if isShown("disk-analyzer") {
+                CenteredRow(title: "Disk Analyzer", detail: Text("On-demand folder size breakdown with zero background scanning")) {
+                    Button("Open…") { showingDiskAnalyzer = true }
+                }
             }
-            .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
-            CenteredRow(title: "Auto Calculator", detail: Text("Offline expression & pasted list-sum evaluator")) {
-                Button("Open…") { showingAutoCalculator = true }
+            if isShown("privacy-hardening") {
+                CenteredRow(title: "Privacy Hardening", detail: Text("Reversible switches for Apple Ads, Look Up web calls & Siri analytics")) {
+                    Button("Open…") { showingPrivacyHardening = true }
+                }
             }
-            .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
-            CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("On-demand keyboard shortcut list for any running app")) {
-                Button("Open…") { showingShortcutCheatSheet = true }
+            if isShown("tracker-zapper") {
+                CenteredRow(title: "Clean Copied URL", detail: Text("Strip utm_*, fbclid, gclid & tracking tags from clipboard")) {
+                    Button("Clean") { trackerZapper.cleanClipboard() }
+                }
+                if let zapStatus = trackerZapper.lastStatus {
+                    Text(zapStatus)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
-            Toggle("Keystroke Visualizer", isOn: $keystrokeVisualizer.isEnabled)
-            if let keyStatus = keystrokeVisualizer.statusMessage {
-                Text(keyStatus)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            if isShown("file-inspector") {
+                CenteredRow(title: "File Signature & SHA-256", detail: Text("Inspect codesign, notarization, quarantine & checksum")) {
+                    Button("Inspect…") { showingFileInspector = true }
+                }
             }
-            CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
-                Button("Open…") { showingDNSPicker = true }
+            if isShown("terminal-themes") {
+                CenteredRow(title: "Terminal Themes", detail: Text("Curated color schemes for Ghostty and Terminal.app")) {
+                    Button("Open…") { showingTerminalThemes = true }
+                }
             }
-            .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
-            CenteredRow(title: "Disk Analyzer", detail: Text("On-demand folder size breakdown with zero background scanning")) {
-                Button("Open…") { showingDiskAnalyzer = true }
-            }
-            .sheet(isPresented: $showingDiskAnalyzer) { DiskAnalyzerView() }
-            CenteredRow(title: "Privacy Hardening", detail: Text("Reversible switches for Apple Ads, Look Up web calls & Siri analytics")) {
-                Button("Open…") { showingPrivacyHardening = true }
-            }
-            .sheet(isPresented: $showingPrivacyHardening) { PrivacyHardeningView() }
-            CenteredRow(title: "Clean Copied URL", detail: Text("Strip utm_*, fbclid, gclid & tracking tags from clipboard")) {
-                Button("Clean") { trackerZapper.cleanClipboard() }
-            }
-            if let zapStatus = trackerZapper.lastStatus {
-                Text(zapStatus)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            CenteredRow(title: "File Signature & SHA-256", detail: Text("Inspect codesign, notarization, quarantine & checksum")) {
-                Button("Inspect…") { showingFileInspector = true }
-            }
-            .sheet(isPresented: $showingFileInspector) { FileInspectorView() }
-            CenteredRow(title: "Terminal Themes", detail: Text("Curated color schemes for Ghostty and Terminal.app")) {
-                Button("Open…") { showingTerminalThemes = true }
-            }
-            .sheet(isPresented: $showingTerminalThemes) { TerminalThemeView() }
-            if grayscale.isSupported {
+            if isShown("grayscale", active: grayscale.isEnabled), grayscale.isSupported {
                 Toggle("Grayscale Focus Mode", isOn: Binding(
                     get: { grayscale.isEnabled },
                     set: { grayscale.setEnabled($0) }
                 ))
             }
-            CenteredRow(title: "Color Contrast Checker", detail: Text("WCAG AA/AAA ratio check with screen eyedropper")) {
-                Button("Open…") { showingColorContrast = true }
-            }
-            .sheet(isPresented: $showingColorContrast) { ColorContrastView() }
-            CenteredRow(title: "Bulk File Renamer", detail: Text("Find/replace, prefix/suffix & numbering with live preview")) {
-                Button("Open…") { showingBulkRenamer = true }
-            }
-            .sheet(isPresented: $showingBulkRenamer) { BulkRenamerView() }
-            CenteredRow(title: "Screen Cleaner Mode", detail: Text("Matte black wipe overlay across all displays (Esc or double-click to exit)")) {
-                Button(screenCleaner.isActive ? "Stop" : "Start") {
-                    screenCleaner.toggle()
+            if isShown("color-contrast") {
+                CenteredRow(title: "Color Contrast Checker", detail: Text("WCAG AA/AAA ratio check with screen eyedropper")) {
+                    Button("Open…") { showingColorContrast = true }
                 }
             }
-            CenteredRow(title: "Project Artifact Purger", detail: Text("Find stale node_modules, target, .build, .venv & DerivedData")) {
-                Button("Open…") { showingArtifactPurger = true }
+            if isShown("bulk-renamer") {
+                CenteredRow(title: "Bulk File Renamer", detail: Text("Find/replace, prefix/suffix & numbering with live preview")) {
+                    Button("Open…") { showingBulkRenamer = true }
+                }
             }
-            .sheet(isPresented: $showingArtifactPurger) { ArtifactPurgerView() }
-            CenteredRow(title: "Leftover Installers", detail: Text("Find forgotten .dmg, .pkg, .iso & .xip files in Downloads/Desktop")) {
-                Button("Open…") { showingInstallerSweeper = true }
-            }
-            .sheet(isPresented: $showingInstallerSweeper) { InstallerSweeperView() }
-            Toggle("LaunchAgent Watchdog", isOn: $watchdog.isEnabled)
-            if watchdog.isEnabled {
-                HStack {
-                    if let msg = watchdog.statusMessage {
-                        Text(msg).font(.caption).foregroundStyle(.secondary)
+            if isShown("screen-cleaner", active: screenCleaner.isActive) {
+                CenteredRow(title: "Screen Cleaner Mode", detail: Text("Matte black wipe overlay across all displays (Esc or double-click to exit)")) {
+                    Button(screenCleaner.isActive ? "Stop" : "Start") {
+                        screenCleaner.toggle()
                     }
-                    Spacer()
-                    Button("Accept Baseline") { watchdog.acceptCurrentAsBaseline() }
-                        .controlSize(.small)
                 }
-                ForEach(watchdog.alerts) { alert in
+            }
+            if isShown("artifact-purger") {
+                CenteredRow(title: "Project Artifact Purger", detail: Text("Find stale node_modules, target, .build, .venv & DerivedData")) {
+                    Button("Open…") { showingArtifactPurger = true }
+                }
+            }
+            if isShown("installer-sweeper") {
+                CenteredRow(title: "Leftover Installers", detail: Text("Find forgotten .dmg, .pkg, .iso & .xip files in Downloads/Desktop")) {
+                    Button("Open…") { showingInstallerSweeper = true }
+                }
+            }
+            if isShown("launchagent-watchdog", active: watchdog.isEnabled) {
+                Toggle("LaunchAgent Watchdog", isOn: $watchdog.isEnabled)
+                if watchdog.isEnabled {
                     HStack {
-                        Text(verbatim: alert.name)
-                            .font(.caption.monospaced())
-                            .foregroundStyle(.orange)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                        if let msg = watchdog.statusMessage {
+                            Text(msg).font(.caption).foregroundStyle(.secondary)
+                        }
                         Spacer()
-                        Button("Reveal") { watchdog.reveal(alert) }
-                            .controlSize(.mini)
-                        Button("Allow") { watchdog.dismissAlert(alert) }
-                            .controlSize(.mini)
+                        Button("Accept Baseline") { watchdog.acceptCurrentAsBaseline() }
+                            .controlSize(.small)
+                    }
+                    ForEach(watchdog.alerts) { alert in
+                        HStack {
+                            Text(verbatim: alert.name)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.orange)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Button("Reveal") { watchdog.reveal(alert) }
+                                .controlSize(.mini)
+                            Button("Allow") { watchdog.dismissAlert(alert) }
+                                .controlSize(.mini)
+                        }
                     }
                 }
             }
-            Toggle("Mic Activity Monitor", isOn: $micMonitor.isEnabled)
-            if micMonitor.isEnabled {
-                HStack {
-                    Circle()
-                        .fill(micMonitor.isMicInUse ? Color.orange : Color.secondary.opacity(0.4))
-                        .frame(width: 8, height: 8)
-                    Text(micMonitor.isMicInUse ? "Microphone is active" : "Microphone is idle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if !micMonitor.events.isEmpty {
-                        Button("Clear") { micMonitor.clearLog() }
-                            .controlSize(.mini)
-                    }
-                }
-                ForEach(micMonitor.events.prefix(4)) { event in
+            if isShown("mic-monitor", active: micMonitor.isEnabled) {
+                Toggle("Mic Activity Monitor", isOn: $micMonitor.isEnabled)
+                if micMonitor.isEnabled {
                     HStack {
-                        Text(event.timestamp, style: .time)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.tertiary)
-                        Text(event.message)
-                            .font(.caption2)
+                        Circle()
+                            .fill(micMonitor.isMicInUse ? Color.orange : Color.secondary.opacity(0.4))
+                            .frame(width: 8, height: 8)
+                        Text(micMonitor.isMicInUse ? "Microphone is active" : "Microphone is idle")
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
+                        if !micMonitor.events.isEmpty {
+                            Button("Clear") { micMonitor.clearLog() }
+                                .controlSize(.mini)
+                        }
+                    }
+                    ForEach(micMonitor.events.prefix(4)) { event in
+                        HStack {
+                            Text(event.timestamp, style: .time)
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(.tertiary)
+                            Text(event.message)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                        }
                     }
                 }
             }
-            Toggle("Clickguard (Mouse Bounce Fix)", isOn: $clickguard.isEnabled)
-            if clickguard.isEnabled {
-                Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
-                    .font(.caption.monospacedDigit())
-                if clickguard.blockedCount > 0 {
-                    Text("Filtered \(clickguard.blockedCount) phantom click\(clickguard.blockedCount == 1 ? "" : "s").")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+            if isShown("clickguard", active: clickguard.isEnabled) {
+                Toggle("Clickguard (Mouse Bounce Fix)", isOn: $clickguard.isEnabled)
+                if clickguard.isEnabled {
+                    Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
+                        .font(.caption.monospacedDigit())
+                    if clickguard.blockedCount > 0 {
+                        Text("Filtered \(clickguard.blockedCount) phantom click\(clickguard.blockedCount == 1 ? "" : "s").")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                if let cgMsg = clickguard.statusMessage, !clickguard.isEnabled {
+                    Text(cgMsg)
+                        .font(.caption)
+                        .foregroundStyle(.orange)
                 }
             }
-            if let cgMsg = clickguard.statusMessage, !clickguard.isEnabled {
-                Text(cgMsg)
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
         } header: {
-            Text("Work From Home")
+            Text("Tools & Modules")
         } footer: {
-            Text("Wiggler uses an invisible 1 px nudge with no permissions. Privacy Dim adds a click-through shade on every display. Break Timer shows a floating reminder without Notification permission. Clean Keyboard Lock needs Accessibility to pause keys temporarily.")
+            Text("Only enabled modules appear here. Active tools always remain visible so you can stop them.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -446,6 +500,10 @@ struct AdvancedPowerTab: View {
     static func speed(_ bits: UInt64) -> String {
         let mega = Double(bits) / 1_000_000
         return mega >= 1000 ? String(format: "%g Gb/s", mega / 1000) : String(format: "%g Mb/s", mega)
+    }
+
+    private func isShown(_ id: String, active: Bool = false) -> Bool {
+        active || moduleStore.isEnabled(id)
     }
 
     private func openPaletteTool(_ id: String) {
