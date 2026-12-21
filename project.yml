@@ -117,6 +117,7 @@ targets:
       - path: Crisp/Models/CableInfo.swift
       - path: Crisp/Models/FeatureCatalog.swift
       - path: Crisp/Services/AutoCalculatorService.swift
+      - path: Crisp/Services/CommandPaletteService.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

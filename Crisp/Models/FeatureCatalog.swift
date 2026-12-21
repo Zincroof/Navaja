@@ -91,7 +91,7 @@ enum FeatureCatalog {
         Feature(id: "installer-sweeper", name: "Leftover Installer Sweeper", summary: "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Specialty Packs (Coming Soon)
-        Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: false),
+        Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "gamer-pack", name: "Gamer & Controller Pack", summary: "Rumble tuning, deadzone fix, exit guard, and crosshair overlay.", group: "pro", tier: .addon, priceUSD: 6, permission: "Accessibility", defaultOn: false, shipped: false),
         Feature(id: "family-dns", name: "Family & Kid Mode", summary: "Safe DNS filter preset, bedtime dim, and volume ceiling.", group: "pro", tier: .addon, priceUSD: 3, permission: nil, defaultOn: false, shipped: false),
         Feature(id: "wireguard-vpn", name: "WireGuard & AmneziaWG", summary: "Import your own .conf files for one-click private tunnels.", group: "pro", tier: .addon, priceUSD: 6, permission: "Network Extension", defaultOn: false, shipped: false),

@@ -23,6 +23,7 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
     @State private var showingModulePicker = false
     @State private var showingMiniCalendar = false
+    @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
     @State private var showingMoleTools = false
@@ -153,6 +154,14 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingModulePicker = true }
             }
             .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
+            CenteredRow(title: "Command Palette", detail: Text("Offline launcher for tools, math, snippets, emoji & scratchpad")) {
+                Button("Open…") { showingCommandPalette = true }
+            }
+            .sheet(isPresented: $showingCommandPalette) {
+                CommandPaletteView { toolID in
+                    openPaletteTool(toolID)
+                }
+            }
             CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
                 Button("Open…") { showingMiniCalendar = true }
             }
@@ -437,6 +446,28 @@ struct AdvancedPowerTab: View {
     static func speed(_ bits: UInt64) -> String {
         let mega = Double(bits) / 1_000_000
         return mega >= 1000 ? String(format: "%g Gb/s", mega / 1000) : String(format: "%g Mb/s", mega)
+    }
+
+    private func openPaletteTool(_ id: String) {
+        switch id {
+        case "auto-calculator": showingAutoCalculator = true
+        case "shortcut-cheatsheet": showingShortcutCheatSheet = true
+        case "mini-calendar": showingMiniCalendar = true
+        case "module-picker": showingModulePicker = true
+        case "dns-picker": showingDNSPicker = true
+        case "privacy-hardening": showingPrivacyHardening = true
+        case "tracker-zapper": trackerZapper.cleanClipboard()
+        case "disk-analyzer": showingDiskAnalyzer = true
+        case "file-inspector": showingFileInspector = true
+        case "terminal-themes": showingTerminalThemes = true
+        case "color-contrast": showingColorContrast = true
+        case "bulk-renamer": showingBulkRenamer = true
+        case "screen-cleaner": screenCleaner.toggle()
+        case "artifact-purger": showingArtifactPurger = true
+        case "installer-sweeper": showingInstallerSweeper = true
+        case "mole-tools": showingMoleTools = true
+        default: break
+        }
     }
 }
 
