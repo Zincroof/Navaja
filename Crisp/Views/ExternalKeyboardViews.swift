@@ -3,6 +3,7 @@ import SwiftUI
 /// A Logitech keyboard's brightness and colour in the panel, once it is turned on and plugged in.
 struct ExternalKeyboardBlock: View {
     @ObservedObject private var service = ExternalKeyboardLightService.shared
+    @AppStorage("navaja.externalKeyboard.dismissedPrompt") private var dismissedPrompt = false
 
     private static let presets: [(name: LocalizedStringKey, color: LogitechLighting.Color)] = [
         ("White", .white),
@@ -62,6 +63,61 @@ struct ExternalKeyboardBlock: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 4)
                 }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if service.isConnected && service.isEnabled && !service.hasAccess {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionDivider()
+                HStack(spacing: 6) {
+                    Image(systemName: "keyboard")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    Text("Needs Input Monitoring")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 6)
+                    Button("Allow…") { ExternalKeyboardLightService.openSettings() }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if service.isConnected && !service.isEnabled && !dismissedPrompt {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionDivider()
+                HStack(spacing: 6) {
+                    Image(systemName: "keyboard")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    Text(verbatim: service.name ?? "Logitech keyboard")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer(minLength: 6)
+                    Button("Enable") {
+                        service.isEnabled = true
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    Button {
+                        dismissedPrompt = true
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16, height: 16)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
