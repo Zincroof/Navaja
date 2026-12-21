@@ -12,7 +12,7 @@
       "id": "digital-nomad",
       "name": "Digital Nomad",
       "tagline": "Battery stretch, privacy shade, and travel essentials.",
-      "features": ["displays", "cafe-mode", "world-clock", "privacy-dim", "headphone-guard", "keyboard-clean", "keep-awake", "dns-picker", "privacy-hardening", "tracker-zapper"]
+      "features": ["displays", "cafe-mode", "world-clock", "privacy-dim", "headphone-guard", "keyboard-clean", "keep-awake", "dns-picker", "privacy-hardening", "tracker-zapper", "private-translate"]
     },
     {
       "id": "gamer",
@@ -36,7 +36,7 @@
       "id": "writer",
       "name": "Writer & Focus",
       "tagline": "Zero clutter, soft dimming, and gentle breaks.",
-      "features": ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard"]
+      "features": ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard", "private-translate"]
     },
     {
       "id": "content-creator",
@@ -282,6 +282,15 @@
           "id": "screenshot-annotate",
           "name": "Screenshot & Annotate",
           "summary": "Capture, draw arrows/highlights, solidly redact sensitive text, and copy or save offline.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "private-translate",
+          "name": "Private Translate",
+          "summary": "100% on-device translation using Apple Translation packs. Zero cloud, never saved.",
           "tier": "free",
           "price": 0,
           "permission": "None",

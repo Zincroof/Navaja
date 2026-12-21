@@ -27,6 +27,7 @@ struct AdvancedPowerTab: View {
     @State private var showingFamilyMode = false
     @State private var showingMiniCalendar = false
     @State private var showingScreenshotAnnotator = false
+    @State private var showingPrivateTranslate = false
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -77,6 +78,7 @@ struct AdvancedPowerTab: View {
         }
         .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
         .sheet(isPresented: $showingScreenshotAnnotator) { ScreenshotAnnotatorView() }
+        .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
@@ -205,6 +207,11 @@ struct AdvancedPowerTab: View {
             if isShown("screenshot-annotate") {
                 CenteredRow(title: "Screenshot & Annotate", detail: Text("Capture, draw arrows/highlights, solidly redact & copy offline")) {
                     Button("Open…") { showingScreenshotAnnotator = true }
+                }
+            }
+            if isShown("private-translate") {
+                CenteredRow(title: "Private Translate", detail: Text("100% on-device translation with zero cloud or history saved")) {
+                    Button("Open…") { showingPrivateTranslate = true }
                 }
             }
             if isShown("auto-calculator") {
@@ -532,6 +539,7 @@ struct AdvancedPowerTab: View {
         case "shortcut-cheatsheet": showingShortcutCheatSheet = true
         case "mini-calendar": showingMiniCalendar = true
         case "screenshot-annotate": showingScreenshotAnnotator = true
+        case "private-translate": showingPrivateTranslate = true
         case "module-picker": showingModulePicker = true
         case "dns-picker": showingDNSPicker = true
         case "family-dns": showingFamilyMode = true

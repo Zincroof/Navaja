@@ -53,6 +53,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "shortcut-cheatsheet", title: "Shortcut Cheat Sheet", subtitle: "Show keyboard shortcuts for any running app", symbol: "command", keywords: ["keys", "hotkeys", "menu", "keyclu"]),
         ToolItem(id: "mini-calendar", title: "Mini Calendar", subtitle: "Compact month grid with week numbers", symbol: "calendar", keywords: ["date", "month", "week", "itsycal"]),
         ToolItem(id: "screenshot-annotate", title: "Screenshot & Annotate", subtitle: "Capture, draw arrows, highlight & solidly redact offline", symbol: "viewfinder", keywords: ["shot", "shottr", "capture", "redact", "annotate", "image"]),
+        ToolItem(id: "private-translate", title: "Private Translate", subtitle: "100% on-device translation, zero cloud", symbol: "translate", keywords: ["translate", "language", "offline", "dictionary", "spanish", "french"]),
         ToolItem(id: "module-picker", title: "Build Your Navaja", subtitle: "Toggle modules or apply a starter suite", symbol: "square.grid.2x2", keywords: ["modules", "suite", "ninite", "enable"]),
         ToolItem(id: "dns-picker", title: "Private DNS Picker", subtitle: "Cloudflare, Quad9, Canadian Shield, NextDNS & speed test", symbol: "network", keywords: ["dns", "nextdns", "quad9", "cloudflare", "privacy"]),
         ToolItem(id: "family-dns", title: "Family & Kid Mode", subtitle: "Safe DNS profile, session timer, volume cap & parent PIN", symbol: "figure.and.child.holdinghands", keywords: ["kid", "family", "parent", "timer", "logout", "dns"]),
