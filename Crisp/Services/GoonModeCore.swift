@@ -174,6 +174,31 @@ enum GoonModeCore {
         return hiddenTriggerHashes.contains(digest)
     }
 
+    /// Classic Konami Code keyCode sequence: ↑ ↑ ↓ ↓ ← → ← → B A (macOS virtual key codes).
+    struct KonamiTracker: Sendable {
+        static let sequence: [UInt16] = [126, 126, 125, 125, 123, 124, 123, 124, 11, 0]
+        private var progress = 0
+
+        /// Returns true on the key press that completes the full Konami Code.
+        mutating func feed(keyCode: UInt16) -> Bool {
+            if keyCode == Self.sequence[progress] {
+                progress += 1
+                if progress == Self.sequence.count {
+                    progress = 0
+                    return true
+                }
+                return false
+            }
+            // Allow restarting cleanly if the mismatched key begins the sequence (e.g. extra Up).
+            if progress >= 2 && keyCode == Self.sequence[0] {
+                progress = 2
+            } else {
+                progress = (keyCode == Self.sequence[0]) ? 1 : 0
+            }
+            return false
+        }
+    }
+
     static func formatElapsed(_ seconds: Int) -> String {
         let clamped = max(0, seconds)
         let hours = clamped / 3600

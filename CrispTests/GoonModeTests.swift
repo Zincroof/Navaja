@@ -97,4 +97,17 @@ final class GoonModeTests: XCTestCase {
         XCTAssertEqual(stats.lastDurationSeconds, 300)
         XCTAssertEqual(stats.averageSeconds, 210)
     }
+
+    func testKonamiSequenceTriggerAndExtraUpRecovery() {
+        var tracker = GoonModeCore.KonamiTracker()
+        let code: [UInt16] = [126, 126, 125, 125, 123, 124, 123, 124, 11, 0]
+        // Extra leading Up arrow should still match cleanly.
+        XCTAssertFalse(tracker.feed(keyCode: 126))
+        for (idx, key) in code.enumerated() {
+            let fired = tracker.feed(keyCode: key)
+            XCTAssertEqual(fired, idx == code.count - 1)
+        }
+        // Reset check: random key does not trigger.
+        XCTAssertFalse(tracker.feed(keyCode: 49))
+    }
 }

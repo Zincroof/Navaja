@@ -33,6 +33,8 @@ struct AdvancedPowerTab: View {
     @State private var showingMeetingMode = false
     @State private var showingGameFPSOverlay = false
     @State private var showingGoonMode = false
+    @State private var konamiTracker = GoonModeCore.KonamiTracker()
+    @State private var konamiMonitor: Any?
     @State private var showingCommandPalette = false
     @State private var showingAutoCalculator = false
     @State private var showingShortcutCheatSheet = false
@@ -87,6 +89,24 @@ struct AdvancedPowerTab: View {
         .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
         .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
         .sheet(isPresented: $showingGoonMode) { GoonModeView() }
+        .onAppear {
+            guard konamiMonitor == nil else { return }
+            konamiMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                var tracker = konamiTracker
+                let matched = tracker.feed(keyCode: event.keyCode)
+                konamiTracker = tracker
+                if matched {
+                    showingGoonMode = true
+                }
+                return event
+            }
+        }
+        .onDisappear {
+            if let monitor = konamiMonitor {
+                NSEvent.removeMonitor(monitor)
+                konamiMonitor = nil
+            }
+        }
         .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
         .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
         .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
