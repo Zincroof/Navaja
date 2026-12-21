@@ -20,6 +20,9 @@ struct AdvancedPowerTab: View {
     @ObservedObject private var watchdog = LaunchAgentWatchdogService.shared
     @ObservedObject private var clickguard = ClickguardService.shared
     @ObservedObject private var micMonitor = MicCameraMonitorService.shared
+    @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
+    @State private var showingModulePicker = false
+    @State private var showingMiniCalendar = false
     @State private var showingMoleTools = false
     @State private var showingLaunchAgents = false
     @State private var showingDNSPicker = false
@@ -144,6 +147,20 @@ struct AdvancedPowerTab: View {
                 Button("Open…") { showingMoleTools = true }
             }
             .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
+            CenteredRow(title: "Build Your Navaja", detail: Text("Pick a starter suite or toggle individual modules")) {
+                Button("Open…") { showingModulePicker = true }
+            }
+            .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
+            CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
+                Button("Open…") { showingMiniCalendar = true }
+            }
+            .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
+            Toggle("Keystroke Visualizer", isOn: $keystrokeVisualizer.isEnabled)
+            if let keyStatus = keystrokeVisualizer.statusMessage {
+                Text(keyStatus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
                 Button("Open…") { showingDNSPicker = true }
             }
