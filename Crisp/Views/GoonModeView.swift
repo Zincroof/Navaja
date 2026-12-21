@@ -13,24 +13,38 @@ struct GoonModeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Label("GoonerDash", systemImage: "eye.slash.fill")
-                    .font(.system(size: 16, weight: .black, design: .rounded))
-                Spacer()
-                Text(service.isActive ? "● LIVE" : "STEALTH")
-                    .font(.caption2.weight(.heavy))
-                    .tracking(1.0)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(service.isActive ? Color.green.opacity(0.18) : Color.pink.opacity(0.15))
-                    .foregroundStyle(service.isActive ? Color.green : Color.pink)
-                    .clipShape(Capsule())
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
+            VStack(spacing: 6) {
+                HStack {
+                    Text(service.isActive ? "● LIVE" : "STEALTH")
+                        .font(.caption2.weight(.heavy))
+                        .tracking(1.0)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(service.isActive ? Color.green.opacity(0.18) : Color.pink.opacity(0.15))
+                        .foregroundStyle(service.isActive ? Color.green : Color.pink)
+                        .clipShape(Capsule())
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close")
+
+                if let logo = Self.loadLogoImage() {
+                    Image(nsImage: logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .shadow(color: .black.opacity(0.45), radius: 8, y: 3)
+                        .accessibilityLabel("GoonerDash")
+                } else {
+                    Text("GoonerDash")
+                        .font(.system(size: 26, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.9), radius: 0, x: 2, y: 2)
+                }
             }
 
             // Minimalist "Keep Calm and Goon On" poster banner
@@ -284,6 +298,14 @@ struct GoonModeView: View {
             }
         }
         .clipped()
+    }
+
+    private static func loadLogoImage() -> NSImage? {
+        if let url = Bundle.main.url(forResource: "goonerdash_logo", withExtension: "png"),
+           let img = NSImage(contentsOf: url) {
+            return img
+        }
+        return nil
     }
 
     private func chooseCustomBackground() {
