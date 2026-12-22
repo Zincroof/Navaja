@@ -211,6 +211,8 @@ final class HotkeyService {
             ClickRingsService.shared.isEnabled.toggle()
         case .ejectDrives:
             QuickTogglesService.shared.ejectDrives()
+        case .nextOutput:
+            AudioPriorityService.shared.nextOutput()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

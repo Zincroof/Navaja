@@ -202,7 +202,7 @@ final class PresetRuleService: ObservableObject {
     // replaces can be read only once the one before it is done.
 
     private func begin(_ rule: PresetRule) {
-        if let output = rule.extras?.output { Self.useOutput(output) }
+        if let output = rule.extras?.output, Self.useOutput(output) { AudioPriorityService.shared.ruleChoseOutput() }
         guard rule.presetID != nil else { return }
         enqueue { [self] in
             guard let preset = PresetService.shared.presets.first(where: { $0.id == rule.presetID }) else { return }

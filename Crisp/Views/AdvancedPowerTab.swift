@@ -373,6 +373,7 @@ struct AdvancedPowerTab: View {
                     Button("Open…") { showingInstallerSweeper = true }
                 }
             }
+            AudioPriorityRows()
             TweakRows()
             QuickToolRows()
             if isShown("launchagent-watchdog", active: watchdog.isEnabled) {

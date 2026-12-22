@@ -115,6 +115,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         AudioGuardService.startIfEnabled()
         OutputSwitchService.startIfEnabled()
+        AudioPriorityService.startIfEnabled()
         PowerAlertsService.startIfEnabled()
         HardwareLogService.startIfEnabled()
         ClipboardHistoryService.startIfEnabled()
