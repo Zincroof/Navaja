@@ -107,6 +107,7 @@ enum FeatureCatalog {
         Feature(id: "installer-sweeper", name: "Leftover Installer Sweeper", summary: "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "file-usage", name: "What's Using This?", summary: "See which app keeps a file, folder, or drive busy.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "hardware-log", name: "Hardware Log", summary: "A private log of display, sleep, and charger changes for tracking down flaky hardware.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "display-advice", name: "Display Advice", summary: "Why a display is slower or less sharp than it could be, in plain words.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Specialty Packs (Coming Soon)
         Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: true),

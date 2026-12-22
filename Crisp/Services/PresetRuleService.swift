@@ -1,4 +1,6 @@
 import AppKit
+import Combine
+import CoreAudio
 import IOKit.ps
 
 /// Applies presets by rule. Listens only for what its rules need, so without rules it does nothing.
@@ -6,7 +8,7 @@ import IOKit.ps
 final class PresetRuleService: ObservableObject {
     static let shared = PresetRuleService()
 
-    private enum Keys { static let rules = "crisp.presetRules", before = "crisp.presetRules.before" }
+    private enum Keys { static let rules = "crisp.presetRules", before = "crisp.presetRules.before", batteryMode = "navaja.presetRules.startedBatteryMode" }
 
     @Published private(set) var rules: [PresetRule] = load(Keys.rules) ?? []
     /// What an app's rule replaced. Saved, so that it also returns if this app quits first.
@@ -35,16 +37,26 @@ final class PresetRuleService: ObservableObject {
         // An app of a rule quit while this one was not running.
         let state = state()
         for id in replaced.map(\.rule) where rules.first(where: { $0.id == id })?.matches(state) != true { end(id) }
-        evaluate()
+        evaluate(isLaunch: true)
+        // The displays are listed a moment after launch.
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            self?.applyLasting()
+        }
     }
 
     func add(_ trigger: PresetRule.Trigger) {
-        guard let preset = PresetService.shared.presets.first else { return }
-        rules.append(PresetRule(presetID: preset.id, trigger: trigger))
+        rules.append(PresetRule(presetID: PresetService.shared.presets.first?.id, trigger: trigger))
         changed()
     }
 
-    func setPreset(_ preset: UUID, of rule: PresetRule) {
+    func setExtras(_ extras: PresetRule.Extras, of rule: PresetRule) {
+        guard let index = rules.firstIndex(where: { $0.id == rule.id }) else { return }
+        rules[index].extras = extras
+        changed()
+    }
+
+    func setPreset(_ preset: UUID?, of rule: PresetRule) {
         guard let index = rules.firstIndex(where: { $0.id == rule.id }) else { return }
         rules[index].presetID = preset
         changed()
@@ -117,17 +129,81 @@ final class PresetRuleService: ObservableObject {
         }
     }
 
-    private func evaluate() {
+    private func evaluate(isLaunch: Bool = false) {
         let (begin, end, now) = PresetRule.changes(rules, before: held, state: state())
         held = now
         end.forEach { self.end($0.id) }
         begin.forEach(self.begin)
+        if !isLaunch { applyLasting() }
+    }
+
+    // MARK: Keep Awake, Battery Mode and sound output
+
+    private var wantedAwake = false
+    /// Turned on by a rule and not touched since. Only then does a rule turn it off again.
+    private var startedAwake = false
+    private var awakeWatcher: AnyCancellable?
+
+    private func applyLasting() {
+        let state = state()
+        let wantsAwake = PresetRule.wants(\.keepsAwake, rules, state: state), awake = KeepAwakeService.shared
+        if wantsAwake != wantedAwake {
+            wantedAwake = wantsAwake
+            if wantsAwake, !awake.isActive {
+                awake.setActive(true)
+                startedAwake = awake.isActive
+                awakeWatcher = awake.$isActive.dropFirst().sink { [weak self] isActive in
+                    if !isActive { self?.startedAwake = false }
+                }
+            } else if !wantsAwake {
+                // A time limit set meanwhile is the user's own.
+                if startedAwake, awake.until == nil { awake.setActive(false) }
+                startedAwake = false
+                awakeWatcher = nil
+            }
+        }
+        let wantsBattery = PresetRule.wants(\.usesBatteryMode, rules, state: state), battery = BatteryModeService.shared
+        let defaults = UserDefaults.standard, displays = DisplayManagerAccessor.shared.displays
+        if wantsBattery != wantedBattery {
+            wantedBattery = wantsBattery
+            if wantsBattery, !battery.isActive {
+                battery.setActive(true, displays: displays)
+                defaults.set(battery.isActive, forKey: Keys.batteryMode)
+            }
+        }
+        // Kept across launches, because Battery Mode is too.
+        if !wantsBattery, defaults.bool(forKey: Keys.batteryMode) {
+            battery.setActive(false, displays: displays)
+            defaults.removeObject(forKey: Keys.batteryMode)
+        }
+    }
+    private var wantedBattery = false
+
+    /// Speakers and headphones that sound can go to.
+    static func outputs() -> [(uid: String, name: String)] {
+        HAL.list(HAL.system, kAudioHardwarePropertyDevices).compactMap { device in
+            guard !HAL.list(device, kAudioDevicePropertyStreams, kAudioObjectPropertyScopeOutput).isEmpty,
+                  let uid = HAL.string(device, kAudioDevicePropertyDeviceUID), !uid.hasPrefix("com.navajaapp."),
+                  let name = HAL.string(device, kAudioObjectPropertyName) else { return nil }
+            return (uid, name)
+        }
+    }
+
+    /// Does nothing while that output is away.
+    @discardableResult
+    static func useOutput(_ uid: String) -> Bool {
+        guard var device = HAL.list(HAL.system, kAudioHardwarePropertyDevices)
+            .first(where: { HAL.string($0, kAudioDevicePropertyDeviceUID) == uid }) else { return false }
+        var address = HAL.address(kAudioHardwarePropertyDefaultOutputDevice)
+        return AudioObjectSetPropertyData(HAL.system, &address, 0, nil, UInt32(MemoryLayout<AudioObjectID>.size), &device) == noErr
     }
 
     // One after the other: presets change displays, which must not overlap, and what a rule
     // replaces can be read only once the one before it is done.
 
     private func begin(_ rule: PresetRule) {
+        if let output = rule.extras?.output { Self.useOutput(output) }
+        guard rule.presetID != nil else { return }
         enqueue { [self] in
             guard let preset = PresetService.shared.presets.first(where: { $0.id == rule.presetID }) else { return }
             if rule.endsWithItsApp, !replaced.contains(where: { $0.rule == rule.id }) {

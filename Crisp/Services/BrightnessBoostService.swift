@@ -64,9 +64,13 @@ final class BrightnessBoostService {
     private var boostShare = 1.0
     static let pausesInLowPowerKey = "crisp.boostPausesInLowPower"
 
+    /// Also pause while the Mac is only warm, which is about when fans become audible.
+    static let easesOffEarlyKey = "navaja.boostEasesOffEarly"
+
     private var isPaused: Bool {
         let process = ProcessInfo.processInfo
         return process.thermalState == .serious || process.thermalState == .critical
+            || (process.thermalState == .fair && UserDefaults.standard.bool(forKey: Self.easesOffEarlyKey))
             || (process.isLowPowerModeEnabled && UserDefaults.standard.bool(forKey: Self.pausesInLowPowerKey))
     }
 

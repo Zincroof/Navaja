@@ -5,7 +5,7 @@ import SwiftUI
 final class QuickToolsWindow: ObservableObject {
     static let shared = QuickToolsWindow()
 
-    enum Tool: String { case fileUsage = "file-usage", imageConverter = "image-converter", securityCheck = "security-check", hardwareLog = "hardware-log" }
+    enum Tool: String { case fileUsage = "file-usage", imageConverter = "image-converter", securityCheck = "security-check", hardwareLog = "hardware-log", displayAdvice = "display-advice" }
     @Published var open: Tool?
 
     func isOpen(_ tool: Tool) -> Binding<Bool> {
@@ -221,6 +221,12 @@ private struct WatchToolRows: View {
             }
             .sheet(isPresented: window.isOpen(.securityCheck)) { SecurityCheckView() }
         }
+        if modules.isEnabled("display-advice") {
+            CenteredRow(title: "Display Advice", detail: Text("Why a display is slower or less sharp than it could be")) {
+                Button("Check…") { window.open = .displayAdvice }
+            }
+            .sheet(isPresented: window.isOpen(.displayAdvice)) { DisplayAdviceView() }
+        }
         if modules.isEnabled("hardware-log") || hardware.isEnabled {
             CenteredRow(title: "Hardware Log", detail: Text("Notes display, sleep and charger changes on this Mac only")) {
                 HStack {
@@ -347,5 +353,71 @@ struct HardwareLogView: View {
         }
         .padding(18)
         .frame(width: 560, height: 420)
+    }
+}
+
+struct DisplayAdviceView: View {
+    @ObservedObject private var service = DisplayAdviceService.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SheetHeader(title: "Display Advice", detail: "Compares what each display does now with what macOS offers for it.")
+            List {
+                ForEach(service.advice) { item in
+                    Section {
+                        if item.notes.isEmpty {
+                            Label("Running as well as it can at this size", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                        }
+                        ForEach(Array(item.notes.enumerated()), id: \.offset) { _, note in row(note, item) }
+                        if service.previous[item.id] != nil {
+                            HStack {
+                                Text("Changed just now").foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Undo") { service.undo(on: item.display) }
+                            }
+                        }
+                    } header: {
+                        Text(verbatim: "\(item.display.name): \(item.mode.width) × \(item.mode.height)" + (item.mode.refresh > 0 ? ", \(hertz(item.mode))" : ""))
+                    }
+                }
+                if service.bluetoothHint {
+                    Section("Bluetooth Sound") {
+                        Text("A fast USB device is connected while sound plays over Bluetooth. USB 3 can disturb Bluetooth. If the sound stutters, move the hub or drive away from the Mac or use a longer cable.")
+                    }
+                }
+            }
+            .disabled(service.isApplying)
+            HStack {
+                if service.failed { Text("The display did not accept that mode.").font(.caption).foregroundStyle(.orange) }
+                Spacer()
+                Button("Check Again") { service.check() }.disabled(service.isApplying)
+            }
+        }
+        .padding(18)
+        .frame(width: 580, height: 400)
+        .onAppear { service.check() }
+    }
+
+    private func hertz(_ mode: DisplayAdviceCore.Mode) -> String { RefreshRateFormat.label(mode.refresh) }
+
+    @ViewBuilder private func row(_ note: DisplayAdviceCore.Note, _ item: DisplayAdviceService.Advice) -> some View {
+        switch note {
+        case .faster(let mode):
+            action("It can run at \(hertz(mode)) at this size.", button: "Use \(hertz(mode))", mode, item)
+        case .sharper(let mode):
+            action("A sharper version of this size is available, with smoother text.", button: "Use HiDPI", mode, item)
+        case .fasterAtOtherSize(let mode):
+            Text("\(hertz(mode)) is offered at \(mode.width) × \(mode.height), but not at this size. Often the cable, port or adapter cannot carry both.")
+        case .scaled(let from, let to):
+            Text("The picture is drawn \(from) pixels wide and scaled to \(to), so fine text can look slightly soft. A size that divides evenly looks sharpest.")
+        }
+    }
+
+    private func action(_ text: LocalizedStringKey, button: LocalizedStringKey, _ mode: DisplayAdviceCore.Mode, _ item: DisplayAdviceService.Advice) -> some View {
+        HStack {
+            Text(text)
+            Spacer()
+            Button(button) { service.use(mode, on: item.display) }
+        }
     }
 }

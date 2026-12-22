@@ -567,6 +567,7 @@ private struct AdvancedDisplayPage: View {
     @ObservedObject private var favorites = FavoriteResolutions.shared
     @ObservedObject private var pictures = PictureInPictureService.shared
     @AppStorage(BrightnessBoostService.pausesInLowPowerKey) private var boostPausesInLowPower = false
+    @AppStorage(BrightnessBoostService.easesOffEarlyKey) private var boostEasesOffEarly = false
     @State private var profiles: [ICCProfile] = []
     @State private var profilePath: URL?
     @State private var errorText: String?
@@ -668,6 +669,8 @@ private struct AdvancedDisplayPage: View {
                 if display.isBuiltin, BrightnessBoostService.shared.isEligible(display) {
                     CenteredToggle(title: "Pause Extra Brightness in Low Power Mode", detail: Text("It always pauses while the Mac is hot"),
                                    isOn: $boostPausesInLowPower)
+                    CenteredToggle(title: "Ease Off Before the Fans Get Loud", detail: Text("Pauses Extra Brightness as soon as the Mac gets warm, and brings it back when it cools"),
+                                   isOn: $boostEasesOffEarly)
                 }
                 SystemAutoBrightnessView(display: display)
                     .id(screenChanges)

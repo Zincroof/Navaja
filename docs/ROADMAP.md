@@ -18,8 +18,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] "ON AIR" keyboard light
 2. **Watchers and automation**
    - [x] Hardware log
-   - [ ] Settings that drift after sleep, HDR and 120 Hz advisor, hub and Bluetooth hint
-   - [ ] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans spin up
+   - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
+   - [x] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans get loud
    - [ ] Mono, balance and automatic output switching, daylight curve
    - [x] Security Check: startup items, key loggers, camera and microphone use
    - [ ] More security checks: processes and network, hijacked libraries, lid opened
@@ -59,7 +59,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Pixel Ruler** (`PixelRulerService` — on-demand drag-to-measure overlay, pt & Retina px, copies W×H, zero Screen Recording permission)
 - [x] **Café / Flight Battery Mode** (`BatteryModeService` — one-click preset: cap brightness, disable Boost, persist/restore across relaunch)
 - [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
-- [ ] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
+- [x] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
 - [ ] **Per-App Mouse & Scroll Rules** (custom scroll direction, speed, or buttons per app)
 - [x] **Clickguard — Logitech Double-Click / Bounce Fix** (`ClickguardService` — opt-in debounce `CGEventTap` in Settings, `20–150 ms`, off by default; `https://github.com/Officenotfound/Clickguard`)
 - [ ] **Window Switcher** (fast lightweight app/window switcher)
@@ -75,17 +75,17 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
 - [x] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)
 - [x] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
-- [ ] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
+- [x] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
 - [x] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
 - [x] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
-- [ ] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
+- [x] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
 - [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
 - [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
 - [x] **"Fix My Mac" One-Click Rescue Buttons** (`MacRescueService` — restart Menu Bar, Dock & Spaces, Finder, Notifications, QuickLook cache; zero sudo)
-- [ ] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
-- [ ] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
+- [x] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
+- [x] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
 - [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
-- [ ] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor — partially shipped)
+- [x] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor)
 - [ ] **Per-App Audio Polish** (mono/balance toggle, auto-switch output when headset/monitor connects)
 - [ ] **Quick Toggles Extras** (Dark Mode, one-click Bluetooth headset connect, Low Power Mode)
 - [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)

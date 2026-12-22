@@ -17,8 +17,24 @@ struct PresetRule: Codable, Identifiable, Equatable {
     }
 
     var id = UUID()
-    var presetID: UUID
+    /// nil changes no display.
+    var presetID: UUID?
     var trigger: Trigger
+    /// nil in rules saved before there were extras.
+    var extras: Extras?
+
+    /// What else a rule does. Keep Awake and Battery Mode last while it holds; the output changes once.
+    struct Extras: Codable, Equatable {
+        var keepsAwake = false
+        var usesBatteryMode = false
+        var output: String?
+        var outputName: String?
+    }
+
+    /// Whether any rule that holds now asks for something that lasts.
+    static func wants(_ extra: KeyPath<Extras, Bool>, _ rules: [PresetRule], state: State) -> Bool {
+        rules.contains { $0.extras?[keyPath: extra] == true && $0.matches(state) }
+    }
 
     func matches(_ state: State) -> Bool {
         switch trigger {

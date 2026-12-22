@@ -630,7 +630,7 @@ struct AdvancedPowerTab: View {
         case "pointer-tools": PointerToolsService.shared.findPointer()
         case "click-rings": ClickRingsService.shared.isEnabled.toggle()
         case "eject-drives": QuickTogglesService.shared.ejectDrives()
-        case "file-usage", "image-converter", "security-check", "hardware-log":
+        case "file-usage", "image-converter", "security-check", "hardware-log", "display-advice":
             moduleStore.setEnabled(true, for: id)  // its window hangs on its row
             Task {
                 // The palette's own sheet has to close first.

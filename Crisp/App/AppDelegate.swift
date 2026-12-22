@@ -187,7 +187,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 queue: .main
             ) { _ in
                 // Delivered on `queue: .main`, so the main actor is current.
-                MainActor.assumeIsolated { ResolutionService.shared.snapshotModesForSleep() }
+                MainActor.assumeIsolated {
+                    ResolutionService.shared.snapshotModesForSleep()
+                    ColorProfileKeeper.remember()
+                }
             })
         }
 
@@ -410,6 +413,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 // Re-establish EDR boost overlays (Metal drawables and HDR
                 // mode may not survive sleep).
                 BrightnessBoostService.shared.reapplyAll()
+                ColorProfileKeeper.restore()
                 self?.renewPanelSurface()
             }
         }

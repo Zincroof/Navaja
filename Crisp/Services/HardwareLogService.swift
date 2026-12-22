@@ -33,8 +33,11 @@ final class HardwareLogService: ObservableObject {
     }
 
     static func startIfEnabled() {
-        if UserDefaults.standard.bool(forKey: key) { _ = shared }
+        if isOn { _ = shared }
     }
+
+    /// Asks without making the service.
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
 
     private func update() {
         if isEnabled, tokens.isEmpty {
