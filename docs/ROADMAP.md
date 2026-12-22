@@ -20,7 +20,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Sound tweaks: preferred speakers and microphone, shortcut to switch output
    - [x] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
    - [x] Settings backup
-   - [ ] Clipboard images, files and pins, camera mirror, system alerts
+   - [x] Clipboard images, files and pins
+   - [ ] Camera mirror, system alerts
    - [ ] Keep awake with the lid closed, internet speed test, unit conversion, quit several apps at once, one list of all shortcuts
 2. **Watchers and automation**
    - [x] Hardware log
@@ -182,7 +183,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 
 **Everyday tools**
 - [x] **Settings Backup** (export and import everything in one file)
-- [ ] **Clipboard Images, Files & Pins** (still only in memory, with automatic clearing)
+- [x] **Clipboard Images, Files & Pins** (still only in memory, with automatic clearing)
 - [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
 - [ ] **Camera Mirror** (check yourself before a call)
 - [ ] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)

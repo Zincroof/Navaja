@@ -12,7 +12,6 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var pixelRuler = PixelRulerService.shared
     @ObservedObject private var appearance = CoreBrightnessService.shared
     @State private var showingClipboard = false
-    @State private var clipboardQuery = ""
 
     var body: some View {
         Form {
@@ -90,13 +89,19 @@ struct AdvancedMenuBarTab: View {
                         showingClipboard.toggle()
                     }
                     .popover(isPresented: $showingClipboard) {
-                        clipboardPopover
+                        ClipboardHistoryView { showingClipboard = false }
                     }
                     Spacer()
                     Button("Clear") {
                         clipboard.clear()
                     }
-                    .disabled(clipboard.entries.isEmpty)
+                    .disabled(!clipboard.hasUnpinned)
+                }
+                Picker("Clear Automatically", selection: $clipboard.clearAfter) {
+                    Text("Never").tag(0)
+                    Text("After 1 Hour").tag(60)
+                    Text("After 8 Hours").tag(480)
+                    Text("After 1 Day").tag(1440)
                 }
             }
             Button("Sleep Display Now") {
@@ -108,7 +113,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("Clipboard history is never saved to disk and skips password managers. Finder restarts when you change desktop icons or hidden files.")
+            footer("Clipboard history keeps text, pictures and files you copy. It is never saved to disk and skips password managers. Pinned items are not cleared automatically. Finder restarts when you change desktop icons or hidden files.")
         }
     }
 
@@ -165,54 +170,6 @@ struct AdvancedMenuBarTab: View {
         } footer: {
             footer("Click a color to copy it again.")
         }
-    }
-
-    private var clipboardPopover: some View {
-        let filtered = clipboardQuery.isEmpty
-            ? clipboard.entries
-            : clipboard.entries.filter { $0.text.localizedCaseInsensitiveContains(clipboardQuery) }
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Clipboard History")
-                    .font(.headline)
-                Spacer()
-                Button("Clear All") { clipboard.clear() }
-                    .controlSize(.small)
-                    .disabled(clipboard.entries.isEmpty)
-            }
-            TextField("Filter copied text…", text: $clipboardQuery)
-                .textFieldStyle(.roundedBorder)
-            if filtered.isEmpty {
-                Text(clipboard.entries.isEmpty ? "Nothing copied yet." : "No matches.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 16)
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 6) {
-                        ForEach(filtered) { entry in
-                            Button {
-                                clipboard.copy(entry)
-                                showingClipboard = false
-                            } label: {
-                                Text(verbatim: entry.text)
-                                    .lineLimit(2)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .font(.caption)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
-                .frame(maxHeight: 240)
-            }
-            Text("Never saved to disk or sent anywhere. Cleared when Navaja quits.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        .padding(14)
-        .frame(width: 340)
     }
 
     private var hidingSection: some View {

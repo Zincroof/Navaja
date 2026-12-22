@@ -489,7 +489,7 @@
         {
           "id": "clipboard",
           "name": "Clipboard History",
-          "summary": "Find things you copied earlier. Nothing is saved to disk, and password managers are skipped.",
+          "summary": "Find text, pictures and files you copied earlier. Pin what you use often. Nothing is saved to disk, and password managers are skipped.",
           "tier": "free",
           "price": 0,
           "permission": "None",

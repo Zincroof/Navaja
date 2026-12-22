@@ -115,6 +115,7 @@ targets:
       - path: Crisp/Services/AudioRoute.swift
       - path: Crisp/Services/FormerName.swift
       - path: Crisp/Services/SettingsBackupCore.swift
+      - path: Crisp/Services/ClipboardHistoryCore.swift
       - path: Crisp/Models/ScrollSettings.swift
       - path: Crisp/Models/LogitechHIDPP.swift
       - path: Crisp/Models/CableInfo.swift

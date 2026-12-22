@@ -68,7 +68,7 @@ enum FeatureCatalog {
 
         // Windows & Input
         Feature(id: "window-snap", name: "Window Snapping", summary: "Move windows to halves, thirds or another screen.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
-        Feature(id: "clipboard", name: "Clipboard History", summary: "Find things you copied earlier. Nothing is saved to disk, and password managers are skipped.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
+        Feature(id: "clipboard", name: "Clipboard History", summary: "Find text, pictures and files you copied earlier. Pin what you use often. Nothing is saved to disk, and password managers are skipped.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "color-dropper", name: "Color Dropper", summary: "Pick any color on screen and copy it as HEX, RGB or SwiftUI.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "color-contrast", name: "Color Contrast Checker", summary: "Check text and background colors against WCAG AA and AAA.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "pixel-ruler", name: "Pixel Ruler", summary: "Drag to measure anything on screen.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
