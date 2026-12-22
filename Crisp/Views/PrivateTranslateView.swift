@@ -354,6 +354,9 @@ private struct TranslationRunnerModifier: ViewModifier {
                 }
                 .translationTask(activeConfig as? TranslationSession.Configuration) { session in
                     guard let request = pendingRequest else { return }
+                    // TranslationSession is not Sendable. The system hands it to this closure
+                    // alone, and only this one call uses it.
+                    nonisolated(unsafe) let session = session
                     do {
                         let response = try await session.translate(request.text)
                         await MainActor.run {
