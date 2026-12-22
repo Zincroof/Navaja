@@ -47,6 +47,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 6. **Projects of their own**
    - [ ] Phone remote, then one keyboard and mouse across Mac, Windows and Linux
    - [ ] Research: Always on Top
+7. **Just for fun**
+   - [ ] Notch pet
 
 ## Shipped on `origin/main`
 
@@ -198,6 +200,9 @@ Each one is off until turned on. Where macOS can already do part of it, ours has
 - [ ] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
 - [ ] **Process & Port Manager** (find what is slow or holds a port, then stop it)
 - [ ] **Radial Menu**, **Floating Notes**, **Wallpaper Picker**
+
+**Just for fun**
+- [ ] **Notch Pet** (a classic pocket-style virtual pet that lives in the notch: feed it, play with it, watch it grow)
 
 ## Back Burner (Future Separate / Signed Releases)
 
