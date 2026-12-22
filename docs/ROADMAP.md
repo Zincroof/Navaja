@@ -20,6 +20,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Sound tweaks: preferred speakers and microphone, shortcut to switch output
    - [ ] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
    - [ ] Settings backup, clipboard images, files and pins, camera mirror, system alerts
+   - [ ] Keep awake with the lid closed, internet speed test, unit conversion, quit several apps at once, one list of all shortcuts
 2. **Watchers and automation**
    - [x] Hardware log
    - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
@@ -40,6 +41,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
    - [ ] Radial menu, floating notes, wallpaper picker
+   - [ ] Scheduled cleaning, cleanup of files saved by chat apps, more languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [ ] Adjustable voice isolation, voice changer
@@ -154,7 +156,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 
 ## Everyday Tweaks & Extras
 
-Each one is off until turned on. Where macOS can already do part of it, ours has to be easier or do more.
+Each one is off until turned on. We want all of them. Matching what people already know is enough; go further where it is easy.
 
 **Small tweaks**
 - [ ] **Stop Music Opening by Itself** (blocks Music when a play key or headphones launch it; can open the player you choose instead)
@@ -174,7 +176,7 @@ Each one is off until turned on. Where macOS can already do part of it, ours has
 - [ ] **Sideways Scroll Key** (hold a key to scroll sideways)
 - [ ] **Key Repeat Filter** (ignores accidental double letters from a worn keyboard)
 - [ ] **Super Key** (Caps Lock or another key becomes a full set of modifiers)
-- [ ] **Shortcuts on Mouse Buttons** (any key combination, and more than three buttons, saved for each mouse)
+- [ ] **Shortcuts on Mouse Buttons** (any key combination, hold-and-drag gestures, and more than three buttons, saved for each mouse)
 - [ ] **Focus Follows Mouse** (with a short delay and a list of apps to skip)
 
 **Everyday tools**
@@ -183,6 +185,13 @@ Each one is off until turned on. Where macOS can already do part of it, ours has
 - [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
 - [ ] **Camera Mirror** (check yourself before a call)
 - [ ] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)
+- [ ] **Keep Awake with the Lid Closed** (with a battery floor, and it stops if the Mac gets hot)
+- [ ] **Internet Speed Test** (runs only when you press it)
+- [ ] **Unit Conversion** in the command palette
+- [ ] **Quit Several Apps** (pick from a list and close them together)
+- [ ] **All Shortcuts in One List** (change any of them and see clashes)
+- [ ] **Scheduled Cleaning** and **Chat App Cleanup** (files saved by messaging apps; always to the Trash, with a preview first)
+- [ ] **More Languages**
 
 **Windows and Dock**
 - [ ] **Dock Previews & Dock Clicks** (see an app's windows, click its icon to minimize or switch them)
@@ -191,6 +200,7 @@ Each one is off until turned on. Where macOS can already do part of it, ours has
 
 **Notch**
 - [ ] **Calendar, Timers & Downloads**, **Notifications**, **Accessory Batteries**, **Lyrics & Up Next**
+- [ ] **Swipe Gestures** (open, close and change tracks) and **Bars That Follow the Music**
 - [ ] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
 
 **Bigger tools**
