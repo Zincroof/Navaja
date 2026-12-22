@@ -207,6 +207,10 @@ final class HotkeyService {
             PointerToolsService.shared.moveToActiveWindow()
         case .pointerToNextDisplay:
             PointerToolsService.shared.moveToNextDisplay()
+        case .toggleClickRings:
+            ClickRingsService.shared.isEnabled.toggle()
+        case .ejectDrives:
+            QuickTogglesService.shared.ejectDrives()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

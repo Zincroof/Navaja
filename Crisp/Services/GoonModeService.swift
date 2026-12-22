@@ -441,7 +441,7 @@ final class GoonModeService: ObservableObject {
     }
 
     /// Reads CoreMediaIO camera run state across connected video devices — zero Camera permission required.
-    nonisolated private static func isAnyCameraRunning() -> Bool {
+    nonisolated static func isAnyCameraRunning() -> Bool {
         var devicesAddr = CMIOObjectPropertyAddress(
             mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
             mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),

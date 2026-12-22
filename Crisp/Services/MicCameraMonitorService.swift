@@ -169,6 +169,8 @@ final class MicCameraMonitorService: ObservableObject {
         return status == noErr ? deviceID : 0
     }
 
+    nonisolated static func isMicrophoneRunning() -> Bool { isDeviceRunning(defaultInputDeviceID()) }
+
     private nonisolated static func isDeviceRunning(_ deviceID: AudioDeviceID) -> Bool {
         guard deviceID != 0 else { return false }
         var running: UInt32 = 0

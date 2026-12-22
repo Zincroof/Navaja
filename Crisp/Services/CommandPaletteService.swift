@@ -79,6 +79,10 @@ enum CommandPaletteEngine {
         ToolItem(id: "pointer-tools", title: "Find My Mouse & Pointer Jump", subtitle: "Show where the pointer is", symbol: "cursorarrow.rays", keywords: ["mouse", "pointer", "cursor", "find", "spotlight"]),
         ToolItem(id: "image-converter", title: "Image Converter", subtitle: "Resize, convert & remove location details", symbol: "photo.on.rectangle", keywords: ["image", "photo", "resize", "heic", "jpeg", "png", "exif"]),
         ToolItem(id: "file-usage", title: "What's Using This?", subtitle: "Find what keeps a file or drive busy", symbol: "externaldrive.badge.questionmark", keywords: ["lock", "eject", "drive", "busy", "open", "lsof"]),
+        ToolItem(id: "security-check", title: "Security Check", subtitle: "Startup items, keyboard watchers, camera & mic", symbol: "checkmark.shield", keywords: ["security", "keylogger", "startup", "camera", "persistence", "malware"]),
+        ToolItem(id: "hardware-log", title: "Hardware Log", subtitle: "Display, sleep & charger changes", symbol: "list.bullet.rectangle", keywords: ["log", "monitor", "disconnect", "sleep", "debug"]),
+        ToolItem(id: "click-rings", title: "Click Rings", subtitle: "Ring around each click for demos", symbol: "cursorarrow.click.2", keywords: ["click", "demo", "record", "highlight"]),
+        ToolItem(id: "eject-drives", title: "Eject All External Drives", subtitle: "Safely eject drives and disk images", symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),
     ]
 
     static let builtInEmoji: [EmojiEntry] = [

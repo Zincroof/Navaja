@@ -44,6 +44,27 @@ final class QuickTogglesService: ObservableObject {
         }
     }
 
+    /// Ejects every drive and disk image macOS itself offers an eject button for.
+    func ejectDrives() {
+        let keys: Set<URLResourceKey> = [.volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsInternalKey, .volumeLocalizedNameKey]
+        let drives = (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: Array(keys), options: .skipHiddenVolumes) ?? []).filter {
+            guard let values = try? $0.resourceValues(forKeys: keys), values.volumeIsInternal != true else { return false }
+            return values.volumeIsEjectable == true || values.volumeIsRemovable == true
+        }
+        guard !drives.isEmpty else { QuickToast.show("No external drives to eject", symbol: "eject"); return }
+        Task {
+            var busy: [String] = []
+            for drive in drives {
+                let name = (try? drive.resourceValues(forKeys: keys).volumeLocalizedName) ?? drive.lastPathComponent
+                do { try await FileManager.default.unmountVolume(at: drive, options: [.allPartitionsAndEjectDisk, .withoutUI]) } catch {
+                    // Another partition of the same disk may already have taken this one along.
+                    if FileManager.default.fileExists(atPath: drive.path) { busy.append(name) }
+                }
+            }
+            if busy.isEmpty { QuickToast.show("Safe to unplug", symbol: "eject.fill") } else { QuickToast.show("Still in use: \(busy.joined(separator: ", "))", symbol: "exclamationmark.triangle") }
+        }
+    }
+
     func sleepDisplay() {
         Task.detached(priority: .userInitiated) {
             Self.run("/usr/bin/pmset", ["displaysleepnow"])

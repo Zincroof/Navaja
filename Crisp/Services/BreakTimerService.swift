@@ -47,6 +47,11 @@ final class BreakTimerService: ObservableObject {
 
     @Published private(set) var secondsRemaining = 0
 
+    /// A short warm glow instead of the reminder window.
+    @Published var isGentle = UserDefaults.standard.bool(forKey: "navaja.breakTimer.gentle") {
+        didSet { UserDefaults.standard.set(isGentle, forKey: "navaja.breakTimer.gentle") }
+    }
+
     private var timer: Timer?
     private var reminderWindow: NSWindow?
 
@@ -95,7 +100,14 @@ final class BreakTimerService: ObservableObject {
                 if self.secondsRemaining <= 0 {
                     self.timer?.invalidate()
                     self.timer = nil
-                    self.showReminder()
+                    if !self.isGentle {
+                        self.showReminder()
+                    } else if WarmPulse.isFullScreenAppInFront || MicCameraMonitorService.isMicrophoneRunning() {
+                        self.snooze(minutes: 1)  // a film, a game or a call: wait until it is over
+                    } else {
+                        WarmPulse.show()
+                        self.restartCountdown()
+                    }
                 }
             }
         }
@@ -149,5 +161,40 @@ private struct BreakReminderView: View {
         .padding(20)
         .frame(width: 320, height: 170)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// A warm tint that comes and goes over three seconds on every display.
+@MainActor
+enum WarmPulse {
+    static func show() {
+        for screen in NSScreen.screens {
+            let window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+            window.isOpaque = false
+            window.backgroundColor = NSColor(red: 1, green: 0.55, blue: 0.15, alpha: 1)
+            window.alphaValue = 0
+            window.level = .screenSaver
+            window.ignoresMouseEvents = true
+            window.isReleasedWhenClosed = false
+            window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+            window.orderFrontRegardless()
+            Task {
+                await NSAnimationContext.runAnimationGroup { $0.duration = 1.2; window.animator().alphaValue = 0.22 }
+                try? await Task.sleep(for: .milliseconds(600))
+                await NSAnimationContext.runAnimationGroup { $0.duration = 1.2; window.animator().alphaValue = 0 }
+                window.orderOut(nil)
+            }
+        }
+    }
+
+    static var isFullScreenAppInFront: Bool {
+        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return false }
+        let displays = NSScreen.screens.map { CGDisplayBounds($0.displayID) }
+        return list.contains { info in
+            guard info[kCGWindowOwnerPID as String] as? pid_t == pid, info[kCGWindowLayer as String] as? Int == 0,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary, let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+            return displays.contains(rect)
+        }
     }
 }

@@ -255,6 +255,12 @@ enum Registry {
 enum PowerReader {
     static func battery() -> BatteryInfo? { Registry.first("AppleSmartBattery").flatMap(BatteryInfo.init) }
 
+    static func milliampHoursLeft() -> Double? {
+        let raw = Registry.first("AppleSmartBattery") ?? [:], key = "AppleRawCurrentCapacity"
+        // Newer macOS versions keep it one level down.
+        return ((raw[key] ?? (raw["BatteryData"] as? [String: Any])?[key]) as? NSNumber)?.doubleValue
+    }
+
     static func ports() -> [PortInfo] {
         // The class is named after the port chip: 10 and 11 on M1, others on later Macs.
         let controllers = (10...18).flatMap { Registry.all("AppleTCControllerType\($0)") }

@@ -13,13 +13,16 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 1. **Small tools**
    - [x] Paste as Plain Text, Text Extractor, Find My Mouse, Pointer Jump, What's Using This, Image Converter
    - [x] Low battery alerts, output volume limiter, fade between outputs, slow charger and cable alerts
-   - [ ] Extra quick toggles, click highlighter
-   - [ ] "ON AIR" keyboard light, 20-20-20 warmth pulse, battery time estimator
+   - [x] Dark Mode and Eject All quick toggles, click rings
+   - [x] 20-20-20 warmth pulse, battery time estimator
+   - [ ] "ON AIR" keyboard light
 2. **Watchers and automation**
-   - [ ] Hardware log, settings that drift after sleep, HDR and 120 Hz advisor, hub and Bluetooth hint
+   - [x] Hardware log
+   - [ ] Settings that drift after sleep, HDR and 120 Hz advisor, hub and Bluetooth hint
    - [ ] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans spin up
    - [ ] Mono, balance and automatic output switching, daylight curve
-   - [ ] Security checks: startup items, key loggers, processes and network, hijacked libraries, camera use, lid opened
+   - [x] Security Check: startup items, key loggers, camera and microphone use
+   - [ ] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**
    - [ ] Per-app mouse and scroll rules, 3-finger middle click, corner dial, typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
@@ -63,7 +66,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
 - [x] **Apple Telemetry & Privacy Hardening** (`PrivacyHardeningService` + `PrivacyHardeningView` — reversible toggles for Apple Ads, Siri analytics, Look Up web suggestions, CrashReporter dialog, plus 1-click System Settings links)
 - [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)
-- [ ] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
+- [x] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
 - [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
 - [x] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
 - [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
@@ -74,7 +77,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
 - [ ] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
 - [x] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
-- [ ] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
+- [x] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
 - [ ] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
 - [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
 - [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
@@ -157,7 +160,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
   - [x] **File Locksmith ("Why won't it eject?")** (on-demand `lsof` check showing which app is locking a file, folder, or external drive)
   - [x] **Image Resizer & Converter** (batch resize, PNG/JPEG/HEIC/WebP convert, and offline EXIF/location strip)
   - [x] **Find My Mouse** (shortcut spotlights the pointer)
-  - [ ] **Click Highlighter** (optional click rings for demos)
+  - [x] **Click Highlighter** (optional click rings for demos)
   - [ ] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
   - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)

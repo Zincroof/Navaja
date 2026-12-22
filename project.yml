@@ -129,6 +129,7 @@ targets:
       - path: Crisp/Services/TypeSwapCore.swift
       - path: Crisp/Services/QuickToolsCore.swift
       - path: Crisp/Services/AlertsCore.swift
+      - path: Crisp/Services/SystemWatchCore.swift
       - path: Crisp/Services/DisplayDownscaleCore.swift
       - path: Crisp/Services/AudioRouterCore.swift
     settings:

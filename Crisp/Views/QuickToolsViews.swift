@@ -4,8 +4,13 @@ import SwiftUI
 @MainActor
 final class QuickToolsWindow: ObservableObject {
     static let shared = QuickToolsWindow()
-    @Published var showsFileUsage = false
-    @Published var showsImageConverter = false
+
+    enum Tool: String { case fileUsage = "file-usage", imageConverter = "image-converter", securityCheck = "security-check", hardwareLog = "hardware-log" }
+    @Published var open: Tool?
+
+    func isOpen(_ tool: Tool) -> Binding<Bool> {
+        Binding(get: { self.open == tool }, set: { if !$0, self.open == tool { self.open = nil } })
+    }
 }
 
 /// The small tools' rows in Settings > Tools & Modules.
@@ -15,6 +20,9 @@ struct QuickToolRows: View {
     @ObservedObject private var extractor = TextExtractorService.shared
     @ObservedObject private var output = OutputSwitchService.shared
     @ObservedObject private var power = PowerAlertsService.shared
+    @ObservedObject private var rings = ClickRingsService.shared
+    @ObservedObject private var battery = BatteryEstimateService.shared
+    @ObservedObject private var hardware = HardwareLogService.shared
 
     var body: some View {
         if modules.isEnabled("output-switch") || output.isOn {
@@ -55,16 +63,17 @@ struct QuickToolRows: View {
         }
         if modules.isEnabled("file-usage") {
             CenteredRow(title: "What's Using This?", detail: Text("See which app keeps a file, folder or drive busy")) {
-                Button("Open…") { window.showsFileUsage = true }
+                Button("Open…") { window.open = .fileUsage }
             }
-            .sheet(isPresented: $window.showsFileUsage) { FileUsageView() }
+            .sheet(isPresented: window.isOpen(.fileUsage)) { FileUsageView() }
         }
         if modules.isEnabled("image-converter") {
             CenteredRow(title: "Image Converter", detail: Text("Resize, convert and remove location details from images")) {
-                Button("Open…") { window.showsImageConverter = true }
+                Button("Open…") { window.open = .imageConverter }
             }
-            .sheet(isPresented: $window.showsImageConverter) { ImageConverterView() }
+            .sheet(isPresented: window.isOpen(.imageConverter)) { ImageConverterView() }
         }
+        WatchToolRows(modules: modules, window: window, rings: rings, battery: battery, hardware: hardware)
     }
 }
 
@@ -185,5 +194,158 @@ struct ImageConverterView: View {
         }
         .padding(18)
         .frame(width: 480)
+    }
+}
+
+/// Kept apart from the rows above so the compiler can handle each half.
+private struct WatchToolRows: View {
+    @ObservedObject var modules: ModuleStore
+    @ObservedObject var window: QuickToolsWindow
+    @ObservedObject var rings: ClickRingsService
+    @ObservedObject var battery: BatteryEstimateService
+    @ObservedObject var hardware: HardwareLogService
+
+    var body: some View {
+        if modules.isEnabled("click-rings") || rings.isEnabled {
+            CenteredToggle(title: "Click Rings", detail: Text("Draws a ring around each click, for demos and recordings"), isOn: $rings.isEnabled)
+            ActionShortcutRow(label: "Click Rings Shortcut", action: .toggleClickRings)
+        }
+        if modules.isEnabled("battery-estimate") {
+            CenteredRow(title: "Battery Estimate", detail: estimate) {
+                Button(battery.isMeasuring ? "Measuring…" : "Measure") { battery.measure() }.disabled(battery.isMeasuring)
+            }
+        }
+        if modules.isEnabled("security-check") {
+            CenteredRow(title: "Security Check", detail: Text("What starts by itself, what can watch your keyboard, and camera use")) {
+                Button("Check…") { window.open = .securityCheck }
+            }
+            .sheet(isPresented: window.isOpen(.securityCheck)) { SecurityCheckView() }
+        }
+        if modules.isEnabled("hardware-log") || hardware.isEnabled {
+            CenteredRow(title: "Hardware Log", detail: Text("Notes display, sleep and charger changes on this Mac only")) {
+                HStack {
+                    Button("Show…") { window.open = .hardwareLog }
+                    Toggle("Hardware Log", isOn: $hardware.isEnabled).labelsHidden()
+                }
+            }
+            .sheet(isPresented: window.isOpen(.hardwareLog)) { HardwareLogView() }
+        }
+    }
+
+    private var estimate: Text {
+        guard let result = battery.estimate else { return Text("Measures for a few seconds what uses the most power") }
+        var parts: [String] = []
+        if let minutes = result.minutes {
+            parts.append(String(localized: "\(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))) left at this rate"))
+        } else {
+            parts.append(String(localized: "Plugged in"))
+        }
+        if let watts = result.watts { parts.append(String(format: "%.1f W", watts)) }
+        let first = parts.joined(separator: ", ")
+        guard !result.users.isEmpty else { return Text(verbatim: first) }
+        return Text("\(first). Using the most: \(result.users.map(\.name).joined(separator: ", "))")
+    }
+}
+
+struct SecurityCheckView: View {
+    @ObservedObject private var service = SecurityCheckService.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SheetHeader(title: "Security Check", detail: "Only looks and changes nothing. An item in the list is not a sign of trouble by itself.")
+            if let report = service.report {
+                List {
+                    Section("Right Now") {
+                        status("Camera", isOn: report.cameraIsOn)
+                        status("Microphone", isOn: report.microphoneIsOn)
+                    }
+                    Section("Can Watch Your Keyboard") {
+                        if report.watchers.isEmpty { Text("Nothing besides Navaja").foregroundStyle(.secondary) }
+                        ForEach(report.watchers) { watcher in
+                            row(watcher.name, watcher.path, watcher.signature, reveal: watcher.path)
+                        }
+                    }
+                    Section("Starts by Itself") {
+                        if report.startups.isEmpty { Text("Nothing found").foregroundStyle(.secondary) }
+                        ForEach(report.startups) { startup in
+                            row(startup.item.label, startup.item.script ?? startup.item.program ?? startup.file.path, startup.signature, reveal: startup.file.path)
+                        }
+                    }
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            HStack {
+                Text("Keyboard tools and shortcut apps are normal in the second list. Look twice at scripts and unsigned items that you don't recognize.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Check Again") { service.check() }.disabled(service.isChecking)
+            }
+        }
+        .padding(18)
+        .frame(width: 600, height: 500)
+        .onAppear { service.check() }
+    }
+
+    private func status(_ name: LocalizedStringKey, isOn: Bool) -> some View {
+        HStack {
+            Text(name)
+            Spacer()
+            Text(isOn ? "In use" : "Off").foregroundStyle(isOn ? .orange : .secondary)
+        }
+    }
+
+    private func row(_ name: String, _ path: String, _ signature: SecurityCheckService.Signature, reveal: String) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: name).lineLimit(1).truncationMode(.middle)
+                Text(verbatim: path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer()
+            Group {
+                switch signature {
+                case .apple: Text("Part of macOS").foregroundStyle(.secondary)
+                case .developer(let who): Text(verbatim: who).foregroundStyle(.secondary)
+                case .unsigned: Text("Not signed").foregroundStyle(.orange)
+                case .missing: Text("Program not found").foregroundStyle(.orange)
+                case .script: Text("Runs a script").foregroundStyle(.orange)
+                case .empty: Text("Starts nothing").foregroundStyle(.secondary)
+                }
+            }
+            .font(.caption).lineLimit(1).truncationMode(.middle).frame(maxWidth: 170, alignment: .trailing)
+            Button("Reveal", systemImage: "magnifyingglass") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal)]) }
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+        }
+    }
+}
+
+struct HardwareLogView: View {
+    @ObservedObject private var service = HardwareLogService.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SheetHeader(title: "Hardware Log", detail: "Stays on this Mac. Keeps the last 500 changes.")
+            List(service.entries) { entry in
+                HStack {
+                    Text(verbatim: entry.text)
+                    Spacer()
+                    Text(entry.date, format: .dateTime.month().day().hour().minute().second()).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            .overlay {
+                if service.entries.isEmpty {
+                    Text(service.isEnabled ? "Nothing yet. Changes appear here as they happen." : "Turn on the log to start noting changes.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                Toggle("Keep a Log", isOn: $service.isEnabled)
+                Spacer()
+                Button("Copy") { service.copy() }.disabled(service.entries.isEmpty)
+                Button("Clear") { service.clear() }.disabled(service.entries.isEmpty)
+            }
+        }
+        .padding(18)
+        .frame(width: 560, height: 420)
     }
 }

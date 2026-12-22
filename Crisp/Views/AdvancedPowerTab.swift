@@ -224,6 +224,7 @@ struct AdvancedPowerTab: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
+                    CenteredToggle(title: "Gentle Reminder", detail: Text("A warm glow for three seconds instead of a window. Waits during calls and full screen apps."), isOn: $breakTimer.isGentle)
                 }
             }
             if isShown("disk-cleaner") {
@@ -627,12 +628,14 @@ struct AdvancedPowerTab: View {
         case "plain-paste": PlainPasteService.shared.stripClipboard()
         case "text-extractor": TextExtractorService.shared.extract()
         case "pointer-tools": PointerToolsService.shared.findPointer()
-        case "file-usage", "image-converter":
+        case "click-rings": ClickRingsService.shared.isEnabled.toggle()
+        case "eject-drives": QuickTogglesService.shared.ejectDrives()
+        case "file-usage", "image-converter", "security-check", "hardware-log":
             moduleStore.setEnabled(true, for: id)  // its window hangs on its row
-            // The palette's own sheet has to close first.
             Task {
+                // The palette's own sheet has to close first.
                 try? await Task.sleep(for: .milliseconds(400))
-                if id == "file-usage" { QuickToolsWindow.shared.showsFileUsage = true } else { QuickToolsWindow.shared.showsImageConverter = true }
+                QuickToolsWindow.shared.open = QuickToolsWindow.Tool(rawValue: id)
             }
         default: break
         }

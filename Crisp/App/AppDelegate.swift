@@ -116,6 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         AudioGuardService.startIfEnabled()
         OutputSwitchService.startIfEnabled()
         PowerAlertsService.startIfEnabled()
+        HardwareLogService.startIfEnabled()
         ClipboardHistoryService.startIfEnabled()
 
         // Route brightness keys to the display under the cursor, but only if

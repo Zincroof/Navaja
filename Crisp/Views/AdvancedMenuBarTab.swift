@@ -10,6 +10,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var clipboard = ClipboardHistoryService.shared
     @ObservedObject private var colorDropper = ColorDropperService.shared
     @ObservedObject private var pixelRuler = PixelRulerService.shared
+    @ObservedObject private var appearance = CoreBrightnessService.shared
     @State private var showingClipboard = false
     @State private var clipboardQuery = ""
 
@@ -40,6 +41,7 @@ struct AdvancedMenuBarTab: View {
         .onAppear {
             mic.refresh()
             quickToggles.refresh()
+            appearance.refresh()
         }
         .task {
             while !Task.isCancelled {
@@ -61,6 +63,9 @@ struct AdvancedMenuBarTab: View {
             } else {
                 Text("No muteable microphone detected.")
                     .foregroundStyle(.secondary)
+            }
+            if appearance.darkModeAvailable {
+                Toggle("Dark Mode", isOn: Binding(get: { appearance.darkModeEnabled }, set: { appearance.setDarkMode($0) }))
             }
             Toggle("Show Desktop Icons", isOn: Binding(
                 get: { quickToggles.desktopIconsVisible },
@@ -96,6 +101,9 @@ struct AdvancedMenuBarTab: View {
             }
             Button("Sleep Display Now") {
                 quickToggles.sleepDisplay()
+            }
+            Button("Eject All External Drives") {
+                quickToggles.ejectDrives()
             }
         } header: {
             Text("Quick Toggles")

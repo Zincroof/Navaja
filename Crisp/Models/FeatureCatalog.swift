@@ -60,6 +60,7 @@ enum FeatureCatalog {
         Feature(id: "break-timer", name: "Break & Pomodoro Timer", summary: "20-20-20 eye breaks and focus blocks without notification prompts.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "world-clock", name: "World Clock", summary: "Lightweight time zone readout in the menu bar.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "power-alerts", name: "Battery & Charger Alerts", summary: "One quiet note when a wireless device runs low or a charger or cable is slow.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "battery-estimate", name: "Battery Estimate", summary: "Time left at your present power use, and the apps using the most.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Windows & Input
         Feature(id: "window-snap", name: "Window Snapping", summary: "Halves, thirds, maximize, center, and move across displays.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
@@ -85,6 +86,7 @@ enum FeatureCatalog {
         Feature(id: "plain-paste", name: "Paste as Plain Text", summary: "Paste without fonts, colors, or links, and keep the original on the clipboard.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "text-extractor", name: "Text Extractor", summary: "Drag over anything on screen to copy its text or QR code, recognized on your Mac.", group: "windows", tier: .free, priceUSD: 0, permission: "Screen Recording", defaultOn: false, shipped: true),
         Feature(id: "pointer-tools", name: "Find My Mouse & Pointer Jump", summary: "Spotlight the pointer, or send it to the active window or next display.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "click-rings", name: "Click Rings", summary: "Draw a ring around each click for demos and recordings.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "image-converter", name: "Image Converter", summary: "Batch resize, convert, and strip location details without touching originals.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Privacy & Security
@@ -94,6 +96,7 @@ enum FeatureCatalog {
         Feature(id: "file-inspector", name: "File Signature & Hash Inspector", summary: "Streaming SHA-256 checksum, codesign Team ID, Gatekeeper, and quarantine check.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "launchagent-watchdog", name: "LaunchAgent Watchdog", summary: "Zero-polling kqueue watch for new ~/Library/LaunchAgents persistence items.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "mic-monitor", name: "Mic Activity Monitor", summary: "CoreAudio listener logging when any app activates a microphone (zero Mic permission).", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "security-check", name: "Security Check", summary: "See what starts by itself, what can watch your keyboard, and whether the camera or mic is on.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Rescue & Cleanup
         Feature(id: "mac-rescue", name: "Fix My Mac", summary: "Safe zero-sudo restarts for Menu Bar, Dock, Finder, and QuickLook.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
@@ -103,6 +106,7 @@ enum FeatureCatalog {
         Feature(id: "artifact-purger", name: "Dev Artifact Purger", summary: "Scan and trash node_modules, target, .build, .venv, and DerivedData.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "installer-sweeper", name: "Leftover Installer Sweeper", summary: "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "file-usage", name: "What's Using This?", summary: "See which app keeps a file, folder, or drive busy.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "hardware-log", name: "Hardware Log", summary: "A private log of display, sleep, and charger changes for tracking down flaky hardware.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Specialty Packs (Coming Soon)
         Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: true),
