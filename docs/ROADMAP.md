@@ -103,7 +103,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
 - [x] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor)
 - [ ] **Per-App Audio Polish** (mono/balance toggle, auto-switch output when headset/monitor connects)
-- [ ] **Quick Toggles Extras** (Dark Mode, one-click Bluetooth headset connect, Low Power Mode)
+- [ ] **Quick Toggles Extras** (empty the Trash, one-click Bluetooth headset connect, Low Power Mode)
 - [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)
 - [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
 - [x] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
