@@ -12,6 +12,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var pixelRuler = PixelRulerService.shared
     @ObservedObject private var appearance = CoreBrightnessService.shared
     @State private var showingClipboard = false
+    @State private var clipboardPicker = ClipboardPicker(usesKeys: false)
 
     var body: some View {
         Form {
@@ -89,7 +90,11 @@ struct AdvancedMenuBarTab: View {
                         showingClipboard.toggle()
                     }
                     .popover(isPresented: $showingClipboard) {
-                        ClipboardHistoryView { showingClipboard = false }
+                        ClipboardHistoryView(picker: clipboardPicker)
+                            .onAppear {
+                                clipboardPicker.query = ""
+                                clipboardPicker.choose = { showingClipboard = false }
+                            }
                     }
                     Spacer()
                     Button("Clear") {
@@ -97,6 +102,7 @@ struct AdvancedMenuBarTab: View {
                     }
                     .disabled(!clipboard.hasUnpinned)
                 }
+                ActionShortcutRow(label: "Clipboard History Shortcut", action: .showClipboardHistory)
                 Picker("Clear Automatically", selection: $clipboard.clearAfter) {
                     Text("Never").tag(0)
                     Text("After 1 Hour").tag(60)
@@ -113,7 +119,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("Clipboard history keeps text, pictures and files you copy. It is never saved to disk and skips password managers. Pinned items are not cleared automatically. Finder restarts when you change desktop icons or hidden files.")
+            footer("Clipboard history keeps text, pictures and files you copy. It is never saved to disk and skips password managers. Pinned items are not cleared automatically. The shortcut opens it over any app and pastes what you choose. Finder restarts when you change desktop icons or hidden files.")
         }
     }
 

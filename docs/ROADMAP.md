@@ -183,7 +183,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 
 **Everyday tools**
 - [x] **Settings Backup** (export and import everything in one file)
-- [x] **Clipboard Images, Files & Pins** (still only in memory, with automatic clearing)
+- [x] **Clipboard Images, Files & Pins** (a shortcut opens the history over any app and pastes what you choose; still only in memory, with automatic clearing)
 - [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
 - [ ] **Camera Mirror** (check yourself before a call)
 - [ ] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)

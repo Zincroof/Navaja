@@ -213,6 +213,8 @@ final class HotkeyService {
             QuickTogglesService.shared.ejectDrives()
         case .nextOutput:
             AudioPriorityService.shared.nextOutput()
+        case .showClipboardHistory:
+            ClipboardPanelService.shared.toggle()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

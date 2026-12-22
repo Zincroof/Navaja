@@ -4,11 +4,11 @@ import UniformTypeIdentifiers
 /// What was copied: click to copy it again, pin to keep it.
 struct ClipboardHistoryView: View {
     @ObservedObject private var clipboard = ClipboardHistoryService.shared
-    @State private var query = ""
-    let close: () -> Void
+    @ObservedObject var picker: ClipboardPicker
+    @FocusState private var isSearching: Bool
 
     var body: some View {
-        let shown = query.isEmpty ? clipboard.entries : clipboard.entries.filter { $0.matches(query) }
+        let shown = picker.shown, usesKeys = picker.selected != nil
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Clipboard History").font(.headline)
@@ -18,23 +18,30 @@ struct ClipboardHistoryView: View {
                     .disabled(!clipboard.hasUnpinned)
                     .help("Pinned items stay")
             }
-            TextField("Search text and file names", text: $query)
+            TextField("Search text and file names", text: $picker.query)
                 .textFieldStyle(.roundedBorder)
+                .focused($isSearching)
             if shown.isEmpty {
                 Text(clipboard.entries.isEmpty ? "Nothing copied yet." : "No matches.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 16)
+                    .frame(maxHeight: usesKeys ? .infinity : nil, alignment: .top)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 4) {
-                        ForEach(shown) { entry in
-                            ClipboardRow(entry: entry, close: close)
+                ScrollViewReader { reader in
+                    ScrollView {
+                        LazyVStack(spacing: 4) {
+                            ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in
+                                ClipboardRow(entry: entry, isSelected: index == picker.selected) { picker.pick(entry) }
+                            }
                         }
                     }
+                    .onChange(of: picker.selected) { _, new in
+                        if let new, shown.indices.contains(new) { reader.scrollTo(shown[new].id) }
+                    }
                 }
-                .frame(maxHeight: 320)
+                .frame(maxHeight: usesKeys ? .infinity : 320)
             }
             Text("Never saved to disk. Everything, pins included, is gone when Navaja quits.")
                 .font(.caption2)
@@ -42,30 +49,25 @@ struct ClipboardHistoryView: View {
         }
         .padding(14)
         .frame(width: 360)
+        .onAppear { if usesKeys { isSearching = true } }
     }
 }
 
 private struct ClipboardRow: View {
     let entry: ClipboardHistoryCore.Entry
-    let close: () -> Void
+    let isSelected: Bool
+    let choose: () -> Void
     @State private var isHovered = false
     private var clipboard: ClipboardHistoryService { .shared }
 
     var body: some View {
         HStack(spacing: 8) {
-            Button {
-                if clipboard.copy(entry) {
-                    close()
-                } else {
-                    QuickToast.show(String(localized: "File moved or deleted"), symbol: "questionmark.folder")
-                }
-            } label: {
+            Button(action: choose) {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Copy again")
             Button { clipboard.togglePin(entry) } label: {
                 Image(systemName: entry.isPinned ? "pin.fill" : "pin")
                     .foregroundStyle(entry.isPinned ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
@@ -78,7 +80,9 @@ private struct ClipboardRow: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
-        .background(.quaternary.opacity(isHovered ? 1 : 0.5), in: RoundedRectangle(cornerRadius: 8))
+        .background(isSelected ? AnyShapeStyle(.tint.opacity(0.25)) : AnyShapeStyle(.quaternary.opacity(isHovered ? 1 : 0.5)),
+                    in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onHover { isHovered = $0 }
         .contextMenu {
             Button(entry.isPinned ? "Unpin" : "Pin") { clipboard.togglePin(entry) }

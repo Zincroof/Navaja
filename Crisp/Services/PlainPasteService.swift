@@ -54,6 +54,16 @@ final class PlainPasteService {
         }
     }
 
+    /// Pastes what is on the clipboard as it is.
+    func pasteClipboard() {
+        Task {
+            await waitForModifiersUp()
+            // The app in front gets the keyboard back first.
+            try? await Task.sleep(for: .milliseconds(80))
+            sendPaste()
+        }
+    }
+
     private func write(_ text: String, to board: NSPasteboard, isSecret: Bool, isTransient: Bool) {
         board.clearContents()
         board.setString(text, forType: .string)
