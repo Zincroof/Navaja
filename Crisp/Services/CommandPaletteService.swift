@@ -83,6 +83,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "hardware-log", title: "Hardware Log", subtitle: "See display, sleep and charger changes", symbol: "list.bullet.rectangle", keywords: ["log", "monitor", "disconnect", "sleep", "debug"]),
         ToolItem(id: "display-advice", title: "Display Advice", subtitle: "Find out why a display is slow or blurry", symbol: "lightbulb", keywords: ["hz", "refresh", "blurry", "hidpi", "scaling", "120", "144", "monitor"]),
         ToolItem(id: "click-rings", title: "Click Rings", subtitle: "Draw a ring around each click", symbol: "cursorarrow.click.2", keywords: ["click", "demo", "record", "highlight"]),
+        ToolItem(id: "camera-mirror", title: "Camera Mirror", subtitle: "See yourself before a call", symbol: "web.camera", keywords: ["camera", "webcam", "mirror", "face", "call", "video"]),
         ToolItem(id: "eject-drives", title: "Eject All External Drives", subtitle: "Safely eject drives and disk images", symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),
     ]
 

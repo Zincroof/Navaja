@@ -215,6 +215,8 @@ final class HotkeyService {
             AudioPriorityService.shared.nextOutput()
         case .showClipboardHistory:
             ClipboardPanelService.shared.toggle()
+        case .toggleCameraMirror:
+            CameraMirrorService.shared.toggle()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

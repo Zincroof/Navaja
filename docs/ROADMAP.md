@@ -21,7 +21,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
    - [x] Settings backup
    - [x] Clipboard images, files and pins
-   - [ ] Camera mirror, system alerts
+   - [x] Camera mirror
+   - [ ] System alerts
    - [ ] Keep awake with the lid closed, internet speed test, unit conversion, quit several apps at once, one list of all shortcuts
 2. **Watchers and automation**
    - [x] Hardware log
@@ -185,7 +186,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Settings Backup** (export and import everything in one file)
 - [x] **Clipboard Images, Files & Pins** (a shortcut opens the history over any app and pastes what you choose; still only in memory, with automatic clearing)
 - [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
-- [ ] **Camera Mirror** (check yourself before a call)
+- [x] **Camera Mirror** (check yourself before a call)
 - [ ] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)
 - [ ] **Keep Awake with the Lid Closed** (with a battery floor, and it stops if the Mac gets hot)
 - [ ] **Internet Speed Test** (runs only when you press it)

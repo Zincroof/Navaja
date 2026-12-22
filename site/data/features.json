@@ -764,6 +764,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "camera-mirror",
+          "name": "Camera Mirror",
+          "summary": "See yourself before a call. Nothing is recorded, and the camera is on only while the window is visible.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Camera",
+          "defaultOn": false
         }
       ]
     },

@@ -204,11 +204,18 @@ private struct WatchToolRows: View {
     @ObservedObject var rings: ClickRingsService
     @ObservedObject var battery: BatteryEstimateService
     @ObservedObject var hardware: HardwareLogService
+    @ObservedObject private var mirror = CameraMirrorService.shared
 
     var body: some View {
         if modules.isEnabled("click-rings") || rings.isEnabled {
             CenteredToggle(title: "Click Rings", detail: Text("Draws a ring around each click, for demos and recordings"), isOn: $rings.isEnabled)
             ActionShortcutRow(label: "Click Rings Shortcut", action: .toggleClickRings)
+        }
+        if modules.isEnabled("camera-mirror") || mirror.isOpen {
+            CenteredRow(title: "Camera Mirror", detail: Text("See yourself before a call. The camera is on only while the window is visible.")) {
+                Button(mirror.isOpen ? "Close" : "Open") { mirror.toggle() }
+            }
+            ActionShortcutRow(label: "Camera Mirror Shortcut", action: .toggleCameraMirror)
         }
         if modules.isEnabled("battery-estimate") {
             CenteredRow(title: "Battery Estimate", detail: estimate) {
