@@ -205,8 +205,8 @@ struct SettingsWindowView: View {
                 }
             }
             .searchable(text: $query, placement: .sidebar, prompt: "Search")
-            .navigationSplitViewColumnWidth(220)
             .toolbar(removing: .sidebarToggle)
+            .navigationSplitViewColumnWidth(220)  // last: a modifier after it undoes it
         } detail: {
             ScrollView {
                 content
