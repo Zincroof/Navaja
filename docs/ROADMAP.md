@@ -16,6 +16,10 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Dark Mode and Eject All quick toggles, click rings
    - [x] 20-20-20 warmth pulse, battery time estimator
    - [ ] "ON AIR" keyboard light
+   - [ ] Small tweaks: stop Music opening by itself, quit protection, quit on last window, fixed Space order, green button fills the screen, Bluetooth off during sleep, Finder cut and paste, rename shortcut
+   - [ ] Sound tweaks: preferred speakers and microphone, shortcut to switch output
+   - [ ] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
+   - [ ] Settings backup, clipboard images, files and pins, camera mirror, system alerts
 2. **Watchers and automation**
    - [x] Hardware log
    - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
@@ -26,10 +30,16 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 3. **Input and windows**
    - [ ] Per-app mouse and scroll rules, 3-finger middle click, corner dial, typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
+   - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
+   - [ ] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
 4. **Apps within the app**
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
    - [ ] Homebrew manager: see, update, search, install and remove packages
+   - [ ] App updates list, disk image installer, process and port manager
+   - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
+   - [ ] Screen recording, scrolling screenshots, video and GIF tools
+   - [ ] Radial menu, floating notes, wallpaper picker
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [ ] Adjustable voice isolation, voice changer
 5. **Need a paid Apple developer account**
@@ -138,6 +148,56 @@ Work goes from top to bottom. Tick an item here and in its section below when it
   - Inline calculator, unit/time-zone conversions, and natural-language dates
   - Quicklinks (URLs, folders, parameterized search queries), Emoji & Symbol picker
   - Floating scratchpad Notes (unlimited local), Focus app/website blocker, quick webcam preview, custom themes, and local Script Commands (Bash/Python/Swift/AppleScript)
+
+## Everyday Tweaks & Extras
+
+Each one is off until turned on. Where macOS can already do part of it, ours has to be easier or do more.
+
+**Small tweaks**
+- [ ] **Stop Music Opening by Itself** (blocks Music when a play key or headphones launch it; can open the player you choose instead)
+- [ ] **Quit Protection** (hold or press twice for ⌘Q and ⌘W, only in the apps you pick)
+- [ ] **Quit on Last Window** (closing the last window quits the app, with a list of apps to leave alone)
+- [ ] **Fixed Space Order** (stops macOS rearranging Spaces, explained beside our other Spaces settings)
+- [ ] **Green Button Fills the Screen** (no separate full screen Space; hold ⌥ for the old behavior)
+- [ ] **Bluetooth Off During Sleep** (headphones in a bag stop connecting; stays on when a Bluetooth keyboard or mouse is needed to wake the Mac)
+- [ ] **Finder Cut & Paste** (⌘X and ⌘V move files) and a **Rename Shortcut** (F2 or any key)
+
+**Sound**
+- [ ] **Preferred Speakers & Microphone** (an ordered list for each; keeps the good microphone when AirPods connect)
+- [ ] **Switch Output Shortcut** (steps through the outputs you choose, using the safe volume limit)
+
+**Mouse and keyboard**
+- [ ] **Even Scrolling** (every wheel notch moves the same distance, set for each mouse)
+- [ ] **Sideways Scroll Key** (hold a key to scroll sideways)
+- [ ] **Key Repeat Filter** (ignores accidental double letters from a worn keyboard)
+- [ ] **Super Key** (Caps Lock or another key becomes a full set of modifiers)
+- [ ] **Shortcuts on Mouse Buttons** (any key combination, and more than three buttons, saved for each mouse)
+- [ ] **Focus Follows Mouse** (with a short delay and a list of apps to skip)
+
+**Everyday tools**
+- [ ] **Settings Backup** (export and import everything in one file)
+- [ ] **Clipboard Images, Files & Pins** (still only in memory, with automatic clearing)
+- [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
+- [ ] **Camera Mirror** (check yourself before a call)
+- [ ] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)
+
+**Windows and Dock**
+- [ ] **Dock Previews & Dock Clicks** (see an app's windows, click its icon to minimize or switch them)
+- [ ] **Snap at Screen Edges** (drag to an edge without holding ⇧, and never between two displays by accident)
+- [ ] **Move & Resize from Anywhere** (hold a key and drag any part of a window)
+
+**Notch**
+- [ ] **Calendar, Timers & Downloads**, **Notifications**, **Accessory Batteries**, **Lyrics & Up Next**
+- [ ] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
+
+**Bigger tools**
+- [ ] **Screen Recording** (area, window or display, with trimming and GIF export; uses our Click Rings and Keystroke Visualizer)
+- [ ] **Scrolling Screenshots** and screenshot backgrounds
+- [ ] **Video & GIF Compressor**
+- [ ] **App Updates List** (checks only when asked, since it needs the internet)
+- [ ] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
+- [ ] **Process & Port Manager** (find what is slow or holds a port, then stop it)
+- [ ] **Radial Menu**, **Floating Notes**, **Wallpaper Picker**
 
 ## Back Burner (Future Separate / Signed Releases)
 
