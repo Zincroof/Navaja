@@ -1,0 +1,490 @@
+/* The tools page, laid out like the app's own settings window. */
+.tools {
+  --window: #ffffff;
+  --side: #f4f4f6;
+  --group: #f6f6f7;
+  --rule: rgba(0, 0, 0, 0.07);
+  --field: #ffffff;
+  --accent: #0a6cff;
+  padding-bottom: 5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tools {
+    --window: #1c1c1e;
+    --side: #232326;
+    --group: #28282b;
+    --rule: rgba(255, 255, 255, 0.08);
+    --field: #1c1c1e;
+    --accent: #4b9bff;
+  }
+}
+
+.tools [hidden] {
+  display: none;
+}
+
+.tools svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tools a:focus-visible,
+.tools button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.tools-hero {
+  padding: 4rem 0 2.5rem;
+  text-align: center;
+}
+
+.tools-hero h1 {
+  font-size: clamp(2.1rem, 5vw, 3.1rem);
+  text-wrap: balance;
+}
+
+.tools-hero .subtitle {
+  text-wrap: balance;
+}
+
+/* Search */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: 560px;
+  height: 54px;
+  margin: 0 auto;
+  padding: 0 1.1rem;
+  border-radius: 27px;
+  background: var(--field);
+  box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgba(0, 0, 0, 0.3);
+  cursor: text;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 32%, transparent), 0 0 0 1px var(--accent);
+}
+
+.search svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.06rem;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.asks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 620px;
+  margin: 1.1rem auto 0;
+}
+
+.asks button {
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.asks button:hover {
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+
+/* Window */
+.window {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  border-radius: 20px;
+  background: var(--window);
+  box-shadow: var(--shot-shadow);
+}
+
+.side {
+  border-radius: 20px 0 0 20px;
+  background: var(--side);
+  border-right: 1px solid var(--rule);
+}
+
+.side ul,
+.group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side ul {
+  position: sticky;
+  top: 66px;
+  padding: 0.75rem;
+}
+
+.side a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.34rem 0.55rem;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.side li + li {
+  margin-top: 2px;
+}
+
+.side a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.side a[aria-current] {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.side a.is-empty {
+  opacity: 0.38;
+}
+
+.side-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: #ffffff;
+}
+
+.chip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.side .chip {
+  width: 24px;
+  height: 24px;
+}
+
+.side .chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.content {
+  min-height: 460px;
+  padding: 1rem 1.25rem 1.75rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 32px;
+  padding: 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.bar p {
+  margin: 0;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch span {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  transition: background 160ms ease;
+}
+
+.switch span::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 18px;
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 160ms ease;
+}
+
+.switch input:checked + span {
+  background: var(--accent);
+}
+
+.switch input:checked + span::after {
+  transform: translateX(12px);
+}
+
+.switch input:focus-visible + span {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.pane {
+  padding-top: 1.5rem;
+  scroll-margin-top: 48px;
+}
+
+.bar + .pane {
+  padding-top: 0.75rem;
+}
+
+.pane h2 {
+  margin: 0 0 0.6rem;
+  padding: 0 0.25rem;
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.group {
+  border-radius: 14px;
+  background: var(--group);
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.72rem 0.9rem;
+  scroll-margin-top: 120px;
+}
+
+/* Lines start at the text, as in System Settings. A row before it may be hidden by the search. */
+.tool:not(.is-first)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0.9rem;
+  left: 3.7rem;
+  height: 1px;
+  background: var(--rule);
+}
+
+#guide-results .tool::before {
+  left: 0.9rem;
+}
+
+.tool:first-child::before {
+  display: none;
+}
+
+.tool div {
+  flex: 1;
+  min-width: 0;
+}
+
+.tool h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.tool p {
+  margin: 0.08rem 0 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.42;
+}
+
+.tool a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tool p a {
+  white-space: nowrap;
+}
+
+.tool a:hover {
+  text-decoration: underline;
+}
+
+.tool:target {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.note {
+  flex: none;
+  max-width: 9.5rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-align: right;
+}
+
+.nothing {
+  padding: 5rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.nothing p {
+  margin: 0 0 0.4rem;
+}
+
+.nothing strong {
+  color: var(--text);
+}
+
+.nothing .btn {
+  margin-top: 0.8rem;
+}
+
+.tools-end {
+  padding: 4.5rem 0 0;
+  text-align: center;
+}
+
+.tools-end h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.7rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.tools-end p {
+  max-width: 46ch;
+  margin: 0 auto 1.4rem;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .tools-hero {
+    padding: 2.5rem 0 1.75rem;
+  }
+
+  .window {
+    display: block;
+    margin-inline: -0.6rem;
+  }
+
+  .side {
+    position: sticky;
+    top: 54px;
+    z-index: 5;
+    border-radius: 20px 20px 0 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .side ul {
+    position: static;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.55rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .side li + li {
+    margin: 0;
+  }
+
+  .side-count {
+    display: none;
+  }
+
+  .content {
+    padding: 0.8rem 0.7rem 1.25rem;
+  }
+
+  .pane {
+    scroll-margin-top: 100px;
+  }
+
+  .tool {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .tool div {
+    flex-basis: calc(100% - 46px);
+  }
+
+  .tool p a {
+    white-space: normal;
+  }
+
+  .note {
+    max-width: none;
+    margin: -0.55rem 0 0 2.8rem;
+    text-align: left;
+  }
+
+  .note + .note {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .switch span,
+  .switch span::after {
+    transition: none;
+  }
+}

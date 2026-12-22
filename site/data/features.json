@@ -492,7 +492,7 @@
           "summary": "Capture, draw arrows/highlights, solidly redact sensitive text, and copy or save offline.",
           "tier": "free",
           "price": 0,
-          "permission": "None",
+          "permission": "Screen Recording",
           "defaultOn": false
         },
         {

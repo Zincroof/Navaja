@@ -12,6 +12,7 @@ SITE, SRC = ROOT / "site", ROOT / "site-src"
 URL = "https://navaja.ca"
 REPO = "https://github.com/Zincroof/Navaja"
 CSS = "8"
+TOOLS = "2"  # tools.css and tools.js
 TOPICS = ["Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
 # The day each page last really changed. Search engines stop trusting dates that move by themselves.
 DATES = {"/": "2026-12-22", "/build": "2026-12-22", "/tools": "2026-12-22"}
@@ -33,6 +34,8 @@ def sync_catalog(tools):
     known = {item["id"] for group in data["groups"] for item in group["items"]}
     for tool in tools:
         if tool["id"] in known or not tool["shipped"]:
+            for item in (i for g in data["groups"] for i in g["items"] if i["id"] == tool["id"]):
+                item["permission"] = tool["permission"]
             continue
         group = next(g for g in data["groups"] if g["id"] == tool["group"])
         group["items"].append({k: tool[k] for k in ("id", "name", "summary", "tier", "price", "permission", "defaultOn")})
@@ -59,7 +62,7 @@ def crumbs(*steps):
         {"@type": "ListItem", "position": n, "name": name, "item": URL + path} for n, (name, path) in enumerate(steps, 1)]}
 
 
-def page(path, title, desc, main, data=None, kind="website", index=True):
+def page(path, title, desc, main, data=None, kind="website", index=True, layout="article", extra=""):
     canonical = f'<link rel="canonical" href="{URL}{path}">\n  <meta property="og:url" content="{URL}{path}">' if index else ""
     robots = "index, follow, max-image-preview:large" if index else "noindex"
     return f"""<!doctype html>
@@ -83,7 +86,7 @@ def page(path, title, desc, main, data=None, kind="website", index=True):
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/styles.css?v={CSS}">
+  <link rel="stylesheet" href="/styles.css?v={CSS}">{extra}
   {ld(data) if data else ""}
 </head>
 <body>
@@ -104,7 +107,7 @@ def page(path, title, desc, main, data=None, kind="website", index=True):
     </div>
   </header>
 
-  <main class="wrap article">
+  <main class="wrap {layout}">
 {main}
   </main>
 
@@ -163,23 +166,100 @@ def guides_index(all_guides):
                 "Plain answers to common Mac questions: monitor brightness, blurry text, volume per app, keeping a Mac awake, menu bar icons and more.", main, data)
 
 
-def tools_page(tools, data):
-    parts, shipped = [], [t for t in tools if t["shipped"]]
-    for group in data["groups"]:
-        items = [t for t in shipped if t["group"] == group["id"]]
-        if items:
-            rows = "\n".join(f'        <li><strong>{esc(t["name"])}</strong><p>{esc(t["summary"])}'
-                             + (f' <span class="needs">Needs {esc(t["permission"])} permission.</span>' if t["permission"] != "None" else "") + "</p></li>" for t in items)
-            name = group["name"].replace(" (Coming Soon)", "")
-            parts.append(f'    <section>\n      <h2>{esc(name)}</h2>\n      <ul class="guide-list">\n{rows}\n      </ul>\n    </section>')
-    free = sum(t["permission"] == "None" for t in shipped)
-    main = f"""    <h1>Every tool in Navaja</h1>
-    <p class="lead">{len(shipped)} tools for displays, sound, power, windows and privacy in one Mac menu bar app. {free} of them need no permission at all. A tool you leave off does nothing.</p>
-    <p>Navaja is in development, so there is no download yet. <a href="/build">Pick the tools you want</a> or <a href="{REPO}">follow it on GitHub</a>.</p>
-""" + "\n".join(parts)
-    return page("/tools", f"All {len(shipped)} Navaja Tools for Mac: Displays, Sound, Power and More",
-                f"The full list of {len(shipped)} Mac tools in Navaja, what each one does and which permission it needs, if any.", main,
-                {"@graph": [crumbs(("Navaja", "/"), ("Tools", "/tools"))]})
+def tool_sections(tools):
+    """The order, wording and icons of the tools page, checked against the app's list."""
+    left, sections = {t["id"]: t for t in tools if t["shipped"]}, []
+    for line in (SRC / "tools.txt").read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = [part.strip() for part in line.removeprefix("==").split("|")]
+        if line.startswith("=="):
+            sections.append(dict(zip(("id", "title", "color", "icon"), parts), tools=[]))
+        else:
+            row = dict(zip(("id", "text", "words", "guide", "icon"), parts))
+            sections[-1]["tools"].append({**left.pop(row["id"]), **row})
+    if left:
+        sys.exit(f"site-src/tools.txt has no line for: {', '.join(left)}")
+    return sections
+
+
+def chip(path):
+    return f'<span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{path}"/></svg></span>'
+
+
+def tools_page(tools, all_guides):
+    sections = tool_sections(tools)
+    shown = [t for section in sections for t in section["tools"]]
+    side, body = [], []
+    for section in sections:
+        side.append(f'        <li><a href="#{section["id"]}" style="--tint: {section["color"]}">{chip(section["icon"])}<span>{esc(section["title"])}</span><span class="side-count">{len(section["tools"])}</span></a></li>')
+        rows = []
+        for tool in section["tools"]:
+            notes = ([f'Needs {tool["permission"]}'] if tool["permission"] != "None" else []) + ([f'${tool["price"]} add-on'] if tool["tier"] == "addon" else [])
+            guide = f' <a href="/guides/{tool["guide"]}">{esc(all_guides[tool["guide"]]["short"])}</a>' if tool["guide"] != "-" else ""
+            rows.append(f"""          <li class="tool" id="tool-{tool["id"]}" data-words="{esc(tool["words"])}"{' data-asks' if tool["permission"] != "None" else ""}>
+            {chip(tool["icon"])}
+            <div><h3>{esc(tool["name"])}</h3><p>{esc(tool["text"])}{guide}</p></div>
+            {"".join(f'<span class="note">{esc(note)}</span>' for note in notes)}
+          </li>""")
+        body.append(f"""        <section class="pane" id="{section["id"]}" style="--tint: {section["color"]}">
+          <h2>{esc(section["title"])}</h2>
+          <ul class="group">
+{chr(10).join(rows)}
+          </ul>
+        </section>""")
+    guide_rows = "\n".join(f'            <li class="tool" data-words=""><div><h3><a href="/guides/{g["slug"]}">{esc(g["short"])}</a></h3><p>{esc(g["desc"])}</p></div></li>' for g in all_guides.values())
+    free = sum(t["permission"] == "None" for t in shown)
+    asks = "".join(f'<button type="button" data-ask="{esc(words)}">{esc(label)}</button>' for label, words in (
+        ("My monitor looks blurry", "blurry monitor"), ("My disk is full", "storage full"), ("Too many menu bar icons", "too many icons"),
+        ("What drains my battery?", "battery drain"), ("One app is too loud", "app volume"), ("My mouse double-clicks", "double click")))
+    main = f"""    <div class="tools-hero">
+      <h1>Every tool in the pocketknife.</h1>
+      <p class="subtitle">{len(shown)} tools in one Mac menu bar app. {free} need no permission, and the ones you leave off do nothing.</p>
+      <div class="finder" hidden>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20"/></svg>
+          <input id="q" type="search" placeholder="What should your Mac do?" aria-label="Search the tools" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="asks" role="group" aria-label="Common problems">{asks}</div>
+      </div>
+    </div>
+
+    <div class="window">
+      <nav class="side" aria-label="Tool groups">
+        <ul>
+{chr(10).join(side)}
+        </ul>
+      </nav>
+      <div class="content">
+        <div class="bar" hidden>
+          <p id="found" role="status">{len(shown)} tools</p>
+          <label class="switch">No permission needed<input id="quiet" type="checkbox" role="switch"><span aria-hidden="true"></span></label>
+        </div>
+{chr(10).join(body)}
+        <section class="pane" id="guide-results" hidden>
+          <h2>Guides</h2>
+          <ul class="group">
+{guide_rows}
+          </ul>
+        </section>
+        <div class="nothing" hidden>
+          <p><strong>No tool matches that.</strong></p>
+          <p>Try a simpler word, such as “sound” or “battery”.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="clear">Show every tool</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-end">
+      <h2>Take only what you need.</h2>
+      <p>Navaja is still in development, so there is no download yet. You can already choose your tools.</p>
+      <div class="actions"><a class="btn btn-primary" href="/build">Build your Navaja</a><a class="btn btn-secondary" href="{REPO}">Follow on GitHub</a></div>
+    </div>"""
+    return page("/tools", f"All {len(shown)} Navaja Tools for Mac: Displays, Sound, Power and More",
+                f"Search {len(shown)} Mac tools in one menu bar app: what each one does in plain words, and which permission it needs, if any.", main,
+                {"@graph": [crumbs(("Navaja", "/"), ("Tools", "/tools"))]}, layout="tools",
+                extra=f'\n  <link rel="stylesheet" href="/tools.css?v={TOOLS}">\n  <script src="/tools.js?v={TOOLS}" defer></script>')
 
 
 def missing_page():
@@ -248,7 +328,7 @@ data = sync_catalog(tools)
 for slug, guide in all_guides.items():
     (SITE / f"guides/{slug}.html").write_text(guide_page(guide, all_guides))
 (SITE / "guides/index.html").write_text(guides_index(all_guides))
-(SITE / "tools.html").write_text(tools_page(tools, data))
+(SITE / "tools.html").write_text(tools_page(tools, all_guides))
 (SITE / "404.html").write_text(missing_page())
 (SITE / "sitemap.xml").write_text(sitemap(all_guides))
 (SITE / "llms.txt").write_text(llms(all_guides))
