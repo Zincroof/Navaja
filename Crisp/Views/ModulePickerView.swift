@@ -28,7 +28,7 @@ struct ModulePickerView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("\(store.enabledIDs.count) enabled")
+                Text("\(store.enabledIDs.count) on")
                     .font(.caption.monospacedDigit())
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -101,7 +101,7 @@ struct ModulePickerView: View {
                             Text(suite.tagline)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(2)
+                                .lineLimit(2, reservesSpace: true)
                                 .multilineTextAlignment(.leading)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -125,7 +125,7 @@ struct ModulePickerView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
                 .font(.headline)
-            VStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(items) { item in
                     Toggle(isOn: Binding(
                         get: { store.isEnabled(item.id) },
