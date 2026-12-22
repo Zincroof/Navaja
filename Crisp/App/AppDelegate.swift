@@ -12,7 +12,9 @@ final class MenuPanel: NSPanel {
     var onCancel: (() -> Void)?
     /// Cmd-, opens Advanced Settings (same path as the Settings row).
     var onOpenSettings: (() -> Void)?
-    override var canBecomeKey: Bool { true }
+    /// Closed, it is still there but clear (see isPanelShown). It must not get the keyboard when
+    /// another window of the app closes: the app in front would then no longer get any keys.
+    override var canBecomeKey: Bool { !ignoresMouseEvents }
     override func cancelOperation(_ sender: Any?) { onCancel?() }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

@@ -44,6 +44,7 @@ final class ClipboardPicker: ObservableObject {
 final class ClipboardPanelService {
     static let shared = ClipboardPanelService()
     private var panel: ClipboardPanel?
+    private var wasActive = false
     private init() {}
 
     func toggle() {
@@ -69,12 +70,15 @@ final class ClipboardPanelService {
             .frame(height: size.height)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous)))
         panel = new
+        wasActive = NSApp.isActive
         new.makeKeyAndOrderFront(nil)
     }
 
     private func close() {
         guard let panel else { return }
         self.panel = nil  // first: closing makes it lose the keyboard, which closes it too
+        // Before it goes, or another open window of Navaja gets the keyboard and not the app in front.
+        if !wasActive { NSApp.deactivate() }
         panel.orderOut(nil)
     }
 
