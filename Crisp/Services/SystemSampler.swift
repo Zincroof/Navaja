@@ -79,6 +79,34 @@ actor SystemSampler {
         return sample
     }
 
+    // MARK: For the system alerts
+
+    /// Since the last time this was asked.
+    func processorLoad() -> Double { cpu() }
+
+    func freeDisk() -> Int64? {
+        var sample = SystemSample()
+        disk(&sample)
+        return sample.diskTotal > 0 ? sample.diskFree : nil
+    }
+
+    /// The process that worked the most since the last time this was asked.
+    func busiestProcess() -> SystemSample.Process? { topProcesses().first }
+
+    /// Memory of every process of this user, in bytes.
+    func memoryUse() -> [pid_t: UInt64] {
+        var use: [pid_t: UInt64] = [:]
+        for pid in Self.allPIDs() { use[pid] = Self.usage(of: pid)?.ri_phys_footprint }
+        return use
+    }
+
+    /// macOS itself says memory is short: 1 is normal, 2 a warning, 4 critical.
+    static func memoryIsLow() -> Bool {
+        var level: Int32 = 1
+        var size = MemoryLayout<Int32>.size
+        return sysctlbyname("kern.memorystatus_vm_pressure_level", &level, &size, nil, 0) == 0 && level >= 2
+    }
+
     private func gpu() -> Double? {
         Registry.first("IOAccelerator")
             .flatMap { ($0["PerformanceStatistics"] as? [String: Any])?["Device Utilization %"] as? NSNumber }
@@ -195,20 +223,29 @@ actor SystemSampler {
         return Date().timeIntervalSince1970 - Double(boot.tv_sec)
     }
 
-    /// The busiest processes of this user; macOS hides the others' numbers.
-    private func topProcesses() -> [SystemSample.Process] {
+    private static func allPIDs() -> [pid_t] {
         var pids = [pid_t](repeating: 0, count: 4096)
         let count = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
-        guard count > 0 else { return [] }
+        return pids.prefix(max(0, count)).filter { $0 > 0 }
+    }
+
+    private static func usage(of pid: pid_t) -> rusage_info_v4? {
+        var usage = rusage_info_v4()
+        let result = withUnsafeMutablePointer(to: &usage) { pointer in
+            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
+        }
+        return result == 0 ? usage : nil
+    }
+
+    /// The busiest processes of this user; macOS hides the others' numbers.
+    private func topProcesses() -> [SystemSample.Process] {
+        let pids = Self.allPIDs()
+        guard !pids.isEmpty else { return [] }
         let now = mach_absolute_time()
         var times: [pid_t: UInt64] = [:]
         var found: [SystemSample.Process] = []
-        for pid in pids.prefix(count) where pid > 0 {
-            var usage = rusage_info_v4()
-            let result = withUnsafeMutablePointer(to: &usage) { pointer in
-                pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
-            }
-            guard result == 0 else { continue }
+        for pid in pids {
+            guard let usage = Self.usage(of: pid) else { continue }
             // In mach ticks, as `now` is.
             let time = usage.ri_user_time + usage.ri_system_time
             times[pid] = time

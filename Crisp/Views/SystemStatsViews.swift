@@ -313,8 +313,20 @@ private struct ProcessTile: View {
 /// Settings > System.
 struct AdvancedSystemTab: View {
     @StateObject private var model = SystemStatsModel()
+    @ObservedObject private var modules = ModuleStore.shared
 
     var body: some View {
+        VStack(spacing: 0) {
+            readings
+            if !ToolSection.shown(on: .system, modules).isEmpty {
+                Form { ToolSection(page: .system, title: "Alerts", note: "Each alert shows once at the bottom of the screen. It waits until a call, film or game is over.") }
+                    .formStyle(.grouped)
+                    .scrollDisabled(true)  // the window's scroll view scrolls
+            }
+        }
+    }
+
+    private var readings: some View {
         VStack(spacing: 10) {
             SystemTiles(model: model, columns: 3)
             Text("Updates every two seconds. 100% means one processor core is fully used.")

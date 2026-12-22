@@ -251,18 +251,26 @@ final class SoundService: ObservableObject {
 
     /// A browser's helpers count as the browser: the outermost app in the path, or the app
     /// macOS holds responsible for a helper that lives in the system.
-    private func owner(of process: AudioObjectID) -> App? {
-        guard let pid = HAL.value(process, kAudioProcessPropertyPID, pid_t(0)), pid > 0, pid != getpid() else { return nil }
+    static func appPath(of pid: pid_t) -> String? {
         func bundlePath(_ pid: pid_t) -> String? {
             var buffer = [CChar](repeating: 0, count: 4096)
             guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
             let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
             return path.range(of: ".app/").map { String(path[..<$0.lowerBound]) + ".app" }
         }
-        let parent = Self.responsible?(pid) ?? pid
-        guard let path = bundlePath(parent > 0 ? parent : pid) ?? bundlePath(pid), let bundle = Bundle(path: path),
+        let parent = responsible?(pid) ?? pid
+        return bundlePath(parent > 0 ? parent : pid) ?? bundlePath(pid)
+    }
+
+    static func appName(_ path: String) -> String {
+        FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: "")
+    }
+
+    private func owner(of process: AudioObjectID) -> App? {
+        guard let pid = HAL.value(process, kAudioProcessPropertyPID, pid_t(0)), pid > 0, pid != getpid() else { return nil }
+        guard let path = Self.appPath(of: pid), let bundle = Bundle(path: path),
               let id = bundle.bundleIdentifier, !path.hasPrefix("/System/Library/") else { return nil }
-        return App(id: id, name: FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: ""), path: path,
+        return App(id: id, name: Self.appName(path), path: path,
                    isPlaying: HAL.value(process, kAudioProcessPropertyIsRunningOutput, UInt32(0)) == 1)
     }
 

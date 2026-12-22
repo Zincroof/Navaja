@@ -35,4 +35,50 @@ enum AlertsCore {
         guard let watts, watts > 0, Double(watts) < Double(usual) * 0.6 else { return nil }
         return .slowCharger(watts: watts, usual: usual)
     }
+
+    enum SystemProblem: CaseIterable, Hashable, Sendable {
+        case disk, memory, heat, processor
+
+        /// How long it has to last before it is worth a word.
+        var patience: TimeInterval {
+            switch self {
+            case .heat: 120
+            case .processor, .memory: 300
+            case .disk: 0
+            }
+        }
+    }
+
+    /// Picks what to say about the Mac's state: only what lasts, one thing at a time, and each
+    /// once until it has been fine for half an hour.
+    struct SystemWatch {
+        private var since: [SystemProblem: Date] = [:]
+        private var fineSince: [SystemProblem: Date] = [:]
+        private var told: Set<SystemProblem> = []
+        private var last: Date?
+
+        mutating func next(_ problems: Set<SystemProblem>, at now: Date, canTell: Bool) -> SystemProblem? {
+            // The Mac slept, or the clock was changed: what came before does not count as lasting.
+            if let last, now.timeIntervalSince(last) > 180 || now < last {
+                since = [:]
+                fineSince = [:]
+            }
+            last = now
+            for problem in SystemProblem.allCases {
+                if problems.contains(problem) {
+                    if since[problem] == nil { since[problem] = now }
+                    fineSince[problem] = nil
+                } else {
+                    since[problem] = nil
+                    if fineSince[problem] == nil { fineSince[problem] = now }
+                    if let fine = fineSince[problem], now.timeIntervalSince(fine) >= 1800 { told.remove(problem) }
+                }
+            }
+            guard canTell, let problem = SystemProblem.allCases.first(where: { problem in
+                !told.contains(problem) && since[problem].map { now.timeIntervalSince($0) >= problem.patience } ?? false
+            }) else { return nil }
+            told.insert(problem)
+            return problem
+        }
+    }
 }

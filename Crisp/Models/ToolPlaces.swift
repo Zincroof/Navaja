@@ -16,6 +16,7 @@ enum ToolPlaces {
         ("files", ["finder-keys", "image-converter", "bulk-renamer", "file-usage", "disk-analyzer"]),
         ("everyday", ["command-palette", "auto-calculator", "mini-calendar", "break-timer", "meeting-mode", "camera-mirror", "terminal-themes"]),
         ("power", ["keep-awake", "mouse-wiggler", "cafe-mode", "power-alerts", "battery-estimate", "bluetooth-sleep", "hardware-log"]),
+        ("system", ["system-alerts"]),
         ("cleanup", ["mac-rescue", "mac-optimize", "disk-cleaner", "installer-sweeper", "artifact-purger"]),
         ("privacy", ["security-check", "launchagent-watchdog", "mic-monitor", "file-inspector", "dns-picker", "privacy-hardening", "family-dns"])
     ]
@@ -39,7 +40,7 @@ enum ToolPlaces {
         "keep-awake": "caffeine sleep insomnia", "mouse-wiggler": "jiggler", "audio-router": "sound volume", "edr-boost": "nits brighter hdr",
         "window-snap": "tile split resize", "break-timer": "pomodoro eyes", "disk-analyzer": "storage", "menu-bar-hide": "bartender",
         "shortcut-cheatsheet": "hotkeys", "mac-rescue": "restart stuck frozen", "command-palette": "launcher spotlight snippets emoji",
-        "launchagent-watchdog": "login", "family-dns": "parental child", "pixel-ruler": "measure", "auto-calculator": "math sum"
+        "launchagent-watchdog": "login", "family-dns": "parental child", "system-alerts": "temperature overheating cpu ram storage notification warning", "pixel-ruler": "measure", "auto-calculator": "math sum"
     ]
 
     /// Finished tools with every typed word at the start of a word of theirs. By name first.

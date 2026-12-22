@@ -71,12 +71,21 @@ private struct ScrollHere: NSViewRepresentable {
 struct ToolSection: View {
     let page: SettingsPage
     var title: LocalizedStringKey = "Tools"
+    var note: LocalizedStringKey?
     @ObservedObject private var modules = ModuleStore.shared
 
     var body: some View {
         let tools = Self.shown(on: page, modules)
         if !tools.isEmpty {
-            Section(title) { ForEach(tools, id: \.self) { ToolRow(id: $0).foundTool($0) } }
+            Section {
+                ForEach(tools, id: \.self) { ToolRow(id: $0).foundTool($0) }
+            } header: {
+                Text(title)
+            } footer: {
+                if let note {
+                    Text(note).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
     }
 
@@ -155,6 +164,7 @@ struct ToolRow: View {
         case "click-rings": ClickRingsService.shared.isEnabled
         case "camera-mirror": CameraMirrorService.shared.isOpen
         case "hardware-log": HardwareLogService.shared.isEnabled
+        case "system-alerts": SystemAlertsService.shared.isOn
         default: false
         }
     }
@@ -184,6 +194,7 @@ struct ToolRow: View {
         case "output-switch", "power-alerts", "plain-paste", "text-extractor", "pointer-tools", "file-usage", "image-converter": QuickToolRows(tool: id)
         case "click-rings", "camera-mirror", "battery-estimate", "security-check", "display-advice", "hardware-log": WatchToolRows(tool: id)
         case "pixel-ruler": PixelRulerRow()
+        case "system-alerts": SystemAlertRows()
         default: OpenToolRow(id: id)
         }
     }
@@ -576,6 +587,22 @@ private struct ClickguardRow: View {
             Text(cgMsg)
                 .font(.caption)
                 .foregroundStyle(.orange)
+        }
+    }
+}
+
+private struct SystemAlertRows: View {
+    @ObservedObject private var alerts = SystemAlertsService.shared
+
+    var body: some View {
+        CenteredToggle(title: "Heat Alerts", detail: Text("When your Mac stays hot for 2 minutes"), isOn: $alerts.watchesHeat)
+        CenteredToggle(title: "Processor Alerts", detail: Text("When the processor is over 80% for 5 minutes"), isOn: $alerts.watchesProcessor)
+        CenteredToggle(title: "Memory Alerts", detail: Text("When memory runs low for 5 minutes"), isOn: $alerts.watchesMemory)
+        CenteredToggle(title: "Disk Space Alerts", detail: Text("When your disk is nearly full"), isOn: $alerts.watchesDisk)
+        if alerts.watchesDisk {
+            Picker("Alert Below", selection: $alerts.diskLimit) {
+                ForEach(SystemAlertsService.diskLimits, id: \.self) { Text(verbatim: "\($0) GB").tag($0) }
+            }
         }
     }
 }

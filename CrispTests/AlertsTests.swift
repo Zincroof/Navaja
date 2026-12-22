@@ -36,4 +36,40 @@ final class AlertsTests: XCTestCase {
         XCTAssertNil(AlertsCore.chargerNote(watts: nil, usual: 96, cable: nil))
         XCTAssertEqual(AlertsCore.chargerNote(watts: 60, usual: 60, cable: (charger: 140, cable: 60)), .limitingCable(charger: 140, cable: 60))
     }
+
+    func testSystemWatchTellsOnlyWhatLastsAndOnlyOnce() {
+        var watch = AlertsCore.SystemWatch()
+        func minute(_ m: Double) -> Date { Date(timeIntervalSince1970: 1_000_000 + m * 60) }
+        // A short peak, then one that lasts.
+        XCTAssertNil(watch.next([.processor], at: minute(0), canTell: true))
+        XCTAssertNil(watch.next([], at: minute(1), canTell: true))
+        for m in 2...6 { XCTAssertNil(watch.next([.processor], at: minute(Double(m)), canTell: true)) }
+        XCTAssertEqual(watch.next([.processor], at: minute(7), canTell: true), .processor)
+        XCTAssertNil(watch.next([.processor], at: minute(8), canTell: true))
+        // Fine for a while is not enough to say it again, half an hour is.
+        for m in 9...20 { XCTAssertNil(watch.next([], at: minute(Double(m)), canTell: true)) }
+        for m in 21...30 { XCTAssertNil(watch.next([.processor], at: minute(Double(m)), canTell: true)) }
+        for m in 31...61 { XCTAssertNil(watch.next([], at: minute(Double(m)), canTell: true)) }
+        for m in 62...66 { XCTAssertNil(watch.next([.processor], at: minute(Double(m)), canTell: true)) }
+        XCTAssertEqual(watch.next([.processor], at: minute(67), canTell: true), .processor)
+    }
+
+    func testSystemWatchWaitsForAGoodMomentAndSaysOneThingAtATime() {
+        var watch = AlertsCore.SystemWatch()
+        func minute(_ m: Double) -> Date { Date(timeIntervalSince1970: 1_000_000 + m * 60) }
+        XCTAssertNil(watch.next([.disk, .heat], at: minute(0), canTell: false))
+        XCTAssertNil(watch.next([.disk, .heat], at: minute(1), canTell: false))
+        XCTAssertEqual(watch.next([.disk, .heat], at: minute(2), canTell: true), .disk)
+        XCTAssertEqual(watch.next([.disk, .heat], at: minute(3), canTell: true), .heat)
+        XCTAssertNil(watch.next([.disk, .heat], at: minute(4), canTell: true))
+    }
+
+    func testSystemWatchStartsOverAfterSleep() {
+        var watch = AlertsCore.SystemWatch()
+        func minute(_ m: Double) -> Date { Date(timeIntervalSince1970: 1_000_000 + m * 60) }
+        XCTAssertNil(watch.next([.memory], at: minute(0), canTell: true))
+        XCTAssertNil(watch.next([.memory], at: minute(400), canTell: true))
+        for m in 401...404 { XCTAssertNil(watch.next([.memory], at: minute(Double(m)), canTell: true)) }
+        XCTAssertEqual(watch.next([.memory], at: minute(405), canTell: true), .memory)
+    }
 }

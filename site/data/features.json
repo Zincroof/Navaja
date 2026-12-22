@@ -920,6 +920,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "system-alerts",
+          "name": "System Alerts",
+          "summary": "Get told when your Mac stays hot or busy, runs low on memory, or its disk is nearly full.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

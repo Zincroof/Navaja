@@ -7,7 +7,7 @@ enum QuickToast {
     private static var panel: NSPanel?
     private static var hide: Task<Void, Never>?
 
-    static func show(_ text: String, symbol: String) {
+    static func show(_ text: String, symbol: String, seconds: Double = 1.8) {
         hide?.cancel()
         panel?.orderOut(nil)
         let view = NSHostingView(rootView: Label(text, systemImage: symbol)
@@ -36,7 +36,7 @@ enum QuickToast {
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                              userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue])
         hide = Task {
-            try? await Task.sleep(for: .seconds(1.8))
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             panel?.orderOut(nil)
             panel = nil
