@@ -1,31 +1,14 @@
 import SwiftUI
 
-/// Which of the small tools' windows is open, shared with the command palette.
-@MainActor
-final class QuickToolsWindow: ObservableObject {
-    static let shared = QuickToolsWindow()
-
-    enum Tool: String { case fileUsage = "file-usage", imageConverter = "image-converter", securityCheck = "security-check", hardwareLog = "hardware-log", displayAdvice = "display-advice" }
-    @Published var open: Tool?
-
-    func isOpen(_ tool: Tool) -> Binding<Bool> {
-        Binding(get: { self.open == tool }, set: { if !$0, self.open == tool { self.open = nil } })
-    }
-}
-
-/// The small tools' rows in Settings > Tools & Modules.
+/// The small tools' rows in Settings.
 struct QuickToolRows: View {
-    @ObservedObject private var modules = ModuleStore.shared
-    @ObservedObject private var window = QuickToolsWindow.shared
+    let tool: String
     @ObservedObject private var extractor = TextExtractorService.shared
     @ObservedObject private var output = OutputSwitchService.shared
     @ObservedObject private var power = PowerAlertsService.shared
-    @ObservedObject private var rings = ClickRingsService.shared
-    @ObservedObject private var battery = BatteryEstimateService.shared
-    @ObservedObject private var hardware = HardwareLogService.shared
 
     var body: some View {
-        if modules.isEnabled("output-switch") || output.isOn {
+        if tool == "output-switch" {
             CenteredToggle(title: "Limit Volume When Output Changes", detail: Text("Lowers the volume if new speakers or headphones are louder than this"), isOn: $output.limits)
             if output.limits {
                 LabeledContent("Highest Volume") {
@@ -37,23 +20,23 @@ struct QuickToolRows: View {
             }
             CenteredToggle(title: "Fade In on a New Output", detail: Text("Sound gets louder over one second"), isOn: $output.fades)
         }
-        if modules.isEnabled("power-alerts") || power.isOn {
+        if tool == "power-alerts" {
             CenteredToggle(title: "Low Battery Alerts", detail: Text("Tells you when a wireless keyboard, mouse or trackpad is at 15%"), isOn: $power.watchesBatteries)
             CenteredToggle(title: "Slow Charger Alerts", detail: Text("Tells you when a charger or cable is slower than usual"), isOn: $power.watchesCharger)
         }
-        if modules.isEnabled("plain-paste") {
+        if tool == "plain-paste" {
             CenteredRow(title: "Paste as Plain Text", detail: Text("Pastes text without fonts, colors or links")) {
                 Button("Remove Formatting") { PlainPasteService.shared.stripClipboard() }
             }
             ActionShortcutRow(label: "Plain Text Shortcut", action: .pastePlainText)
         }
-        if modules.isEnabled("text-extractor") {
+        if tool == "text-extractor" {
             CenteredRow(title: "Text Extractor", detail: Text("Drag over anything on screen to copy its text or read a QR code")) {
                 Button("Extract") { extractor.extract() }.disabled(extractor.isBusy)
             }
             ActionShortcutRow(label: "Text Extractor Shortcut", action: .extractText)
         }
-        if modules.isEnabled("pointer-tools") {
+        if tool == "pointer-tools" {
             CenteredRow(title: "Find My Mouse", detail: Text("Shows where the pointer is")) {
                 Button("Show") { PointerToolsService.shared.findPointer() }
             }
@@ -61,19 +44,16 @@ struct QuickToolRows: View {
             ActionShortcutRow(label: "Pointer to Active Window", action: .pointerToWindow)
             ActionShortcutRow(label: "Pointer to Next Display", action: .pointerToNextDisplay)
         }
-        if modules.isEnabled("file-usage") {
+        if tool == "file-usage" {
             CenteredRow(title: "What's Using This?", detail: Text("See which app is using a file, folder or drive")) {
-                Button("Open…") { window.open = .fileUsage }
+                Button("Open…") { ToolWindow.shared.open("file-usage") }
             }
-            .sheet(isPresented: window.isOpen(.fileUsage)) { FileUsageView() }
         }
-        if modules.isEnabled("image-converter") {
+        if tool == "image-converter" {
             CenteredRow(title: "Image Converter", detail: Text("Resize or convert images and remove their location")) {
-                Button("Open…") { window.open = .imageConverter }
+                Button("Open…") { ToolWindow.shared.open("image-converter") }
             }
-            .sheet(isPresented: window.isOpen(.imageConverter)) { ImageConverterView() }
         }
-        WatchToolRows(modules: modules, window: window, rings: rings, battery: battery, hardware: hardware)
     }
 }
 
@@ -198,50 +178,46 @@ struct ImageConverterView: View {
 }
 
 /// Kept apart from the rows above so the compiler can handle each half.
-private struct WatchToolRows: View {
-    @ObservedObject var modules: ModuleStore
-    @ObservedObject var window: QuickToolsWindow
-    @ObservedObject var rings: ClickRingsService
-    @ObservedObject var battery: BatteryEstimateService
-    @ObservedObject var hardware: HardwareLogService
+struct WatchToolRows: View {
+    let tool: String
+    @ObservedObject private var rings = ClickRingsService.shared
+    @ObservedObject private var battery = BatteryEstimateService.shared
+    @ObservedObject private var hardware = HardwareLogService.shared
     @ObservedObject private var mirror = CameraMirrorService.shared
 
     var body: some View {
-        if modules.isEnabled("click-rings") || rings.isEnabled {
+        if tool == "click-rings" {
             CenteredToggle(title: "Click Rings", detail: Text("Draws a ring around each click, for demos and recordings"), isOn: $rings.isEnabled)
             ActionShortcutRow(label: "Click Rings Shortcut", action: .toggleClickRings)
         }
-        if modules.isEnabled("camera-mirror") || mirror.isOpen {
+        if tool == "camera-mirror" {
             CenteredRow(title: "Camera Mirror", detail: Text("See yourself before a call. The camera is on only while the window is visible.")) {
                 Button(mirror.isOpen ? "Close" : "Open") { mirror.toggle() }
             }
             ActionShortcutRow(label: "Camera Mirror Shortcut", action: .toggleCameraMirror)
         }
-        if modules.isEnabled("battery-estimate") {
+        if tool == "battery-estimate" {
             CenteredRow(title: "Battery Estimate", detail: estimate) {
                 Button(battery.isMeasuring ? "Measuring…" : "Measure") { battery.measure() }.disabled(battery.isMeasuring)
             }
         }
-        if modules.isEnabled("security-check") {
+        if tool == "security-check" {
             CenteredRow(title: "Security Check", detail: Text("See what starts by itself, what can watch your keyboard, and if the camera is on")) {
-                Button("Check…") { window.open = .securityCheck }
+                Button("Check…") { ToolWindow.shared.open("security-check") }
             }
-            .sheet(isPresented: window.isOpen(.securityCheck)) { SecurityCheckView() }
         }
-        if modules.isEnabled("display-advice") {
+        if tool == "display-advice" {
             CenteredRow(title: "Display Advice", detail: Text("Find out why a display is slow or blurry")) {
-                Button("Check…") { window.open = .displayAdvice }
+                Button("Check…") { ToolWindow.shared.open("display-advice") }
             }
-            .sheet(isPresented: window.isOpen(.displayAdvice)) { DisplayAdviceView() }
         }
-        if modules.isEnabled("hardware-log") || hardware.isEnabled {
+        if tool == "hardware-log" {
             CenteredRow(title: "Hardware Log", detail: Text("Keeps a log of display, sleep and charger changes")) {
                 HStack {
-                    Button("Show…") { window.open = .hardwareLog }
+                    Button("Show…") { ToolWindow.shared.open("hardware-log") }
                     Toggle("Hardware Log", isOn: $hardware.isEnabled).labelsHidden()
                 }
             }
-            .sheet(isPresented: window.isOpen(.hardwareLog)) { HardwareLogView() }
         }
     }
 

@@ -4,15 +4,8 @@ import SwiftUI
 struct AdvancedMenuBarTab: View {
     @ObservedObject private var stats = MenuBarStatsService.shared
     @ObservedObject private var hiding = MenuBarHideService.shared
-    @ObservedObject private var mic = MicMuteService.shared
     @ObservedObject private var quickToggles = QuickTogglesService.shared
-    @ObservedObject private var audioGuard = AudioGuardService.shared
-    @ObservedObject private var clipboard = ClipboardHistoryService.shared
-    @ObservedObject private var colorDropper = ColorDropperService.shared
-    @ObservedObject private var pixelRuler = PixelRulerService.shared
     @ObservedObject private var appearance = CoreBrightnessService.shared
-    @State private var showingClipboard = false
-    @State private var clipboardPicker = ClipboardPicker(usesKeys: false)
 
     var body: some View {
         Form {
@@ -35,11 +28,9 @@ struct AdvancedMenuBarTab: View {
             }
             if hiding.isSupported { hidingSection }
             quickTogglesSection
-            creatorSection
         }
         .formStyle(.grouped)
         .onAppear {
-            mic.refresh()
             quickToggles.refresh()
             appearance.refresh()
         }
@@ -54,16 +45,6 @@ struct AdvancedMenuBarTab: View {
 
     private var quickTogglesSection: some View {
         Section {
-            if mic.isSupported {
-                Toggle("Mute Microphone", isOn: Binding(
-                    get: { mic.isMuted },
-                    set: { _ in mic.toggle() }
-                ))
-                ActionShortcutRow(label: "Mic Mute Shortcut", action: .toggleMicMute)
-            } else {
-                Text("No microphone found that can be muted.")
-                    .foregroundStyle(.secondary)
-            }
             if appearance.darkModeAvailable {
                 Toggle("Dark Mode", isOn: Binding(get: { appearance.darkModeEnabled }, set: { appearance.setDarkMode($0) }))
             }
@@ -82,34 +63,6 @@ struct AdvancedMenuBarTab: View {
             if quickToggles.screenShareSafe {
                 ActionShortcutRow(label: "Screen-Share Shortcut", action: .toggleScreenShareSafe)
             }
-            Toggle("Mute Speakers When Headphones Disconnect", isOn: $audioGuard.isEnabled)
-            Toggle("Clipboard History", isOn: $clipboard.isEnabled)
-            if clipboard.isEnabled {
-                HStack {
-                    Button("View History (\(clipboard.entries.count))") {
-                        showingClipboard.toggle()
-                    }
-                    .popover(isPresented: $showingClipboard) {
-                        ClipboardHistoryView(picker: clipboardPicker)
-                            .onAppear {
-                                clipboardPicker.query = ""
-                                clipboardPicker.choose = { showingClipboard = false }
-                            }
-                    }
-                    Spacer()
-                    Button("Clear") {
-                        clipboard.clear()
-                    }
-                    .disabled(!clipboard.hasUnpinned)
-                }
-                ActionShortcutRow(label: "Clipboard History Shortcut", action: .showClipboardHistory)
-                Picker("Clear Automatically", selection: $clipboard.clearAfter) {
-                    Text("Never").tag(0)
-                    Text("After 1 Hour").tag(60)
-                    Text("After 8 Hours").tag(480)
-                    Text("After 1 Day").tag(1440)
-                }
-            }
             Button("Sleep Display Now") {
                 quickToggles.sleepDisplay()
             }
@@ -119,62 +72,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("Clipboard history keeps text, pictures and files you copy. It is never saved to disk and skips password managers. Pinned items are not cleared automatically. The shortcut opens it over any app and pastes what you choose. Finder restarts when you change desktop icons or hidden files.")
-        }
-    }
-
-    private var creatorSection: some View {
-        Section {
-            HStack {
-                Button(colorDropper.isSampling ? "Picking…" : "Pick Color From Screen") {
-                    colorDropper.pickColor()
-                }
-                .disabled(colorDropper.isSampling)
-                Spacer()
-                Picker("Copy As", selection: $colorDropper.format) {
-                    ForEach(ColorDropperService.OutputFormat.allCases) { fmt in
-                        Text(fmt.rawValue).tag(fmt)
-                    }
-                }
-                .labelsHidden()
-                .frame(width: 96)
-            }
-            ActionShortcutRow(label: "Color Dropper Shortcut", action: .pickColor)
-            HStack {
-                Button(pixelRuler.isActive ? "Close Pixel Ruler" : "Measure With Pixel Ruler") {
-                    pixelRuler.toggle()
-                }
-                Spacer()
-                if let last = pixelRuler.lastMeasurement {
-                    Text(verbatim: last)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-            }
-            ActionShortcutRow(label: "Pixel Ruler Shortcut", action: .measurePixels)
-            if !colorDropper.recent.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(colorDropper.recent) { swatch in
-                        Button {
-                            colorDropper.copy(swatch)
-                        } label: {
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color(red: swatch.red, green: swatch.green, blue: swatch.blue))
-                                .frame(width: 22, height: 22)
-                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.secondary.opacity(0.3)))
-                        }
-                        .buttonStyle(.plain)
-                        .help(swatch.value(for: colorDropper.format))
-                    }
-                    Spacer()
-                    Button("Clear") { colorDropper.clear() }
-                        .controlSize(.small)
-                }
-            }
-        } header: {
-            Text("Design & Color")
-        } footer: {
-            footer("Click a color to copy it again.")
+            footer("Finder restarts when you change desktop icons or hidden files.")
         }
     }
 

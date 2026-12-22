@@ -4,22 +4,26 @@ import SwiftUI
 
 /// One page of the settings window. Raw values are saved and used as links.
 enum SettingsPage: String, CaseIterable, Identifiable {
-    case general, displays, presets, dayNight, virtualDisplays, spaces, windows, menuBar, notch, sound, keyboard, mouse, power, system, about
+    case general, tools, displays, presets, dayNight, virtualDisplays, windows, spaces, menuBar, notch, sound, keyboard, mouse
+    case clipboard, capture, files, everyday, power, system, cleanup, privacy, about
 
     var id: String { rawValue }
 
-    static let groups: [[SettingsPage]] = [
-        [.general],
-        [.displays, .presets, .dayNight, .virtualDisplays],
-        [.windows, .spaces, .menuBar, .notch],
-        [.sound, .keyboard, .mouse],
-        [.power, .system],
-        [.about]
-    ]
+    static var groups: [(title: LocalizedStringKey?, pages: [SettingsPage])] { [
+        (nil, [.general, .tools]),
+        ("Displays", [.displays, .presets, .dayNight, .virtualDisplays]),
+        ("Windows & Menu Bar", [.windows, .spaces, .menuBar, .notch]),
+        ("Sound & Input", [.sound, .keyboard, .mouse]),
+        ("Tools", [.clipboard, .capture, .files, .everyday]),
+        ("This Mac", [.power, .system, .cleanup, .privacy]),
+        (nil, [.about])
+    ] }
 
-    var title: LocalizedStringKey {
+    /// The key in the string catalog.
+    var name: String {
         switch self {
         case .general: "General"
+        case .tools: "All Tools"
         case .displays: "Displays"
         case .presets: "Presets & Layout"
         case .dayNight: "Day & Night"
@@ -31,15 +35,30 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .sound: "Sound"
         case .keyboard: "Keyboard"
         case .mouse: "Mouse"
+        case .clipboard: "Clipboard & Text"
+        case .capture: "Screenshots & Color"
+        case .files: "Files"
+        case .everyday: "Everyday"
         case .power: "Power & Cables"
         case .system: "System"
+        case .cleanup: "Cleanup & Repair"
+        case .privacy: "Privacy & Security"
         case .about: "About"
         }
     }
 
+    var title: LocalizedStringKey { LocalizedStringKey(name) }
+
     var symbol: String {
         switch self {
         case .general: "gearshape.fill"
+        case .tools: "square.grid.2x2.fill"
+        case .clipboard: "clipboard.fill"
+        case .capture: "camera.viewfinder"
+        case .files: "folder.fill"
+        case .everyday: "wrench.and.screwdriver.fill"
+        case .cleanup: "sparkles"
+        case .privacy: "hand.raised.fill"
         case .displays: "display"
         case .presets: "slider.horizontal.3"
         case .dayNight: "moon.stars.fill"
@@ -60,7 +79,11 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .general, .about, .keyboard, .mouse, .menuBar, .notch: .gray
-        case .displays, .presets, .windows: .blue
+        case .displays, .presets, .windows, .privacy, .files: .blue
+        case .tools: .indigo
+        case .clipboard, .cleanup: .teal
+        case .capture: .pink
+        case .everyday: .orange
         case .dayNight: .indigo
         case .virtualDisplays: .teal
         case .spaces: .purple
@@ -124,7 +147,7 @@ final class AdvancedSettingsWindowController: NSWindowController, NSWindowDelega
         // fullScreenAuxiliary: the panel needed it to show over a full-screen app.
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         window.delegate = self
-        window.setContentSize(NSSize(width: 820, height: 640))
+        window.setContentSize(NSSize(width: 860, height: 720))
         let name = "AllInOneSettings"
         if !window.setFrameUsingName(name) { window.center() }
         window.setFrameAutosaveName(name)
@@ -146,9 +169,17 @@ struct SettingsWindowView: View {
     @ObservedObject var navigation: SettingsNavigation
     @EnvironmentObject private var displayManager: DisplayManager
 
+    @ObservedObject private var tools = ToolWindow.shared
+    @ObservedObject private var modules = ModuleStore.shared
+    @State private var query = ""
+    @State private var konamiTracker = GoonModeCore.KonamiTracker()
+    @State private var konamiMonitor: Any?
+
     private func isShown(_ page: SettingsPage) -> Bool {
         // The Displays page is there only while it has a display to list.
-        page != .displays || !advancedSettingsDisplays(displayManager.displays).isEmpty
+        if page == .displays { return !advancedSettingsDisplays(displayManager.displays).isEmpty }
+        guard ToolPlaces.toolPages.contains(page.rawValue) else { return true }
+        return ToolPlaces.tools(on: page.rawValue).contains { ToolRow.isAvailable($0) && ToolSection.isOn($0, modules) }
     }
 
     private var page: SettingsPage { isShown(navigation.page) ? navigation.page : .general }
@@ -156,15 +187,25 @@ struct SettingsWindowView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
             List(selection: Binding(get: { page }, set: { navigation.page = $0 })) {
-                ForEach(SettingsPage.groups.indices, id: \.self) { index in
-                    Section {
-                        ForEach(SettingsPage.groups[index].filter(isShown)) { page in
-                            Label { Text(page.title) } icon: { SettingsPageIcon(page: page) }.tag(page)
+                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    ForEach(SettingsPage.groups.indices, id: \.self) { index in
+                        let group = SettingsPage.groups[index], pages = group.pages.filter(isShown)
+                        if !pages.isEmpty {
+                            Section {
+                                ForEach(pages) { page in
+                                    Label { Text(page.title) } icon: { SettingsPageIcon(page: page) }.tag(page)
+                                }
+                            } header: {
+                                if let title = group.title { Text(title) }
+                            }
                         }
                     }
+                } else {
+                    results
                 }
             }
-            .navigationSplitViewColumnWidth(210)
+            .searchable(text: $query, placement: .sidebar, prompt: "Search")
+            .navigationSplitViewColumnWidth(220)
             .toolbar(removing: .sidebarToggle)
         } detail: {
             ScrollView {
@@ -177,12 +218,106 @@ struct SettingsWindowView: View {
             .id(page)  // each page starts at its top
             .navigationTitle(Text(page.title))
         }
-        .frame(minWidth: 760, minHeight: 440)
+        .frame(minWidth: 770, minHeight: 440)
+        .sheet(item: $tools.tool) { tool in
+            ToolSheet(id: tool.id) { run($0) }.environmentObject(displayManager)
+        }
+        .onAppear(perform: listen)
+        .onDisappear {
+            if let konamiMonitor { NSEvent.removeMonitor(konamiMonitor) }
+            konamiMonitor = nil
+        }
+    }
+
+    // MARK: Search
+
+    @ViewBuilder private var results: some View {
+        let pages = SettingsPage.allCases.filter {
+            isShown($0) && String(localized: String.LocalizationValue($0.name)).localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespaces))
+        }
+        let found = ToolPlaces.search(query)
+        ForEach(pages) { page in
+            Button { go(to: page) } label: {
+                Label { Text(page.title) } icon: { SettingsPageIcon(page: page) }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        ForEach(found) { tool in
+            if let page = ToolPlaces.page(of: tool.id).flatMap(SettingsPage.init) {
+                Button { show(tool.id) } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(LocalizedStringKey(tool.name)).lineLimit(1)
+                            Group {
+                                if isReady(tool.id) { Text(page.title) } else { Text("Off. Click to turn on.") }
+                            }
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    } icon: { SettingsPageIcon(page: page) }
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(tool.summary)
+            }
+        }
+        if pages.isEmpty, found.isEmpty { Text("No results").foregroundStyle(.secondary) }
+    }
+
+    private func isReady(_ tool: String) -> Bool { ToolPlaces.alwaysShown.contains(tool) || ToolSection.isOn(tool, modules) }
+
+    private func go(to page: SettingsPage) {
+        query = ""
+        navigation.page = page
+    }
+
+    /// Its page, with the tool on it.
+    private func show(_ tool: String) {
+        guard let page = ToolPlaces.page(of: tool).flatMap(SettingsPage.init) else { return }
+        if !isReady(tool) { modules.setEnabled(true, for: tool) }
+        go(to: page)
+        tools.point(at: tool)
+    }
+
+    // MARK: Command palette
+
+    /// Chosen in the command palette. Most open a window, a few act at once.
+    private func run(_ id: String) {
+        switch id {
+        case "module-picker": navigation.page = .tools
+        case "boss-mode": BossKeyService.shared.toggle()
+        case "tracker-zapper": TrackerZapperService.shared.cleanClipboard()
+        case "screen-cleaner": ScreenCleanerService.shared.toggle()
+        case "plain-paste": PlainPasteService.shared.stripClipboard()
+        case "text-extractor": TextExtractorService.shared.extract()
+        case "pointer-tools": PointerToolsService.shared.findPointer()
+        case "click-rings": ClickRingsService.shared.isEnabled.toggle()
+        case "camera-mirror": CameraMirrorService.shared.toggle()
+        case "eject-drives": QuickTogglesService.shared.ejectDrives()
+        default:
+            Task {
+                // The palette's own window has to close first.
+                try? await Task.sleep(for: .milliseconds(400))
+                tools.open(id == "mole-tools" ? "disk-cleaner" : id)
+            }
+        }
+    }
+
+    private func listen() {
+        guard konamiMonitor == nil else { return }
+        konamiMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            var tracker = konamiTracker
+            let matched = tracker.feed(keyCode: event.keyCode)
+            konamiTracker = tracker
+            if matched { tools.open("goon-mode") }
+            return event
+        }
     }
 
     @ViewBuilder private var content: some View {
         switch page {
         case .general: AdvancedGeneralTab()
+        case .tools: AllToolsPage(show: show)
+        case .clipboard, .capture, .files, .everyday, .cleanup, .privacy: ToolPage(page: page)
         case .displays: AdvancedDisplaysTab()
         case .presets: AdvancedPresetsTab()
         case .dayNight: AdvancedDayNightTab()

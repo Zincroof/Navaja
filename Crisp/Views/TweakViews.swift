@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// The small tweaks' rows in Settings > Tools & Modules.
+/// The small tweaks' rows in Settings.
 struct TweakRows: View {
-    @ObservedObject private var modules = ModuleStore.shared
+    let tool: String
     @ObservedObject private var music = MusicBlockerService.shared
     @ObservedObject private var input = InputTweaksService.shared
     @ObservedObject private var closing = QuitOnCloseService.shared
     @ObservedObject private var bluetooth = BluetoothSleepService.shared
 
     var body: some View {
-        if modules.isEnabled("music-blocker") || music.isEnabled {
+        if tool == "music-blocker" {
             CenteredToggle(title: "Stop Music Opening by Itself", detail: Text("Closes Music if a play key or headphones open it"), isOn: $music.isEnabled)
             if music.isEnabled {
                 Picker("Block Music", selection: $music.always) {
@@ -21,7 +21,7 @@ struct TweakRows: View {
                 }
             }
         }
-        if modules.isEnabled("quit-guard") || input.protectsQuit || input.protectsClose {
+        if tool == "quit-guard" {
             CenteredToggle(title: "Protect ⌘Q", detail: Text("Press twice, or hold, to quit"), isOn: $input.protectsQuit)
             CenteredToggle(title: "Protect ⌘W", detail: Text("Press twice, or hold, to close a window or tab"), isOn: $input.protectsClose)
             if input.protectsQuit || input.protectsClose {
@@ -33,23 +33,23 @@ struct TweakRows: View {
                 access(input.needsAccess)
             }
         }
-        if modules.isEnabled("quit-on-close") || closing.isEnabled {
+        if tool == "quit-on-close" {
             CenteredToggle(title: "Quit on Last Window", detail: Text("Quits an app when you close its last window. It can still ask to save."), isOn: $closing.isEnabled)
             if closing.isEnabled {
                 AppList(title: "Leave These Open", apps: $closing.keptApps)
                 access(closing.needsAccess)
             }
         }
-        if modules.isEnabled("green-button") || input.greenButtonFills {
+        if tool == "green-button" {
             CenteredToggle(title: "Green Button Fills the Screen", detail: Text("Click again to go back. Hold ⌥ for full screen."), isOn: $input.greenButtonFills)
             if input.greenButtonFills { access(input.needsAccess) }
         }
-        if modules.isEnabled("finder-keys") || input.cutsInFinder || input.renamesWithF2 {
+        if tool == "finder-keys" {
             CenteredToggle(title: "Cut and Paste Files", detail: Text("In Finder, ⌘X then ⌘V moves files instead of copying them"), isOn: $input.cutsInFinder)
             CenteredToggle(title: "Rename with F2", detail: Text("In Finder. On a MacBook keyboard, hold fn too."), isOn: $input.renamesWithF2)
             if input.cutsInFinder || input.renamesWithF2 { access(input.needsAccess) }
         }
-        if BluetoothSleepService.isAvailable, modules.isEnabled("bluetooth-sleep") || bluetooth.isEnabled {
+        if tool == "bluetooth-sleep" {
             CenteredToggle(title: "Bluetooth Off During Sleep", detail: Text("Stops headphones from connecting while the Mac sleeps"), isOn: $bluetooth.isEnabled)
             if bluetooth.isEnabled {
                 CenteredToggle(title: "Even with a Bluetooth Keyboard or Mouse", detail: Text("They won't be able to wake the Mac"), isOn: $bluetooth.evenWithKeyboard)

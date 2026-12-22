@@ -25,6 +25,8 @@ struct AdvancedSoundTab: View {
             } else {
                 Text("Volume per app needs macOS 14.2 or later.").foregroundStyle(.secondary)
             }
+            MuteSection()
+            ToolSection(page: .sound)
         }
         .formStyle(.grouped)
         .scrollDisabled(true)  // the window's scroll view scrolls

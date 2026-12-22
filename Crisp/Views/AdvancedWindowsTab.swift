@@ -57,6 +57,7 @@ struct AdvancedWindowsTab: View {
                                    isOn: $windows.remembersPositions)
                 }
             }
+            ToolSection(page: .windows)
             Section {
                 ActionShortcutRow(label: "Left Half", action: .windowLeftHalf)
                 ActionShortcutRow(label: "Right Half", action: .windowRightHalf)

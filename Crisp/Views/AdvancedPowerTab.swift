@@ -3,69 +3,13 @@ import SwiftUI
 /// Settings > Power & Cables: the battery, what each port is doing, and USB devices.
 /// Read every two seconds, and only while the page is open.
 struct AdvancedPowerTab: View {
-    @EnvironmentObject var displayManager: DisplayManager
     @State private var battery: BatteryInfo?
     @State private var ports: [PortInfo] = []
     @State private var devices: [USBDeviceInfo] = []
-    @ObservedObject private var wiggler = MouseWigglerService.shared
-    @ObservedObject private var privacyDim = PrivacyDimService.shared
-    @ObservedObject private var keyboardClean = KeyboardCleanService.shared
-    @ObservedObject private var breakTimer = BreakTimerService.shared
-    @ObservedObject private var batteryMode = BatteryModeService.shared
-    @ObservedObject private var rescue = MacRescueService.shared
-    @ObservedObject private var optimize = MacOptimizeService.shared
-    @ObservedObject private var trackerZapper = TrackerZapperService.shared
-    @ObservedObject private var grayscale = GrayscaleService.shared
-    @ObservedObject private var screenCleaner = ScreenCleanerService.shared
-    @ObservedObject private var watchdog = LaunchAgentWatchdogService.shared
-    @ObservedObject private var clickguard = ClickguardService.shared
-    @ObservedObject private var micMonitor = MicCameraMonitorService.shared
-    @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
-    @ObservedObject private var familyMode = FamilyModeService.shared
-    @ObservedObject private var meetingMode = MeetingModeService.shared
-    @ObservedObject private var gameFPSOverlay = GameFPSOverlayService.shared
-    @ObservedObject private var typeSwap = TypeSwapService.shared
-    @ObservedObject private var mirroredMode = MirroredModeService.shared
-    @ObservedObject private var audioRouter = AudioRouterService.shared
-    @ObservedObject private var moduleStore = ModuleStore.shared
-    @State private var showingModulePicker = false
-    @State private var showingFamilyMode = false
-    @State private var showingMiniCalendar = false
-    @State private var showingScreenshotAnnotator = false
-    @State private var showingPrivateTranslate = false
-    @State private var showingMeetingMode = false
-    @State private var showingGameFPSOverlay = false
-    @State private var showingTypeSwap = false
-    @State private var showingDisplayDownscale = false
-    @State private var showingAudioRouter = false
-    @State private var showingGoonMode = false
-    @State private var konamiTracker = GoonModeCore.KonamiTracker()
-    @State private var konamiMonitor: Any?
-    @State private var showingCommandPalette = false
-    @State private var showingAutoCalculator = false
-    @State private var showingShortcutCheatSheet = false
-    @State private var showingMoleTools = false
-    @State private var showingLaunchAgents = false
-    @State private var showingDNSPicker = false
-    @State private var showingDiskAnalyzer = false
-    @State private var showingPrivacyHardening = false
-    @State private var showingFileInspector = false
-    @State private var showingTerminalThemes = false
-    @State private var showingColorContrast = false
-    @State private var showingBulkRenamer = false
-    @State private var showingArtifactPurger = false
-    @State private var showingInstallerSweeper = false
 
     var body: some View {
         Form {
             if let battery { batterySection(battery) }
-            wfhSection
-            if isShown("mac-rescue", active: rescue.runningAction != nil) {
-                rescueSection
-            }
-            if isShown("mac-optimize", active: optimize.runningAction != nil || optimize.isScanningAgents) {
-                optimizeSection
-            }
             ForEach(ports) { port in
                 Section { PortRows(port: port) }
             }
@@ -78,55 +22,11 @@ struct AdvancedPowerTab: View {
                     }
                 }
             }
+            KeepAwakeSection()
+            ToolSection(page: .power)
         }
         .formStyle(.grouped)
         .scrollDisabled(true)  // the window's scroll view scrolls
-        .sheet(isPresented: $showingMoleTools) { MoleToolsView() }
-        .sheet(isPresented: $showingModulePicker) { ModulePickerView() }
-        .sheet(isPresented: $showingFamilyMode) { FamilyModeView() }
-        .sheet(isPresented: $showingCommandPalette) {
-            CommandPaletteView { toolID in
-                openPaletteTool(toolID)
-            }
-        }
-        .sheet(isPresented: $showingMiniCalendar) { MiniCalendarView() }
-        .sheet(isPresented: $showingScreenshotAnnotator) { ScreenshotAnnotatorView() }
-        .sheet(isPresented: $showingPrivateTranslate) { PrivateTranslateView() }
-        .sheet(isPresented: $showingMeetingMode) { MeetingModeView() }
-        .sheet(isPresented: $showingGameFPSOverlay) { GameFPSOverlayView() }
-        .sheet(isPresented: $showingTypeSwap) { TypeSwapView() }
-        .sheet(isPresented: $showingDisplayDownscale) { DisplayDownscaleView().environmentObject(displayManager) }
-        .sheet(isPresented: $showingAudioRouter) { AudioRouterView() }
-        .sheet(isPresented: $showingGoonMode) { GoonModeView() }
-        .onAppear {
-            guard konamiMonitor == nil else { return }
-            konamiMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-                var tracker = konamiTracker
-                let matched = tracker.feed(keyCode: event.keyCode)
-                konamiTracker = tracker
-                if matched {
-                    showingGoonMode = true
-                }
-                return event
-            }
-        }
-        .onDisappear {
-            if let monitor = konamiMonitor {
-                NSEvent.removeMonitor(monitor)
-                konamiMonitor = nil
-            }
-        }
-        .sheet(isPresented: $showingAutoCalculator) { AutoCalculatorView() }
-        .sheet(isPresented: $showingShortcutCheatSheet) { ShortcutCheatSheetView() }
-        .sheet(isPresented: $showingDNSPicker) { DNSPickerView() }
-        .sheet(isPresented: $showingDiskAnalyzer) { DiskAnalyzerView() }
-        .sheet(isPresented: $showingPrivacyHardening) { PrivacyHardeningView() }
-        .sheet(isPresented: $showingFileInspector) { FileInspectorView() }
-        .sheet(isPresented: $showingTerminalThemes) { TerminalThemeView() }
-        .sheet(isPresented: $showingColorContrast) { ColorContrastView() }
-        .sheet(isPresented: $showingBulkRenamer) { BulkRenamerView() }
-        .sheet(isPresented: $showingArtifactPurger) { ArtifactPurgerView() }
-        .sheet(isPresented: $showingInstallerSweeper) { InstallerSweeperView() }
         .task {
             while !Task.isCancelled {
                 let now = await Task.detached { (PowerReader.battery(), PowerReader.ports(), PowerReader.usbDevices()) }.value
@@ -135,416 +35,6 @@ struct AdvancedPowerTab: View {
                 if devices != now.2 { devices = now.2 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
-        }
-    }
-
-    private var wfhSection: some View {
-        Section {
-            CenteredRow(title: "Choose Your Tools", detail: Text("\(moduleStore.enabledIDs.count) of \(FeatureCatalog.features.count) tools on. The rest don't run.")) {
-                Button("Open…") { showingModulePicker = true }
-            }
-            if isShown("cafe-mode", active: batteryMode.isActive),
-               displayManager.displays.contains(where: { $0.isBuiltin }) || batteryMode.isActive {
-                Toggle("Café / Flight Mode", isOn: Binding(
-                    get: { batteryMode.isActive },
-                    set: { batteryMode.setActive($0, displays: displayManager.displays) }
-                ))
-                if batteryMode.isActive {
-                    Picker("Brightness Limit", selection: $batteryMode.targetPercent) {
-                        ForEach([30, 40, 45, 50, 60, 70], id: \.self) { level in
-                            Text(verbatim: "\(level)%").tag(level)
-                        }
-                    }
-                    .onChange(of: batteryMode.targetPercent) { _, _ in
-                        batteryMode.reapplyCapIfActive(displays: displayManager.displays)
-                    }
-                }
-                if let message = batteryMode.statusMessage {
-                    Text(message)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if isShown("mouse-wiggler", active: wiggler.isEnabled) {
-                Toggle("Mouse Wiggler", isOn: $wiggler.isEnabled)
-                if wiggler.isEnabled {
-                    Picker("Move Every", selection: $wiggler.intervalSeconds) {
-                        Text("15 seconds").tag(15)
-                        Text("30 seconds").tag(30)
-                        Text("1 minute").tag(60)
-                        Text("2 minutes").tag(120)
-                    }
-                    Picker("Auto-Stop After", selection: $wiggler.autoStopMinutes) {
-                        Text("30 minutes").tag(30)
-                        Text("1 hour").tag(60)
-                        Text("2 hours").tag(120)
-                        Text("Never").tag(0)
-                    }
-                }
-            }
-            if isShown("privacy-dim", active: privacyDim.isEnabled) {
-                Toggle("Privacy Dim", isOn: $privacyDim.isEnabled)
-                if privacyDim.isEnabled {
-                    LabeledContent("Tint Strength") {
-                        Slider(value: $privacyDim.strength, in: 0.35...0.85)
-                            .frame(width: 140)
-                    }
-                    ActionShortcutRow(label: "Privacy Dim Shortcut", action: .togglePrivacyDim)
-                }
-            }
-            if isShown("keyboard-clean", active: keyboardClean.isLocked) {
-                HStack {
-                    Text("Clean Keyboard Lock")
-                    Spacer()
-                    if keyboardClean.isLocked {
-                        Button("Unlock (\(keyboardClean.secondsRemaining)s)") {
-                            keyboardClean.unlock()
-                        }
-                    } else {
-                        Button("Lock 30s") { keyboardClean.lock(seconds: 30) }
-                        Button("60s") { keyboardClean.lock(seconds: 60) }
-                    }
-                }
-                if let message = keyboardClean.statusMessage {
-                    Text(message)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
-            }
-            if isShown("break-timer", active: breakTimer.isRunning) {
-                Toggle("Break / Focus Timer", isOn: $breakTimer.isRunning)
-                if breakTimer.isRunning {
-                    HStack {
-                        Picker("Interval", selection: $breakTimer.preset) {
-                            ForEach(BreakTimerService.Preset.allCases) { preset in
-                                Text(preset.title).tag(preset)
-                            }
-                        }
-                        Text(breakTimer.formattedRemaining)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    CenteredToggle(title: "Gentle Reminder", detail: Text("The screen glows for three seconds. No reminders during calls or in full screen."), isOn: $breakTimer.isGentle)
-                }
-            }
-            if isShown("disk-cleaner") {
-                CenteredRow(title: "Apps & Cleanup", detail: Text("Remove apps and clear old caches")) {
-                    Button("Open…") { showingMoleTools = true }
-                }
-            }
-            if isShown("command-palette") {
-                CenteredRow(title: "Command Palette", detail: Text("Type to open tools, do math, or paste saved text and emoji")) {
-                    Button("Open…") { showingCommandPalette = true }
-                }
-            }
-            if isShown("mini-calendar") {
-                CenteredRow(title: "Mini Calendar", detail: Text("See the month")) {
-                    Button("Open…") { showingMiniCalendar = true }
-                }
-            }
-            if isShown("screenshot-annotate") {
-                CenteredRow(title: "Screenshot & Annotate", detail: Text("Take a screenshot, draw on it and cover private details")) {
-                    Button("Open…") { showingScreenshotAnnotator = true }
-                }
-            }
-            if isShown("private-translate") {
-                CenteredRow(title: "Private Translate", detail: Text("Translate on your Mac. Nothing is sent or saved.")) {
-                    Button("Open…") { showingPrivateTranslate = true }
-                }
-            }
-            if isShown("meeting-mode", active: meetingMode.isActive) {
-                CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "On. Click to end it and get your settings back." : "Get ready for a call. Your settings come back after.")) {
-                    Button(meetingMode.isActive ? "Manage…" : "Open…") { showingMeetingMode = true }
-                }
-            }
-            if isShown("game-fps-overlay", active: gameFPSOverlay.isEnabled) {
-                CenteredRow(title: "Game FPS Overlay", detail: Text(GameFPSOverlayCore.statusSummary(isEnabled: gameFPSOverlay.isEnabled, corner: gameFPSOverlay.config.corner, minimalFPSOnly: gameFPSOverlay.config.minimalFPSOnly))) {
-                    Button(gameFPSOverlay.isEnabled ? "Configure…" : "Open…") { showingGameFPSOverlay = true }
-                }
-            }
-            if isShown("type-swap", active: typeSwap.isEnabled) {
-                CenteredRow(title: "TypeSwap", detail: Text(TypeSwapCore.statusSummary(isEnabled: typeSwap.isEnabled, slotCount: typeSwap.slots.count, shortcutTitle: typeSwap.config.activeShortcutTitle))) {
-                    Button(typeSwap.isEnabled ? "Configure…" : "Open…") { showingTypeSwap = true }
-                }
-            }
-            if isShown("display-downscale", active: !mirroredMode.activePhysicalIDs.isEmpty) {
-                CenteredRow(title: "More Screen Space", detail: Text(DisplayDownscaleCore.statusSummary(externalCount: displayManager.displays.filter { !$0.isBuiltin }.count, activeCount: mirroredMode.activePhysicalIDs.count))) {
-                    Button(!mirroredMode.activePhysicalIDs.isEmpty ? "Configure…" : "Open…") { showingDisplayDownscale = true }
-                }
-            }
-            if isShown("audio-router", active: audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty) {
-                CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
-                    Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { showingAudioRouter = true }
-                }
-            }
-            if isShown("auto-calculator") {
-                CenteredRow(title: "Calculator", detail: Text("Do math, or add up a list of numbers")) {
-                    Button("Open…") { showingAutoCalculator = true }
-                }
-            }
-            if isShown("shortcut-cheatsheet") {
-                CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("See the shortcuts of any open app")) {
-                    Button("Open…") { showingShortcutCheatSheet = true }
-                }
-            }
-            if isShown("keystroke-visualizer", active: keystrokeVisualizer.isEnabled) {
-                Toggle("Show Keystrokes", isOn: $keystrokeVisualizer.isEnabled)
-                if let keyStatus = keystrokeVisualizer.statusMessage {
-                    Text(keyStatus)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if isShown("dns-picker") {
-                CenteredRow(title: "DNS Picker", detail: Text("Choose a DNS service and test which is fastest")) {
-                    Button("Open…") { showingDNSPicker = true }
-                }
-            }
-            if isShown("family-dns", active: familyMode.isActive) {
-                CenteredRow(
-                    title: "Family & Kid Mode",
-                    detail: Text(familyMode.isActive && familyMode.timerEnabled
-                        ? "On. \(FamilyModeCore.formatRemaining(familyMode.secondsRemaining)) left."
-                        : "Block unsafe sites, set a time limit and limit the volume")
-                ) {
-                    Button("Open…") { showingFamilyMode = true }
-                }
-            }
-            if isShown("disk-analyzer") {
-                CenteredRow(title: "Disk Analyzer", detail: Text("See which folders use the most space")) {
-                    Button("Open…") { showingDiskAnalyzer = true }
-                }
-            }
-            if isShown("privacy-hardening") {
-                CenteredRow(title: "Apple Ads & Analytics", detail: Text("Turn off Apple's ads, web suggestions and Siri analytics")) {
-                    Button("Open…") { showingPrivacyHardening = true }
-                }
-            }
-            if isShown("tracker-zapper") {
-                CenteredRow(title: "Remove Link Tracking", detail: Text("Remove tracking codes from the link you copied")) {
-                    Button("Clean") { trackerZapper.cleanClipboard() }
-                }
-                if let zapStatus = trackerZapper.lastStatus {
-                    Text(zapStatus)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if isShown("file-inspector") {
-                CenteredRow(title: "File Checker", detail: Text("See who made an app or download, and if it was changed")) {
-                    Button("Inspect…") { showingFileInspector = true }
-                }
-            }
-            if isShown("terminal-themes") {
-                CenteredRow(title: "Terminal Themes", detail: Text("Colors for Terminal and Ghostty")) {
-                    Button("Open…") { showingTerminalThemes = true }
-                }
-            }
-            if isShown("grayscale", active: grayscale.isEnabled), grayscale.isSupported {
-                Toggle("Grayscale", isOn: Binding(
-                    get: { grayscale.isEnabled },
-                    set: { grayscale.setEnabled($0) }
-                ))
-            }
-            if isShown("color-contrast") {
-                CenteredRow(title: "Color Contrast Checker", detail: Text("Check if text is easy to read on its background")) {
-                    Button("Open…") { showingColorContrast = true }
-                }
-            }
-            if isShown("bulk-renamer") {
-                CenteredRow(title: "Bulk File Renamer", detail: Text("Rename many files at once")) {
-                    Button("Open…") { showingBulkRenamer = true }
-                }
-            }
-            if isShown("screen-cleaner", active: screenCleaner.isActive) {
-                CenteredRow(title: "Screen Cleaner", detail: Text("Turns every screen black so you can wipe it. Press Esc to close.")) {
-                    Button(screenCleaner.isActive ? "Stop" : "Start") {
-                        screenCleaner.toggle()
-                    }
-                }
-            }
-            if isShown("artifact-purger") {
-                CenteredRow(title: "Build Folder Cleaner", detail: Text("Find old build folders, such as node_modules")) {
-                    Button("Open…") { showingArtifactPurger = true }
-                }
-            }
-            if isShown("installer-sweeper") {
-                CenteredRow(title: "Old Installers", detail: Text("Find old installers in Downloads and on the desktop")) {
-                    Button("Open…") { showingInstallerSweeper = true }
-                }
-            }
-            AudioPriorityRows()
-            TweakRows()
-            QuickToolRows()
-            if isShown("launchagent-watchdog", active: watchdog.isEnabled) {
-                Toggle("Startup Item Alerts", isOn: $watchdog.isEnabled)
-                if watchdog.isEnabled {
-                    HStack {
-                        if let msg = watchdog.statusMessage {
-                            Text(msg).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button("Accept List") { watchdog.acceptCurrentAsBaseline() }
-                            .controlSize(.small)
-                    }
-                    ForEach(watchdog.alerts) { alert in
-                        HStack {
-                            Text(verbatim: alert.name)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.orange)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Spacer()
-                            Button("Reveal") { watchdog.reveal(alert) }
-                                .controlSize(.mini)
-                            Button("Allow") { watchdog.dismissAlert(alert) }
-                                .controlSize(.mini)
-                        }
-                    }
-                }
-            }
-            if isShown("mic-monitor", active: micMonitor.isEnabled) {
-                Toggle("Mic Activity Monitor", isOn: $micMonitor.isEnabled)
-                if micMonitor.isEnabled {
-                    HStack {
-                        Circle()
-                            .fill(micMonitor.isMicInUse ? Color.orange : Color.secondary.opacity(0.4))
-                            .frame(width: 8, height: 8)
-                        Text(micMonitor.isMicInUse ? "Microphone is active" : "Microphone is idle")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        if !micMonitor.events.isEmpty {
-                            Button("Clear") { micMonitor.clearLog() }
-                                .controlSize(.mini)
-                        }
-                    }
-                    ForEach(micMonitor.events.prefix(4)) { event in
-                        HStack {
-                            Text(event.timestamp, style: .time)
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(.tertiary)
-                            Text(event.message)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                        }
-                    }
-                }
-            }
-            if isShown("clickguard", active: clickguard.isEnabled) {
-                Toggle("Double-Click Fix", isOn: $clickguard.isEnabled)
-                if clickguard.isEnabled {
-                    Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
-                        .font(.caption.monospacedDigit())
-                    if clickguard.blockedCount > 0 {
-                        Text("Stopped \(clickguard.blockedCount) extra click\(clickguard.blockedCount == 1 ? "" : "s").")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                if let cgMsg = clickguard.statusMessage, !clickguard.isEnabled {
-                    Text(cgMsg)
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
-            }
-        } header: {
-            Text("Tools & Modules")
-        } footer: {
-            Text("Only tools you turned on show here.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var rescueSection: some View {
-        Section {
-            ForEach(MacRescueService.Action.allCases) { action in
-                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
-                    Button(rescue.runningAction == action ? "Running…" : "Restart") {
-                        rescue.run(action)
-                    }
-                    .disabled(rescue.runningAction != nil)
-                }
-            }
-            if let message = rescue.statusMessage {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("Fix My Mac")
-        } footer: {
-            Text("Restarts the part that is stuck. Your files and windows are safe.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var optimizeSection: some View {
-        Section {
-            ForEach(MacOptimizeService.Action.allCases) { action in
-                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
-                    Button(optimize.runningAction == action ? "Running…" : "Run") {
-                        optimize.run(action)
-                    }
-                    .disabled(optimize.runningAction != nil)
-                }
-            }
-            CenteredRow(title: "Startup Items", detail: Text("See what starts when you log in")) {
-                Button(optimize.isScanningAgents ? "Scanning…" : "Inspect…") {
-                    optimize.scanUserLaunchAgents()
-                    showingLaunchAgents = true
-                }
-                .disabled(optimize.isScanningAgents)
-            }
-            .popover(isPresented: $showingLaunchAgents) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Startup Items")
-                        .font(.headline)
-                    if optimize.isScanningAgents {
-                        ProgressView()
-                            .controlSize(.small)
-                    } else if optimize.launchAgents.isEmpty {
-                        Text("Nothing found.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 6) {
-                                ForEach(optimize.launchAgents) { entry in
-                                    HStack {
-                                        Text(entry.name)
-                                            .font(.caption)
-                                            .lineLimit(1)
-                                            .truncationMode(.middle)
-                                        Spacer()
-                                        Button("Reveal") {
-                                            optimize.reveal(entry)
-                                        }
-                                        .controlSize(.mini)
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxHeight: 220)
-                    }
-                }
-                .padding(12)
-                .frame(width: 320)
-            }
-            if let message = optimize.statusMessage {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("Optimize")
-        } footer: {
-            Text("Nothing is deleted unless you click.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -593,55 +83,6 @@ struct AdvancedPowerTab: View {
     static func speed(_ bits: UInt64) -> String {
         let mega = Double(bits) / 1_000_000
         return mega >= 1000 ? String(format: "%g Gb/s", mega / 1000) : String(format: "%g Mb/s", mega)
-    }
-
-    private func isShown(_ id: String, active: Bool = false) -> Bool {
-        active || moduleStore.isEnabled(id)
-    }
-
-    private func openPaletteTool(_ id: String) {
-        switch id {
-        case "auto-calculator": showingAutoCalculator = true
-        case "shortcut-cheatsheet": showingShortcutCheatSheet = true
-        case "mini-calendar": showingMiniCalendar = true
-        case "screenshot-annotate": showingScreenshotAnnotator = true
-        case "private-translate": showingPrivateTranslate = true
-        case "meeting-mode": showingMeetingMode = true
-        case "game-fps-overlay": showingGameFPSOverlay = true
-        case "type-swap": showingTypeSwap = true
-        case "display-downscale": showingDisplayDownscale = true
-        case "audio-router": showingAudioRouter = true
-        case "boss-mode": BossKeyService.shared.toggle()
-        case "goon-mode": showingGoonMode = true
-        case "module-picker": showingModulePicker = true
-        case "dns-picker": showingDNSPicker = true
-        case "family-dns": showingFamilyMode = true
-        case "privacy-hardening": showingPrivacyHardening = true
-        case "tracker-zapper": trackerZapper.cleanClipboard()
-        case "disk-analyzer": showingDiskAnalyzer = true
-        case "file-inspector": showingFileInspector = true
-        case "terminal-themes": showingTerminalThemes = true
-        case "color-contrast": showingColorContrast = true
-        case "bulk-renamer": showingBulkRenamer = true
-        case "screen-cleaner": screenCleaner.toggle()
-        case "artifact-purger": showingArtifactPurger = true
-        case "installer-sweeper": showingInstallerSweeper = true
-        case "mole-tools": showingMoleTools = true
-        case "plain-paste": PlainPasteService.shared.stripClipboard()
-        case "text-extractor": TextExtractorService.shared.extract()
-        case "pointer-tools": PointerToolsService.shared.findPointer()
-        case "click-rings": ClickRingsService.shared.isEnabled.toggle()
-        case "camera-mirror": CameraMirrorService.shared.toggle()
-        case "eject-drives": QuickTogglesService.shared.ejectDrives()
-        case "file-usage", "image-converter", "security-check", "hardware-log", "display-advice":
-            moduleStore.setEnabled(true, for: id)  // its window hangs on its row
-            Task {
-                // The palette's own sheet has to close first.
-                try? await Task.sleep(for: .milliseconds(400))
-                QuickToolsWindow.shared.open = QuickToolsWindow.Tool(rawValue: id)
-            }
-        default: break
-        }
     }
 }
 
@@ -695,6 +136,36 @@ struct PortRows: View {
         case .gen2: "USB 3, 10 Gb/s"
         case .usb4: "USB4 or Thunderbolt, up to 40 Gb/s"
         case .usb4v2: "USB4 or Thunderbolt 5, up to 80 Gb/s"
+        }
+    }
+}
+
+private struct KeepAwakeSection: View {
+    @ObservedObject private var settings = SettingsService.shared
+
+    var body: some View {
+        if !KeepAwakeService.isDisabledByPolicy {
+            Section("Keep Awake") {
+                CenteredToggle(title: "Show in Menu Bar",
+                               detail: Text("Click the cup to turn Keep Awake on or off, right-click it for a time limit"),
+                               isOn: $settings.showKeepAwakeInMenuBar)
+                CenteredToggle(title: "Keep Displays On",
+                               detail: Text("If off, the Mac stays awake but the displays can sleep"),
+                               isOn: $settings.keepAwakeDisplaysOn)
+                CenteredToggle(title: "Stop on Battery Power",
+                               detail: Text("Turns off Keep Awake when you unplug"),
+                               isOn: $settings.keepAwakeOnlyOnPower)
+                CenteredRow(title: "Stop Below Battery",
+                            detail: Text("Turns off Keep Awake at this battery level")) {
+                    Picker("Stop Below Battery", selection: $settings.keepAwakeBatteryFloor) {
+                        Text("Off").tag(0)
+                        ForEach([10, 15, 20, 30, 50], id: \.self) { Text(verbatim: "\($0)%").tag($0) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                .disabled(settings.keepAwakeOnlyOnPower)
+            }
         }
     }
 }

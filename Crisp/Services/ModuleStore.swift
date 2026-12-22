@@ -51,6 +51,14 @@ final class ModuleStore: ObservableObject {
         return true
     }
 
+    /// Every finished tool. Their own switches stay as they are.
+    func enableAll() {
+        enabledIDs = Set(FeatureCatalog.features.filter(\.shipped).map(\.id))
+        activeSuiteID = nil
+        lastConfigureSummary = nil
+        persist()
+    }
+
     func resetToDefaults() {
         enabledIDs = FeatureCatalog.defaultEnabledIDs
         activeSuiteID = nil

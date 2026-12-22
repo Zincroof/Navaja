@@ -19,6 +19,7 @@ struct KeyTweakSections: View {
                     Text("Key")
                     Text("Hold one key instead of several. Use it for shortcuts no other app has.")
                 }
+                .foundTool("super-key")
                 if service.superKey != .off {
                     Picker("Works As", selection: $service.includesShift) {
                         Text(verbatim: "⌃⌥⇧⌘").tag(true)
@@ -40,6 +41,7 @@ struct KeyTweakSections: View {
             Section("Double Letters") {
                 CenteredToggle(title: "Ignore Double Letters", detail: Text("For a worn keyboard that types a letter twice"),
                                isOn: $service.filtersRepeats)
+                    .foundTool("key-filter")
                 if service.filtersRepeats {
                     LabeledContent {
                         Stepper(value: $service.limit, in: KeyTweaksCore.RepeatFilter.range, step: 5) {
@@ -67,6 +69,7 @@ struct FocusFollowsSection: View {
             Section("Windows") {
                 CenteredToggle(title: "Focus Follows Mouse", detail: Text("Point at a window to bring it forward, without a click"),
                                isOn: $service.isEnabled)
+                    .foundTool("focus-follows-mouse")
                 if service.isEnabled {
                     LabeledContent("Delay") {
                         HStack(spacing: 8) {

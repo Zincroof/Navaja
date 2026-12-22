@@ -1,0 +1,64 @@
+import Foundation
+
+/// Which page of Settings each tool is on, and the search that finds it. Every finished tool
+/// is on exactly one page (ToolPlacesTests).
+enum ToolPlaces {
+    /// Pages by the raw value of `SettingsPage`, tools in the order they are shown.
+    static let pages: [(page: String, tools: [String])] = [
+        ("displays", ["displays", "extra-dim", "edr-boost", "display-downscale", "display-advice", "privacy-dim", "grayscale", "game-fps-overlay", "screen-cleaner"]),
+        ("windows", ["window-snap", "focus-dim", "green-button", "quit-guard", "quit-on-close"]),
+        ("menuBar", ["menu-bar-stats", "world-clock", "menu-bar-hide", "quick-toggles", "screen-share-safe"]),
+        ("sound", ["mic-mute", "headphone-guard", "audio-router", "audio-priority", "output-cycle", "output-switch", "music-blocker"]),
+        ("keyboard", ["super-key", "key-filter", "type-swap", "shortcut-cheatsheet", "keyboard-clean"]),
+        ("mouse", ["focus-follows-mouse", "pointer-tools", "clickguard"]),
+        ("clipboard", ["clipboard", "plain-paste", "text-extractor", "tracker-zapper", "private-translate"]),
+        ("capture", ["screenshot-annotate", "color-dropper", "color-contrast", "pixel-ruler", "keystroke-visualizer", "click-rings"]),
+        ("files", ["finder-keys", "image-converter", "bulk-renamer", "file-usage", "disk-analyzer"]),
+        ("everyday", ["command-palette", "auto-calculator", "mini-calendar", "break-timer", "meeting-mode", "camera-mirror", "terminal-themes"]),
+        ("power", ["keep-awake", "mouse-wiggler", "cafe-mode", "power-alerts", "battery-estimate", "bluetooth-sleep", "hardware-log"]),
+        ("cleanup", ["mac-rescue", "mac-optimize", "disk-cleaner", "installer-sweeper", "artifact-purger"]),
+        ("privacy", ["security-check", "launchagent-watchdog", "mic-monitor", "file-inspector", "dns-picker", "privacy-hardening", "family-dns"])
+    ]
+
+    /// On their page whether or not they are chosen: they are part of it, not an extra.
+    static let alwaysShown: Set<String> = [
+        "displays", "extra-dim", "edr-boost", "window-snap", "focus-dim", "menu-bar-stats", "world-clock", "menu-bar-hide",
+        "quick-toggles", "screen-share-safe", "mic-mute", "headphone-guard", "keep-awake"
+    ]
+
+    /// Pages with nothing but tools. They go away when all of theirs are off.
+    static let toolPages: Set<String> = ["clipboard", "capture", "files", "everyday", "cleanup", "privacy"]
+
+    static func tools(on page: String) -> [String] { pages.first { $0.page == page }?.tools ?? [] }
+    static func page(of tool: String) -> String? { pages.first { $0.tools.contains(tool) }?.page }
+
+    /// What people type that is in neither the name nor the description.
+    private static let words: [String: String] = [
+        "color-dropper": "picker eyedropper rgb", "clipboard": "copy paste history", "camera-mirror": "webcam video face",
+        "screenshot-annotate": "capture snip blur", "text-extractor": "ocr", "disk-cleaner": "uninstall delete apps junk",
+        "keep-awake": "caffeine sleep insomnia", "mouse-wiggler": "jiggler", "audio-router": "sound volume", "edr-boost": "nits brighter hdr",
+        "window-snap": "tile split resize", "break-timer": "pomodoro eyes", "disk-analyzer": "storage", "menu-bar-hide": "bartender",
+        "shortcut-cheatsheet": "hotkeys", "mac-rescue": "restart stuck frozen", "command-palette": "launcher spotlight snippets emoji",
+        "launchagent-watchdog": "login", "family-dns": "parental child", "pixel-ruler": "measure", "auto-calculator": "math sum"
+    ]
+
+    /// Finished tools with every typed word at the start of a word of theirs. By name first.
+    static func search(_ query: String) -> [FeatureCatalog.Feature] {
+        let typed = split(query)
+        guard !typed.isEmpty else { return [] }
+        func matches(_ text: String) -> Bool {
+            let words = split(text)
+            return typed.allSatisfy { part in words.contains { $0.hasPrefix(part) } }
+        }
+        let shipped = FeatureCatalog.features.filter(\.shipped)
+        let named = shipped.filter { matches($0.name) }
+        return named + shipped.filter { tool in
+            !named.contains(tool) && matches("\(tool.name) \(tool.summary) \(words[tool.id] ?? "")")
+        }
+    }
+
+    private static func split(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+    }
+}

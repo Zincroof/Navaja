@@ -1,0 +1,850 @@
+import SwiftUI
+
+/// Which tool's window is open over Settings. One place for all of them, so a row, the search
+/// and the command palette open the same one.
+@MainActor
+final class ToolWindow: ObservableObject {
+    static let shared = ToolWindow()
+
+    struct Tool: Identifiable { let id: String }
+    @Published var tool: Tool?
+
+    func open(_ id: String) { tool = Tool(id: id) }
+
+    /// The tool just found by search. Its row scrolls into view and lights up for a moment.
+    @Published private(set) var found: String?
+    private var fade: Task<Void, Never>?
+
+    func point(at id: String) {
+        found = id
+        fade?.cancel()
+        fade = Task {
+            try? await Task.sleep(for: .seconds(2.5))
+            if !Task.isCancelled { found = nil }
+        }
+    }
+}
+
+extension View {
+    /// Marks the row of a tool, so that search can point at it.
+    func foundTool(_ id: String) -> some View { modifier(FoundTool(id: id)) }
+}
+
+private struct FoundTool: ViewModifier {
+    let id: String
+    @ObservedObject private var window = ToolWindow.shared
+
+    func body(content: Content) -> some View {
+        let isFound = window.found == id
+        content.background {
+            if isFound {
+                RoundedRectangle(cornerRadius: 6).fill(.tint.opacity(0.2)).padding(.horizontal, -6).padding(.vertical, -4)
+                ScrollHere()
+            }
+        }
+    }
+}
+
+/// Scrolls the page to itself once. The forms do not scroll, the page around them does.
+private struct ScrollHere: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        Task { @MainActor in
+            // The page is laid out first.
+            try? await Task.sleep(for: .milliseconds(150))
+            var outer: NSScrollView?, parent = view.superview
+            while let next = parent {
+                if let scroll = next as? NSScrollView { outer = scroll }
+                parent = next.superview
+            }
+            guard let outer, let document = outer.documentView else { return }
+            let row = view.convert(view.bounds, to: document)
+            document.scrollToVisible(row.insetBy(dx: 0, dy: -outer.contentView.bounds.height / 3))
+        }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+
+/// The tools of one page that are turned on. Nothing at all while there are none.
+struct ToolSection: View {
+    let page: SettingsPage
+    var title: LocalizedStringKey = "Tools"
+    @ObservedObject private var modules = ModuleStore.shared
+
+    var body: some View {
+        let tools = Self.shown(on: page, modules)
+        if !tools.isEmpty {
+            Section(title) { ForEach(tools, id: \.self) { ToolRow(id: $0).foundTool($0) } }
+        }
+    }
+
+    /// Without those the page itself always shows, and those drawn as sections of their own.
+    static func shown(on page: SettingsPage, _ modules: ModuleStore) -> [String] {
+        ToolPlaces.tools(on: page.rawValue).filter {
+            !ToolPlaces.alwaysShown.contains($0) && !ownSections.contains($0) && ToolRow.isAvailable($0) && isOn($0, modules)
+        }
+    }
+
+    static let ownSections: Set<String> = ["super-key", "key-filter", "focus-follows-mouse", "clipboard", "color-dropper", "mac-rescue", "mac-optimize"]
+
+    /// Chosen, or still running from before it was turned off.
+    static func isOn(_ id: String, _ modules: ModuleStore = .shared) -> Bool { modules.isEnabled(id) || ToolRow.isRunning(id) }
+}
+
+/// A page with nothing but tools.
+struct ToolPage: View {
+    let page: SettingsPage
+    @ObservedObject private var modules = ModuleStore.shared
+
+    var body: some View {
+        Form {
+            if page == .clipboard, ToolSection.isOn("clipboard", modules) { ClipboardSection() }
+            if page == .capture, ToolSection.isOn("color-dropper", modules) { ColorSection() }
+            if page == .cleanup, ToolSection.isOn("mac-rescue", modules) { RescueSection() }
+            if page == .cleanup, ToolSection.isOn("mac-optimize", modules) { OptimizeSection() }
+            ToolSection(page: page)
+        }
+        .formStyle(.grouped)
+        .scrollDisabled(true)  // the window's scroll view scrolls
+    }
+}
+
+/// One tool's settings, or the button that opens it.
+struct ToolRow: View {
+    let id: String
+
+    static func isAvailable(_ id: String) -> Bool {
+        switch id {
+        case "bluetooth-sleep": BluetoothSleepService.isAvailable
+        case "grayscale": GrayscaleService.shared.isSupported
+        default: true
+        }
+    }
+
+    static func isRunning(_ id: String) -> Bool {
+        switch id {
+        case "cafe-mode": BatteryModeService.shared.isActive
+        case "mouse-wiggler": MouseWigglerService.shared.isEnabled
+        case "privacy-dim": PrivacyDimService.shared.isEnabled
+        case "keyboard-clean": KeyboardCleanService.shared.isLocked
+        case "break-timer": BreakTimerService.shared.isRunning
+        case "meeting-mode": MeetingModeService.shared.isActive
+        case "game-fps-overlay": GameFPSOverlayService.shared.isEnabled
+        case "type-swap": TypeSwapService.shared.isEnabled
+        case "display-downscale": !MirroredModeService.shared.activePhysicalIDs.isEmpty
+        case "audio-router": AudioRouterService.shared.config.alertsToBuiltIn || !AudioRouterService.shared.config.routes.isEmpty
+        case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
+        case "family-dns": FamilyModeService.shared.isActive
+        case "grayscale": GrayscaleService.shared.isEnabled
+        case "screen-cleaner": ScreenCleanerService.shared.isActive
+        case "launchagent-watchdog": LaunchAgentWatchdogService.shared.isEnabled
+        case "mic-monitor": MicCameraMonitorService.shared.isEnabled
+        case "clickguard": ClickguardService.shared.isEnabled
+        case "clipboard": ClipboardHistoryService.shared.isEnabled
+        case "audio-priority": AudioPriorityService.shared.isOn
+        case "music-blocker": MusicBlockerService.shared.isEnabled
+        case "quit-guard": InputTweaksService.shared.protectsQuit || InputTweaksService.shared.protectsClose
+        case "quit-on-close": QuitOnCloseService.shared.isEnabled
+        case "green-button": InputTweaksService.shared.greenButtonFills
+        case "finder-keys": InputTweaksService.shared.cutsInFinder || InputTweaksService.shared.renamesWithF2
+        case "bluetooth-sleep": BluetoothSleepService.shared.isEnabled
+        case "output-switch": OutputSwitchService.shared.isOn
+        case "power-alerts": PowerAlertsService.shared.isOn
+        case "click-rings": ClickRingsService.shared.isEnabled
+        case "camera-mirror": CameraMirrorService.shared.isOpen
+        case "hardware-log": HardwareLogService.shared.isEnabled
+        default: false
+        }
+    }
+
+    var body: some View {
+        switch id {
+        case "cafe-mode": CafeModeRow()
+        case "mouse-wiggler": MouseWigglerRow()
+        case "privacy-dim": PrivacyDimRow()
+        case "keyboard-clean": KeyboardCleanRow()
+        case "break-timer": BreakTimerRow()
+        case "meeting-mode": MeetingModeRow()
+        case "game-fps-overlay": GameFPSOverlayRow()
+        case "type-swap": TypeSwapRow()
+        case "display-downscale": DisplayDownscaleRow()
+        case "audio-router": AudioRouterRow()
+        case "keystroke-visualizer": KeystrokeVisualizerRow()
+        case "family-dns": FamilyDNSRow()
+        case "tracker-zapper": TrackerZapperRow()
+        case "grayscale": GrayscaleRow()
+        case "screen-cleaner": ScreenCleanerRow()
+        case "launchagent-watchdog": LaunchagentWatchdogRow()
+        case "mic-monitor": MicMonitorRow()
+        case "clickguard": ClickguardRow()
+        case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
+        case "audio-priority", "output-cycle": AudioPriorityRows(tool: id)
+        case "output-switch", "power-alerts", "plain-paste", "text-extractor", "pointer-tools", "file-usage", "image-converter": QuickToolRows(tool: id)
+        case "click-rings", "camera-mirror", "battery-estimate", "security-check", "display-advice", "hardware-log": WatchToolRows(tool: id)
+        case "pixel-ruler": PixelRulerRow()
+        default: OpenToolRow(id: id)
+        }
+    }
+}
+
+/// The tools that are only a window: what it does and a button.
+private struct OpenToolRow: View {
+    let id: String
+
+    var body: some View {
+        switch id {
+        case "disk-cleaner":
+            CenteredRow(title: "App Uninstaller & Cache Cleaner", detail: Text("Remove apps and clear old caches")) {
+                Button("Open…") { ToolWindow.shared.open("disk-cleaner") }
+            }
+        case "command-palette":
+            CenteredRow(title: "Command Palette", detail: Text("Type to open tools, do math, or paste saved text and emoji")) {
+                Button("Open…") { ToolWindow.shared.open("command-palette") }
+            }
+        case "mini-calendar":
+            CenteredRow(title: "Mini Calendar", detail: Text("See the month")) {
+                Button("Open…") { ToolWindow.shared.open("mini-calendar") }
+            }
+        case "screenshot-annotate":
+            CenteredRow(title: "Screenshot & Annotate", detail: Text("Take a screenshot, draw on it and cover private details")) {
+                Button("Open…") { ToolWindow.shared.open("screenshot-annotate") }
+            }
+        case "private-translate":
+            CenteredRow(title: "Private Translate", detail: Text("Translate on your Mac. Nothing is sent or saved.")) {
+                Button("Open…") { ToolWindow.shared.open("private-translate") }
+            }
+        case "auto-calculator":
+            CenteredRow(title: "Calculator", detail: Text("Do math, or add up a list of numbers")) {
+                Button("Open…") { ToolWindow.shared.open("auto-calculator") }
+            }
+        case "shortcut-cheatsheet":
+            CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("See the shortcuts of any open app")) {
+                Button("Open…") { ToolWindow.shared.open("shortcut-cheatsheet") }
+            }
+        case "dns-picker":
+            CenteredRow(title: "DNS Picker & Speed Test", detail: Text("Choose a DNS service and test which is fastest")) {
+                Button("Open…") { ToolWindow.shared.open("dns-picker") }
+            }
+        case "disk-analyzer":
+            CenteredRow(title: "Disk Space Analyzer", detail: Text("See which folders use the most space")) {
+                Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
+            }
+        case "privacy-hardening":
+            CenteredRow(title: "Apple Ads & Analytics", detail: Text("Turn off Apple's ads, web suggestions and Siri analytics")) {
+                Button("Open…") { ToolWindow.shared.open("privacy-hardening") }
+            }
+        case "file-inspector":
+            CenteredRow(title: "File Checker", detail: Text("See who made an app or download, and if it was changed")) {
+                Button("Inspect…") { ToolWindow.shared.open("file-inspector") }
+            }
+        case "terminal-themes":
+            CenteredRow(title: "Terminal Themes", detail: Text("Colors for Terminal and Ghostty")) {
+                Button("Open…") { ToolWindow.shared.open("terminal-themes") }
+            }
+        case "color-contrast":
+            CenteredRow(title: "Color Contrast Checker", detail: Text("Check if text is easy to read on its background")) {
+                Button("Open…") { ToolWindow.shared.open("color-contrast") }
+            }
+        case "bulk-renamer":
+            CenteredRow(title: "Bulk File Renamer", detail: Text("Rename many files at once")) {
+                Button("Open…") { ToolWindow.shared.open("bulk-renamer") }
+            }
+        case "artifact-purger":
+            CenteredRow(title: "Build Folder Cleaner", detail: Text("Find old build folders, such as node_modules")) {
+                Button("Open…") { ToolWindow.shared.open("artifact-purger") }
+            }
+        case "installer-sweeper":
+            CenteredRow(title: "Old Installer Cleaner", detail: Text("Find old installers in Downloads and on the desktop")) {
+                Button("Open…") { ToolWindow.shared.open("installer-sweeper") }
+            }
+        default: EmptyView()
+        }
+    }
+}
+
+// MARK: - Tools with settings of their own
+
+private struct CafeModeRow: View {
+    @EnvironmentObject private var displayManager: DisplayManager
+    @ObservedObject private var batteryMode = BatteryModeService.shared
+
+    var body: some View {
+        Toggle("Café / Flight Mode", isOn: Binding(
+            get: { batteryMode.isActive },
+            set: { batteryMode.setActive($0, displays: displayManager.displays) }
+        ))
+        if batteryMode.isActive {
+            Picker("Brightness Limit", selection: $batteryMode.targetPercent) {
+                ForEach([30, 40, 45, 50, 60, 70], id: \.self) { level in
+                    Text(verbatim: "\(level)%").tag(level)
+                }
+            }
+            .onChange(of: batteryMode.targetPercent) { _, _ in
+                batteryMode.reapplyCapIfActive(displays: displayManager.displays)
+            }
+        }
+        if let message = batteryMode.statusMessage {
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct MouseWigglerRow: View {
+    @ObservedObject private var wiggler = MouseWigglerService.shared
+
+    var body: some View {
+        Toggle("Mouse Wiggler", isOn: $wiggler.isEnabled)
+        if wiggler.isEnabled {
+            Picker("Move Every", selection: $wiggler.intervalSeconds) {
+                Text("15 seconds").tag(15)
+                Text("30 seconds").tag(30)
+                Text("1 minute").tag(60)
+                Text("2 minutes").tag(120)
+            }
+            Picker("Auto-Stop After", selection: $wiggler.autoStopMinutes) {
+                Text("30 minutes").tag(30)
+                Text("1 hour").tag(60)
+                Text("2 hours").tag(120)
+                Text("Never").tag(0)
+            }
+        }
+    }
+}
+
+private struct PrivacyDimRow: View {
+    @ObservedObject private var privacyDim = PrivacyDimService.shared
+
+    var body: some View {
+        Toggle("Privacy Dim", isOn: $privacyDim.isEnabled)
+        if privacyDim.isEnabled {
+            LabeledContent("Tint Strength") {
+                Slider(value: $privacyDim.strength, in: 0.35...0.85)
+                    .frame(width: 140)
+            }
+            ActionShortcutRow(label: "Privacy Dim Shortcut", action: .togglePrivacyDim)
+        }
+    }
+}
+
+private struct KeyboardCleanRow: View {
+    @ObservedObject private var keyboardClean = KeyboardCleanService.shared
+
+    var body: some View {
+        HStack {
+            Text("Clean Keyboard Lock")
+            Spacer()
+            if keyboardClean.isLocked {
+                Button("Unlock (\(keyboardClean.secondsRemaining)s)") {
+                    keyboardClean.unlock()
+                }
+            } else {
+                Button("Lock 30s") { keyboardClean.lock(seconds: 30) }
+                Button("60s") { keyboardClean.lock(seconds: 60) }
+            }
+        }
+        if let message = keyboardClean.statusMessage {
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(.orange)
+        }
+    }
+}
+
+private struct BreakTimerRow: View {
+    @ObservedObject private var breakTimer = BreakTimerService.shared
+
+    var body: some View {
+        Toggle("Break & Focus Timer", isOn: $breakTimer.isRunning)
+        if breakTimer.isRunning {
+            HStack {
+                Picker("Interval", selection: $breakTimer.preset) {
+                    ForEach(BreakTimerService.Preset.allCases) { preset in
+                        Text(preset.title).tag(preset)
+                    }
+                }
+                Text(breakTimer.formattedRemaining)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            CenteredToggle(title: "Gentle Reminder", detail: Text("The screen glows for three seconds. No reminders during calls or in full screen."), isOn: $breakTimer.isGentle)
+        }
+    }
+}
+
+private struct MeetingModeRow: View {
+    @ObservedObject private var meetingMode = MeetingModeService.shared
+
+    var body: some View {
+        CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "On. Click to end it and get your settings back." : "Get ready for a call. Your settings come back after.")) {
+            Button(meetingMode.isActive ? "Manage…" : "Open…") { ToolWindow.shared.open("meeting-mode") }
+        }
+    }
+}
+
+private struct GameFPSOverlayRow: View {
+    @ObservedObject private var gameFPSOverlay = GameFPSOverlayService.shared
+
+    var body: some View {
+        CenteredRow(title: "Game FPS Overlay", detail: Text(GameFPSOverlayCore.statusSummary(isEnabled: gameFPSOverlay.isEnabled, corner: gameFPSOverlay.config.corner, minimalFPSOnly: gameFPSOverlay.config.minimalFPSOnly))) {
+            Button(gameFPSOverlay.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("game-fps-overlay") }
+        }
+    }
+}
+
+private struct TypeSwapRow: View {
+    @ObservedObject private var typeSwap = TypeSwapService.shared
+
+    var body: some View {
+        CenteredRow(title: "TypeSwap", detail: Text(TypeSwapCore.statusSummary(isEnabled: typeSwap.isEnabled, slotCount: typeSwap.slots.count, shortcutTitle: typeSwap.config.activeShortcutTitle))) {
+            Button(typeSwap.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("type-swap") }
+        }
+    }
+}
+
+private struct DisplayDownscaleRow: View {
+    @EnvironmentObject private var displayManager: DisplayManager
+    @ObservedObject private var mirroredMode = MirroredModeService.shared
+
+    var body: some View {
+        CenteredRow(title: "More Screen Space", detail: Text(DisplayDownscaleCore.statusSummary(externalCount: displayManager.displays.filter { !$0.isBuiltin }.count, activeCount: mirroredMode.activePhysicalIDs.count))) {
+            Button(!mirroredMode.activePhysicalIDs.isEmpty ? "Configure…" : "Open…") { ToolWindow.shared.open("display-downscale") }
+        }
+    }
+}
+
+private struct AudioRouterRow: View {
+    @ObservedObject private var audioRouter = AudioRouterService.shared
+
+    var body: some View {
+        CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
+            Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { ToolWindow.shared.open("audio-router") }
+        }
+    }
+}
+
+private struct KeystrokeVisualizerRow: View {
+    @ObservedObject private var keystrokeVisualizer = KeystrokeVisualizerService.shared
+
+    var body: some View {
+        Toggle("Show Keystrokes", isOn: $keystrokeVisualizer.isEnabled)
+        if let keyStatus = keystrokeVisualizer.statusMessage {
+            Text(keyStatus)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct FamilyDNSRow: View {
+    @ObservedObject private var familyMode = FamilyModeService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Family & Kid Mode",
+            detail: Text(familyMode.isActive && familyMode.timerEnabled
+                ? "On. \(FamilyModeCore.formatRemaining(familyMode.secondsRemaining)) left."
+                : "Block unsafe sites, set a time limit and limit the volume")
+        ) {
+            Button("Open…") { ToolWindow.shared.open("family-dns") }
+        }
+    }
+}
+
+private struct TrackerZapperRow: View {
+    @ObservedObject private var trackerZapper = TrackerZapperService.shared
+
+    var body: some View {
+        CenteredRow(title: "Link Tracker Remover", detail: Text("Remove tracking codes from the link you copied")) {
+            Button("Clean") { trackerZapper.cleanClipboard() }
+        }
+        if let zapStatus = trackerZapper.lastStatus {
+            Text(zapStatus)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct GrayscaleRow: View {
+    @ObservedObject private var grayscale = GrayscaleService.shared
+
+    var body: some View {
+        Toggle("Grayscale", isOn: Binding(
+            get: { grayscale.isEnabled },
+            set: { grayscale.setEnabled($0) }
+        ))
+    }
+}
+
+private struct ScreenCleanerRow: View {
+    @ObservedObject private var screenCleaner = ScreenCleanerService.shared
+
+    var body: some View {
+        CenteredRow(title: "Screen Cleaner", detail: Text("Turns every screen black so you can wipe it. Press Esc to close.")) {
+            Button(screenCleaner.isActive ? "Stop" : "Start") {
+                screenCleaner.toggle()
+            }
+        }
+    }
+}
+
+private struct LaunchagentWatchdogRow: View {
+    @ObservedObject private var watchdog = LaunchAgentWatchdogService.shared
+
+    var body: some View {
+        Toggle("Startup Item Alerts", isOn: $watchdog.isEnabled)
+        if watchdog.isEnabled {
+            HStack {
+                if let msg = watchdog.statusMessage {
+                    Text(msg).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Accept List") { watchdog.acceptCurrentAsBaseline() }
+                    .controlSize(.small)
+            }
+            ForEach(watchdog.alerts) { alert in
+                HStack {
+                    Text(verbatim: alert.name)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.orange)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer()
+                    Button("Reveal") { watchdog.reveal(alert) }
+                        .controlSize(.mini)
+                    Button("Allow") { watchdog.dismissAlert(alert) }
+                        .controlSize(.mini)
+                }
+            }
+        }
+    }
+}
+
+private struct MicMonitorRow: View {
+    @ObservedObject private var micMonitor = MicCameraMonitorService.shared
+
+    var body: some View {
+        Toggle("Mic Activity Monitor", isOn: $micMonitor.isEnabled)
+        if micMonitor.isEnabled {
+            HStack {
+                Circle()
+                    .fill(micMonitor.isMicInUse ? Color.orange : Color.secondary.opacity(0.4))
+                    .frame(width: 8, height: 8)
+                Text(micMonitor.isMicInUse ? "Microphone is active" : "Microphone is idle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if !micMonitor.events.isEmpty {
+                    Button("Clear") { micMonitor.clearLog() }
+                        .controlSize(.mini)
+                }
+            }
+            ForEach(micMonitor.events.prefix(4)) { event in
+                HStack {
+                    Text(event.timestamp, style: .time)
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.tertiary)
+                    Text(event.message)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                }
+            }
+        }
+    }
+}
+
+private struct ClickguardRow: View {
+    @ObservedObject private var clickguard = ClickguardService.shared
+
+    var body: some View {
+        Toggle("Double-Click Fix", isOn: $clickguard.isEnabled)
+        if clickguard.isEnabled {
+            Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
+                .font(.caption.monospacedDigit())
+            if clickguard.blockedCount > 0 {
+                Text("Stopped \(clickguard.blockedCount) extra click\(clickguard.blockedCount == 1 ? "" : "s").")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        if let cgMsg = clickguard.statusMessage, !clickguard.isEnabled {
+            Text(cgMsg)
+                .font(.caption)
+                .foregroundStyle(.orange)
+        }
+    }
+}
+
+private struct PixelRulerRow: View {
+    @ObservedObject private var pixelRuler = PixelRulerService.shared
+
+    var body: some View {
+        CenteredRow(title: "Pixel Ruler", detail: Text("Measure anything on screen in pixels")) {
+            HStack(spacing: 8) {
+                if let last = pixelRuler.lastMeasurement {
+                    Text(verbatim: last).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                Button(pixelRuler.isActive ? "Close" : "Measure") { pixelRuler.toggle() }
+            }
+        }
+        ActionShortcutRow(label: "Pixel Ruler Shortcut", action: .measurePixels)
+    }
+}
+
+private struct ColorSection: View {
+    @ObservedObject private var colorDropper = ColorDropperService.shared
+
+    var body: some View {
+        Section {
+            HStack {
+                Button(colorDropper.isSampling ? "Picking…" : "Pick Color From Screen") {
+                    colorDropper.pickColor()
+                }
+                .disabled(colorDropper.isSampling)
+                Spacer()
+                Picker("Copy As", selection: $colorDropper.format) {
+                    ForEach(ColorDropperService.OutputFormat.allCases) { fmt in
+                        Text(fmt.rawValue).tag(fmt)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 96)
+            }
+            ActionShortcutRow(label: "Color Dropper Shortcut", action: .pickColor)
+            if !colorDropper.recent.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(colorDropper.recent) { swatch in
+                        Button {
+                            colorDropper.copy(swatch)
+                        } label: {
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color(red: swatch.red, green: swatch.green, blue: swatch.blue))
+                                .frame(width: 22, height: 22)
+                                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.secondary.opacity(0.3)))
+                        }
+                        .buttonStyle(.plain)
+                        .help(swatch.value(for: colorDropper.format))
+                    }
+                    Spacer()
+                    Button("Clear") { colorDropper.clear() }
+                        .controlSize(.small)
+                }
+            }
+        } header: {
+            Text("Color Dropper")
+        } footer: {
+            Text(colorDropper.recent.isEmpty ? "" : "Click a color to copy it again.")
+                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+struct ClipboardSection: View {
+    @ObservedObject private var clipboard = ClipboardHistoryService.shared
+    @State private var showingClipboard = false
+    @State private var clipboardPicker = ClipboardPicker(usesKeys: false)
+
+    var body: some View {
+        Section {
+            Toggle("Clipboard History", isOn: $clipboard.isEnabled)
+            if clipboard.isEnabled {
+                HStack {
+                    Button("View History (\(clipboard.entries.count))") {
+                        showingClipboard.toggle()
+                    }
+                    .popover(isPresented: $showingClipboard) {
+                        ClipboardHistoryView(picker: clipboardPicker)
+                            .onAppear {
+                                clipboardPicker.query = ""
+                                clipboardPicker.choose = { showingClipboard = false }
+                            }
+                    }
+                    Spacer()
+                    Button("Clear") {
+                        clipboard.clear()
+                    }
+                    .disabled(!clipboard.hasUnpinned)
+                }
+                ActionShortcutRow(label: "Clipboard History Shortcut", action: .showClipboardHistory)
+                Picker("Clear Automatically", selection: $clipboard.clearAfter) {
+                    Text("Never").tag(0)
+                    Text("After 1 Hour").tag(60)
+                    Text("After 8 Hours").tag(480)
+                    Text("After 1 Day").tag(1440)
+                }
+            }
+        } header: {
+            Text("Clipboard History")
+        } footer: {
+            Text("Keeps text, pictures and files you copy. It is never saved to disk and skips password managers. Pinned items are not cleared automatically. The shortcut opens it over any app and pastes what you choose.")
+                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Muting the microphone, and the speakers when headphones go.
+struct MuteSection: View {
+    @ObservedObject private var mic = MicMuteService.shared
+    @ObservedObject private var audioGuard = AudioGuardService.shared
+
+    var body: some View {
+        Section("Mute") {
+            if mic.isSupported {
+                Toggle("Mute Microphone", isOn: Binding(
+                    get: { mic.isMuted },
+                    set: { _ in mic.toggle() }
+                ))
+                ActionShortcutRow(label: "Mic Mute Shortcut", action: .toggleMicMute)
+            } else {
+                Text("No microphone found that can be muted.")
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Mute Speakers When Headphones Disconnect", isOn: $audioGuard.isEnabled)
+        }
+        .onAppear { mic.refresh() }
+    }
+}
+
+private struct RescueSection: View {
+    @ObservedObject private var rescue = MacRescueService.shared
+
+    var body: some View {
+        Section {
+            ForEach(MacRescueService.Action.allCases) { action in
+                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
+                    Button(rescue.runningAction == action ? "Running…" : "Restart") {
+                        rescue.run(action)
+                    }
+                    .disabled(rescue.runningAction != nil)
+                }
+            }
+            if let message = rescue.statusMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Fix My Mac")
+        } footer: {
+            Text("Restarts the part that is stuck. Your files and windows are safe.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct OptimizeSection: View {
+    @ObservedObject private var optimize = MacOptimizeService.shared
+    @State private var showingLaunchAgents = false
+
+    var body: some View {
+        Section {
+            ForEach(MacOptimizeService.Action.allCases) { action in
+                CenteredRow(title: LocalizedStringKey(stringLiteral: action.title), detail: Text(verbatim: action.detail)) {
+                    Button(optimize.runningAction == action ? "Running…" : "Run") {
+                        optimize.run(action)
+                    }
+                    .disabled(optimize.runningAction != nil)
+                }
+            }
+            CenteredRow(title: "Startup Items", detail: Text("See what starts when you log in")) {
+                Button(optimize.isScanningAgents ? "Scanning…" : "Inspect…") {
+                    optimize.scanUserLaunchAgents()
+                    showingLaunchAgents = true
+                }
+                .disabled(optimize.isScanningAgents)
+            }
+            .popover(isPresented: $showingLaunchAgents) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Startup Items")
+                        .font(.headline)
+                    if optimize.isScanningAgents {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else if optimize.launchAgents.isEmpty {
+                        Text("Nothing found.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ForEach(optimize.launchAgents) { entry in
+                                    HStack {
+                                        Text(entry.name)
+                                            .font(.caption)
+                                            .lineLimit(1)
+                                            .truncationMode(.middle)
+                                        Spacer()
+                                        Button("Reveal") {
+                                            optimize.reveal(entry)
+                                        }
+                                        .controlSize(.mini)
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxHeight: 220)
+                    }
+                }
+                .padding(12)
+                .frame(width: 320)
+            }
+            if let message = optimize.statusMessage {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Optimize")
+        } footer: {
+            Text("Nothing is deleted unless you click.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// A tool's window, over Settings.
+struct ToolSheet: View {
+    let id: String
+    let choose: (String) -> Void
+
+    var body: some View {
+        switch id {
+        case "command-palette": CommandPaletteView(onSelectTool: choose)
+        case "goon-mode": GoonModeView()
+        case "file-usage": FileUsageView()
+        case "image-converter": ImageConverterView()
+        case "security-check": SecurityCheckView()
+        case "hardware-log": HardwareLogView()
+        case "display-advice": DisplayAdviceView()
+        case "disk-cleaner": MoleToolsView()
+        case "family-dns": FamilyModeView()
+        case "mini-calendar": MiniCalendarView()
+        case "screenshot-annotate": ScreenshotAnnotatorView()
+        case "private-translate": PrivateTranslateView()
+        case "meeting-mode": MeetingModeView()
+        case "game-fps-overlay": GameFPSOverlayView()
+        case "type-swap": TypeSwapView()
+        case "display-downscale": DisplayDownscaleView()
+        case "audio-router": AudioRouterView()
+        case "auto-calculator": AutoCalculatorView()
+        case "shortcut-cheatsheet": ShortcutCheatSheetView()
+        case "dns-picker": DNSPickerView()
+        case "disk-analyzer": DiskAnalyzerView()
+        case "privacy-hardening": PrivacyHardeningView()
+        case "file-inspector": FileInspectorView()
+        case "terminal-themes": TerminalThemeView()
+        case "color-contrast": ColorContrastView()
+        case "bulk-renamer": BulkRenamerView()
+        case "artifact-purger": ArtifactPurgerView()
+        case "installer-sweeper": InstallerSweeperView()
+        default: EmptyView()
+        }
+    }
+}

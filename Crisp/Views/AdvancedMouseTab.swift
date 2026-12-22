@@ -51,6 +51,7 @@ struct AdvancedMouseTab: View {
                 caption("To swap left and right, use Secondary Click in System Settings > Mouse.")
             }
             FocusFollowsSection()
+            ToolSection(page: .mouse)
             if !service.isTrusted {
                 Section {
                     CenteredRow(title: "Accessibility Is Off", detail: Text("Needed for scrolling and buttons")) {

@@ -123,6 +123,7 @@ targets:
       - path: Crisp/Models/LogitechHIDPP.swift
       - path: Crisp/Models/CableInfo.swift
       - path: Crisp/Models/FeatureCatalog.swift
+      - path: Crisp/Models/ToolPlaces.swift
       - path: Crisp/Models/ReleaseVersion.swift
       - path: Crisp/Services/AutoCalculatorService.swift
       - path: Crisp/Services/CommandPaletteService.swift

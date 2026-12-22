@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// Preferred speakers and microphone, and the output shortcut, in Settings > Tools & Modules.
+/// Preferred speakers and microphone, and the output shortcut, in Settings.
 struct AudioPriorityRows: View {
-    @ObservedObject private var modules = ModuleStore.shared
+    let tool: String
     @ObservedObject private var service = AudioPriorityService.shared
 
     var body: some View {
-        if modules.isEnabled("audio-priority") || service.isOn {
+        if tool == "audio-priority" {
             CenteredToggle(title: "Preferred Speakers", detail: Text("Sound goes to the highest one that is connected"), isOn: $service.ordersOutputs)
             if service.ordersOutputs { DeviceOrder(kind: .output) }
             CenteredToggle(title: "Preferred Microphone", detail: Text("Keeps your internal microphone when Bluetooth devices connect"), isOn: $service.ordersInputs)
             if service.ordersInputs { DeviceOrder(kind: .input) }
         }
-        if modules.isEnabled("output-cycle") {
+        if tool == "output-cycle" {
             ActionShortcutRow(label: "Switch Output Shortcut", action: .nextOutput)
             DisclosureGroup("Devices to Switch Between") {
                 ForEach(AudioPriorityService.devices(.output)) { device in

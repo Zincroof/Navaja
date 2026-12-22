@@ -141,29 +141,6 @@ struct AdvancedGeneralTab: View {
                                    isOn: $settings.showConnectionSwitches)
                 }
             }
-            if !KeepAwakeService.isDisabledByPolicy {
-                Section("Keep Awake") {
-                    CenteredToggle(title: "Show in Menu Bar",
-                                   detail: Text("Click the cup to turn Keep Awake on or off, right-click it for a time limit"),
-                                   isOn: $settings.showKeepAwakeInMenuBar)
-                    CenteredToggle(title: "Keep Displays On",
-                                   detail: Text("If off, the Mac stays awake but the displays can sleep"),
-                                   isOn: $settings.keepAwakeDisplaysOn)
-                    CenteredToggle(title: "Stop on Battery Power",
-                                   detail: Text("Turns off Keep Awake when you unplug"),
-                                   isOn: $settings.keepAwakeOnlyOnPower)
-                    CenteredRow(title: "Stop Below Battery",
-                                detail: Text("Turns off Keep Awake at this battery level")) {
-                        Picker("Stop Below Battery", selection: $settings.keepAwakeBatteryFloor) {
-                            Text("Off").tag(0)
-                            ForEach([10, 15, 20, 30, 50], id: \.self) { Text(verbatim: "\($0)%").tag($0) }
-                        }
-                        .labelsHidden()
-                        .fixedSize()
-                    }
-                    .disabled(settings.keepAwakeOnlyOnPower)
-                }
-            }
             Section("Quick Fixes") {
                 CenteredRow(title: "Reset Menu Bar",
                             detail: Text("Fixes a stuck or gray menu bar")) {
@@ -351,6 +328,7 @@ struct AdvancedKeyboardTab: View {
             ExtraDimSettingsSection()
             ExternalKeyboardSettingsSection()
             KeyTweakSections()
+            ToolSection(page: .keyboard)
             Section("Keyboard Shortcuts") {
                 recorder("Toggle HiDPI", \.hidpiShortcut) { settings.hidpiShortcut = $0 }
                 caption("Switches the display under the pointer between HiDPI and low resolution.")
@@ -474,6 +452,7 @@ struct AdvancedDisplaysTab: View {
                 AdvancedDisplayPage(display: selected, displayManager: displayManager)
                     .id(selected.displayID)  // fresh controllers per display
             }
+            DisplayToolsForm()
         }
         .frame(maxWidth: .infinity)  // the window sets the width, scroll bar included
         // The panel's arranger (Tools > Arrange Displays) in a sheet, as System Settings has.
@@ -486,6 +465,19 @@ struct AdvancedDisplaysTab: View {
                     .keyboardShortcut(.defaultAction)
             }
             .padding(16)
+        }
+    }
+}
+
+/// For all displays, below the settings of the chosen one.
+private struct DisplayToolsForm: View {
+    @ObservedObject private var modules = ModuleStore.shared
+
+    var body: some View {
+        if !ToolSection.shown(on: .displays, modules).isEmpty {
+            Form { ToolSection(page: .displays, title: "Tools for All Displays") }
+                .formStyle(.grouped)
+                .scrollDisabled(true)  // the window's scroll view scrolls
         }
     }
 }
