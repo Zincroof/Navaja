@@ -4,18 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Build Your Navaja — Custom macOS Utility</title>
-  <meta name="description" content="Pick only the Mac tools you need. Start free, add suites or single add-ons, and launch Navaja with one setup link. 100% offline, zero telemetry.">
+  <title>Build Your Navaja: Choose Only the Mac Tools You Need</title>
+  <meta name="description" content="Pick a starter suite or single Mac tools and see which permissions they need. Navaja turns on only what you choose, with one setup link.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://navaja.ca/build.html">
-  <link rel="icon" type="image/png" href="./assets/icon-dark.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="canonical" href="https://navaja.ca/build">
+  <meta property="og:site_name" content="Navaja">
+  <meta property="og:title" content="Build Your Navaja">
+  <meta property="og:description" content="Pick only the Mac tools you need.">
+  <meta property="og:url" content="https://navaja.ca/build">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://navaja.ca/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
+  <link rel="stylesheet" href="./styles.css?v=8">
   <script src="./build.js?v=1" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="./index.html">
+      <a class="brand" href="/">
         <picture>
           <source srcset="./assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
           <img src="./assets/icon-light.png?v=2" alt="Navaja" width="26" height="26">
@@ -23,9 +30,9 @@
         <span>Navaja</span>
       </a>
       <div class="nav-right">
-        <a class="nav-link" href="./index.html">Overview</a>
+        <a class="nav-link" href="/">Overview</a>
         <a class="nav-link" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="./index.html#early">Early access</a>
+        <a class="btn btn-primary btn-sm" href="/#early">Get notified</a>
       </div>
     </div>
   </header>
@@ -52,6 +59,7 @@
         <span class="builder-hint" id="selectedCountLabel">0 selected</span>
       </div>
       <div class="tool-groups" id="toolGroups"></div>
+      <noscript><p>Choosing tools needs JavaScript. The <a href="/tools">list of tools</a> works without it.</p></noscript>
     </section>
   </main>
 
@@ -80,7 +88,7 @@
     </div>
     <p class="form-note" id="setupFeedback" aria-live="polite"></p>
     <div class="setup-actions">
-      <a class="btn btn-primary btn-sm" href="./index.html#early">Get notarized DMG</a>
+      <a class="btn btn-primary btn-sm" href="/#early">Get notified</a>
       <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Done</button>
     </div>
   </dialog>

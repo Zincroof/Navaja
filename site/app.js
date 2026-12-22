@@ -61,14 +61,4 @@
       if (!inside) cryptoDialog.close();
     });
   }
-
-  const waitlistForm = document.getElementById("waitlistForm");
-  const waitlistFeedback = document.getElementById("waitlistFeedback");
-  waitlistForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const email = document.getElementById("waitlistEmail").value.trim();
-    if (!email) return;
-    waitlistFeedback.textContent = `Saved locally (${email}).`;
-    waitlistForm.reset();
-  });
 })();

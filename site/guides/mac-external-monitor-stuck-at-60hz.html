@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Mac External Monitor Stuck at 60 Hz? How to Get 120 or 144 Hz</title>
+  <meta name="description" content="A high refresh rate monitor stuck at 60 Hz on a Mac is usually a cable, port or resolution limit. How to find which one and fix it.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://navaja.ca/guides/mac-external-monitor-stuck-at-60hz">
+  <meta property="og:url" content="https://navaja.ca/guides/mac-external-monitor-stuck-at-60hz">
+  <meta property="og:site_name" content="Navaja">
+  <meta property="og:title" content="Mac External Monitor Stuck at 60 Hz? How to Get 120 or 144 Hz">
+  <meta property="og:description" content="A high refresh rate monitor stuck at 60 Hz on a Mac is usually a cable, port or resolution limit. How to find which one and fix it.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://navaja.ca/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=8">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Mac External Monitor Stuck at 60 Hz? How to Get 120 or 144 Hz", "description": "A high refresh rate monitor stuck at 60 Hz on a Mac is usually a cable, port or resolution limit. How to find which one and fix it.", "url": "https://navaja.ca/guides/mac-external-monitor-stuck-at-60hz", "mainEntityOfPage": "https://navaja.ca/guides/mac-external-monitor-stuck-at-60hz", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Get past 60 Hz on an external monitor", "item": "https://navaja.ca/guides/mac-external-monitor-stuck-at-60hz"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+          <img src="/assets/icon-light.png?v=2" alt="" width="26" height="26">
+        </picture>
+        <span>Navaja</span>
+      </a>
+      <nav class="nav-right" aria-label="Main">
+        <a class="nav-link" href="/tools">Tools</a>
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-link" href="https://github.com/Zincroof/Navaja">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
+    <article>
+      <h1>Mac External Monitor Stuck at 60 Hz? How to Get 120 or 144 Hz</h1>
+      <p class="answer">A 120 or 144 Hz monitor stuck at 60 Hz is nearly always limited by the cable, the adapter or the port, because high resolution and high refresh rate together need a lot of bandwidth. Try a direct USB-C to DisplayPort cable first, then choose the rate in System Settings &gt; Displays.</p>
+<h2>Choose the rate</h2>
+<ol>
+<li>Open <strong>System Settings &gt; Displays</strong> and select the monitor.</li>
+<li>Open the <strong>Refresh rate</strong> menu. macOS lists only what the current connection and size allow.</li>
+<li>If the rate you want is missing, pick a smaller resolution and look again.</li>
+</ol>
+<p>If the rate appears at a smaller size, the Mac and monitor are both fine and the link between them is the limit.</p>
+<h2>Find the bottleneck</h2>
+<ul>
+<li><strong>Cable:</strong> use one rated for the job, such as DisplayPort 1.4 or Ultra High Speed HDMI.</li>
+<li><strong>Adapter or hub:</strong> many USB-C hubs stop at 4K 60 Hz, and some at 30 Hz. Connect the monitor straight to the Mac to test.</li>
+<li><strong>Port:</strong> HDMI ports differ between Mac models. Apple lists the limits for yours in its technical specifications.</li>
+<li><strong>Monitor menu:</strong> some monitors need DisplayPort 1.4, overclock or high refresh mode turned on.</li>
+<li><strong>HDR:</strong> it uses more bandwidth. Turn off <strong>High Dynamic Range</strong> and check the menu again.</li>
+</ul>
+<h2>If it drops back after sleep</h2>
+<p>Unplug the monitor's cable for ten seconds and connect it again so both sides agree on a speed from scratch. If it keeps happening, a marginal cable is the likely cause.</p>
+<h2>How Navaja does it</h2>
+<p>Navaja puts the refresh rate in the menu bar and returns a display to its earlier rate if macOS changed it during sleep. Display Advice tells you whether a faster rate is available at your current size, or only at another one.</p>
+      <aside class="about-app">
+        <p><strong>Navaja</strong> is an open source menu bar app that puts tools like this one in one place. It is still in development and has no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it or build it from source on GitHub</a>, or <a href="/tools">see every tool</a>.</p>
+      </aside>
+      <h2>Related guides</h2>
+      <ul>
+        <li><a href="/guides/mac-external-monitor-blurry-text">Fix blurry text on an external monitor</a></li>
+        <li><a href="/guides/external-monitor-brightness-mac">Control an external monitor&#x27;s brightness</a></li>
+        <li><a href="/guides/mac-full-screen-other-monitor-black">Stop full screen from blacking out other monitors</a></li>
+      </ul>
+      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <span class="footer-brand">© 2026 Navaja · <a class="zincroof-link" href="https://zincroof.dev"><img src="/assets/zincroof-logo.png?v=7" alt="" width="16" height="16">Powered by <strong>Zincroof</strong></a></span>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/tools">Tools</a>
+      <a href="/guides/">Guides</a>
+    </div>
+  </footer>
+</body>
+</html>

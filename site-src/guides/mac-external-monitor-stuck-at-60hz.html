@@ -1,0 +1,27 @@
+title: Mac External Monitor Stuck at 60 Hz? How to Get 120 or 144 Hz
+short: Get past 60 Hz on an external monitor
+desc: A high refresh rate monitor stuck at 60 Hz on a Mac is usually a cable, port or resolution limit. How to find which one and fix it.
+date: 2026-12-22
+topic: Displays
+related: mac-external-monitor-blurry-text, external-monitor-brightness-mac, mac-full-screen-other-monitor-black
+answer: A 120 or 144 Hz monitor stuck at 60 Hz is nearly always limited by the cable, the adapter or the port, because high resolution and high refresh rate together need a lot of bandwidth. Try a direct USB-C to DisplayPort cable first, then choose the rate in System Settings > Displays.
+---
+<h2>Choose the rate</h2>
+<ol>
+<li>Open <strong>System Settings &gt; Displays</strong> and select the monitor.</li>
+<li>Open the <strong>Refresh rate</strong> menu. macOS lists only what the current connection and size allow.</li>
+<li>If the rate you want is missing, pick a smaller resolution and look again.</li>
+</ol>
+<p>If the rate appears at a smaller size, the Mac and monitor are both fine and the link between them is the limit.</p>
+<h2>Find the bottleneck</h2>
+<ul>
+<li><strong>Cable:</strong> use one rated for the job, such as DisplayPort 1.4 or Ultra High Speed HDMI.</li>
+<li><strong>Adapter or hub:</strong> many USB-C hubs stop at 4K 60 Hz, and some at 30 Hz. Connect the monitor straight to the Mac to test.</li>
+<li><strong>Port:</strong> HDMI ports differ between Mac models. Apple lists the limits for yours in its technical specifications.</li>
+<li><strong>Monitor menu:</strong> some monitors need DisplayPort 1.4, overclock or high refresh mode turned on.</li>
+<li><strong>HDR:</strong> it uses more bandwidth. Turn off <strong>High Dynamic Range</strong> and check the menu again.</li>
+</ul>
+<h2>If it drops back after sleep</h2>
+<p>Unplug the monitor's cable for ten seconds and connect it again so both sides agree on a speed from scratch. If it keeps happening, a marginal cable is the likely cause.</p>
+<h2>How Navaja does it</h2>
+<p>Navaja puts the refresh rate in the menu bar and returns a display to its earlier rate if macOS changed it during sleep. Display Advice tells you whether a faster rate is available at your current size, or only at another one.</p>

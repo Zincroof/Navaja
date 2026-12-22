@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Set the Volume of Each App on a Mac</title>
+  <meta name="description" content="macOS has no volume mixer like Windows. How to turn down one app without the others, what permission a mixer needs, and free ways to do it.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://navaja.ca/guides/mac-volume-mixer-per-app">
+  <meta property="og:url" content="https://navaja.ca/guides/mac-volume-mixer-per-app">
+  <meta property="og:site_name" content="Navaja">
+  <meta property="og:title" content="Set the Volume of Each App on a Mac">
+  <meta property="og:description" content="macOS has no volume mixer like Windows. How to turn down one app without the others, what permission a mixer needs, and free ways to do it.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://navaja.ca/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=8">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Set the Volume of Each App on a Mac", "description": "macOS has no volume mixer like Windows. How to turn down one app without the others, what permission a mixer needs, and free ways to do it.", "url": "https://navaja.ca/guides/mac-volume-mixer-per-app", "mainEntityOfPage": "https://navaja.ca/guides/mac-volume-mixer-per-app", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Set a separate volume for each app", "item": "https://navaja.ca/guides/mac-volume-mixer-per-app"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+          <img src="/assets/icon-light.png?v=2" alt="" width="26" height="26">
+        </picture>
+        <span>Navaja</span>
+      </a>
+      <nav class="nav-right" aria-label="Main">
+        <a class="nav-link" href="/tools">Tools</a>
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-link" href="https://github.com/Zincroof/Navaja">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
+    <article>
+      <h1>Set the Volume of Each App on a Mac</h1>
+      <p class="answer">macOS has one volume for the whole Mac and no built-in mixer. Check the app&#x27;s own volume control first. For everything else you need a mixer app, which places itself between your apps and the speakers.</p>
+<h2>Without installing anything</h2>
+<ul>
+<li>Music, Spotify, most browsers' video players and most games have their own volume slider.</li>
+<li>In Safari, Chrome and Firefox you can mute one tab or site with a right-click on its tab.</li>
+<li>Alert sounds have their own slider in <strong>System Settings &gt; Sound</strong>. You can also send alerts to a different output there.</li>
+</ul>
+<h2>What to know about mixer apps</h2>
+<p>To change one app's sound, a mixer has to receive it, adjust it and play it again. On recent macOS versions that needs the <strong>System Audio Recording</strong> permission, even if nothing is recorded. Older mixers install an audio driver instead, which needs an administrator password.</p>
+<p>That is a lot of trust for a volume slider, so prefer an open source mixer or one from a developer you know. Good free and open source choices include Background Music and FineTune.</p>
+<h2>Louder than the maximum</h2>
+<p>Some mixers go past 100%. That raises quiet videos, but it can distort, and it can be hard on small speakers and on your ears. Go up slowly.</p>
+<h2>How Navaja does it</h2>
+<p>Navaja has a slider for each app, can send apps to different outputs and can keep alerts on the Mac's speakers while music plays in your headphones. It touches sound only for the apps you changed, and asks for the permission only when you first use it.</p>
+      <aside class="about-app">
+        <p><strong>Navaja</strong> is an open source menu bar app that puts tools like this one in one place. It is still in development and has no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it or build it from source on GitHub</a>, or <a href="/tools">see every tool</a>.</p>
+      </aside>
+      <h2>Related guides</h2>
+      <ul>
+        <li><a href="/guides/mute-mac-microphone-shortcut">Mute the microphone with one shortcut</a></li>
+        <li><a href="/guides/keep-mac-awake">Keep a Mac awake</a></li>
+        <li><a href="/guides/paste-without-formatting-mac">Paste without formatting</a></li>
+      </ul>
+      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <span class="footer-brand">© 2026 Navaja · <a class="zincroof-link" href="https://zincroof.dev"><img src="/assets/zincroof-logo.png?v=7" alt="" width="16" height="16">Powered by <strong>Zincroof</strong></a></span>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/tools">Tools</a>
+      <a href="/guides/">Guides</a>
+    </div>
+  </footer>
+</body>
+</html>

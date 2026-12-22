@@ -1,0 +1,32 @@
+title: See Everything That Starts Automatically on a Mac
+short: See everything that starts by itself
+desc: Login Items show only part of what starts with a Mac. Where launch agents hide, how to judge an unknown one, and how to remove leftovers safely.
+date: 2026-12-22
+topic: Privacy
+related: mute-mac-microphone-shortcut, mac-disk-not-ejected-in-use, hide-menu-bar-icons-mac
+answer: Start with System Settings > General > Login Items & Extensions, which lists apps that open at login and apps allowed to run in the background. Then look in the three folders where launch agents and daemons are kept, since leftovers from removed apps often stay there.
+---
+<h2>The settings page</h2>
+<p>Open <strong>System Settings &gt; General &gt; Login Items &amp; Extensions</strong>. The first list opens apps when you log in. The second lets apps work in the background, and you can switch each one off without removing it.</p>
+<h2>The three folders</h2>
+<p>In Finder, press Shift + Command + G and paste each path:</p>
+<table>
+<thead><tr><th>Folder</th><th>Who it runs for</th></tr></thead>
+<tbody>
+<tr><td><code>~/Library/LaunchAgents</code></td><td>Only you. Apps can add items here without a password.</td></tr>
+<tr><td><code>/Library/LaunchAgents</code></td><td>Everyone who uses this Mac</td></tr>
+<tr><td><code>/Library/LaunchDaemons</code></td><td>The whole system, with full rights</td></tr>
+</tbody>
+</table>
+<h2>Judge an unknown item</h2>
+<ol>
+<li>The file name usually contains the maker, such as <code>com.google.keystone</code>.</li>
+<li>Press the space bar on the file to read it. <strong>ProgramArguments</strong> shows what it starts.</li>
+<li>If that program no longer exists, the item is a leftover and does nothing useful.</li>
+<li>Look twice at anything that runs a script from a hidden or temporary folder.</li>
+</ol>
+<p>Being on the list is no sign of trouble. Updaters, VPNs and audio tools all use it.</p>
+<h2>Remove one safely</h2>
+<p>Use the app's own uninstaller if it has one. Otherwise move the file to the Desktop and restart. If everything works after a few days, delete it.</p>
+<h2>How Navaja does it</h2>
+<p>Security Check lists all of these in one place with who signed each program, and marks scripts, unsigned programs and leftovers. It also shows apps that can watch your keyboard through macOS event taps and whether the camera or microphone is on. It changes nothing and needs no permission.</p>

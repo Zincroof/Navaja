@@ -1,0 +1,25 @@
+title: Why Text Looks Blurry on a Mac External Monitor (and Fixes)
+short: Fix blurry text on an external monitor
+desc: Text looks soft on many 1080p and 1440p monitors because macOS does not offer HiDPI for them. How to check, what to change, and when it is the cable.
+date: 2026-12-22
+topic: Displays
+related: mac-external-monitor-stuck-at-60hz, external-monitor-brightness-mac, mac-full-screen-other-monitor-black
+answer: macOS draws its sharpest text in HiDPI, where every point uses four pixels. On Apple silicon it usually offers HiDPI only for 4K and denser monitors, so 1080p and 1440p screens get plain, softer text. An app that adds a HiDPI size is the usual fix.
+---
+<h2>Find out which problem you have</h2>
+<ol>
+<li>Open <strong>System Settings &gt; Displays</strong> and select the monitor.</li>
+<li>Turn on <strong>Show all resolutions</strong> if you see it.</li>
+<li>Sizes marked <strong>low resolution</strong> are drawn without HiDPI. If yours is one of them, choose the same size without that label.</li>
+<li>If the size you use has no other version, macOS is not offering HiDPI for this monitor.</li>
+</ol>
+<h2>The size matters too</h2>
+<p>A 4K monitor is 3840 pixels wide. At "looks like 1920 × 1080" everything lines up exactly. At "looks like 2560 × 1440" macOS draws a larger picture and shrinks it to fit, which is slightly softer and gives the graphics chip more work. Most people find that a fair trade for the extra room, but it explains why one size looks crisper than another.</p>
+<h2>Rule out the signal</h2>
+<ul>
+<li>Colored edges around letters often mean the monitor receives a video signal meant for a TV. Try DisplayPort or USB-C instead of HDMI.</li>
+<li>Set the monitor's sharpness to its neutral value. Too much sharpening looks like blur around text.</li>
+<li>Make sure the monitor runs at its own full resolution.</li>
+</ul>
+<h2>How Navaja does it</h2>
+<p>Navaja lists every size macOS knows for a monitor, including HiDPI sizes it hides, and can create a HiDPI size where there is none. Its Display Advice tool compares what each display is doing with what it could do, and tells you in plain words if a sharper or faster version of your current size exists.</p>

@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Builds the generated part of navaja.ca. Edit site-src/ and this file, not the results.
+
+    python3 scripts/build-site.py          write the pages
+    python3 scripts/build-site.py --check  also check links, titles and structured data
+"""
+import html, json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE, SRC = ROOT / "site", ROOT / "site-src"
+URL = "https://navaja.ca"
+REPO = "https://github.com/Zincroof/Navaja"
+CSS = "8"
+TOPICS = ["Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
+# The day each page last really changed. Search engines stop trusting dates that move by themselves.
+DATES = {"/": "2026-12-22", "/build": "2026-12-22", "/tools": "2026-12-22"}
+esc = lambda text: html.escape(text, quote=True)
+
+
+def catalog():
+    """The app's own list of tools, so the site never drifts from it."""
+    source = (ROOT / "Crisp/Models/FeatureCatalog.swift").read_text()
+    pattern = (r'Feature\(id: "([^"]+)", name: "([^"]+)", summary: "([^"]+)", group: "([^"]+)", tier: \.(\w+), '
+               r'priceUSD: (\d+), permission: (nil|"[^"]+"), defaultOn: (\w+), shipped: (\w+)\)')
+    return [dict(id=i, name=n, summary=s, group=g, tier=t, price=int(p), permission="None" if perm == "nil" else perm.strip('"'),
+                 defaultOn=d == "true", shipped=sh == "true") for i, n, s, g, t, p, perm, d, sh in re.findall(pattern, source)]
+
+
+def sync_catalog(tools):
+    path = SITE / "data/features.json"
+    data = json.loads(path.read_text())
+    known = {item["id"] for group in data["groups"] for item in group["items"]}
+    for tool in tools:
+        if tool["id"] in known or not tool["shipped"]:
+            continue
+        group = next(g for g in data["groups"] if g["id"] == tool["group"])
+        group["items"].append({k: tool[k] for k in ("id", "name", "summary", "tier", "price", "permission", "defaultOn")})
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return data
+
+
+def guides():
+    found = {}
+    for path in sorted((SRC / "guides").glob("*.html")):
+        head, body = path.read_text().split("\n---\n", 1)
+        meta = dict(line.split(": ", 1) for line in head.splitlines())
+        meta["related"] = meta["related"].split(", ")
+        found[path.stem] = {**meta, "slug": path.stem, "body": body.strip()}
+    return found
+
+
+def ld(data):
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def crumbs(*steps):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": n, "name": name, "item": URL + path} for n, (name, path) in enumerate(steps, 1)]}
+
+
+def page(path, title, desc, main, data=None, kind="website", index=True):
+    canonical = f'<link rel="canonical" href="{URL}{path}">\n  <meta property="og:url" content="{URL}{path}">' if index else ""
+    robots = "index, follow, max-image-preview:large" if index else "noindex"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(desc)}">
+  <meta name="robots" content="{robots}">
+  {canonical}
+  <meta property="og:site_name" content="Navaja">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:type" content="{kind}">
+  <meta property="og:image" content="{URL}/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v={CSS}">
+  {ld(data) if data else ""}
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+          <img src="/assets/icon-light.png?v=2" alt="" width="26" height="26">
+        </picture>
+        <span>Navaja</span>
+      </a>
+      <nav class="nav-right" aria-label="Main">
+        <a class="nav-link" href="/tools">Tools</a>
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-link" href="{REPO}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+{main}
+  </main>
+
+  <footer class="footer wrap">
+    <span class="footer-brand">© 2026 Navaja · <a class="zincroof-link" href="https://zincroof.dev"><img src="/assets/zincroof-logo.png?v=7" alt="" width="16" height="16">Powered by <strong>Zincroof</strong></a></span>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/tools">Tools</a>
+      <a href="/guides/">Guides</a>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def guide_page(guide, all_guides):
+    path = f"/guides/{guide['slug']}"
+    day = guide["date"]
+    related = "\n".join(f'        <li><a href="/guides/{slug}">{esc(all_guides[slug]["short"])}</a></li>' for slug in guide["related"])
+    main = f"""    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
+    <article>
+      <h1>{esc(guide["title"])}</h1>
+      <p class="answer">{esc(guide["answer"])}</p>
+{guide["body"]}
+      <aside class="about-app">
+        <p><strong>Navaja</strong> is an open source menu bar app that puts tools like this one in one place. It is still in development and has no download yet. You can <a href="{REPO}">follow it or build it from source on GitHub</a>, or <a href="/tools">see every tool</a>.</p>
+      </aside>
+      <h2>Related guides</h2>
+      <ul>
+{related}
+      </ul>
+      <p class="updated">Updated <time datetime="{day}">{day}</time></p>
+    </article>"""
+    publisher = {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}
+    data = {"@graph": [
+        {"@type": "TechArticle", "headline": guide["title"], "description": guide["desc"], "url": URL + path, "mainEntityOfPage": URL + path,
+         "image": f"{URL}/assets/social.png", "datePublished": day, "dateModified": day, "inLanguage": "en",
+         "author": publisher, "publisher": publisher},
+        crumbs(("Navaja", "/"), ("Guides", "/guides/"), (guide["short"], path))]}
+    return page(path, guide["title"], guide["desc"], main, data, "article")
+
+
+def guides_index(all_guides):
+    parts = []
+    for topic in TOPICS:
+        items = [g for g in all_guides.values() if g["topic"] == topic]
+        if items:
+            rows = "\n".join(f'        <li><a href="/guides/{g["slug"]}">{esc(g["short"])}</a><p>{esc(g["desc"])}</p></li>' for g in items)
+            parts.append(f'    <section>\n      <h2>{topic}</h2>\n      <ul class="guide-list">\n{rows}\n      </ul>\n    </section>')
+    main = """    <h1>Mac guides</h1>
+    <p class="lead">Short answers to everyday Mac problems. Each one starts with what macOS can do by itself.</p>
+""" + "\n".join(parts)
+    data = {"@graph": [{"@type": "CollectionPage", "name": "Mac guides", "url": URL + "/guides/"}, crumbs(("Navaja", "/"), ("Guides", "/guides/"))]}
+    return page("/guides/", "Mac Guides: Displays, Sound, Power and Menu Bar | Navaja",
+                "Plain answers to common Mac questions: monitor brightness, blurry text, volume per app, keeping a Mac awake, menu bar icons and more.", main, data)
+
+
+def tools_page(tools, data):
+    parts, shipped = [], [t for t in tools if t["shipped"]]
+    for group in data["groups"]:
+        items = [t for t in shipped if t["group"] == group["id"]]
+        if items:
+            rows = "\n".join(f'        <li><strong>{esc(t["name"])}</strong><p>{esc(t["summary"])}'
+                             + (f' <span class="needs">Needs {esc(t["permission"])} permission.</span>' if t["permission"] != "None" else "") + "</p></li>" for t in items)
+            name = group["name"].replace(" (Coming Soon)", "")
+            parts.append(f'    <section>\n      <h2>{esc(name)}</h2>\n      <ul class="guide-list">\n{rows}\n      </ul>\n    </section>')
+    free = sum(t["permission"] == "None" for t in shipped)
+    main = f"""    <h1>Every tool in Navaja</h1>
+    <p class="lead">{len(shipped)} tools for displays, sound, power, windows and privacy in one Mac menu bar app. {free} of them need no permission at all. A tool you leave off does nothing.</p>
+    <p>Navaja is in development, so there is no download yet. <a href="/build">Pick the tools you want</a> or <a href="{REPO}">follow it on GitHub</a>.</p>
+""" + "\n".join(parts)
+    return page("/tools", f"All {len(shipped)} Navaja Tools for Mac: Displays, Sound, Power and More",
+                f"The full list of {len(shipped)} Mac tools in Navaja, what each one does and which permission it needs, if any.", main,
+                {"@graph": [crumbs(("Navaja", "/"), ("Tools", "/tools"))]})
+
+
+def missing_page():
+    return page("/404", "Page Not Found | Navaja", "This page does not exist.", """    <h1>This page does not exist</h1>
+    <p class="lead">It may have moved. Try the <a href="/guides/">guides</a>, the <a href="/tools">list of tools</a> or the <a href="/">home page</a>.</p>""", index=False)
+
+
+def sitemap(all_guides):
+    newest = max(g["date"] for g in all_guides.values())
+    pages = {**DATES, "/guides/": newest, **{f"/guides/{s}": g["date"] for s, g in all_guides.items()}}
+    rows = "\n".join(f"  <url>\n    <loc>{URL}{path}</loc>\n    <lastmod>{day}</lastmod>\n  </url>" for path, day in pages.items())
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}\n</urlset>\n'
+
+
+def llms(all_guides):
+    rows = "\n".join(f'- [{g["title"]}]({URL}/guides/{s}): {g["desc"]}' for s, g in all_guides.items())
+    return f"""# Navaja
+
+> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It brings display, sound, power, window and privacy tools into one app that works offline. It is in development and has no download yet.
+
+- [All tools]({URL}/tools)
+- [Source code]({REPO})
+
+## Guides
+
+{rows}
+"""
+
+
+def check():
+    """Every page needs its own title and description, and every local link a target."""
+    problems, titles, descs = [], {}, {}
+    exists = lambda path: any((SITE / (path.strip("/") + end)).is_file() for end in ("", ".html", "/index.html")) or path == "/"
+    listed = re.findall(r"<loc>(.*?)</loc>", (SITE / "sitemap.xml").read_text())
+    for file in sorted(SITE.rglob("*.html")):
+        text, name = file.read_text(), str(file.relative_to(SITE))
+        get = lambda pattern: next(iter(re.findall(pattern, text, re.S)), None)
+        title, desc, canonical = get(r"<title>(.*?)</title>"), get(r'name="description" content="(.*?)"'), get(r'rel="canonical" href="(.*?)"')
+        if name != "404.html":
+            for value, seen, what, most in ((title, titles, "title", 65), (desc, descs, "description", 165)):
+                if not value: problems.append(f"{name}: no {what}")
+                elif value in seen: problems.append(f"{name}: same {what} as {seen[value]}")
+                elif len(html.unescape(value)) > most: problems.append(f"{name}: {what} has {len(html.unescape(value))} characters")
+                seen[value] = name
+            if canonical not in listed: problems.append(f"{name}: canonical {canonical} is not in the sitemap")
+        if len(re.findall(r"<h1[ >]", text)) != 1: problems.append(f"{name}: needs exactly one h1")
+        for block in re.findall(r'application/ld\+json">(.*?)</script>', text, re.S):
+            json.loads(block)
+        ids = set(re.findall(r'\bid="([^"]+)"', text))
+        for link in re.findall(r'(?:href|src|srcset)="([^"]+)"', text):
+            target, _, anchor = link.partition("#")
+            target = target.split("?")[0]
+            if re.match(r"https?:|navaja:|mailto:", link): continue
+            if not target and anchor and anchor not in ids: problems.append(f"{name}: no #{anchor}")
+            if target and not exists(target.replace("./", "/")): problems.append(f"{name}: broken link {link}")
+        if re.search(r"crisp(?![a-z])|didrik", text, re.I): problems.append(f"{name}: names the project this app is based on")
+    for url in listed:
+        if not exists(url.removeprefix(URL)): problems.append(f"sitemap: {url} has no page")
+    print("\n".join(problems) or f"{len(listed)} pages, no problems")
+    return not problems
+
+
+tools, all_guides = catalog(), guides()
+data = sync_catalog(tools)
+(SITE / "guides").mkdir(exist_ok=True)
+for slug, guide in all_guides.items():
+    (SITE / f"guides/{slug}.html").write_text(guide_page(guide, all_guides))
+(SITE / "guides/index.html").write_text(guides_index(all_guides))
+(SITE / "tools.html").write_text(tools_page(tools, data))
+(SITE / "404.html").write_text(missing_page())
+(SITE / "sitemap.xml").write_text(sitemap(all_guides))
+(SITE / "llms.txt").write_text(llms(all_guides))
+if "--check" in sys.argv and not check():
+    sys.exit(1)

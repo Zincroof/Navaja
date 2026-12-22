@@ -1,0 +1,30 @@
+title: "The Disk Wasn't Ejected": Find the App That Is Using It
+short: Find what keeps a disk from ejecting
+desc: When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.
+date: 2026-12-22
+topic: Files
+related: check-startup-items-mac, check-mac-charger-wattage, paste-without-formatting-mac
+answer: Open Terminal, type "lsof" and a space, drag the disk into the window and press Return. The first column names every app of yours with a file open on that disk. Quit it, then eject again.
+---
+<h2>The quick checks</h2>
+<ol>
+<li>Close documents, photos and videos that are stored on the disk.</li>
+<li>Close Finder windows and Quick Look previews that show it.</li>
+<li>If a Terminal window is inside a folder on the disk, type <code>cd ~</code> there.</li>
+<li>Wait a minute after copying large files, and check that Time Machine is not running a backup to it.</li>
+</ol>
+<h2>Find the app</h2>
+<p>For a disk named Backup, the command is:</p>
+<pre><code>lsof /Volumes/Backup</code></pre>
+<p>Put quotes around the path if the name has a space. If the list is empty, try <code>sudo lsof</code> instead, which also shows system processes and asks for your password.</p>
+<p>Names you may meet:</p>
+<ul>
+<li><strong>mds</strong> or <strong>mdworker</strong> is Spotlight indexing the disk. It finishes by itself.</li>
+<li><strong>photolibraryd</strong> belongs to Photos and its libraries.</li>
+<li><strong>backupd</strong> is Time Machine.</li>
+</ul>
+<p>Quit apps normally rather than ending processes by force. A process you do not recognize may be something macOS needs.</p>
+<h2>If nothing helps</h2>
+<p>Shut the Mac down and unplug the disk when it is off. That is always safe. Pulling the cable out while the disk is in use can damage files.</p>
+<h2>How Navaja does it</h2>
+<p>With What's Using This? you choose a file, folder or drive and see the apps that hold it, each with a Quit button. Eject All External Drives removes every drive at once and names the ones that are still busy.</p>

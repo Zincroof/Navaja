@@ -1,0 +1,26 @@
+title: Keep a Mac Awake: Settings, Terminal and Apps
+short: Keep a Mac awake
+desc: Stop a Mac from sleeping during downloads, presentations and long jobs with a system setting, the caffeinate command or a menu bar app.
+date: 2026-12-22
+topic: Power
+related: turn-off-macbook-screen-external-monitor, check-mac-charger-wattage, mute-mac-microphone-shortcut
+answer: For a one-off, open Terminal and run "caffeinate -d -t 3600" to keep the Mac and its screen awake for an hour. For a permanent change, turn on "Prevent automatic sleeping on power adapter when the display is off" in System Settings > Battery > Options.
+---
+<h2>With a setting</h2>
+<p>On a MacBook, open <strong>System Settings &gt; Battery</strong>, click <strong>Options</strong> and turn on <strong>Prevent automatic sleeping on power adapter when the display is off</strong>. On a desktop Mac, look under <strong>Energy</strong> for <strong>Prevent automatic sleeping when the display is off</strong>.</p>
+<p>The screen still turns off on its own timer, which you can change under <strong>Lock Screen</strong>.</p>
+<h2>With Terminal</h2>
+<p><code>caffeinate</code> comes with every Mac. It stops when you press Control + C or close the window.</p>
+<table>
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>caffeinate -i</code></td><td>Keeps the Mac awake, the screen may turn off</td></tr>
+<tr><td><code>caffeinate -d</code></td><td>Keeps the screen on too</td></tr>
+<tr><td><code>caffeinate -t 3600</code></td><td>Stops by itself after 3600 seconds</td></tr>
+<tr><td><code>caffeinate -i make</code></td><td>Stays awake until that command is done</td></tr>
+</tbody>
+</table>
+<h2>What none of these do</h2>
+<p>They only prevent sleep from inactivity. Closing the lid of a MacBook still puts it to sleep unless it is on power with an external display, and so does an empty battery. Never leave a Mac awake inside a bag: it can get very hot.</p>
+<h2>How Navaja does it</h2>
+<p>Navaja has a Keep Awake switch with time limits. It can stop by itself on battery or below a level you choose, and it can turn on only while a certain app is open or a certain monitor is connected.</p>

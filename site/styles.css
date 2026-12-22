@@ -791,3 +791,168 @@ dialog::backdrop {
     justify-content: space-between;
   }
 }
+
+/* Guides and tool list */
+.article {
+  max-width: 700px;
+  padding-block: 2.5rem 4rem;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.article h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 5vw, 2.35rem);
+  line-height: 1.15;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.article h2 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.article a:not(.btn),
+.questions a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.article a:hover,
+.questions a:hover {
+  text-decoration-color: currentColor;
+}
+
+.article li + li {
+  margin-top: 0.4rem;
+}
+
+.crumbs {
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lead {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.answer {
+  margin: 0 0 1.5rem;
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.article code {
+  font: 0.9em ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.article pre {
+  overflow-x: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.article th,
+.article td {
+  padding: 0.55rem 1.25rem 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.about-app {
+  margin-top: 2.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.about-app p {
+  margin: 0;
+}
+
+.updated {
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article .guide-list li {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-list p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Questions on the home page */
+.questions {
+  max-width: 700px;
+  margin: 0 auto;
+  padding-block: 2.5rem 1rem;
+  font-size: 16px;
+}
+
+.questions h2 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.questions h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.questions p {
+  margin: 0;
+}
+
+.question-links {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.question-links li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* These stay reachable from the page itself. */
+@media (max-width: 560px) {
+  .nav-extra {
+    display: none;
+  }
+
+  .btn-sm {
+    white-space: nowrap;
+  }
+}

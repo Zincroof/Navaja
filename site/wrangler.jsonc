@@ -2,7 +2,8 @@
   "name": "navaja-site",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "not_found_handling": "404-page"
   },
   "routes": [
     { "pattern": "navaja.ca", "custom_domain": true }

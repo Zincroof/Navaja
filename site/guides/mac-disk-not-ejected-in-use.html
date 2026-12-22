@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It</title>
+  <meta name="description" content="When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://navaja.ca/guides/mac-disk-not-ejected-in-use">
+  <meta property="og:url" content="https://navaja.ca/guides/mac-disk-not-ejected-in-use">
+  <meta property="og:site_name" content="Navaja">
+  <meta property="og:title" content="&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It">
+  <meta property="og:description" content="When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://navaja.ca/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css?v=8">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "\"The Disk Wasn't Ejected\": Find the App That Is Using It", "description": "When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.", "url": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "mainEntityOfPage": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Find what keeps a disk from ejecting", "item": "https://navaja.ca/guides/mac-disk-not-ejected-in-use"}]}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/assets/icon-dark.png?v=2" media="(prefers-color-scheme: dark)">
+          <img src="/assets/icon-light.png?v=2" alt="" width="26" height="26">
+        </picture>
+        <span>Navaja</span>
+      </a>
+      <nav class="nav-right" aria-label="Main">
+        <a class="nav-link" href="/tools">Tools</a>
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-link" href="https://github.com/Zincroof/Navaja">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap article">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
+    <article>
+      <h1>&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It</h1>
+      <p class="answer">Open Terminal, type &quot;lsof&quot; and a space, drag the disk into the window and press Return. The first column names every app of yours with a file open on that disk. Quit it, then eject again.</p>
+<h2>The quick checks</h2>
+<ol>
+<li>Close documents, photos and videos that are stored on the disk.</li>
+<li>Close Finder windows and Quick Look previews that show it.</li>
+<li>If a Terminal window is inside a folder on the disk, type <code>cd ~</code> there.</li>
+<li>Wait a minute after copying large files, and check that Time Machine is not running a backup to it.</li>
+</ol>
+<h2>Find the app</h2>
+<p>For a disk named Backup, the command is:</p>
+<pre><code>lsof /Volumes/Backup</code></pre>
+<p>Put quotes around the path if the name has a space. If the list is empty, try <code>sudo lsof</code> instead, which also shows system processes and asks for your password.</p>
+<p>Names you may meet:</p>
+<ul>
+<li><strong>mds</strong> or <strong>mdworker</strong> is Spotlight indexing the disk. It finishes by itself.</li>
+<li><strong>photolibraryd</strong> belongs to Photos and its libraries.</li>
+<li><strong>backupd</strong> is Time Machine.</li>
+</ul>
+<p>Quit apps normally rather than ending processes by force. A process you do not recognize may be something macOS needs.</p>
+<h2>If nothing helps</h2>
+<p>Shut the Mac down and unplug the disk when it is off. That is always safe. Pulling the cable out while the disk is in use can damage files.</p>
+<h2>How Navaja does it</h2>
+<p>With What's Using This? you choose a file, folder or drive and see the apps that hold it, each with a Quit button. Eject All External Drives removes every drive at once and names the ones that are still busy.</p>
+      <aside class="about-app">
+        <p><strong>Navaja</strong> is an open source menu bar app that puts tools like this one in one place. It is still in development and has no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it or build it from source on GitHub</a>, or <a href="/tools">see every tool</a>.</p>
+      </aside>
+      <h2>Related guides</h2>
+      <ul>
+        <li><a href="/guides/check-startup-items-mac">See everything that starts by itself</a></li>
+        <li><a href="/guides/check-mac-charger-wattage">See how many watts your Mac charges at</a></li>
+        <li><a href="/guides/paste-without-formatting-mac">Paste without formatting</a></li>
+      </ul>
+      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <span class="footer-brand">© 2026 Navaja · <a class="zincroof-link" href="https://zincroof.dev"><img src="/assets/zincroof-logo.png?v=7" alt="" width="16" height="16">Powered by <strong>Zincroof</strong></a></span>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/tools">Tools</a>
+      <a href="/guides/">Guides</a>
+    </div>
+  </footer>
+</body>
+</html>

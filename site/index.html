@@ -4,39 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Navaja for macOS</title>
-  <meta name="description" content="Replace 5–10 separate Mac menu bar apps with one lightweight, 100% offline native Swift app. Low resource, zero telemetry, no internet required, minimal permissions.">
-  <meta name="robots" content="index, follow">
+  <title>Navaja: One Mac Menu Bar App for Displays, Sound and More</title>
+  <meta name="description" content="Control monitor brightness, volume per app, sleep, windows and your menu bar with one open source Mac app. Works offline, collects nothing. In development.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://navaja.ca/">
   <meta property="og:site_name" content="Navaja">
   <meta property="og:title" content="Navaja for macOS — One Quiet App for Your Mac">
   <meta property="og:description" content="Only activate what you need — what you don't use doesn't run. Native Swift, 100% offline, zero telemetry, minimal permissions.">
   <meta property="og:url" content="https://navaja.ca/">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://navaja.ca/assets/app-light.png">
+  <meta property="og:image" content="https://navaja.ca/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Navaja for macOS — One Quiet App for Your Mac">
   <meta name="twitter:description" content="Replace 5–10 separate Mac menu bar apps with one lightweight, 100% offline native Swift utility.">
-  <meta name="twitter:image" content="https://navaja.ca/assets/app-light.png">
+  <meta name="twitter:image" content="https://navaja.ca/assets/social.png">
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Navaja",
-    "url": "https://navaja.ca/",
-    "operatingSystem": "macOS 14+",
-    "applicationCategory": "UtilitiesApplication",
-    "description": "Lightweight, 100% offline native Swift macOS utility replacing multiple menu bar apps with zero telemetry and minimal permissions.",
-    "publisher": {
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://navaja.ca/#site",
+      "name": "Navaja",
+      "url": "https://navaja.ca/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://zincroof.dev/#org"
+      }
+    },
+    {
       "@type": "Organization",
+      "@id": "https://zincroof.dev/#org",
       "name": "Zincroof",
-      "url": "https://zincroof.dev/"
+      "url": "https://zincroof.dev/",
+      "sameAs": [
+        "https://github.com/Zincroof"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://navaja.ca/#app",
+      "name": "Navaja",
+      "url": "https://navaja.ca/",
+      "image": "https://navaja.ca/assets/favicon-192.png",
+      "screenshot": "https://navaja.ca/assets/app-light.png",
+      "operatingSystem": "macOS 14 or later",
+      "applicationCategory": "UtilitiesApplication",
+      "description": "Open source Mac menu bar app for displays, sound, power, windows and privacy. Works offline and collects nothing.",
+      "license": "https://opensource.org/license/mit",
+      "sameAs": "https://github.com/Zincroof/Navaja",
+      "publisher": {
+        "@id": "https://zincroof.dev/#org"
+      }
     }
-  }
+  ]
+}
   </script>
-  <link rel="icon" type="image/png" href="./assets/icon-dark.png?v=2">
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script src="./app.js?v=2" defer></script>
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css?v=8">
+  <script src="./app.js?v=3" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -49,9 +77,11 @@
         <span>Navaja</span>
       </a>
       <div class="nav-right">
-        <a class="nav-link" href="./build.html">Build yours</a>
-        <a class="nav-link" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="#early">Early access</a>
+        <a class="nav-link" href="/tools">Tools</a>
+        <a class="nav-link" href="/guides/">Guides</a>
+        <a class="nav-link nav-extra" href="/build">Build yours</a>
+        <a class="nav-link nav-extra" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#early">Get notified</a>
       </div>
     </div>
   </header>
@@ -69,7 +99,7 @@
       </p>
 
       <div class="actions">
-        <a class="btn btn-primary" href="./build.html">Build your Navaja</a>
+        <a class="btn btn-primary" href="/build">Build your Navaja</a>
         <a class="btn btn-secondary" href="https://github.com/Zincroof/Navaja" target="_blank" rel="noopener">View source</a>
       </div>
 
@@ -110,15 +140,37 @@
       </div>
     </section>
 
+    <section class="questions" aria-labelledby="questionsTitle">
+      <h2 id="questionsTitle">What people use it for</h2>
+      <ul class="question-links">
+        <li><a href="/guides/external-monitor-brightness-mac">How do I control my monitor's brightness from the Mac?</a></li>
+        <li><a href="/guides/mac-external-monitor-blurry-text">Why is text blurry on my external monitor?</a></li>
+        <li><a href="/guides/turn-off-macbook-screen-external-monitor">Can I turn off the MacBook screen with the lid open?</a></li>
+        <li><a href="/guides/mac-volume-mixer-per-app">How do I set the volume of one app?</a></li>
+        <li><a href="/guides/keep-mac-awake">How do I keep my Mac awake?</a></li>
+        <li><a href="/guides/hide-menu-bar-icons-mac">How do I hide menu bar icons?</a></li>
+      </ul>
+      <p><a href="/guides/">All guides</a></p>
+    </section>
+
+    <section class="questions" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">About Navaja</h2>
+      <h3>What is Navaja?</h3>
+      <p>A Mac menu bar app with <a href="/tools">many small tools</a> in it: displays, sound, power, windows, menu bar and privacy. The name is Spanish for pocketknife. Say nah-VAH-hah.</p>
+      <h3>Can I download it?</h3>
+      <p>Not yet. Navaja is in development. The source is on <a href="https://github.com/Zincroof/Navaja">GitHub</a> under the MIT license, and you can build it yourself today.</p>
+      <h3>Which Macs does it support?</h3>
+      <p>Macs with Apple silicon (M1 or later) and macOS 14 or later. Some tools need a newer macOS or certain hardware.</p>
+      <h3>Does it slow down my Mac?</h3>
+      <p>A tool you leave off does nothing in the background and asks for no permission.</p>
+      <h3>Does it collect anything?</h3>
+      <p>No. There are no accounts and no analytics. It goes online only when you ask it to, to check for updates or to test DNS speed.</p>
+    </section>
+
     <section id="early" class="early">
-      <h2>First 100 get lifetime access.</h2>
-      <p>Leave your email for the notarized macOS release on navaja.ca.</p>
-      <form class="form" id="waitlistForm">
-        <label class="sr-only" for="waitlistEmail">Email address</label>
-        <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@domain.com" required>
-        <button type="submit" class="btn btn-primary">Notify me</button>
-      </form>
-      <p class="form-note" id="waitlistFeedback" aria-live="polite"></p>
+      <h2>Be there for the first alpha.</h2>
+      <p>On GitHub, choose Watch, then Custom, then Releases. GitHub emails you when there is something to download.</p>
+      <div class="actions"><a class="btn btn-primary" href="https://github.com/Zincroof/Navaja">Watch on GitHub</a></div>
     </section>
   </main>
 

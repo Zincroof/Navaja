@@ -6,73 +6,218 @@
       "id": "remote-worker",
       "name": "Remote Worker",
       "tagline": "Calls, screen-share safety, and staying active.",
-      "features": ["displays", "mic-mute", "headphone-guard", "screen-share-safe", "audio-router", "mouse-wiggler", "keep-awake", "break-timer", "mic-monitor", "mini-calendar", "auto-calculator", "meeting-mode", "type-swap"]
+      "features": [
+        "displays",
+        "mic-mute",
+        "headphone-guard",
+        "screen-share-safe",
+        "audio-router",
+        "mouse-wiggler",
+        "keep-awake",
+        "break-timer",
+        "mic-monitor",
+        "mini-calendar",
+        "auto-calculator",
+        "meeting-mode",
+        "type-swap"
+      ]
     },
     {
       "id": "digital-nomad",
       "name": "Digital Nomad",
       "tagline": "Battery stretch, privacy shade, and travel essentials.",
-      "features": ["displays", "cafe-mode", "world-clock", "privacy-dim", "headphone-guard", "keyboard-clean", "keep-awake", "dns-picker", "privacy-hardening", "tracker-zapper", "private-translate"]
+      "features": [
+        "displays",
+        "cafe-mode",
+        "world-clock",
+        "privacy-dim",
+        "headphone-guard",
+        "keyboard-clean",
+        "keep-awake",
+        "dns-picker",
+        "privacy-hardening",
+        "tracker-zapper",
+        "private-translate"
+      ]
     },
     {
       "id": "gamer",
       "name": "Gamer",
       "tagline": "Performance stats, sharp scaling, and controller tools.",
-      "features": ["displays", "edr-boost", "headphone-guard", "audio-router", "keep-awake", "menu-bar-stats", "game-fps-overlay", "gamer-pack", "window-snap", "clickguard"]
+      "features": [
+        "displays",
+        "edr-boost",
+        "headphone-guard",
+        "audio-router",
+        "keep-awake",
+        "menu-bar-stats",
+        "game-fps-overlay",
+        "gamer-pack",
+        "window-snap",
+        "clickguard"
+      ]
     },
     {
       "id": "developer",
       "name": "Developer",
       "tagline": "Fast windowing, CLI control, and clean dev caches.",
-      "features": ["displays", "display-downscale", "window-snap", "clipboard", "quick-toggles", "menu-bar-stats", "mac-rescue", "mac-optimize", "disk-cleaner", "artifact-purger", "terminal-themes", "file-inspector", "shortcut-cheatsheet", "auto-calculator", "type-swap", "command-palette"]
+      "features": [
+        "displays",
+        "display-downscale",
+        "window-snap",
+        "clipboard",
+        "quick-toggles",
+        "menu-bar-stats",
+        "mac-rescue",
+        "mac-optimize",
+        "disk-cleaner",
+        "artifact-purger",
+        "terminal-themes",
+        "file-inspector",
+        "shortcut-cheatsheet",
+        "auto-calculator",
+        "type-swap",
+        "command-palette"
+      ]
     },
     {
       "id": "vibe-coder",
       "name": "Vibe Coder",
       "tagline": "Flow-first setup: quick commands, clipboard, and cleanup.",
-      "features": ["displays", "window-snap", "clipboard", "color-dropper", "pixel-ruler", "quick-toggles", "break-timer", "mac-rescue", "terminal-themes", "artifact-purger", "type-swap", "command-palette"]
+      "features": [
+        "displays",
+        "window-snap",
+        "clipboard",
+        "color-dropper",
+        "pixel-ruler",
+        "quick-toggles",
+        "break-timer",
+        "mac-rescue",
+        "terminal-themes",
+        "artifact-purger",
+        "type-swap",
+        "command-palette"
+      ]
     },
     {
       "id": "writer",
       "name": "Writer & Focus",
       "tagline": "Zero clutter, soft dimming, and gentle breaks.",
-      "features": ["focus-dim", "privacy-dim", "grayscale", "menu-bar-hide", "keyboard-clean", "break-timer", "keep-awake", "clipboard", "private-translate", "type-swap"]
+      "features": [
+        "focus-dim",
+        "privacy-dim",
+        "grayscale",
+        "menu-bar-hide",
+        "keyboard-clean",
+        "break-timer",
+        "keep-awake",
+        "clipboard",
+        "private-translate",
+        "type-swap"
+      ]
     },
     {
       "id": "content-creator",
       "name": "Content Creator",
       "tagline": "Clean captures, screen-share prep, and audio guards.",
-      "features": ["displays", "mic-mute", "screen-share-safe", "headphone-guard", "color-dropper", "pixel-ruler", "screenshot-annotate", "menu-bar-stats", "disk-cleaner", "bulk-renamer", "screen-cleaner", "keystroke-visualizer", "meeting-mode"]
+      "features": [
+        "displays",
+        "mic-mute",
+        "screen-share-safe",
+        "headphone-guard",
+        "color-dropper",
+        "pixel-ruler",
+        "screenshot-annotate",
+        "menu-bar-stats",
+        "disk-cleaner",
+        "bulk-renamer",
+        "screen-cleaner",
+        "keystroke-visualizer",
+        "meeting-mode"
+      ]
     },
     {
       "id": "digital-artist",
       "name": "Digital Artist",
       "tagline": "Color accuracy, rulers, and distraction-free canvas.",
-      "features": ["displays", "color-dropper", "color-contrast", "pixel-ruler", "extra-dim", "edr-boost", "focus-dim", "keyboard-clean", "screen-cleaner"]
+      "features": [
+        "displays",
+        "color-dropper",
+        "color-contrast",
+        "pixel-ruler",
+        "extra-dim",
+        "edr-boost",
+        "focus-dim",
+        "keyboard-clean",
+        "screen-cleaner"
+      ]
     },
     {
       "id": "designer",
       "name": "Designer",
       "tagline": "Retina pixel measurements, swatches, and HiDPI control.",
-      "features": ["displays", "pixel-ruler", "screenshot-annotate", "color-dropper", "color-contrast", "window-snap", "clipboard", "extra-dim", "mac-rescue", "bulk-renamer"]
+      "features": [
+        "displays",
+        "pixel-ruler",
+        "screenshot-annotate",
+        "color-dropper",
+        "color-contrast",
+        "window-snap",
+        "clipboard",
+        "extra-dim",
+        "mac-rescue",
+        "bulk-renamer"
+      ]
     },
     {
       "id": "photographer",
       "name": "Photographer",
       "tagline": "Consistent luminance, profiles, and quick cleanup.",
-      "features": ["displays", "extra-dim", "edr-boost", "color-dropper", "disk-cleaner", "disk-analyzer", "bulk-renamer", "keep-awake"]
+      "features": [
+        "displays",
+        "extra-dim",
+        "edr-boost",
+        "color-dropper",
+        "disk-cleaner",
+        "disk-analyzer",
+        "bulk-renamer",
+        "keep-awake"
+      ]
     },
     {
       "id": "streamer",
       "name": "Streamer",
       "tagline": "Mic safety, live stats, and clean scenes.",
-      "features": ["displays", "mic-mute", "mic-monitor", "headphone-guard", "screen-share-safe", "audio-router", "menu-bar-stats", "game-fps-overlay", "keep-awake", "quick-toggles", "keystroke-visualizer", "meeting-mode"]
+      "features": [
+        "displays",
+        "mic-mute",
+        "mic-monitor",
+        "headphone-guard",
+        "screen-share-safe",
+        "audio-router",
+        "menu-bar-stats",
+        "game-fps-overlay",
+        "keep-awake",
+        "quick-toggles",
+        "keystroke-visualizer",
+        "meeting-mode"
+      ]
     },
     {
       "id": "family",
       "name": "Family & Kid Mode",
       "tagline": "Safe defaults, bedtime dim, and keyboard lock.",
-      "features": ["displays", "extra-dim", "keyboard-clean", "headphone-guard", "break-timer", "dns-picker", "family-dns", "privacy-hardening", "installer-sweeper"]
+      "features": [
+        "displays",
+        "extra-dim",
+        "keyboard-clean",
+        "headphone-guard",
+        "break-timer",
+        "dns-picker",
+        "family-dns",
+        "privacy-hardening",
+        "installer-sweeper"
+      ]
     }
   ],
   "groups": [
@@ -160,6 +305,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "display-advice",
+          "name": "Display Advice",
+          "summary": "Why a display is slower or less sharp than it could be, in plain words.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -201,6 +355,15 @@
           "tier": "free",
           "price": 0,
           "permission": "System Audio Recording",
+          "defaultOn": false
+        },
+        {
+          "id": "output-switch",
+          "name": "Safe Output Switching",
+          "summary": "Limit and fade in the volume when sound moves to another output.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
           "defaultOn": false
         }
       ]
@@ -249,6 +412,24 @@
           "id": "world-clock",
           "name": "World Clock",
           "summary": "Lightweight time zone readout in the menu bar.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "power-alerts",
+          "name": "Battery & Charger Alerts",
+          "summary": "One quiet note when a wireless device runs low or a charger or cable is slow.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "battery-estimate",
+          "name": "Battery Estimate",
+          "summary": "Time left at your present power use, and the apps using the most.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -439,6 +620,51 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "plain-paste",
+          "name": "Paste as Plain Text",
+          "summary": "Paste without fonts, colors, or links, and keep the original on the clipboard.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "text-extractor",
+          "name": "Text Extractor",
+          "summary": "Drag over anything on screen to copy its text or QR code, recognized on your Mac.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Screen Recording",
+          "defaultOn": false
+        },
+        {
+          "id": "pointer-tools",
+          "name": "Find My Mouse & Pointer Jump",
+          "summary": "Spotlight the pointer, or send it to the active window or next display.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "click-rings",
+          "name": "Click Rings",
+          "summary": "Draw a ring around each click for demos and recordings.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "image-converter",
+          "name": "Image Converter",
+          "summary": "Batch resize, convert, and strip location details without touching originals.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -499,6 +725,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "security-check",
+          "name": "Security Check",
+          "summary": "See what starts by itself, what can watch your keyboard, and whether the camera or mic is on.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -555,6 +790,24 @@
           "id": "installer-sweeper",
           "name": "Leftover Installer Sweeper",
           "summary": "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "file-usage",
+          "name": "What's Using This?",
+          "summary": "See which app keeps a file, folder, or drive busy.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "hardware-log",
+          "name": "Hardware Log",
+          "summary": "A private log of display, sleep, and charger changes for tracking down flaky hardware.",
           "tier": "free",
           "price": 0,
           "permission": "None",
