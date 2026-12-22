@@ -58,6 +58,16 @@ struct AXWindow {
         return AXWindow(element: window as! AXUIElement) // swiftlint:disable:this force_cast - checked above
     }
 
+    /// The app a click at this point would reach, in top left coordinates.
+    static func owner(at point: CGPoint) -> pid_t? {
+        let everything = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(everything, 0.3)
+        var found: AXUIElement?, pid: pid_t = 0
+        guard AXUIElementCopyElementAtPosition(everything, Float(point.x), Float(point.y), &found) == .success, let found,
+              AXUIElementGetPid(found, &pid) == .success else { return nil }
+        return pid
+    }
+
     /// Whether the app's keyboard focus is somewhere text is typed. Nil when the app does not answer.
     static func isTyping(in pid: pid_t) -> Bool? {
         guard let focus = value(application(pid), kAXFocusedUIElementAttribute), CFGetTypeID(focus) == AXUIElementGetTypeID() else { return nil }

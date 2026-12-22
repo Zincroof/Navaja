@@ -70,12 +70,16 @@ final class FocusFollowsService: ObservableObject {
         guard trusted, NSEvent.pressedMouseButtons == 0,
               NSEvent.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift]),
               let point = CGEvent(source: nil)?.location else { return }
-        let target = FocusFollowsCore.target(at: point, in: Self.windows(), own: getpid())
+        var display = CGMainDisplayID(), count: UInt32 = 0
+        _ = CGGetDisplaysWithPoint(point, 1, &display, &count)
+        let target = FocusFollowsCore.target(at: point, in: Self.windows(), own: getpid(), screen: CGDisplayBounds(display))
         guard target?.id != lastWindow else { return }
         lastWindow = target?.id
         guard let target, let app = NSRunningApplication(processIdentifier: target.pid), app.activationPolicy == .regular,
               app.bundleIdentifier.map(skippedApps.contains) != true,
-              AXWindow.focused?.id != target.id else { return }
+              AXWindow.focused?.id != target.id,
+              // Over the Dock, for one, this is another app.
+              AXWindow.owner(at: point) == target.pid else { return }
         AXWindow.all(of: target.pid).first { $0.id == target.id }?.bringForward()
     }
 

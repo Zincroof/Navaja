@@ -124,13 +124,14 @@ final class InputTweaksTests: XCTestCase {
         func window(_ id: CGWindowID, _ pid: pid_t, _ layer: Int, _ frame: CGRect) -> FocusFollowsCore.Window { .init(id: id, pid: pid, layer: layer, frame: frame) }
         let left = window(1, 10, 0, .init(x: 0, y: 0, width: 100, height: 100)), right = window(2, 20, 0, .init(x: 50, y: 0, width: 150, height: 100))
         let point = CGPoint(x: 75, y: 50), all = CGRect(x: 0, y: 0, width: 200, height: 100)
-        func target(_ windows: [FocusFollowsCore.Window]) -> CGWindowID? { FocusFollowsCore.target(at: point, in: windows, own: 99)?.id }
+        func target(_ windows: [FocusFollowsCore.Window]) -> CGWindowID? { FocusFollowsCore.target(at: point, in: windows, own: 99, screen: all)?.id }
         XCTAssertEqual(target([left, right]), 1)
         XCTAssertEqual(target([right, left]), 2)
         XCTAssertEqual(target([window(3, 99, 25, all), left]), 1)  // our own dimming
+        XCTAssertEqual(target([window(3, 30, 20, all), left]), 1)  // the Dock's see-through window
         XCTAssertNil(target([window(3, 99, 0, all), left]))        // our own settings
-        XCTAssertNil(target([window(3, 30, 20, all), left]))       // the Dock
+        XCTAssertNil(target([window(3, 30, 25, .init(x: 0, y: 0, width: 200, height: 60)), left]))  // a panel
         XCTAssertNil(target([window(3, 30, 101, .init(x: 180, y: 0, width: 20, height: 20)), left]))  // an open menu
-        XCTAssertNil(FocusFollowsCore.target(at: CGPoint(x: 500, y: 500), in: [left], own: 99))
+        XCTAssertNil(FocusFollowsCore.target(at: CGPoint(x: 500, y: 500), in: [left], own: 99, screen: all))
     }
 }
