@@ -31,7 +31,7 @@ struct AdvancedMenuBarTab: View {
             } header: {
                 Text("Show Beside the Icon")
             } footer: {
-                footer("Read every three seconds while something is on. Charging watts appear only while a charger is connected. Beside a notch, macOS hides icons that do not fit. Right-click or tap the icon with two fingers for the full system view.")
+                footer("Right-click the icon to see everything. Charging watts show only while a charger is connected. If something is missing, there may be no room beside the notch.")
             }
             if hiding.isSupported { hidingSection }
             quickTogglesSection
@@ -61,7 +61,7 @@ struct AdvancedMenuBarTab: View {
                 ))
                 ActionShortcutRow(label: "Mic Mute Shortcut", action: .toggleMicMute)
             } else {
-                Text("No muteable microphone detected.")
+                Text("No microphone found that can be muted.")
                     .foregroundStyle(.secondary)
             }
             if appearance.darkModeAvailable {
@@ -82,8 +82,8 @@ struct AdvancedMenuBarTab: View {
             if quickToggles.screenShareSafe {
                 ActionShortcutRow(label: "Screen-Share Shortcut", action: .toggleScreenShareSafe)
             }
-            Toggle("Mute Speakers When Headphones Unplug", isOn: $audioGuard.isEnabled)
-            Toggle("Private Clipboard History", isOn: $clipboard.isEnabled)
+            Toggle("Mute Speakers When Headphones Disconnect", isOn: $audioGuard.isEnabled)
+            Toggle("Clipboard History", isOn: $clipboard.isEnabled)
             if clipboard.isEnabled {
                 HStack {
                     Button("View History (\(clipboard.entries.count))") {
@@ -108,7 +108,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Quick Toggles")
         } footer: {
-            footer("On-demand switches with zero background cost and no extra permissions. Headphone Guard listens only while turned on. Clipboard History stays 100% in memory on your Mac and skips password managers. Desktop Icons and Hidden Files briefly relaunch Finder to apply.")
+            footer("Clipboard history is never saved to disk and skips password managers. Finder restarts when you change desktop icons or hidden files.")
         }
     }
 
@@ -163,7 +163,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Design & Color")
         } footer: {
-            footer("Uses macOS's built-in color sampler — zero background cost and no Screen Recording permission needed. Click any swatch to copy it again.")
+            footer("Click a color to copy it again.")
         }
     }
 
@@ -207,7 +207,7 @@ struct AdvancedMenuBarTab: View {
                 }
                 .frame(maxHeight: 240)
             }
-            Text("Stored only in memory on this Mac. Never written to disk or sent anywhere.")
+            Text("Never saved to disk or sent anywhere. Cleared when Navaja quits.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -242,7 +242,7 @@ struct AdvancedMenuBarTab: View {
         } header: {
             Text("Icons")
         } footer: {
-            footer("Turn one off to hide it. Hidden icons always return while the pointer is at the clock, because macOS keeps Notification Center closed otherwise, and all of them when this app quits.")
+            footer("Turn one off to hide it. Hidden icons come back while the pointer is at the clock, and when Navaja quits.")
         }
     }
 

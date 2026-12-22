@@ -10,14 +10,14 @@ struct AdvancedWindowsTab: View {
         Form {
             if !trusted {
                 Section {
-                    CenteredRow(title: "Accessibility Is Off", detail: Text("Moving windows of other apps needs it")) {
+                    CenteredRow(title: "Accessibility Is Off", detail: Text("Needed to move windows of other apps")) {
                         Button("Open System Settings") { BrightnessKeyService.openSettings() }
                     }
                 }
             }
             Section("Focus") {
                 CenteredToggle(title: "Dim Everything Behind the Front Window",
-                               detail: Text("The window you are using stays bright"), isOn: $focus.isEnabled)
+                               detail: Text("Your current window stays bright"), isOn: $focus.isEnabled)
                 if focus.isEnabled {
                     LabeledContent("Amount") {
                         HStack(spacing: 8) {
@@ -53,7 +53,7 @@ struct AdvancedWindowsTab: View {
             if AXWindow.hasIDs {
                 Section("Monitors") {
                     CenteredToggle(title: "Remember Window Positions",
-                                   detail: Text("Puts windows back when you plug the same monitors in again"),
+                                   detail: Text("Puts windows back when you reconnect your monitors"),
                                    isOn: $windows.remembersPositions)
                 }
             }
@@ -74,7 +74,7 @@ struct AdvancedWindowsTab: View {
             } header: {
                 Text("Window Shortcuts")
             } footer: {
-                Text("They act on the window in front. Put Back returns it to where it was before the first one.")
+                Text("For your current window. Put Back returns it to where it was.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }

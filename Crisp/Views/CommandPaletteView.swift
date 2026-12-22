@@ -109,7 +109,7 @@ struct CommandPaletteView: View {
 
     private var searchContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Type a tool, math (e.g. 125 * 1.13), snippet, emoji, or https:// URL…", text: $query)
+            TextField("Type a tool, math, saved text, emoji or web address…", text: $query)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit {
                     if let first = results.first {
@@ -168,7 +168,7 @@ struct CommandPaletteView: View {
                         .strokeBorder(Color.secondary.opacity(0.25))
                 )
             HStack {
-                Text("Stored locally on your Mac only.")
+                Text("Saved only on this Mac.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -228,7 +228,7 @@ struct CommandPaletteView: View {
                         .strokeBorder(Color.secondary.opacity(0.25))
                 )
             HStack {
-                Text("Auto-saved locally. Zero cloud sync.")
+                Text("Saved only on this Mac.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()

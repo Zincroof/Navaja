@@ -35,7 +35,7 @@ final class DisplayDownscaleTests: XCTestCase {
 
     func testStatusSummary() {
         XCTAssertTrue(DisplayDownscaleCore.statusSummary(externalCount: 0, activeCount: 0).contains("Connect"))
-        XCTAssertTrue(DisplayDownscaleCore.statusSummary(externalCount: 1, activeCount: 0).contains("1080p"))
+        XCTAssertTrue(DisplayDownscaleCore.statusSummary(externalCount: 1, activeCount: 0).contains("external monitor"))
         XCTAssertTrue(DisplayDownscaleCore.statusSummary(externalCount: 2, activeCount: 1).contains("1 external display"))
         XCTAssertTrue(DisplayDownscaleCore.statusSummary(externalCount: 2, activeCount: 2).contains("2 external displays"))
     }

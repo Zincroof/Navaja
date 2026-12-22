@@ -104,9 +104,9 @@ enum GameFPSOverlayCore {
 
     static func statusSummary(isEnabled: Bool, corner: Corner, minimalFPSOnly: Bool) -> String {
         guard isEnabled else {
-            return "Off — zero overhead, no permissions"
+            return "Off"
         }
         let style = minimalFPSOnly ? "FPS only" : "Full HUD"
-        return "Active · \(corner.label) · \(style)"
+        return "On · \(corner.label) · \(style)"
     }
 }

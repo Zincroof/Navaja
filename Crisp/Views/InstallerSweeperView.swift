@@ -9,9 +9,9 @@ struct InstallerSweeperView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Leftover Installers")
+                    Text("Old Installers")
                         .font(.title3.weight(.semibold))
-                    Text("Forgotten .dmg, .pkg, .iso, and .xip files in Downloads and Desktop.")
+                    Text("Old installers in Downloads and on the desktop.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -39,7 +39,7 @@ struct InstallerSweeperView: View {
                 ContentUnavailableView(
                     "All clean",
                     systemImage: "tray",
-                    description: Text(sweeper.statusMessage ?? "No leftover installers found.")
+                    description: Text(sweeper.statusMessage ?? "No old installers found.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

@@ -5,7 +5,7 @@
     {
       "id": "remote-worker",
       "name": "Remote Worker",
-      "tagline": "Calls, screen-share safety, and staying active.",
+      "tagline": "For calls and working from home.",
       "features": [
         "displays",
         "mic-mute",
@@ -25,7 +25,7 @@
     {
       "id": "digital-nomad",
       "name": "Digital Nomad",
-      "tagline": "Battery stretch, privacy shade, and travel essentials.",
+      "tagline": "For travel: save battery, hide your screen, stay private.",
       "features": [
         "displays",
         "cafe-mode",
@@ -43,7 +43,7 @@
     {
       "id": "gamer",
       "name": "Gamer",
-      "tagline": "Performance stats, sharp scaling, and controller tools.",
+      "tagline": "For games: frame rate, system stats and sound.",
       "features": [
         "displays",
         "edr-boost",
@@ -60,7 +60,7 @@
     {
       "id": "developer",
       "name": "Developer",
-      "tagline": "Fast windowing, CLI control, and clean dev caches.",
+      "tagline": "For coding: windows, clipboard and old build folders.",
       "features": [
         "displays",
         "display-downscale",
@@ -83,7 +83,7 @@
     {
       "id": "vibe-coder",
       "name": "Vibe Coder",
-      "tagline": "Flow-first setup: quick commands, clipboard, and cleanup.",
+      "tagline": "For building with AI: quick commands, clipboard and cleanup.",
       "features": [
         "displays",
         "window-snap",
@@ -102,7 +102,7 @@
     {
       "id": "writer",
       "name": "Writer & Focus",
-      "tagline": "Zero clutter, soft dimming, and gentle breaks.",
+      "tagline": "For writing: fewer distractions and regular breaks.",
       "features": [
         "focus-dim",
         "privacy-dim",
@@ -119,7 +119,7 @@
     {
       "id": "content-creator",
       "name": "Content Creator",
-      "tagline": "Clean captures, screen-share prep, and audio guards.",
+      "tagline": "For recording: screenshots, screen sharing and microphone.",
       "features": [
         "displays",
         "mic-mute",
@@ -139,7 +139,7 @@
     {
       "id": "digital-artist",
       "name": "Digital Artist",
-      "tagline": "Color accuracy, rulers, and distraction-free canvas.",
+      "tagline": "For drawing: colors, rulers and a clear screen.",
       "features": [
         "displays",
         "color-dropper",
@@ -155,7 +155,7 @@
     {
       "id": "designer",
       "name": "Designer",
-      "tagline": "Retina pixel measurements, swatches, and HiDPI control.",
+      "tagline": "For design: measure, pick colors and take screenshots.",
       "features": [
         "displays",
         "pixel-ruler",
@@ -172,7 +172,7 @@
     {
       "id": "photographer",
       "name": "Photographer",
-      "tagline": "Consistent luminance, profiles, and quick cleanup.",
+      "tagline": "For photos: brightness, colors and disk space.",
       "features": [
         "displays",
         "extra-dim",
@@ -187,7 +187,7 @@
     {
       "id": "streamer",
       "name": "Streamer",
-      "tagline": "Mic safety, live stats, and clean scenes.",
+      "tagline": "For streaming: microphone, system stats and a clean desktop.",
       "features": [
         "displays",
         "mic-mute",
@@ -206,7 +206,7 @@
     {
       "id": "family",
       "name": "Family & Kid Mode",
-      "tagline": "Safe defaults, bedtime dim, and keyboard lock.",
+      "tagline": "For kids: safe sites, time limits and quiet volume.",
       "features": [
         "displays",
         "extra-dim",
@@ -227,8 +227,8 @@
       "items": [
         {
           "id": "displays",
-          "name": "Core Display Control",
-          "summary": "DDC brightness, HiDPI scaling, refresh rates, and presets.",
+          "name": "Display Control",
+          "summary": "Set brightness, HiDPI resolution and refresh rate for every display. Save your setups as presets.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -236,8 +236,8 @@
         },
         {
           "id": "extra-dim",
-          "name": "Extra Dim & Night Shade",
-          "summary": "Dim below macOS minimum without washing out colors.",
+          "name": "Extra Dim",
+          "summary": "Go dimmer than the lowest macOS setting.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -245,8 +245,8 @@
         },
         {
           "id": "edr-boost",
-          "name": "HDR / EDR Brightness Boost",
-          "summary": "Unlock extra peak luminance on supported displays.",
+          "name": "Extra Brightness",
+          "summary": "Go brighter than the highest macOS setting, on displays with XDR or HDR.",
           "tier": "addon",
           "price": 4,
           "permission": "None",
@@ -255,7 +255,7 @@
         {
           "id": "focus-dim",
           "name": "Focus Dim",
-          "summary": "Softly dim inactive monitors to keep eyes on your work.",
+          "summary": "Dim everything except the window you are using.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -263,8 +263,8 @@
         },
         {
           "id": "privacy-dim",
-          "name": "Privacy Peek Dim",
-          "summary": "One-hotkey privacy shade across every connected display.",
+          "name": "Privacy Dim",
+          "summary": "Darken every screen with one shortcut.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -272,8 +272,8 @@
         },
         {
           "id": "grayscale",
-          "name": "Grayscale Focus Toggle",
-          "summary": "One-click monochrome display toggle to reduce visual clutter.",
+          "name": "Grayscale",
+          "summary": "Turn the screen black and white.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -281,8 +281,8 @@
         },
         {
           "id": "screen-cleaner",
-          "name": "Screen Cleaner Mode",
-          "summary": "Matte black wipe overlay across all displays; Esc or double-click to exit.",
+          "name": "Screen Cleaner",
+          "summary": "Turn every screen black so you can see dust and wipe it off.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -291,7 +291,7 @@
         {
           "id": "game-fps-overlay",
           "name": "Game FPS Overlay",
-          "summary": "Apple Metal Performance HUD toggle with corner picker, compact FPS mode, and single-game launcher.",
+          "summary": "Show the frame rate in games.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -299,8 +299,8 @@
         },
         {
           "id": "display-downscale",
-          "name": "Display Downscale (Extra Space)",
-          "summary": "KDE-style <100% scaling (90%, 85%, 75%, 67%) for external monitors via hidden HiDPI virtual mirror.",
+          "name": "More Screen Space",
+          "summary": "Scale an external display below 100% to fit more on it.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -309,7 +309,7 @@
         {
           "id": "display-advice",
           "name": "Display Advice",
-          "summary": "Why a display is slower or less sharp than it could be, in plain words.",
+          "summary": "See why a display looks blurry or runs slow, and how to fix it.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -323,8 +323,8 @@
       "items": [
         {
           "id": "mic-mute",
-          "name": "Global Mic Mute",
-          "summary": "System-wide CoreAudio input mute with hotkey and OSD.",
+          "name": "Mute Microphone",
+          "summary": "Mute the microphone in every app with a shortcut.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -332,8 +332,8 @@
         },
         {
           "id": "headphone-guard",
-          "name": "Headphone Disconnect Guard",
-          "summary": "Auto-mutes speakers if Bluetooth or USB headphones unplug.",
+          "name": "Mute When Headphones Disconnect",
+          "summary": "Mute the speakers when your headphones disconnect.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -342,7 +342,7 @@
         {
           "id": "screen-share-safe",
           "name": "Screen-Share Safe",
-          "summary": "One click hides desktop icons, mutes mic, and restores later.",
+          "summary": "Hide desktop icons and mute the microphone before you share your screen.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -350,8 +350,8 @@
         },
         {
           "id": "audio-router",
-          "name": "Per-App Audio Output Switcher",
-          "summary": "Route different apps to different headphones or speakers simultaneously, and send alerts to MacBook speakers.",
+          "name": "Output per App",
+          "summary": "Send each app to its own speakers or headphones.",
           "tier": "free",
           "price": 0,
           "permission": "System Audio Recording",
@@ -359,8 +359,35 @@
         },
         {
           "id": "output-switch",
-          "name": "Safe Output Switching",
-          "summary": "Limit and fade in the volume when sound moves to another output.",
+          "name": "Safe Volume When Switching",
+          "summary": "Lower the volume when sound moves to another device.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "audio-priority",
+          "name": "Preferred Speakers & Microphone",
+          "summary": "Put your speakers and microphones in order. Your Mac uses the first one that's connected.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "output-cycle",
+          "name": "Switch Output Shortcut",
+          "summary": "Switch between speakers and headphones with a shortcut.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "music-blocker",
+          "name": "Stop Music Opening by Itself",
+          "summary": "Close Music when a play key or headphones open it. Or open another player.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -374,8 +401,8 @@
       "items": [
         {
           "id": "keep-awake",
-          "name": "Smart Keep Awake",
-          "summary": "Timers, power-only rules, and automatic battery floor.",
+          "name": "Keep Awake",
+          "summary": "Stop the Mac from sleeping. Set a time limit or a battery level.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -384,7 +411,7 @@
         {
           "id": "cafe-mode",
           "name": "Café / Flight Mode",
-          "summary": "One-click battery saver: caps brightness, drops boost, restores later.",
+          "summary": "Lower the brightness to save battery. Turn it off to go back.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -392,8 +419,8 @@
         },
         {
           "id": "mouse-wiggler",
-          "name": "Mouse Wiggler (Look Active)",
-          "summary": "Invisible 1 px nudge with interval and auto-stop.",
+          "name": "Mouse Wiggler",
+          "summary": "Move the pointer a little so you look active.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -401,8 +428,8 @@
         },
         {
           "id": "break-timer",
-          "name": "Break & Pomodoro Timer",
-          "summary": "20-20-20 eye breaks and focus blocks without notification prompts.",
+          "name": "Break & Focus Timer",
+          "summary": "Get reminded to rest your eyes, or work in timed blocks.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -411,7 +438,7 @@
         {
           "id": "world-clock",
           "name": "World Clock",
-          "summary": "Lightweight time zone readout in the menu bar.",
+          "summary": "Show other time zones in the menu bar.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -420,7 +447,7 @@
         {
           "id": "power-alerts",
           "name": "Battery & Charger Alerts",
-          "summary": "One quiet note when a wireless device runs low or a charger or cable is slow.",
+          "summary": "Get told when a wireless device is low, or a charger or cable is slow.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -429,10 +456,19 @@
         {
           "id": "battery-estimate",
           "name": "Battery Estimate",
-          "summary": "Time left at your present power use, and the apps using the most.",
+          "summary": "See how long the battery will last and which apps use the most.",
           "tier": "free",
           "price": 0,
           "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "bluetooth-sleep",
+          "name": "Bluetooth Off During Sleep",
+          "summary": "Stop headphones from connecting to your Mac while it sleeps.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Bluetooth",
           "defaultOn": false
         }
       ]
@@ -444,7 +480,7 @@
         {
           "id": "window-snap",
           "name": "Window Snapping",
-          "summary": "Halves, thirds, maximize, center, and move across displays.",
+          "summary": "Move windows to halves, thirds or another screen.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -452,8 +488,8 @@
         },
         {
           "id": "clipboard",
-          "name": "Private Clipboard History",
-          "summary": "RAM-only history that automatically skips password managers.",
+          "name": "Clipboard History",
+          "summary": "Find things you copied earlier. Nothing is saved to disk, and password managers are skipped.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -462,7 +498,7 @@
         {
           "id": "color-dropper",
           "name": "Color Dropper",
-          "summary": "Native picker with HEX, RGB, SwiftUI output, and recent swatches.",
+          "summary": "Pick any color on screen and copy it as HEX, RGB or SwiftUI.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -471,7 +507,7 @@
         {
           "id": "color-contrast",
           "name": "Color Contrast Checker",
-          "summary": "WCAG 2.1 AA/AAA ratio calculator with native eyedroppers.",
+          "summary": "Check text and background colors against WCAG AA and AAA.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -480,7 +516,7 @@
         {
           "id": "pixel-ruler",
           "name": "Pixel Ruler",
-          "summary": "Drag-to-measure overlay in pt and Retina px. Copies W×H.",
+          "summary": "Drag to measure anything on screen.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -489,7 +525,7 @@
         {
           "id": "screenshot-annotate",
           "name": "Screenshot & Annotate",
-          "summary": "Capture, draw arrows/highlights, solidly redact sensitive text, and copy or save offline.",
+          "summary": "Take a screenshot, draw on it and cover private details.",
           "tier": "free",
           "price": 0,
           "permission": "Screen Recording",
@@ -498,7 +534,7 @@
         {
           "id": "private-translate",
           "name": "Private Translate",
-          "summary": "100% on-device translation using Apple Translation packs. Zero cloud, never saved.",
+          "summary": "Translate text on your Mac. Nothing is sent anywhere.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -507,7 +543,7 @@
         {
           "id": "meeting-mode",
           "name": "Meeting Mode",
-          "summary": "One-click call prep (keep awake, normal color, mute mic, hide desktop) that auto-reverts when done.",
+          "summary": "Get ready for a call: stay awake, mute the microphone and hide the desktop.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -516,7 +552,7 @@
         {
           "id": "keyboard-clean",
           "name": "Clean Keyboard Lock",
-          "summary": "Temporarily lock keys for 30s or 60s to wipe your keyboard.",
+          "summary": "Lock the keys for 30 or 60 seconds while you clean them.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -524,8 +560,8 @@
         },
         {
           "id": "clickguard",
-          "name": "Clickguard (Mouse Bounce Fix)",
-          "summary": "Opt-in 20–150 ms debounce filter for aging Logitech mouse switches.",
+          "name": "Double-Click Fix",
+          "summary": "Fix a worn mouse that clicks twice when you click once.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -534,7 +570,7 @@
         {
           "id": "quick-toggles",
           "name": "Quick Toggles",
-          "summary": "Desktop icons, hidden files, and sleep display in one click.",
+          "summary": "Hide desktop icons, show hidden files or turn off the display.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -543,7 +579,7 @@
         {
           "id": "menu-bar-hide",
           "name": "Menu Bar Icon Hider",
-          "summary": "Keep your menu bar calm and uncluttered.",
+          "summary": "Hide menu bar icons you don't need.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -552,7 +588,7 @@
         {
           "id": "menu-bar-stats",
           "name": "Menu Bar System Stats",
-          "summary": "CPU, GPU, temp, memory, and network — only sampled when visible.",
+          "summary": "Show processor, memory, temperature and network in the menu bar.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -560,8 +596,8 @@
         },
         {
           "id": "terminal-themes",
-          "name": "Terminal Theme Switcher",
-          "summary": "One-click Ghostty and Terminal.app themes with automatic backups.",
+          "name": "Terminal Themes",
+          "summary": "Change the colors of Terminal and Ghostty.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -570,7 +606,7 @@
         {
           "id": "bulk-renamer",
           "name": "Bulk File Renamer",
-          "summary": "Batch rename with find/replace, prefix/suffix, numbering, and rollback.",
+          "summary": "Rename many files at once. See the new names first.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -579,7 +615,7 @@
         {
           "id": "mini-calendar",
           "name": "Mini Calendar",
-          "summary": "Compact month grid with optional week numbers and zero Calendar permissions.",
+          "summary": "See the month without opening Calendar.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -587,8 +623,8 @@
         },
         {
           "id": "keystroke-visualizer",
-          "name": "Keystroke Visualizer",
-          "summary": "Opt-in floating key pill for recordings; pauses automatically in password fields.",
+          "name": "Show Keystrokes",
+          "summary": "Show the keys you press, for recordings. It pauses in password fields.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -596,8 +632,8 @@
         },
         {
           "id": "auto-calculator",
-          "name": "Auto Calculator",
-          "summary": "Offline math expression and pasted list-sum evaluator with zero permissions.",
+          "name": "Calculator",
+          "summary": "Do math, or add up a list of numbers you paste in.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -606,7 +642,7 @@
         {
           "id": "shortcut-cheatsheet",
           "name": "Shortcut Cheat Sheet",
-          "summary": "On-demand searchable list of keyboard shortcuts for any running app.",
+          "summary": "See the keyboard shortcuts of the app you are using.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -615,7 +651,7 @@
         {
           "id": "type-swap",
           "name": "TypeSwap",
-          "summary": "Alt-Tab directly between active text boxes across apps and keep typing without clicking.",
+          "summary": "Jump between the text boxes you are typing in, in any app.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -624,7 +660,7 @@
         {
           "id": "plain-paste",
           "name": "Paste as Plain Text",
-          "summary": "Paste without fonts, colors, or links, and keep the original on the clipboard.",
+          "summary": "Paste text without fonts, colors or links.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -633,7 +669,7 @@
         {
           "id": "text-extractor",
           "name": "Text Extractor",
-          "summary": "Drag over anything on screen to copy its text or QR code, recognized on your Mac.",
+          "summary": "Drag over anything on screen to copy its text or read a QR code.",
           "tier": "free",
           "price": 0,
           "permission": "Screen Recording",
@@ -642,7 +678,7 @@
         {
           "id": "pointer-tools",
           "name": "Find My Mouse & Pointer Jump",
-          "summary": "Spotlight the pointer, or send it to the active window or next display.",
+          "summary": "Find the pointer, or move it to another screen.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -651,7 +687,7 @@
         {
           "id": "click-rings",
           "name": "Click Rings",
-          "summary": "Draw a ring around each click for demos and recordings.",
+          "summary": "Draw a ring around each click, for demos and recordings.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -660,10 +696,46 @@
         {
           "id": "image-converter",
           "name": "Image Converter",
-          "summary": "Batch resize, convert, and strip location details without touching originals.",
+          "summary": "Resize or convert many images at once and remove their location.",
           "tier": "free",
           "price": 0,
           "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "quit-guard",
+          "name": "Quit Protection",
+          "summary": "Press ⌘Q or ⌘W twice, or hold it, so you don't quit by accident.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "quit-on-close",
+          "name": "Quit on Last Window",
+          "summary": "Quit an app when you close its last window.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "green-button",
+          "name": "Green Button Fills the Screen",
+          "summary": "Fill the screen without going full screen. Hold ⌥ for full screen.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "finder-keys",
+          "name": "Finder Cut & Paste",
+          "summary": "Move files with ⌘X and ⌘V. Rename them with F2.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
           "defaultOn": false
         }
       ]
@@ -674,8 +746,8 @@
       "items": [
         {
           "id": "privacy-hardening",
-          "name": "macOS Telemetry Hardening",
-          "summary": "Reversible switches for Apple Ads, Spotlight web suggestions, and analytics.",
+          "name": "Apple Ads & Analytics",
+          "summary": "Turn off Apple's ads, web suggestions and analytics. You can turn them back on.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -683,8 +755,8 @@
         },
         {
           "id": "dns-picker",
-          "name": "Private DNS Picker & Speed Test",
-          "summary": "Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS ID, and live latency test.",
+          "name": "DNS Picker & Speed Test",
+          "summary": "Choose a DNS service and test which one is fastest.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -692,8 +764,8 @@
         },
         {
           "id": "tracker-zapper",
-          "name": "URL Tracker Zapper",
-          "summary": "Strip utm_*, fbclid, gclid, igshid, and ref parameters offline.",
+          "name": "Link Tracker Remover",
+          "summary": "Remove tracking codes like utm and fbclid from links before you share them.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -701,8 +773,8 @@
         },
         {
           "id": "file-inspector",
-          "name": "File Signature & Hash Inspector",
-          "summary": "Streaming SHA-256 checksum, codesign Team ID, Gatekeeper, and quarantine check.",
+          "name": "File Checker",
+          "summary": "Check who signed an app or download, if Apple notarized it, and its SHA-256.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -710,8 +782,8 @@
         },
         {
           "id": "launchagent-watchdog",
-          "name": "LaunchAgent Watchdog",
-          "summary": "Zero-polling kqueue watch for new ~/Library/LaunchAgents persistence items.",
+          "name": "Startup Item Alerts",
+          "summary": "Get told when an app adds something that starts by itself.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -720,7 +792,7 @@
         {
           "id": "mic-monitor",
           "name": "Mic Activity Monitor",
-          "summary": "CoreAudio listener logging when any app activates a microphone (zero Mic permission).",
+          "summary": "See when your microphone was turned on.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -729,7 +801,7 @@
         {
           "id": "security-check",
           "name": "Security Check",
-          "summary": "See what starts by itself, what can watch your keyboard, and whether the camera or mic is on.",
+          "summary": "See what starts by itself, what can watch your keyboard, and if the camera or microphone is on.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -744,7 +816,7 @@
         {
           "id": "mac-rescue",
           "name": "Fix My Mac",
-          "summary": "Safe zero-sudo restarts for Menu Bar, Dock, Finder, and QuickLook.",
+          "summary": "Restart the menu bar, Dock or Finder when it gets stuck.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -752,8 +824,8 @@
         },
         {
           "id": "mac-optimize",
-          "name": "Optimize Suite",
-          "summary": "Rebuild LaunchServices and inspect user LaunchAgents safely.",
+          "name": "Mac Maintenance",
+          "summary": "Fix duplicate Open With entries, clear the DNS cache and see what starts by itself.",
           "tier": "addon",
           "price": 4,
           "permission": "None",
@@ -762,7 +834,7 @@
         {
           "id": "disk-cleaner",
           "name": "App Uninstaller & Cache Cleaner",
-          "summary": "Find app leftovers and reclaim caches safely via Trash.",
+          "summary": "Remove apps and their leftover files, and clear old caches. Everything goes to the Trash.",
           "tier": "addon",
           "price": 5,
           "permission": "None",
@@ -771,7 +843,7 @@
         {
           "id": "disk-analyzer",
           "name": "Disk Space Analyzer",
-          "summary": "On-demand folder breakdown with drill-down and Finder reveal.",
+          "summary": "See which folders use the most space.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -779,8 +851,8 @@
         },
         {
           "id": "artifact-purger",
-          "name": "Dev Artifact Purger",
-          "summary": "Scan and trash node_modules, target, .build, .venv, and DerivedData.",
+          "name": "Build Folder Cleaner",
+          "summary": "Find old build folders like node_modules and DerivedData, and move them to the Trash.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -788,8 +860,8 @@
         },
         {
           "id": "installer-sweeper",
-          "name": "Leftover Installer Sweeper",
-          "summary": "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.",
+          "name": "Old Installer Cleaner",
+          "summary": "Find old installers in Downloads and on the desktop.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -798,7 +870,7 @@
         {
           "id": "file-usage",
           "name": "What's Using This?",
-          "summary": "See which app keeps a file, folder, or drive busy.",
+          "summary": "See which app is using a file or drive.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -807,7 +879,7 @@
         {
           "id": "hardware-log",
           "name": "Hardware Log",
-          "summary": "A private log of display, sleep, and charger changes for tracking down flaky hardware.",
+          "summary": "Keep a log of display, sleep and charger changes. Helps find a bad cable or dock.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -817,12 +889,12 @@
     },
     {
       "id": "pro",
-      "name": "Specialty Packs (Coming Soon)",
+      "name": "Coming Later",
       "items": [
         {
           "id": "command-palette",
-          "name": "Offline Command Palette",
-          "summary": "Instant launcher, snippets, calculator, and Navaja toggles.",
+          "name": "Command Palette",
+          "summary": "Type to open apps, paste saved text or turn tools on and off.",
           "tier": "addon",
           "price": 7,
           "permission": "Accessibility",
@@ -831,7 +903,7 @@
         {
           "id": "gamer-pack",
           "name": "Gamer & Controller Pack",
-          "summary": "Rumble tuning, deadzone fix, exit guard, and crosshair overlay.",
+          "summary": "Set up controllers, stop accidental quits and show a crosshair.",
           "tier": "addon",
           "price": 6,
           "permission": "Accessibility",
@@ -840,7 +912,7 @@
         {
           "id": "family-dns",
           "name": "Family & Kid Mode",
-          "summary": "Safe DNS filter preset, bedtime dim, and volume ceiling.",
+          "summary": "Block unsafe sites, set a time limit and limit the volume.",
           "tier": "addon",
           "price": 3,
           "permission": "None",

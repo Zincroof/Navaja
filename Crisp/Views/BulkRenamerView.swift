@@ -12,7 +12,7 @@ struct BulkRenamerView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Bulk File Renamer")
                         .font(.title3.weight(.semibold))
-                    Text("Find/replace, prefix, suffix, and numbering with live preview.")
+                    Text("Rename many files at once.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -48,7 +48,7 @@ struct BulkRenamerView: View {
             }
 
             HStack(spacing: 12) {
-                Toggle("Append sequence numbers (_001, _002…)", isOn: $service.addSequenceNumbers)
+                Toggle("Add numbers (_001, _002…)", isOn: $service.addSequenceNumbers)
                     .font(.caption)
                 if service.addSequenceNumbers {
                     Stepper("Start: \(service.sequenceStart)", value: $service.sequenceStart, in: 0...9999)
@@ -61,7 +61,7 @@ struct BulkRenamerView: View {
                 ContentUnavailableView(
                     "No files selected",
                     systemImage: "doc.on.doc",
-                    description: Text("Select two or more files to preview your batch rename.")
+                    description: Text("Choose two or more files.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -84,7 +84,7 @@ struct BulkRenamerView: View {
                         if row.hasCollision {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.red)
-                                .help("Name collision — adjust rules before renaming")
+                                .help("Two files would get the same name")
                         }
                     }
                     .font(.caption)

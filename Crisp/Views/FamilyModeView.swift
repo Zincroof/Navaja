@@ -42,7 +42,7 @@ struct FamilyModeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Family & Kid Mode")
                     .font(.headline)
-                Text("Safe DNS profile generator, session timer, ear-safe volume cap, and bedtime wind-down.")
+                Text("Block unsafe sites, set a time limit and limit the volume.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -99,7 +99,7 @@ struct FamilyModeView: View {
                 .disabled(family.isActive)
                 if family.isActive {
                     HStack {
-                        Text("Need a bit more time?")
+                        Text("Need more time?")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -115,37 +115,37 @@ struct FamilyModeView: View {
 
     private var dnsSection: some View {
         Section {
-            Picker("Filter Preset", selection: $family.dnsPreset) {
+            Picker("Filter", selection: $family.dnsPreset) {
                 ForEach(FamilyModeCore.DNSPreset.allCases) { preset in
                     Text(preset.title).tag(preset)
                 }
             }
             if family.dnsPreset == .nextDNS {
-                TextField("NextDNS Profile ID (e.g. a1b2c3)", text: $family.nextDNSID)
+                TextField("NextDNS profile ID, such as a1b2c3", text: $family.nextDNSID)
                     .textFieldStyle(.roundedBorder)
             }
-            Toggle("Lock profile removal (for Standard accounts)", isOn: $family.disallowProfileRemoval)
+            Toggle("Stop Standard accounts from removing it", isOn: $family.disallowProfileRemoval)
             HStack {
-                Button("Apply DNS Now") {
+                Button("Use Now") {
                     family.applySelectedDNS()
                 }
                 Spacer()
-                Button("Export .mobileconfig…") {
+                Button("Export Profile…") {
                     family.exportMobileConfig()
                 }
             }
         } header: {
-            Text("Tamper-Resistant DNS")
+            Text("Block Unsafe Sites")
         } footer: {
-            Text("For tamper-proof blocking, export the .mobileconfig file, install it once as Admin in System Settings → Profiles, and have your child use a Standard (non-admin) macOS account.")
+            Text("To stop your child from turning this off: export the profile, install it from an administrator account in System Settings > Profiles, and give your child a Standard account.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
     }
 
     private var safetySection: some View {
-        Section("Ear Safety & Wind-Down") {
-            Toggle("Volume Ceiling", isOn: $family.volumeCeilingEnabled)
+        Section("Volume & Bedtime") {
+            Toggle("Volume Limit", isOn: $family.volumeCeilingEnabled)
                 .disabled(family.isActive)
             if family.volumeCeilingEnabled {
                 LabeledContent("Max Volume: \(family.volumeCeilingPercent)%") {
@@ -160,7 +160,7 @@ struct FamilyModeView: View {
                     .frame(width: 150)
                 }
             }
-            Toggle("Bedtime Brightness Cap", isOn: $family.bedtimeDimEnabled)
+            Toggle("Bedtime Brightness Limit", isOn: $family.bedtimeDimEnabled)
                 .disabled(family.isActive)
             if family.bedtimeDimEnabled {
                 LabeledContent("Max Brightness: \(family.bedtimeDimPercent)%") {
@@ -177,7 +177,7 @@ struct FamilyModeView: View {
                 .disabled(family.isActive)
             }
             if GrayscaleService.shared.isSupported {
-                Toggle("Grayscale Wind-Down", isOn: $family.grayscaleEnabled)
+                Toggle("Black and White at Bedtime", isOn: $family.grayscaleEnabled)
                     .disabled(family.isActive)
             }
         }
@@ -197,7 +197,7 @@ struct FamilyModeView: View {
                 }
             } else {
                 HStack {
-                    SecureField("Set 4+ digit parent PIN", text: $newPIN)
+                    SecureField("Choose a PIN, 4 characters or more", text: $newPIN)
                         .textFieldStyle(.roundedBorder)
                     Button("Save PIN") {
                         if family.setPIN(newPIN) {
@@ -210,7 +210,7 @@ struct FamilyModeView: View {
         } header: {
             Text("Parent PIN")
         } footer: {
-            Text("Stored locally as a salted SHA-256 hash. Required to stop Family Mode or add +10 min when set.")
+            Text("Needed to stop Family Mode or add 10 minutes. Saved only on this Mac.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -218,7 +218,7 @@ struct FamilyModeView: View {
 
     private var footer: some View {
         HStack {
-            Text("100% offline · zero permissions")
+            Text("No permissions needed")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()

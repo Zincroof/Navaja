@@ -35,7 +35,7 @@ final class RotationController: ObservableObject {
             reload()
             pending = nil
             guard !ok else { return }
-            withAnimation { errorMessage = String(localized: "Unable to rotate to \(rotation.label), please try again") }
+            withAnimation { errorMessage = String(localized: "Could not rotate to \(rotation.label). Try again.") }
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             withAnimation { errorMessage = nil }
         }

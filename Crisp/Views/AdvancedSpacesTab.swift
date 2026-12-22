@@ -20,7 +20,7 @@ struct AdvancedSpacesTab: View {
             } header: {
                 Text("Recommended Setups")
             } footer: {
-                footer("Each one sets the switches below. You can still change them one by one.")
+                footer("Pick one, or change the switches below.")
             }
 
             Section {
@@ -38,26 +38,26 @@ struct AdvancedSpacesTab: View {
             } header: {
                 Text("Full Screen on Several Monitors")
             } footer: {
-                footer("macOS applies this only after you log out. Stage Manager and window tiling need it on.")
+                footer("Log out for this to work. Stage Manager and window tiling need it on.")
             }
 
             Section {
-                CenteredToggle(title: "Keep Spaces in Order", detail: Text("Stops macOS moving the Space you used last to the front"),
+                CenteredToggle(title: "Keep Spaces in Order", detail: Text("Stops macOS from reordering your Spaces"),
                                isOn: Binding(get: { !service.reordersSpaces }, set: { service.setReordersSpaces(!$0) }))
             } header: {
                 Text("Space Order")
             } footer: {
-                footer("The Dock restarts for a moment to apply this. Your windows stay where they are.")
+                footer("The Dock restarts when you change this. Your windows stay.")
             }
 
             Section {
-                menuBarToggle("Show on the Desktop", "Off, it slides in when the pointer touches the top edge", \.onDesktop)
-                menuBarToggle("Show in Full Screen", "Keeps the clock, menus and status icons in view over full-screen apps",
+                menuBarToggle("Show on the Desktop", "If off, move the pointer to the top to see it", \.onDesktop)
+                menuBarToggle("Show in Full Screen", "Keeps the menu bar visible in full screen",
                               \.inFullScreen)
             } header: {
                 Text("Menu Bar")
             } footer: {
-                footer("Applies to every monitor. Set a shortcut for full screen in Keyboard.")
+                footer("Changes every monitor. You can set a shortcut in Keyboard.")
             }
         }
         .formStyle(.grouped)
@@ -97,11 +97,11 @@ struct AdvancedSpacesTab: View {
     private static func detail(_ setup: MultiDisplaySetup) -> LocalizedStringKey {
         switch setup {
         case .focusAndReference:
-            "Best for most people. A video, game or editor fills one monitor and the others stay usable."
+            "Best for most people. Full screen uses one monitor and you can still use the others."
         case .everythingInView:
-            "For work with many apps. The same, and the menu bar and clock stay visible in full screen."
+            "The same, and the menu bar stays visible in full screen."
         case .oneBigDesktop:
-            "For windows stretched across monitors. Enlarge windows instead of using full screen, which blacks out the other monitors."
+            "For one window across several monitors. Full screen turns the other monitors black."
         }
     }
 }
@@ -130,8 +130,8 @@ private struct SpacesExplainer: View {
             .accessibilityHidden(true)
             Text(separate ? "On" : "Off").fontWeight(.semibold)
             Text(separate
-                 ? "A full-screen app fills only its own monitor. Each monitor has its own menu bar and switches Spaces by itself."
-                 : "A full-screen app takes over: the other monitors go black. All monitors switch Spaces together, and a window can span them.")
+                 ? "Full screen uses one monitor. Each monitor has its own menu bar and Spaces."
+                 : "Full screen turns the other monitors black. All monitors switch Spaces together, and a window can cover several.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

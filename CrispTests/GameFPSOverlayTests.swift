@@ -75,11 +75,11 @@ final class GameFPSOverlayTests: XCTestCase {
 
         XCTAssertEqual(
             GameFPSOverlayCore.statusSummary(isEnabled: false, corner: .topRight, minimalFPSOnly: false),
-            "Off — zero overhead, no permissions"
+            "Off"
         )
         XCTAssertEqual(
             GameFPSOverlayCore.statusSummary(isEnabled: true, corner: .bottomLeft, minimalFPSOnly: true),
-            "Active · Bottom Left · FPS only"
+            "On · Bottom Left · FPS only"
         )
     }
 }

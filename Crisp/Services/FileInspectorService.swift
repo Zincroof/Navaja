@@ -75,18 +75,18 @@ final class FileInspectorService: ObservableObject {
         let teamID = parseField("TeamIdentifier=", from: csText)
         let signatureSummary: String
         if cs.status != 0 {
-            signatureSummary = "Unsigned or invalid signature"
+            signatureSummary = "Not signed, or changed since it was signed"
         } else if let authority = parseField("Authority=", from: csText) {
             signatureSummary = authority
         } else {
-            signatureSummary = "Signed (ad-hoc or local)"
+            signatureSummary = "Signed, but not by a known developer"
         }
 
         let spctl = run("/usr/sbin/spctl", ["-a", "-vv", "--type", url.pathExtension.lowercased() == "pkg" ? "install" : "exec", url.path])
         let spctlText = spctl.output.trimmingCharacters(in: .whitespacesAndNewlines)
         let gatekeeperSummary = spctl.status == 0
             ? (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? "Accepted")
-            : (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? "Rejected / Not notarized")
+            : (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? "Not checked by Apple")
 
         let xattr = run("/usr/bin/xattr", ["-p", "com.apple.quarantine", url.path])
         let quarantined = xattr.status == 0 && !xattr.output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

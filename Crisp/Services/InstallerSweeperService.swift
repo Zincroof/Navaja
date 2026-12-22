@@ -49,7 +49,7 @@ final class InstallerSweeperService: ObservableObject {
                 self.items = found
                 self.isScanning = false
                 self.statusMessage = found.isEmpty
-                    ? "No leftover installers found."
+                    ? "No old installers found."
                     : "Found \(found.count) installer\(found.count == 1 ? "" : "s") · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"
             }
         }

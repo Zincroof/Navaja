@@ -14,7 +14,7 @@ struct AutoCalculatorView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Auto Calculator")
+                Text("Calculator")
                     .font(.headline)
                 Spacer()
                 Button("Read Clipboard") {
@@ -28,7 +28,7 @@ struct AutoCalculatorView: View {
                     .controlSize(.small)
             }
 
-            Text("Type an expression like $125 * 1.13 or paste a list of numbers to sum them offline.")
+            Text("Type 125 * 1.13, or paste a list of numbers to add them up.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -63,8 +63,8 @@ struct AutoCalculatorView: View {
                     .controlSize(.small)
                 } else {
                     Text(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                         ? "Ready — 100% offline."
-                         : "Enter a valid expression or one number per line.")
+                         ? "Ready."
+                         : "Type a sum, or one number per line.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()

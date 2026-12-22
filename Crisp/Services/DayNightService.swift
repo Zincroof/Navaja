@@ -225,6 +225,6 @@ extension DayNightService: @preconcurrency CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        endLocating(error: String(localized: "macOS could not find your location. Enter a city instead."))
+        endLocating(error: String(localized: "Could not find your location. Enter a city instead."))
     }
 }

@@ -9,9 +9,9 @@ struct FileInspectorView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("File Signature & SHA-256")
+                    Text("File Checker")
                         .font(.title3.weight(.semibold))
-                    Text("Read-only check for apps, DMGs, and installers. Never modifies files.")
+                    Text("See who made a file and if it was changed. The file is not touched.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -41,7 +41,7 @@ struct FileInspectorView: View {
                         }
                         LabeledContent("Quarantine", value: report.isQuarantined ? "Downloaded (quarantined)" : "Not quarantined")
                     }
-                    Section("Signature & Gatekeeper") {
+                    Section("Who Made It") {
                         LabeledContent("Signature", value: report.codeSignatureSummary)
                         if let team = report.teamIdentifier {
                             LabeledContent("Team ID") {
@@ -54,7 +54,7 @@ struct FileInspectorView: View {
                             .textSelection(.enabled)
                     }
                     if let sha = report.sha256 {
-                        Section("SHA-256 Checksum") {
+                        Section("Checksum (SHA-256)") {
                             HStack(spacing: 8) {
                                 Text(verbatim: sha)
                                     .font(.caption2.monospaced())
@@ -72,7 +72,7 @@ struct FileInspectorView: View {
                 ContentUnavailableView(
                     "No file selected",
                     systemImage: "checkmark.shield",
-                    description: Text("Pick any .app, .dmg, .pkg, or binary to verify its signature and SHA-256.")
+                    description: Text("Choose an app, installer or other file.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

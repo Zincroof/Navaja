@@ -35,7 +35,7 @@ def sync_catalog(tools):
     for tool in tools:
         if tool["id"] in known or not tool["shipped"]:
             for item in (i for g in data["groups"] for i in g["items"] if i["id"] == tool["id"]):
-                item["permission"] = tool["permission"]
+                item.update({k: tool[k] for k in ("name", "summary", "permission")})
             continue
         group = next(g for g in data["groups"] if g["id"] == tool["group"])
         group["items"].append({k: tool[k] for k in ("id", "name", "summary", "tier", "price", "permission", "defaultOn")})
@@ -134,7 +134,7 @@ def guide_page(guide, all_guides):
       <p class="answer">{esc(guide["answer"])}</p>
 {guide["body"]}
       <aside class="about-app">
-        <p><strong>Navaja</strong> is an open source menu bar app that puts tools like this one in one place. It is still in development and has no download yet. You can <a href="{REPO}">follow it or build it from source on GitHub</a>, or <a href="/tools">see every tool</a>.</p>
+        <p><strong>Navaja</strong> is an open source menu bar app for your Mac. It’s still in development, with no download yet. <a href="{REPO}">Follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
       </aside>
       <h2>Related guides</h2>
       <ul>
@@ -159,11 +159,11 @@ def guides_index(all_guides):
             rows = "\n".join(f'        <li><a href="/guides/{g["slug"]}">{esc(g["short"])}</a><p>{esc(g["desc"])}</p></li>' for g in items)
             parts.append(f'    <section>\n      <h2>{topic}</h2>\n      <ul class="guide-list">\n{rows}\n      </ul>\n    </section>')
     main = """    <h1>Mac guides</h1>
-    <p class="lead">Short answers to everyday Mac problems. Each one starts with what macOS can do by itself.</p>
+    <p class="lead">Fix common Mac problems. Every guide starts with what macOS can already do.</p>
 """ + "\n".join(parts)
     data = {"@graph": [{"@type": "CollectionPage", "name": "Mac guides", "url": URL + "/guides/"}, crumbs(("Navaja", "/"), ("Guides", "/guides/"))]}
     return page("/guides/", "Mac Guides: Displays, Sound, Power and Menu Bar | Navaja",
-                "Plain answers to common Mac questions: monitor brightness, blurry text, volume per app, keeping a Mac awake, menu bar icons and more.", main, data)
+                "Fix common Mac problems: external monitor brightness, blurry text, volume per app, keeping a Mac awake, hidden menu bar icons and more.", main, data)
 
 
 def tool_sections(tools):
@@ -214,12 +214,12 @@ def tools_page(tools, all_guides):
         ("My monitor looks blurry", "blurry monitor"), ("My disk is full", "storage full"), ("Too many menu bar icons", "too many icons"),
         ("What drains my battery?", "battery drain"), ("One app is too loud", "app volume"), ("My mouse double-clicks", "double click")))
     main = f"""    <div class="tools-hero">
-      <h1>Every tool in the pocketknife.</h1>
-      <p class="subtitle">{len(shown)} tools in one Mac menu bar app. {free} need no permission, and the ones you leave off do nothing.</p>
+      <h1>Every tool.</h1>
+      <p class="subtitle">{len(shown)} tools. One menu bar app. {free} need no permission.</p>
       <div class="finder" hidden>
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20"/></svg>
-          <input id="q" type="search" placeholder="What should your Mac do?" aria-label="Search the tools" autocomplete="off" spellcheck="false">
+          <input id="q" type="search" placeholder="Search tools" aria-label="Search the tools" autocomplete="off" spellcheck="false">
         </label>
         <div class="asks" role="group" aria-label="Common problems">{asks}</div>
       </div>
@@ -252,12 +252,12 @@ def tools_page(tools, all_guides):
     </div>
 
     <div class="tools-end">
-      <h2>Take only what you need.</h2>
-      <p>Navaja is still in development, so there is no download yet. You can already choose your tools.</p>
+      <h2>Choose your tools.</h2>
+      <p>Navaja is still in development. Pick your tools now and set them up when it’s ready.</p>
       <div class="actions"><a class="btn btn-primary" href="/build">Build your Navaja</a><a class="btn btn-secondary" href="{REPO}">Follow on GitHub</a></div>
     </div>"""
     return page("/tools", f"All {len(shown)} Navaja Tools for Mac: Displays, Sound, Power and More",
-                f"Search {len(shown)} Mac tools in one menu bar app: what each one does in plain words, and which permission it needs, if any.", main,
+                f"See all {len(shown)} Mac tools in Navaja, what each one does, and which permission it needs, if any.", main,
                 {"@graph": [crumbs(("Navaja", "/"), ("Tools", "/tools"))]}, layout="tools",
                 extra=f'\n  <link rel="stylesheet" href="/tools.css?v={TOOLS}">\n  <script src="/tools.js?v={TOOLS}" defer></script>')
 
@@ -278,7 +278,7 @@ def llms(all_guides):
     rows = "\n".join(f'- [{g["title"]}]({URL}/guides/{s}): {g["desc"]}' for s, g in all_guides.items())
     return f"""# Navaja
 
-> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It brings display, sound, power, window and privacy tools into one app that works offline. It is in development and has no download yet.
+> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It has display, sound, power, window and privacy tools and works offline. It is in development and has no download yet.
 
 - [All tools]({URL}/tools)
 - [Source code]({REPO})

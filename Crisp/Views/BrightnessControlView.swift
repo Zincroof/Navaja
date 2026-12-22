@@ -40,10 +40,10 @@ struct BrightnessControlPicker: View {
     }
 
     private func caption(_ row: BrightnessControlRoute.Row) -> LocalizedStringKey {
-        if !row.hardwareSelectable { return "HDR is on, so the monitor sets its own backlight." }
-        if row.fallback { return "The monitor stopped answering. Click to keep brightness in software." }
+        if !row.hardwareSelectable { return "HDR is on, so the monitor sets its own brightness." }
+        if row.fallback { return "The monitor stopped responding. Click to dim the picture instead." }
         return row.shown == .hardware
-            ? "Changes the monitor's backlight."
-            : "Darkens the picture. For a monitor that ignores brightness commands."
+            ? "Changes the monitor's own brightness."
+            : "Darkens the picture. For monitors the Mac can't control."
     }
 }

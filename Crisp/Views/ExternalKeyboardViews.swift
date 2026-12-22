@@ -225,11 +225,11 @@ struct ExternalKeyboardSettingsSection: View {
         if service.isConnected || service.isEnabled {
             Section {
                 CenteredToggle(title: "Control its light",
-                               detail: Text("Needs Input Monitoring, because macOS guards the light together with the keys. Your typing is never looked at or kept."),
+                               detail: Text("Allow Input Monitoring to change the light. Navaja never reads what you type."),
                                isOn: $service.isEnabled)
                 if service.isEnabled {
                     if service.hasAccess, !service.isActive {
-                        Text("No Logitech keyboard with lights Navaja can control was found yet. Press a key to wake it, then turn this off and on.")
+                        Text("No supported Logitech keyboard found. Press a key to wake it, then turn this off and on.")
                             .foregroundStyle(.secondary)
                     } else if service.hasAccess {
                         ColorPicker("Colour", selection: Binding(
@@ -247,7 +247,7 @@ struct ExternalKeyboardSettingsSection: View {
                             }
                         }
                         if service.lastSendFailed {
-                            Text("The keyboard did not accept the last change.").foregroundStyle(.orange)
+                            Text("The last change did not work.").foregroundStyle(.orange)
                         }
                     } else {
                         Button("Open System Settings") { ExternalKeyboardLightService.openSettings() }

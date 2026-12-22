@@ -49,7 +49,7 @@ struct DiskAnalyzerView: View {
                 ContentUnavailableView(
                     "Nothing to show",
                     systemImage: "internaldrive",
-                    description: Text(analyzer.statusMessage ?? "Choose a folder to inspect what is using disk space.")
+                    description: Text(analyzer.statusMessage ?? "Choose a folder to see what uses the space.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

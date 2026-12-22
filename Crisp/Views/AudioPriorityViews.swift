@@ -7,14 +7,14 @@ struct AudioPriorityRows: View {
 
     var body: some View {
         if modules.isEnabled("audio-priority") || service.isOn {
-            CenteredToggle(title: "Preferred Speakers", detail: Text("When devices connect or leave, sound goes to the highest one here"), isOn: $service.ordersOutputs)
+            CenteredToggle(title: "Preferred Speakers", detail: Text("Sound goes to the highest one that is connected"), isOn: $service.ordersOutputs)
             if service.ordersOutputs { DeviceOrder(kind: .output) }
-            CenteredToggle(title: "Preferred Microphone", detail: Text("Keeps your internal microphone when Bluetooth headphones or speakers connect"), isOn: $service.ordersInputs)
+            CenteredToggle(title: "Preferred Microphone", detail: Text("Keeps your internal microphone when Bluetooth devices connect"), isOn: $service.ordersInputs)
             if service.ordersInputs { DeviceOrder(kind: .input) }
         }
         if modules.isEnabled("output-cycle") {
             ActionShortcutRow(label: "Switch Output Shortcut", action: .nextOutput)
-            DisclosureGroup("Outputs It Steps Through") {
+            DisclosureGroup("Devices to Switch Between") {
                 ForEach(AudioPriorityService.devices(.output)) { device in
                     Toggle(isOn: Binding(get: { !service.skipped.contains(device.uid) },
                                          set: { if $0 { service.skipped.remove(device.uid) } else { service.skipped.insert(device.uid) } })) {

@@ -11,7 +11,7 @@ struct ColorContrastView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Color Contrast Checker")
                         .font(.title3.weight(.semibold))
-                    Text("WCAG 2.1 contrast ratio with screen eyedropper.")
+                    Text("Check if text is easy to read on its background.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -46,7 +46,7 @@ struct ColorContrastView: View {
                 }
                 .padding(.top, 2)
             } else {
-                Text("Enter valid 3- or 6-digit hex colors (e.g. #111113).")
+                Text("Enter a color code, such as #111113.")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -82,7 +82,7 @@ struct ColorContrastView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("The quick brown fox jumps over the lazy dog.")
                 .font(.title3.weight(.semibold))
-            Text("Readable body text sample — 14 pt regular weight against your chosen background.")
+            Text("This is how normal text looks on your background.")
                 .font(.body)
         }
         .foregroundStyle(Color(nsColor: ColorContrastService.nsColor(from: service.foregroundHex)))

@@ -26,7 +26,7 @@ struct QuickToolRows: View {
 
     var body: some View {
         if modules.isEnabled("output-switch") || output.isOn {
-            CenteredToggle(title: "Limit Volume When Output Changes", detail: Text("Lowers the volume if new speakers or headphones start louder than this"), isOn: $output.limits)
+            CenteredToggle(title: "Limit Volume When Output Changes", detail: Text("Lowers the volume if new speakers or headphones are louder than this"), isOn: $output.limits)
             if output.limits {
                 LabeledContent("Highest Volume") {
                     HStack {
@@ -35,26 +35,26 @@ struct QuickToolRows: View {
                     }
                 }
             }
-            CenteredToggle(title: "Fade In on a New Output", detail: Text("Sound rises over a second instead of starting at full volume"), isOn: $output.fades)
+            CenteredToggle(title: "Fade In on a New Output", detail: Text("Sound gets louder over one second"), isOn: $output.fades)
         }
         if modules.isEnabled("power-alerts") || power.isOn {
-            CenteredToggle(title: "Low Battery Alerts", detail: Text("Says once when a wireless keyboard, mouse or trackpad drops to 15%"), isOn: $power.watchesBatteries)
-            CenteredToggle(title: "Slow Charger Alerts", detail: Text("Says when a charger or cable gives much less power than you usually get"), isOn: $power.watchesCharger)
+            CenteredToggle(title: "Low Battery Alerts", detail: Text("Tells you when a wireless keyboard, mouse or trackpad is at 15%"), isOn: $power.watchesBatteries)
+            CenteredToggle(title: "Slow Charger Alerts", detail: Text("Tells you when a charger or cable is slower than usual"), isOn: $power.watchesCharger)
         }
         if modules.isEnabled("plain-paste") {
-            CenteredRow(title: "Paste as Plain Text", detail: Text("Pastes without fonts, colors or links. The clipboard keeps the original.")) {
-                Button("Strip Clipboard") { PlainPasteService.shared.stripClipboard() }
+            CenteredRow(title: "Paste as Plain Text", detail: Text("Pastes text without fonts, colors or links")) {
+                Button("Remove Formatting") { PlainPasteService.shared.stripClipboard() }
             }
-            ActionShortcutRow(label: "Plain Paste Shortcut", action: .pastePlainText)
+            ActionShortcutRow(label: "Plain Text Shortcut", action: .pastePlainText)
         }
         if modules.isEnabled("text-extractor") {
-            CenteredRow(title: "Text Extractor", detail: Text("Drag over anything on screen to copy its text. Also reads QR codes.")) {
+            CenteredRow(title: "Text Extractor", detail: Text("Drag over anything on screen to copy its text or read a QR code")) {
                 Button("Extract") { extractor.extract() }.disabled(extractor.isBusy)
             }
             ActionShortcutRow(label: "Text Extractor Shortcut", action: .extractText)
         }
         if modules.isEnabled("pointer-tools") {
-            CenteredRow(title: "Find My Mouse", detail: Text("A spotlight shows where the pointer is")) {
+            CenteredRow(title: "Find My Mouse", detail: Text("Shows where the pointer is")) {
                 Button("Show") { PointerToolsService.shared.findPointer() }
             }
             ActionShortcutRow(label: "Find My Mouse Shortcut", action: .findPointer)
@@ -62,13 +62,13 @@ struct QuickToolRows: View {
             ActionShortcutRow(label: "Pointer to Next Display", action: .pointerToNextDisplay)
         }
         if modules.isEnabled("file-usage") {
-            CenteredRow(title: "What's Using This?", detail: Text("See which app keeps a file, folder or drive busy")) {
+            CenteredRow(title: "What's Using This?", detail: Text("See which app is using a file, folder or drive")) {
                 Button("Open…") { window.open = .fileUsage }
             }
             .sheet(isPresented: window.isOpen(.fileUsage)) { FileUsageView() }
         }
         if modules.isEnabled("image-converter") {
-            CenteredRow(title: "Image Converter", detail: Text("Resize, convert and remove location details from images")) {
+            CenteredRow(title: "Image Converter", detail: Text("Resize or convert images and remove their location")) {
                 Button("Open…") { window.open = .imageConverter }
             }
             .sheet(isPresented: window.isOpen(.imageConverter)) { ImageConverterView() }
@@ -99,7 +99,7 @@ struct FileUsageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeader(title: "What's Using This?", detail: "Find the app that keeps a file busy or a drive from ejecting.")
+            SheetHeader(title: "What's Using This?", detail: "Find the app that is using a file or drive.")
             HStack {
                 Button("Choose File, Folder or Drive…") { service.choose() }
                 if service.isChecking { ProgressView().controlSize(.small) }
@@ -139,7 +139,7 @@ struct FileUsageView: View {
                 }
             }
             if !service.users.isEmpty {
-                Text(service.status ?? "Quit asks the app to close normally, so it can still offer to save your work.")
+                Text(service.status ?? "Quit closes the app normally. It can still ask to save.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -153,7 +153,7 @@ struct ImageConverterView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeader(title: "Image Converter", detail: "Saves new copies. Your originals stay as they are.")
+            SheetHeader(title: "Image Converter", detail: "Saves new copies. Your originals don't change.")
             HStack {
                 Button("Choose Images…") { service.choose() }
                 Text(service.files.isEmpty ? "No images chosen" : "\(service.files.count) chosen").foregroundStyle(.secondary)
@@ -180,7 +180,7 @@ struct ImageConverterView: View {
             .formStyle(.grouped)
             .scrollDisabled(true)
             .padding(.horizontal, -18)
-            Text("Smaller images are never enlarged. Animated images keep only their first frame.")
+            Text("Small images are not made bigger. Animated images keep only the first frame.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 if service.isWorking { ProgressView().controlSize(.small) }
@@ -216,19 +216,19 @@ private struct WatchToolRows: View {
             }
         }
         if modules.isEnabled("security-check") {
-            CenteredRow(title: "Security Check", detail: Text("What starts by itself, what can watch your keyboard, and camera use")) {
+            CenteredRow(title: "Security Check", detail: Text("See what starts by itself, what can watch your keyboard, and if the camera is on")) {
                 Button("Check…") { window.open = .securityCheck }
             }
             .sheet(isPresented: window.isOpen(.securityCheck)) { SecurityCheckView() }
         }
         if modules.isEnabled("display-advice") {
-            CenteredRow(title: "Display Advice", detail: Text("Why a display is slower or less sharp than it could be")) {
+            CenteredRow(title: "Display Advice", detail: Text("Find out why a display is slow or blurry")) {
                 Button("Check…") { window.open = .displayAdvice }
             }
             .sheet(isPresented: window.isOpen(.displayAdvice)) { DisplayAdviceView() }
         }
         if modules.isEnabled("hardware-log") || hardware.isEnabled {
-            CenteredRow(title: "Hardware Log", detail: Text("Notes display, sleep and charger changes on this Mac only")) {
+            CenteredRow(title: "Hardware Log", detail: Text("Keeps a log of display, sleep and charger changes")) {
                 HStack {
                     Button("Show…") { window.open = .hardwareLog }
                     Toggle("Hardware Log", isOn: $hardware.isEnabled).labelsHidden()
@@ -239,7 +239,7 @@ private struct WatchToolRows: View {
     }
 
     private var estimate: Text {
-        guard let result = battery.estimate else { return Text("Measures for a few seconds what uses the most power") }
+        guard let result = battery.estimate else { return Text("See what uses the most power") }
         var parts: [String] = []
         if let minutes = result.minutes {
             parts.append(String(localized: "\(Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))) left at this rate"))
@@ -258,7 +258,7 @@ struct SecurityCheckView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeader(title: "Security Check", detail: "Only looks and changes nothing. An item in the list is not a sign of trouble by itself.")
+            SheetHeader(title: "Security Check", detail: "This only shows a list. Being on it doesn't mean something is wrong.")
             if let report = service.report {
                 List {
                     Section("Right Now") {
@@ -282,7 +282,7 @@ struct SecurityCheckView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             HStack {
-                Text("Keyboard tools and shortcut apps are normal in the second list. Look twice at scripts and unsigned items that you don't recognize.")
+                Text("Keyboard and shortcut apps are normal here. Check scripts and unsigned items you don't know.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Check Again") { service.check() }.disabled(service.isChecking)
@@ -330,7 +330,7 @@ struct HardwareLogView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeader(title: "Hardware Log", detail: "Stays on this Mac. Keeps the last 500 changes.")
+            SheetHeader(title: "Hardware Log", detail: "Saved only on this Mac. Keeps the last 500 changes.")
             List(service.entries) { entry in
                 HStack {
                     Text(verbatim: entry.text)
@@ -340,7 +340,7 @@ struct HardwareLogView: View {
             }
             .overlay {
                 if service.entries.isEmpty {
-                    Text(service.isEnabled ? "Nothing yet. Changes appear here as they happen." : "Turn on the log to start noting changes.")
+                    Text(service.isEnabled ? "No changes yet." : "Turn on the log to start.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -361,12 +361,12 @@ struct DisplayAdviceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SheetHeader(title: "Display Advice", detail: "Compares what each display does now with what macOS offers for it.")
+            SheetHeader(title: "Display Advice", detail: "Checks if a display could be faster or sharper.")
             List {
                 ForEach(service.advice) { item in
                     Section {
                         if item.notes.isEmpty {
-                            Label("Running as well as it can at this size", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+                            Label("Already at its best for this size", systemImage: "checkmark.circle").foregroundStyle(.secondary)
                         }
                         ForEach(Array(item.notes.enumerated()), id: \.offset) { _, note in row(note, item) }
                         if service.previous[item.id] != nil {
@@ -382,13 +382,13 @@ struct DisplayAdviceView: View {
                 }
                 if service.bluetoothHint {
                     Section("Bluetooth Sound") {
-                        Text("A fast USB device is connected while sound plays over Bluetooth. USB 3 can disturb Bluetooth. If the sound stutters, move the hub or drive away from the Mac or use a longer cable.")
+                        Text("USB 3 devices can disturb Bluetooth sound. If it stutters, move the hub or drive away from the Mac.")
                     }
                 }
             }
             .disabled(service.isApplying)
             HStack {
-                if service.failed { Text("The display did not accept that mode.").font(.caption).foregroundStyle(.orange) }
+                if service.failed { Text("The display can't do that.").font(.caption).foregroundStyle(.orange) }
                 Spacer()
                 Button("Check Again") { service.check() }.disabled(service.isApplying)
             }
@@ -405,11 +405,11 @@ struct DisplayAdviceView: View {
         case .faster(let mode):
             action("It can run at \(hertz(mode)) at this size.", button: "Use \(hertz(mode))", mode, item)
         case .sharper(let mode):
-            action("A sharper version of this size is available, with smoother text.", button: "Use HiDPI", mode, item)
+            action("A sharper version of this size is available.", button: "Use HiDPI", mode, item)
         case .fasterAtOtherSize(let mode):
-            Text("\(hertz(mode)) is offered at \(mode.width) × \(mode.height), but not at this size. Often the cable, port or adapter cannot carry both.")
+            Text("\(hertz(mode)) works at \(mode.width) × \(mode.height), but not at this size. The cable, port or adapter is often the limit.")
         case .scaled(let from, let to):
-            Text("The picture is drawn \(from) pixels wide and scaled to \(to), so fine text can look slightly soft. A size that divides evenly looks sharpest.")
+            Text("Text may look a bit soft at this size. The picture is made \(from) pixels wide and resized to \(to).")
         }
     }
 

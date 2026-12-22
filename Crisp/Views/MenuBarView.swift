@@ -386,7 +386,7 @@ struct SettingsView: View {
                     Spacer()
                 }
                 // swiftlint:disable:next line_length - localized literal, splitting would change its catalog key
-                Text("Navaja was added with Choose Apps, which cannot reach the keys. In System & App Protection Override, remove Navaja with −, then add it again with Override System Protections.")
+                Text("Navaja was added the wrong way. In System & App Protection Override, remove it with −, then add it with Override System Protections, not Choose Apps.")
                     .font(.caption)
                     .foregroundColor(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -445,9 +445,9 @@ struct SettingsView: View {
                 } else {
                     Group {
                         if splitPermissions {
-                            Text("Lets them control external displays. Needs System & App Protection Override once, no restart.")
+                            Text("Lets the keys control external displays. Allow it once in System & App Protection Override.")
                         } else {
-                            Text("Lets them control external displays. Needs Accessibility access once, no restart.")
+                            Text("Lets the keys control external displays. Allow Accessibility once.")
                         }
                     }
                     .font(.caption)

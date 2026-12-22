@@ -10,7 +10,7 @@ struct TweakRows: View {
 
     var body: some View {
         if modules.isEnabled("music-blocker") || music.isEnabled {
-            CenteredToggle(title: "Stop Music Opening by Itself", detail: Text("Closes Music when a play key or headphones open it"), isOn: $music.isEnabled)
+            CenteredToggle(title: "Stop Music Opening by Itself", detail: Text("Closes Music if a play key or headphones open it"), isOn: $music.isEnabled)
             if music.isEnabled {
                 Picker("Block Music", selection: $music.always) {
                     Text("When It Opens by Itself").tag(false)
@@ -22,8 +22,8 @@ struct TweakRows: View {
             }
         }
         if modules.isEnabled("quit-guard") || input.protectsQuit || input.protectsClose {
-            CenteredToggle(title: "Protect ⌘Q", detail: Text("Press twice or hold to quit, so a slip costs nothing"), isOn: $input.protectsQuit)
-            CenteredToggle(title: "Protect ⌘W", detail: Text("The same for closing windows and tabs"), isOn: $input.protectsClose)
+            CenteredToggle(title: "Protect ⌘Q", detail: Text("Press twice, or hold, to quit"), isOn: $input.protectsQuit)
+            CenteredToggle(title: "Protect ⌘W", detail: Text("Press twice, or hold, to close a window or tab"), isOn: $input.protectsClose)
             if input.protectsQuit || input.protectsClose {
                 Picker("Protect", selection: $input.onlyChosenApps) {
                     Text("All Apps").tag(false)
@@ -34,7 +34,7 @@ struct TweakRows: View {
             }
         }
         if modules.isEnabled("quit-on-close") || closing.isEnabled {
-            CenteredToggle(title: "Quit on Last Window", detail: Text("Closing an app's last window quits the app. It can still ask to save."), isOn: $closing.isEnabled)
+            CenteredToggle(title: "Quit on Last Window", detail: Text("Quits an app when you close its last window. It can still ask to save."), isOn: $closing.isEnabled)
             if closing.isEnabled {
                 AppList(title: "Leave These Open", apps: $closing.keptApps)
                 access(closing.needsAccess)
@@ -50,9 +50,9 @@ struct TweakRows: View {
             if input.cutsInFinder || input.renamesWithF2 { access(input.needsAccess) }
         }
         if BluetoothSleepService.isAvailable, modules.isEnabled("bluetooth-sleep") || bluetooth.isEnabled {
-            CenteredToggle(title: "Bluetooth Off During Sleep", detail: Text("Headphones in a bag stop connecting to a sleeping Mac"), isOn: $bluetooth.isEnabled)
+            CenteredToggle(title: "Bluetooth Off During Sleep", detail: Text("Stops headphones from connecting while the Mac sleeps"), isOn: $bluetooth.isEnabled)
             if bluetooth.isEnabled {
-                CenteredToggle(title: "Even with a Bluetooth Keyboard or Mouse", detail: Text("They could then not wake the Mac"), isOn: $bluetooth.evenWithKeyboard)
+                CenteredToggle(title: "Even with a Bluetooth Keyboard or Mouse", detail: Text("They won't be able to wake the Mac"), isOn: $bluetooth.evenWithKeyboard)
                 if bluetooth.isDenied {
                     note("Allow Navaja under Privacy & Security > Bluetooth.", pane: "Privacy_Bluetooth")
                 }

@@ -56,7 +56,7 @@ final class DisplayColorModeController: ObservableObject {
     }
 
     private func showError() {
-        let message = String(localized: "Unable to switch color mode. Please try again.")
+        let message = String(localized: "Could not change the color mode. Try again.")
         errorMessage = message
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 3_000_000_000)

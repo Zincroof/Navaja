@@ -17,16 +17,16 @@ enum FamilyModeCore {
         var title: String {
             switch self {
             case .cloudflareFamily: "Cloudflare Family"
-            case .ciraFamily: "Canadian Shield — Family"
+            case .ciraFamily: "Canadian Shield Family"
             case .nextDNS: "NextDNS (Custom ID)"
             }
         }
 
         var subtitle: String {
             switch self {
-            case .cloudflareFamily: "Blocks malware & adult content (1.1.1.3)"
-            case .ciraFamily: "Canada-based · blocks malware & adult content"
-            case .nextDNS: "Your own custom blocklist, apps & schedules"
+            case .cloudflareFamily: "Blocks malware and adult content"
+            case .ciraFamily: "Canadian. Blocks malware and adult content."
+            case .nextDNS: "Uses your own block list and schedules"
             }
         }
 
@@ -104,7 +104,7 @@ enum FamilyModeCore {
             return "5 minutes left in this session."
         }
         if previousSeconds > 60 && currentSeconds <= 60 && currentSeconds > 0 {
-            return "1 minute left — please save your work."
+            return "1 minute left. Save your work."
         }
         return nil
     }
@@ -178,8 +178,8 @@ enum FamilyModeCore {
             "PayloadVersion": 1,
             "PayloadIdentifier": "ca.navaja.family.profile.\(preset.rawValue)",
             "PayloadUUID": UUID().uuidString.uppercased(),
-            "PayloadDisplayName": "Navaja Family DNS — \(preset.title)",
-            "PayloadDescription": "Encrypted DNS filter generated locally by Navaja. Install once as Admin; Standard user accounts cannot tamper with or remove it.",
+            "PayloadDisplayName": "Navaja Family DNS: \(preset.title)",
+            "PayloadDescription": "Blocks unsafe sites. Install it once from an administrator account. Standard accounts cannot remove it.",
             "PayloadOrganization": "Navaja (Local Profile)",
             "PayloadRemovalDisallowed": disallowRemoval,
             "PayloadScope": "System",

@@ -81,7 +81,7 @@ final class ScreenCleanerService: ObservableObject {
 
         init(onExit: @escaping () -> Void) {
             self.onExit = onExit
-            self.hintLabel = NSTextField(labelWithString: "Screen Cleaner — press Esc or double-click to exit")
+            self.hintLabel = NSTextField(labelWithString: "Press Esc or double-click to close")
             super.init(frame: .zero)
             wantsLayer = true
             layer?.backgroundColor = NSColor.black.cgColor

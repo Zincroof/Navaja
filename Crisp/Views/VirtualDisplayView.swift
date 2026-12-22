@@ -60,7 +60,7 @@ struct VirtualDisplayView: View {
             let ok = await service.create(config: config)
             activatingID = nil
             if !ok {
-                activateError = String(localized: "Failed to activate virtual display. Please try again.")
+                activateError = String(localized: "Could not turn on the virtual display. Try again.")
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                 activateError = nil
             }
@@ -183,9 +183,9 @@ struct AdvancedVirtualDisplaysTab: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             if let id = selected?.id, service.isActive(id) {
-                Text("This virtual display is currently active. Deleting it will disable it immediately.")
+                Text("This virtual display is on. Deleting it turns it off.")
             } else {
-                Text("Are you sure you want to delete this virtual display configuration?")
+                Text("Delete this virtual display?")
             }
         }
     }
@@ -205,7 +205,7 @@ struct AdvancedVirtualDisplaysTab: View {
             selection = config.id
             return true
         }
-        showError(String(localized: "Failed to create virtual display. Please try again."))
+        showError(String(localized: "Could not create the virtual display. Try again."))
         return false
     }
 
@@ -368,7 +368,7 @@ private struct VirtualDisplayEditor: View {
         guard !isNew else { return }
         Task { @MainActor in
             if !(await VirtualDisplayService.shared.updateConfig(updated)) {
-                onError(String(localized: "Failed to update virtual display. Please try again."))
+                onError(String(localized: "Could not change the virtual display. Try again."))
             }
         }
     }

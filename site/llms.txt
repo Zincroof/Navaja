@@ -1,6 +1,6 @@
 # Navaja
 
-> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It brings display, sound, power, window and privacy tools into one app that works offline. It is in development and has no download yet.
+> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It has display, sound, power, window and privacy tools and works offline. It is in development and has no download yet.
 
 - [All tools](https://navaja.ca/tools)
 - [Source code](https://github.com/Zincroof/Navaja)

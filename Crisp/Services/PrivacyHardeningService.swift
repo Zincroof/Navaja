@@ -25,8 +25,8 @@ final class PrivacyHardeningService: ObservableObject {
     static let items: [ToggleItem] = [
         ToggleItem(
             id: "apple-ads",
-            title: "Disable Personalized Apple Ads",
-            detail: "Turns off ad personalization in App Store, News, and Stocks.",
+            title: "Turn Off Personalized Apple Ads",
+            detail: "For the App Store, News and Stocks",
             domain: "com.apple.AdLib",
             key: "allowApplePersonalizedAdvertising",
             privateValue: "0",
@@ -35,8 +35,8 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "lookup-suggestions",
-            title: "Disable Look Up Web Suggestions",
-            detail: "Stops Look Up from sending highlighted words to Apple servers.",
+            title: "Turn Off Look Up Web Suggestions",
+            detail: "Look Up stops sending the words you select to Apple",
             domain: "com.apple.lookup.shared",
             key: "LookupSuggestionsDisabled",
             privateValue: "1",
@@ -45,8 +45,8 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "siri-analytics",
-            title: "Opt Out of Siri Data Sharing",
-            detail: "Disables Siri & Dictation improvement analytics in user defaults.",
+            title: "Turn Off Siri Data Sharing",
+            detail: "Stops sharing Siri and Dictation recordings with Apple",
             domain: "com.apple.assistant.support",
             key: "Siri Data Sharing Opt-In Status",
             privateValue: "2",
@@ -55,8 +55,8 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "crash-dialog",
-            title: "Quiet Crash Reporter Dialogs",
-            detail: "Sets CrashReporter to silently skip the \"Send to Apple\" popup.",
+            title: "Hide Crash Messages",
+            detail: "macOS stops asking to send a report when an app crashes",
             domain: "com.apple.CrashReporter",
             key: "DialogType",
             privateValue: "none",
@@ -127,7 +127,7 @@ final class PrivacyHardeningService: ObservableObject {
                 self.hardenedStates[item.id] = actual
                 self.statusMessage = ok
                     ? "\(item.title): \(hardened ? "enabled" : "reverted to system default")."
-                    : "Couldn't update \(item.title) — nothing was changed."
+                    : "\(item.title) failed. Nothing was changed."
             }
         }
     }

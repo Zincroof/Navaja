@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Build Your Navaja: Choose Only the Mac Tools You Need</title>
-  <meta name="description" content="Pick a starter suite or single Mac tools and see which permissions they need. Navaja turns on only what you choose, with one setup link.">
+  <title>Choose Your Mac Tools and Set Up Navaja With One Link</title>
+  <meta name="description" content="Choose the Mac tools you want and see which permissions they need. One link sets up Navaja with only those.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://navaja.ca/build">
   <meta property="og:site_name" content="Navaja">
-  <meta property="og:title" content="Build Your Navaja">
+  <meta property="og:title" content="Choose Your Navaja Tools">
   <meta property="og:description" content="Pick only the Mac tools you need.">
   <meta property="og:url" content="https://navaja.ca/build">
   <meta property="og:type" content="website">
@@ -39,15 +39,15 @@
 
   <main class="wrap builder-main">
     <section class="builder-hero">
-      <h1>Build your Navaja.</h1>
+      <h1>Choose your tools.</h1>
       <p class="subtitle">
-        Pick a starter suite or check only the tools you want. Anything unchecked stays completely off — zero background cost, zero extra permissions.
+        Start with a set, or pick tools one by one. The rest stay off.
       </p>
     </section>
 
-    <section class="builder-section" aria-label="Starter suites">
+    <section class="builder-section" aria-label="Starter sets">
       <div class="builder-section-head">
-        <h2>Starter suites</h2>
+        <h2>Starter sets</h2>
         <button type="button" class="link-btn" id="resetBuilder">Reset to defaults</button>
       </div>
       <div class="suite-grid" id="suiteGrid"></div>
@@ -55,11 +55,11 @@
 
     <section class="builder-section" aria-label="Individual tools">
       <div class="builder-section-head">
-        <h2>Choose tools</h2>
+        <h2>All tools</h2>
         <span class="builder-hint" id="selectedCountLabel">0 selected</span>
       </div>
       <div class="tool-groups" id="toolGroups"></div>
-      <noscript><p>Choosing tools needs JavaScript. The <a href="/tools">list of tools</a> works without it.</p></noscript>
+      <noscript><p>Turn on JavaScript to choose tools, or see the <a href="/tools">list of tools</a>.</p></noscript>
     </section>
   </main>
 
@@ -71,7 +71,7 @@
       </div>
       <div class="dock-actions">
         <span class="dock-price" id="dockPrice">Free</span>
-        <button type="button" class="btn btn-primary btn-sm" id="buildBtn">Generate setup link</button>
+        <button type="button" class="btn btn-primary btn-sm" id="buildBtn">Get setup link</button>
       </div>
     </div>
   </div>

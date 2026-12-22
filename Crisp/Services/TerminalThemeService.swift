@@ -130,7 +130,7 @@ final class TerminalThemeService: ObservableObject {
                 try FileManager.default.copyItem(at: target, to: backup)
             }
             try Self.ghosttyConfig(for: theme).write(to: target, atomically: true, encoding: .utf8)
-            statusMessage = "Saved ~/.config/ghostty/themes/\(theme.id) — add `theme = \(theme.id)` to your Ghostty config."
+            statusMessage = "Saved ~/.config/ghostty/themes/\(theme.id). Add `theme = \(theme.id)` to your Ghostty config."
         } catch {
             statusMessage = "Couldn't write Ghostty theme file."
         }

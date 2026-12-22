@@ -25,7 +25,7 @@ final class KeyboardCleanService: ObservableObject {
         statusMessage = nil
 
         guard AXIsProcessTrusted() else {
-            statusMessage = "Allow Accessibility permission in System Settings to lock the keyboard."
+            statusMessage = "Allow Accessibility in System Settings to lock the keyboard."
             return
         }
 
@@ -53,7 +53,7 @@ final class KeyboardCleanService: ObservableObject {
             callback: callback,
             userInfo: nil
         ) else {
-            statusMessage = "Could not start keyboard lock. Check Accessibility permission."
+            statusMessage = "Could not lock the keyboard. Check Accessibility in System Settings."
             return
         }
 

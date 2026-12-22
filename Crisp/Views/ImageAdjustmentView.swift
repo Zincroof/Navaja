@@ -82,7 +82,7 @@ struct ImageAdjustmentView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.yellow)
                     .font(.caption)
-                Text("Adjustments may affect HDR content!")
+                Text("This can change how HDR video looks.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

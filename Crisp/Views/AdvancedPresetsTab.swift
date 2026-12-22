@@ -44,16 +44,16 @@ struct AdvancedPresetsTab: View {
             } header: {
                 Text("Automatic Setups")
             } footer: {
-                footer("A rule applies its preset when it starts to be true. When an app's rule ends, the displays go back to how they were. With Also, a rule can keep the Mac awake or use Battery Mode for as long as it is true, or switch the sound output once.")
+                footer("A rule uses its preset when it starts. When the app closes, your displays go back. Also can keep the Mac awake, use Battery Mode or switch the sound output.")
             }
             Section {
                 CenteredToggle(title: "Keep My Display Arrangement",
-                               detail: Text("Puts displays back if macOS moves them after a reconnect or sleep"), isOn: $layout.isEnabled)
-                CenteredToggle(title: "Keep Color Profiles", detail: Text("Puts a display's color profile back if it changed during sleep"), isOn: $keepsProfiles)
+                               detail: Text("Puts displays back if macOS moves them"), isOn: $layout.isEnabled)
+                CenteredToggle(title: "Keep Color Profiles", detail: Text("Puts the color profile back if it changes during sleep"), isOn: $keepsProfiles)
             } header: {
                 Text("Layout")
             } footer: {
-                footer("Remembers places and resolutions for each set of displays. Arrange them as usual; what you change while they stay connected becomes the new arrangement.")
+                footer("Remembers the arrangement and resolution of each set of displays. Change them as usual and Navaja saves it.")
             }
         }
         .formStyle(.grouped)

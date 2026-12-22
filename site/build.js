@@ -152,10 +152,10 @@
     dockPermissions.textContent =
       perms.length === 0 ? "No permissions needed" : `Needs: ${perms.join(", ")}`;
     dockPrice.textContent = total === 0 ? "Free" : `$${total} one-time`;
-    buildBtn.textContent = total === 0 ? "Generate setup link" : `Preview unlock ($${total})`;
+    buildBtn.textContent = total === 0 ? "Get setup link" : `Preview unlock ($${total})`;
     buildBtn.disabled = count === 0;
     if (addonCount > 0 && total > 0) {
-      buildBtn.title = "Paid add-ons will unlock via offline Ed25519 token at launch.";
+      buildBtn.title = "Paid tools will need a license key.";
     } else {
       buildBtn.title = "";
     }
@@ -169,9 +169,9 @@
     setupFeedback.textContent = "";
 
     if (total === 0) {
-      setupSummary.textContent = `${count} free tool${count === 1 ? "" : "s"} selected. Paste or open this link once Navaja is installed to turn on only what you picked.`;
+      setupSummary.textContent = `${count} free tool${count === 1 ? "" : "s"} selected. Open this link after you install Navaja.`;
     } else {
-      setupSummary.textContent = `${count} tool${count === 1 ? "" : "s"} selected (${addonCount} paid add-on${addonCount === 1 ? "" : "s"}, $${total} one-time). At launch this link will include your signed offline license token.`;
+      setupSummary.textContent = `${count} tool${count === 1 ? "" : "s"} selected (${addonCount} paid add-on${addonCount === 1 ? "" : "s"}, $${total} one time). Your license key will come with the link when Navaja launches.`;
     }
 
     if (typeof setupDialog.showModal === "function") {
@@ -225,6 +225,6 @@
       updateSummary();
     })
     .catch(() => {
-      selectedCountLabel.textContent = "Could not load feature catalog.";
+      selectedCountLabel.textContent = "Could not load the tools. Reload the page.";
     });
 })();

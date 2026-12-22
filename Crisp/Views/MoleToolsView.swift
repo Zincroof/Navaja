@@ -84,7 +84,7 @@ struct MoleToolsView: View {
             }
             if uninstaller.sortedApps.isEmpty {
                 Spacer()
-                Text(uninstaller.isScanning ? "Scanning applications and ~/Library remnants…" : "Click Scan Apps to inspect size, install date, last used, and leftover files.")
+                Text(uninstaller.isScanning ? "Looking for apps and leftover files…" : "Click Scan Apps to see size, last use and leftover files.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -139,7 +139,7 @@ struct MoleToolsView: View {
             }
             if cleaner.categories.isEmpty {
                 Spacer()
-                Text(cleaner.isScanning ? "Checking caches, logs, and dev artifacts…" : "Click Scan Caches to preview safe reclaimable space. Everything moves to Trash — nothing is permanently deleted.")
+                Text(cleaner.isScanning ? "Looking for caches, logs and old build files…" : "Click Scan Caches to see what you can clear. Everything goes to the Trash.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)

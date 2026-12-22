@@ -29,7 +29,7 @@ enum DisplayDownscaleCore {
             switch percent {
             case 100: "Native 1:1 pixels"
             case 90: "Subtle extra room"
-            case 85: "Sweet spot for 1080p"
+            case 85: "Best for 1080p"
             case 75: "More workspace"
             case 67: "Very compact"
             default: "Scaled workspace"
@@ -90,12 +90,12 @@ enum DisplayDownscaleCore {
 
     static func statusSummary(externalCount: Int, activeCount: Int) -> String {
         guard externalCount > 0 else {
-            return "Connect an external monitor to downscale below 100% (KDE-style)"
+            return "Connect an external monitor to use this"
         }
         if activeCount == 0 {
-            return "Make UI & text smaller on external displays (1080p → 1440p space)"
+            return "Make everything smaller so more fits on an external monitor"
         }
         let noun = activeCount == 1 ? "display" : "displays"
-        return "Active on \(activeCount) external \(noun)"
+        return "On for \(activeCount) external \(noun)"
     }
 }

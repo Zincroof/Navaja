@@ -42,7 +42,7 @@ final class DiskCleanerService: ObservableObject {
         let allowedRoots = Self.allowedRoots(for: category.id)
         let safeItems = category.items.filter { Self.isSafeDirectChild($0, ofAny: allowedRoots) }
         guard !safeItems.isEmpty else {
-            lastStatus = "No eligible \(category.title.lowercased()) items remained to clean."
+            lastStatus = "No \(category.title.lowercased()) left to clean."
             return
         }
         NSWorkspace.shared.recycle(safeItems) { [weak self] recycled, error in
@@ -80,9 +80,9 @@ final class DiskCleanerService: ObservableObject {
     nonisolated private static func scanCategories() -> [Category] {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let candidates: [(String, String, String, [URL], Set<String>)] = [
-            ("caches", "User App Caches", "Temporary files apps rebuild automatically", [home.appendingPathComponent("Library/Caches")], ["Homebrew"]),
-            ("logs", "App Logs", "Diagnostic logs in your user Library", [home.appendingPathComponent("Library/Logs")], []),
-            ("xcode", "Xcode DerivedData", "Old build artifacts safe to regenerate", [home.appendingPathComponent("Library/Developer/Xcode/DerivedData")], []),
+            ("caches", "User App Caches", "Temporary files. Apps make new ones when needed.", [home.appendingPathComponent("Library/Caches")], ["Homebrew"]),
+            ("logs", "App Logs", "Old log files from your apps", [home.appendingPathComponent("Library/Logs")], []),
+            ("xcode", "Xcode DerivedData", "Old build files. Xcode makes new ones when needed.", [home.appendingPathComponent("Library/Developer/Xcode/DerivedData")], []),
             ("homebrew", "Homebrew Downloads", "Cached installer archives", [home.appendingPathComponent("Library/Caches/Homebrew")], [])
         ]
         var results: [Category] = []

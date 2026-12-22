@@ -67,14 +67,14 @@ struct InputBodyBlock: View {
 
             if service.macInput[uuid] == nil {
                 if service.markedByUser.contains(uuid) {
-                    Text("Choose which input this Mac is on.").caption()
+                    Text("Choose the input this Mac is plugged into.").caption()
                 } else {
-                    Text("Navaja could not read which input this Mac is on. Choose it once.").caption()
+                    Text("Choose the input this Mac is plugged into.").caption()
                 }
             } else if PhysicalDisplayToggleService.shared.wouldLeaveNoActiveDisplay(display.displayID) {
-                Text("This is the only display, so it stays connected while it shows the other input.").caption()
+                Text("This is your only display, so it stays connected.").caption()
             } else {
-                Text("Another input disconnects this display. Reconnect it here to switch back.").caption()
+                Text("Switching disconnects this display. Reconnect it here to come back.").caption()
             }
             if service.offersChoosingAgain(for: display) {
                 Button("Choose Again") { service.forgetMark(for: display) }

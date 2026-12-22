@@ -19,7 +19,7 @@ struct GameFPSOverlayView: View {
                 Label("Game FPS Overlay", systemImage: "speedometer")
                     .font(.headline)
                 Spacer()
-                Text(service.isEnabled ? "Active" : "Zero permissions")
+                Text(service.isEnabled ? "On" : "Off")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(service.isEnabled ? Color.green : Color.secondary)
                 Button { dismiss() } label: {
@@ -32,7 +32,7 @@ struct GameFPSOverlayView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Toggle(
-                    "Show Metal FPS HUD on games",
+                    "Show frame rate in games",
                     isOn: Binding(
                         get: { service.isEnabled },
                         set: { service.setEnabled($0) }
@@ -40,7 +40,7 @@ struct GameFPSOverlayView: View {
                 )
                 .disabled(service.isWorking)
 
-                Text("Uses macOS's built-in Metal Performance HUD for exact live FPS, frame time, and GPU stats on native Mac, Steam, Whisky, and CrossOver games — zero permissions and zero Navaja overhead.")
+                Text("Uses the frame rate display built into macOS. Works with Mac, Steam, Whisky and CrossOver games.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -78,8 +78,8 @@ struct GameFPSOverlayView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Toggle("Compact FPS counter only", isOn: $service.config.minimalFPSOnly)
-                Toggle("Disable automatically when Navaja quits", isOn: $service.config.restoreOnQuit)
+                Toggle("Frame rate only", isOn: $service.config.minimalFPSOnly)
+                Toggle("Turn off when Navaja quits", isOn: $service.config.restoreOnQuit)
             }
 
             if let message = service.statusMessage {
@@ -91,11 +91,11 @@ struct GameFPSOverlayView: View {
             Divider()
 
             HStack {
-                Text("Shift+F9 hides/shows inside supported games.")
+                Text("Press Shift + F9 in a game to hide or show it.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Test on one game…") {
+                Button("Open One Game…") {
                     chooseAndLaunchGame()
                 }
                 .buttonStyle(.bordered)
@@ -110,7 +110,7 @@ struct GameFPSOverlayView: View {
 
     private func chooseAndLaunchGame() {
         let panel = NSOpenPanel()
-        panel.title = "Choose a game to launch with FPS HUD"
+        panel.title = "Choose a game"
         panel.allowedContentTypes = [.applicationBundle]
         panel.canChooseDirectories = false
         panel.canChooseFiles = true

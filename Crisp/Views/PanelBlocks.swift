@@ -249,7 +249,7 @@ struct EdgeCrossingRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Cross Unaligned Edges")
                         .font(.body)
-                    Text("The pointer jumps to the nearest display where edges don't line up")
+                    Text("Lets the pointer cross where display edges don't line up")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -57,7 +57,7 @@ final class FamilyModeTests: XCTestCase {
         XCTAssertEqual(FamilyModeCore.formatRemaining(125), "02:05")
         XCTAssertEqual(FamilyModeCore.formatRemaining(3661), "1:01:01")
         XCTAssertEqual(FamilyModeCore.warningMilestone(previousSeconds: 301, currentSeconds: 300), "5 minutes left in this session.")
-        XCTAssertEqual(FamilyModeCore.warningMilestone(previousSeconds: 61, currentSeconds: 60), "1 minute left — please save your work.")
+        XCTAssertEqual(FamilyModeCore.warningMilestone(previousSeconds: 61, currentSeconds: 60), "1 minute left. Save your work.")
         XCTAssertNil(FamilyModeCore.warningMilestone(previousSeconds: 200, currentSeconds: 199))
     }
 }

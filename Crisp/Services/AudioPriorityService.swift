@@ -127,7 +127,7 @@ final class AudioPriorityService: ObservableObject {
         let devices = Self.devices(.output)
         guard let pick = AudioPriorityCore.next(after: Self.current(.output), order: outputs.map(\.uid), present: devices.map(\.uid), skipped: skipped),
               let device = devices.first(where: { $0.uid == pick }) else {
-            QuickToast.show(String(localized: "There is no other output to switch to"), symbol: "hifispeaker")
+            QuickToast.show(String(localized: "No other speakers or headphones connected"), symbol: "hifispeaker")
             return
         }
         settlesUntil = .distantPast  // chosen by hand

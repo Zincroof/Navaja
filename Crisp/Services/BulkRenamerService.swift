@@ -111,7 +111,7 @@ final class BulkRenamerService: ObservableObject {
     func applyRename() {
         let rows = previewRows
         guard canApply else {
-            statusMessage = "Resolve name collisions before renaming."
+            statusMessage = "Two files would get the same name. Change the rules first."
             return
         }
 
@@ -139,7 +139,7 @@ final class BulkRenamerService: ObservableObject {
                     throw NSError(
                         domain: "Navaja.BulkRenamer",
                         code: 1,
-                        userInfo: [NSLocalizedDescriptionKey: "Destination already exists: \(item.final.lastPathComponent)"]
+                        userInfo: [NSLocalizedDescriptionKey: "A file named \(item.final.lastPathComponent) already exists."]
                     )
                 }
                 try fm.moveItem(at: item.temp, to: item.final)
@@ -157,7 +157,7 @@ final class BulkRenamerService: ObservableObject {
                     try? fm.moveItem(at: item.temp, to: item.original)
                 }
             }
-            statusMessage = "Rename cancelled and rolled back: \(error.localizedDescription)"
+            statusMessage = "Nothing was renamed: \(error.localizedDescription)"
         }
     }
 }

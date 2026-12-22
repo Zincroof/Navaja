@@ -217,7 +217,7 @@ struct ArrangementView: View {
             // On success the reconfiguration callback (.movedFlag) rebuilds the list.
             if !ok {
                 withAnimation(.easeInOut(duration: 0.2)) {
-                    dragError = String(localized: "Failed to arrange displays. Please try again.")
+                    dragError = String(localized: "Could not arrange the displays. Try again.")
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                     withAnimation { self.dragError = nil }

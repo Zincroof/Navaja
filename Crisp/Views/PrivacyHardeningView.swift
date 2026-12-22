@@ -10,9 +10,9 @@ struct PrivacyHardeningView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("macOS Privacy Hardening")
+                    Text("Apple Ads & Analytics")
                         .font(.title3.weight(.semibold))
-                    Text("Reversible user-space switches. Never uses sudo or breaks updates.")
+                    Text("You can turn all of these back on.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -22,7 +22,7 @@ struct PrivacyHardeningView: View {
             }
 
             Form {
-                Section("User-Space Preferences") {
+                Section("Settings") {
                     ForEach(PrivacyHardeningService.items) { item in
                         Toggle(isOn: Binding(
                             get: { privacy.hardenedStates[item.id] ?? false },
@@ -39,7 +39,7 @@ struct PrivacyHardeningView: View {
                     }
                 }
 
-                Section("System Settings (Protected by macOS)") {
+                Section("Change These in System Settings") {
                     ForEach(PrivacyHardeningService.settingsLinks) { link in
                         HStack {
                             Text(link.title)

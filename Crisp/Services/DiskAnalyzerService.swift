@@ -71,7 +71,7 @@ final class DiskAnalyzerService: ObservableObject {
                 self.totalBytes = result.total
                 self.isScanning = false
                 self.statusMessage = result.entries.isEmpty
-                    ? "Folder is empty or inaccessible."
+                    ? "This folder is empty or can't be opened."
                     : "\(result.entries.count) items · \(AppUninstallerService.formatBytes(result.total)) total"
             }
         }

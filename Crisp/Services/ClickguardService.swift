@@ -92,7 +92,7 @@ final class ClickguardService: ObservableObject {
     private func startTap() {
         stopTap()
         guard AXIsProcessTrusted() else {
-            statusMessage = "Needs Accessibility permission in System Settings."
+            statusMessage = "Allow Accessibility in System Settings."
             isEnabled = false
             return
         }
@@ -122,14 +122,14 @@ final class ClickguardService: ObservableObject {
             },
             userInfo: refcon
         ) else {
-            statusMessage = "Couldn't create click filter tap."
+            statusMessage = "Could not start. Check Accessibility in System Settings."
             isEnabled = false
             return
         }
 
         guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
             CGEvent.tapEnable(tap: tap, enable: false)
-            statusMessage = "Couldn't attach click filter run loop source."
+            statusMessage = "Could not start. Try again."
             isEnabled = false
             return
         }
@@ -138,7 +138,7 @@ final class ClickguardService: ObservableObject {
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
-        statusMessage = "Filtering bounce clicks faster than \(debounceMs) ms."
+        statusMessage = "Ignoring second clicks within \(debounceMs) ms."
     }
 
     private func stopTap() {

@@ -46,7 +46,7 @@ final class ModuleStore: ObservableObject {
         guard let suite = FeatureCatalog.suite(id: suiteID) else { return false }
         enabledIDs = Set(suite.featureIDs.filter { FeatureCatalog.knownIDs.contains($0) })
         activeSuiteID = suite.id
-        lastConfigureSummary = "Applied \(suite.name) (\(enabledIDs.count) modules)."
+        lastConfigureSummary = "\(suite.name) is on (\(enabledIDs.count) tools)."
         persist()
         return true
     }
@@ -54,7 +54,7 @@ final class ModuleStore: ObservableObject {
     func resetToDefaults() {
         enabledIDs = FeatureCatalog.defaultEnabledIDs
         activeSuiteID = nil
-        lastConfigureSummary = "Reset to defaults (\(enabledIDs.count) modules)."
+        lastConfigureSummary = "Reset (\(enabledIDs.count) tools on)."
         persist()
     }
 
@@ -65,7 +65,7 @@ final class ModuleStore: ObservableObject {
         guard let request = FeatureCatalog.parseConfigureURL(url) else { return nil }
         let applied = Set(request.enabledIDs)
         guard !applied.isEmpty else {
-            let summary = "No recognized modules in setup link."
+            let summary = "This setup link has no tools Navaja knows."
             lastConfigureSummary = summary
             return summary
         }
@@ -76,16 +76,16 @@ final class ModuleStore: ObservableObject {
 
         var summary: String
         if let suiteID = request.suiteID, let suite = FeatureCatalog.suite(id: suiteID) {
-            summary = "Configured \(suite.name): \(applied.count) module\(applied.count == 1 ? "" : "s") enabled."
+            summary = "\(suite.name) is set up: \(applied.count) tool\(applied.count == 1 ? "" : "s") enabled."
         } else {
-            summary = "Configured Navaja: \(applied.count) module\(applied.count == 1 ? "" : "s") enabled."
+            summary = "Navaja is set up: \(applied.count) tool\(applied.count == 1 ? "" : "s") enabled."
         }
         if !request.ignoredIDs.isEmpty {
             summary += " Ignored \(request.ignoredIDs.count) unknown ID\(request.ignoredIDs.count == 1 ? "" : "s")."
         }
         let comingSoon = applied.compactMap { FeatureCatalog.featuresByID[$0] }.filter { !$0.shipped }.map(\.name)
         if !comingSoon.isEmpty {
-            summary += " Saved for upcoming release: \(comingSoon.joined(separator: ", "))."
+            summary += " Not ready yet: \(comingSoon.joined(separator: ", "))."
         }
         lastConfigureSummary = summary
         return summary

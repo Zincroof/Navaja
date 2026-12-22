@@ -64,16 +64,16 @@ final class GameFPSOverlayService: ObservableObject {
                 self.isEnabled = defaultsEnabled
                 if enabled {
                     if failedCommands == 0 && defaultsEnabled {
-                        self.statusMessage = "Metal FPS HUD enabled. Launch or restart your game to see live FPS."
+                        self.statusMessage = "On. Open or restart your game to see the frame rate."
                     } else if defaultsEnabled {
-                        self.statusMessage = "Partially enabled (\(failedCommands) setting failed). Some games may not show the HUD."
+                        self.statusMessage = "On, but \(failedCommands) setting failed. Some games may not show it."
                     } else {
-                        self.statusMessage = "Could not enable Metal FPS HUD."
+                        self.statusMessage = "Could not turn it on."
                     }
                 } else {
                     self.statusMessage = (failedCommands == 0 && !defaultsEnabled)
-                        ? "Metal FPS HUD disabled. Already-running games hide it after restart."
-                        : "Could not clear all Metal HUD settings."
+                        ? "Off. Restart open games to hide it."
+                        : "Could not turn it off completely."
                 }
             }
         }
@@ -83,7 +83,7 @@ final class GameFPSOverlayService: ObservableObject {
         let appName = url.deletingPathExtension().lastPathComponent
         if let bundleID = Bundle(url: url)?.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains(where: { !$0.isTerminated }) {
-            statusMessage = "Quit \(appName) first so it can relaunch with the FPS HUD."
+            statusMessage = "Quit \(appName) first, then try again."
             return
         }
         let command = GameFPSOverlayCore.launchGameCommand(appPath: url.path, config: config)
@@ -92,8 +92,8 @@ final class GameFPSOverlayService: ObservableObject {
             let ok = Self.run(command)
             DispatchQueue.main.async {
                 self.statusMessage = ok
-                    ? "Launched \(appName) with Metal FPS HUD (\(cornerLabel))."
-                    : "Failed to launch \(appName)."
+                    ? "Opened \(appName) with the frame rate at \(cornerLabel)."
+                    : "Could not open \(appName)."
             }
         }
     }
@@ -120,8 +120,8 @@ final class GameFPSOverlayService: ObservableObject {
             }
             DispatchQueue.main.async {
                 self.statusMessage = ok
-                    ? "Updated placement to \(cornerLabel). Restart running games to apply."
-                    : "Could not update Metal HUD placement."
+                    ? "Moved to \(cornerLabel). Restart open games to see it."
+                    : "Could not move it."
             }
         }
     }

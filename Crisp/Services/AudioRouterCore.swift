@@ -68,15 +68,15 @@ enum AudioRouterCore {
     static func statusSummary(routeCount: Int, alertsToBuiltIn: Bool) -> String {
         switch (routeCount, alertsToBuiltIn) {
         case (0, false):
-            return "Route apps to different headphones/speakers & split alerts to MacBook speakers"
+            return "Send each app to its own speakers or headphones"
         case (0, true):
             return "Alerts → MacBook speakers"
         case (let count, false):
             let noun = count == 1 ? "app" : "apps"
-            return "Routing \(count) \(noun) to custom outputs"
+            return "\(count) \(noun) using other outputs"
         case (let count, true):
             let noun = count == 1 ? "app" : "apps"
-            return "Routing \(count) \(noun) · Alerts → MacBook speakers"
+            return "\(count) \(noun) using other outputs · Alerts → MacBook speakers"
         }
     }
 }

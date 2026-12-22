@@ -245,7 +245,7 @@ final class DisplayModeController: ObservableObject {
                 errorMessage = nil
             } else {
                 withAnimation {
-                    errorMessage = String(localized: "Unable to switch to \(mode.resolutionString), please try again")
+                    errorMessage = String(localized: "Could not switch to \(mode.resolutionString). Try again.")
                 }
                 Task { @MainActor in
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
@@ -330,12 +330,12 @@ final class DisplayModeController: ObservableObject {
         // don't jump mid-prompt.
         guard !smoothModesPresent else { return nil }
         guard HiDPIService.smoothScalingSupported else {
-            return String(localized: "Not available on this Mac. Its chip can't draw scaled sizes larger than the display")
+            return String(localized: "This Mac can't do this")
         }
         return smoothWouldPrompt
             // swiftlint:disable:next line_length - localized literal, splitting would change its catalog key
-            ? String(localized: "Adds finer in-between steps for how large everything looks. Enabling asks for an administrator password and briefly flashes the screen")
-            : String(localized: "Adds finer in-between steps for how large everything looks")
+            ? String(localized: "Adds more sizes to choose from. Asks for your password, and the screen flashes once.")
+            : String(localized: "Adds more sizes to choose from")
     }
 
     /// Whether the dense smooth-scaling ladder is actually enumerated: the real "is it on"
@@ -466,7 +466,7 @@ final class DisplayModeController: ObservableObject {
                     // the blink and re-enumerate, which must not show this hint.
                     withAnimation {
                         reconnectHint = String(
-                            localized: "Saved. Unplug and replug the monitor cable, or restart your Mac, to apply.")
+                            localized: "Saved. Reconnect the monitor or restart your Mac.")
                     }
                 }
                 // The blank/auth prompt can steal key focus, greying the switch; re-key the panel.

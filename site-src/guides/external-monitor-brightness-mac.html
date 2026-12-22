@@ -14,13 +14,13 @@ answer: Mac brightness keys only work on displays that Apple supports directly, 
 <li>Turn off dynamic contrast, eco and HDR modes for a test. Monitors often lock brightness while one of these is active.</li>
 </ol>
 <h2>Check the connection</h2>
-<p>DDC travels over the video cable, so everything between the Mac and the monitor has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These are common dead ends:</p>
+<p>DDC travels over the video cable, so everything between the Mac and the monitor has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These often don't work:</p>
 <ul>
 <li>The built-in HDMI port on M1 Macs and the entry-level M2 Mac mini, where DDC apps report no control.</li>
 <li>DisplayLink docks, which send the picture over USB.</li>
 <li>Some cheap HDMI adapters and TVs, which drop the signal.</li>
 </ul>
 <h2>When DDC is not possible</h2>
-<p>An app can still darken the picture in software. The backlight stays as bright as before, so blacks look gray in a dark room and you save no power, but it is far easier on the eyes than full brightness. Use the monitor's buttons to set a comfortable maximum, then dim from there.</p>
-<h2>How Navaja does it</h2>
-<p>Navaja adds a brightness slider for each monitor and lets the brightness keys change whichever display the pointer is on. It uses DDC where the monitor answers and falls back to software dimming where it does not. One slider can also move all displays together, with a fine adjustment for each so they look alike.</p>
+<p>An app can still darken the picture in software. The backlight stays on, so blacks look gray and you save no power. Set a comfortable maximum with the monitor's buttons, then dim from there.</p>
+<h2>With Navaja</h2>
+<p>Navaja adds a brightness slider for each monitor. The brightness keys change the display your pointer is on. If a monitor doesn't support DDC, Navaja dims the picture instead. One slider can also change all displays together.</p>

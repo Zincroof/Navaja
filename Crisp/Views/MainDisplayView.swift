@@ -38,7 +38,7 @@ struct MainDisplayView: View {
                             among: displayManager.displays
                         )
                         if !success {
-                            errorMessage = String(localized: "Failed to set main display")
+                            errorMessage = String(localized: "Could not set the main display")
                             Task { @MainActor in
                                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                                 errorMessage = nil

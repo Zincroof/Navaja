@@ -24,7 +24,7 @@ struct AdvancedMouseTab: View {
                         get: { service.names[mouse.id] ?? "" }, set: { service.rename(mouse.id, to: $0) }
                     ), prompt: Text(verbatim: mouse.name))
                 } else if service.mice.isEmpty {
-                    Text("Connect a mouse to give it settings of its own.").foregroundStyle(.secondary)
+                    Text("Connect a mouse to set it up by itself.").foregroundStyle(.secondary)
                 }
             }
             if let mouse {
@@ -34,7 +34,7 @@ struct AdvancedMouseTab: View {
                         MousePointerRows(settings: Binding(
                             get: { service.settings(for: mouse.id) }, set: { service.set($0, for: mouse.id) }))
                         if service.lastWriteFailed {
-                            Text("macOS did not accept the last change.").foregroundStyle(.orange)
+                            Text("The last change did not work.").foregroundStyle(.orange)
                         }
                     }
                 }
@@ -48,7 +48,7 @@ struct AdvancedMouseTab: View {
             }
             if !service.isTrusted {
                 Section {
-                    CenteredRow(title: "Accessibility Is Off", detail: Text("Scrolling and button actions need it")) {
+                    CenteredRow(title: "Accessibility Is Off", detail: Text("Needed for scrolling and buttons")) {
                         Button("Open System Settings") { BrightnessKeyService.openSettings() }
                     }
                 }
@@ -69,9 +69,9 @@ struct AdvancedMouseTab: View {
                     get: { !service.hasOwnScroll(id) }, set: { service.setScroll($0 ? nil : service.scroll(for: id), for: id) }))
             }
             if mouse == nil || service.hasOwnScroll(id) {
-                CenteredToggle(title: "Reverse Direction", detail: Text("Only for the wheel. The trackpad keeps its own direction."),
+                CenteredToggle(title: "Reverse Direction", detail: Text("Changes the mouse wheel only, not the trackpad"),
                                isOn: settings.reversed)
-                CenteredToggle(title: "Smooth Scrolling", detail: Text("Each notch glides instead of jumping"), isOn: settings.smooth)
+                CenteredToggle(title: "Smooth Scrolling", detail: Text("Scrolls smoothly instead of in steps"), isOn: settings.smooth)
                 if settings.wrappedValue.smooth {
                     LabeledContent("Glide") {
                         Slider(value: settings.glide, in: 0...1) { Text("Glide") } minimumValueLabel: {
@@ -151,9 +151,9 @@ private struct MousePointerRows: View {
             }
         }
         CenteredToggle(title: "Turn Off Acceleration",
-                       detail: Text("The pointer covers the same distance however fast you move the mouse"),
+                       detail: Text("The pointer moves the same distance at any speed"),
                        isOn: $settings.noAcceleration)
-        Text("Scales the pointer in macOS. The mouse's own DPI button still works on top.")
+        Text("Changes the pointer speed in macOS. The mouse's DPI button still works.")
             .font(.caption).foregroundStyle(.secondary)
     }
 }
@@ -166,10 +166,10 @@ private struct LogitechMouseSection: View {
     var body: some View {
         if service.isConnected {
             Section {
-                CenteredToggle(title: "Control Its DPI", detail: Text("Sets the sensor itself, past the steps of its DPI button"),
+                CenteredToggle(title: "Control Its DPI", detail: Text("Changes the DPI of the mouse sensor itself"),
                                isOn: $service.isEnabled)
                 if service.isEnabled, !service.hasAccess {
-                    CenteredRow(title: "Input Monitoring Is Off", detail: Text("macOS asks for it before an app may talk to a mouse")) {
+                    CenteredRow(title: "Input Monitoring Is Off", detail: Text("Needed to change the mouse's DPI")) {
                         Button("Open System Settings") { ExternalKeyboardLightService.openSettings() }
                     }
                 } else if service.isEnabled, let range = service.range {
@@ -195,7 +195,7 @@ private struct LogitechMouseSection: View {
             } header: {
                 Text("Sensor")
             } footer: {
-                Text("Its DPI button still switches between the steps stored in the mouse. Quitting the app puts its own DPI back.")
+                Text("The DPI button still works. Quitting Navaja brings the old DPI back.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }

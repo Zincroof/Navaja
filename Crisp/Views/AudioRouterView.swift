@@ -12,9 +12,9 @@ struct AudioRouterView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Per-App Audio Output")
+                    Text("Output per App")
                         .font(.title3.weight(.semibold))
-                    Text("Send different apps to different headphones/speakers at the same time — no virtual driver.")
+                    Text("Send each app to its own speakers or headphones.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -26,7 +26,7 @@ struct AudioRouterView: View {
 
             Form {
                 Toggle(
-                    "Route Alerts & Notifications to MacBook Speakers",
+                    "Play Alerts on the MacBook Speakers",
                     isOn: Binding(
                         get: { service.config.alertsToBuiltIn },
                         set: { service.setAlertsToBuiltIn($0) }
@@ -40,7 +40,7 @@ struct AudioRouterView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "waveform.badge.exclamationmark")
                         .foregroundStyle(.orange)
-                    Text("Two apps are routed to different Bluetooth headphones. Works best on Apple Silicon; older Macs may dip in audio quality.")
+                    Text("Two Bluetooth headphones are in use. The sound may get worse.")
                         .font(.caption)
                 }
                 .padding(8)
@@ -50,7 +50,7 @@ struct AudioRouterView: View {
             }
 
             if !service.isProcessTapSupported {
-                Text("Per-app routing requires macOS 14.2 or later. Alerts → MacBook Speakers works on macOS 14.0+.")
+                Text("Output per app needs macOS 14.2 or later. Alerts on the MacBook speakers work on this version.")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -82,7 +82,7 @@ struct AudioRouterView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("Uses Apple's public CoreAudio Process Tap API (macOS 14.2+). First time you route an app, macOS asks once for System Audio Recording. Routes apply per app (not per tab inside the same browser). Nothing runs when cleared.")
+            Text("macOS asks for System Audio Recording the first time. Browser tabs can't be set one by one.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

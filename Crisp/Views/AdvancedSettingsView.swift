@@ -62,29 +62,29 @@ struct AdvancedGeneralTab: View {
                 } else {
                     // The friendly nudge while the icon is hidden, by this switch or by macOS.
                     CenteredToggle(title: "Show in Menu Bar",
-                                   detail: Text("Navaja works from the menu bar, one click from your displays."),
+                                   detail: Text("Shows the Navaja icon in the menu bar"),
                                    isOn: $menuBarIcon.isVisible)
                 }
             }
             Section("Brightness") {
                 if showsAutoBrightness {
                     CenteredToggle(title: "Auto Brightness",
-                                   detail: Text("External displays follow the built-in display's brightness"),
+                                   detail: Text("External displays use the same brightness as the built-in one"),
                                    isOn: $autoBrightness.isEnabled)
                     if autoBrightness.isEnabled {
-                        CenteredToggle(title: "Keep display offsets",
-                                       detail: Text("External displays follow the built-in but keep the difference you set"),
+                        CenteredToggle(title: "Keep differences",
+                                       detail: Text("External displays follow the built-in one and keep the difference you set"),
                                        isOn: $autoBrightness.relativeMode)
                     }
                 }
                 Toggle("Show Combined Brightness", isOn: $settings.showCombinedBrightness)
                 if (settings.showCombinedBrightness || autoBrightness.isEnabled) && physicalDisplays.count > 1 {
-                    CenteredToggle(title: "Match brightness by luminance",
-                                   detail: Text("Matched by each display's rated nits"),
+                    CenteredToggle(title: "Match real brightness",
+                                   detail: Text("Uses how bright each display can get"),
                                    isOn: $settings.matchBrightnessByLuminance)
                 }
                 if settings.showCombinedBrightness && physicalDisplays.count > 1 {
-                    CenteredRow(title: "Fine-Tune Each Display", detail: Text("Match them by eye when dark, medium and bright")) {
+                    CenteredRow(title: "Fine-Tune Each Display", detail: Text("Set each display until they look the same")) {
                         Button("Adjust…") { tuning = true }
                     }
                     .sheet(isPresented: $tuning) { CombinedTuningView(displays: physicalDisplays) }
@@ -93,7 +93,7 @@ struct AdvancedGeneralTab: View {
                     && (settings.showCombinedBrightness || autoBrightness.isEnabled) && hasBuiltinAndExternal {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text("Absolute brightness ratio")
+                            Text("Brightness match")
                             Spacer()
                             Text("\(ratioPercent)%").monospacedDigit().foregroundStyle(.secondary)
                         }
@@ -101,16 +101,16 @@ struct AdvancedGeneralTab: View {
                             value: $settings.combinedBuiltinBrightnessFactor,
                             in: CombinedBrightnessMath.builtinAdjustmentRange
                         )
-                        .accessibilityLabel("Absolute brightness ratio")
+                        .accessibilityLabel("Brightness match")
                         .accessibilityValue("\(ratioPercent)%")
-                        Text("From each panel's rated nits. HDR monitors report their HDR peak, "
-                             + "so lower this if the built-in runs too bright")
+                        Text("HDR monitors often claim to be brighter than they are, "
+                             + "so lower this if the built-in display is too bright")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
                 CenteredToggle(title: "Smooth brightness changes",
-                               detail: Text("External displays fade to a new brightness. Off, the change is instant."),
+                               detail: Text("External displays fade to the new brightness"),
                                isOn: $settings.smoothBrightnessChanges)
             }
             Section("Volume") {
@@ -123,7 +123,7 @@ struct AdvancedGeneralTab: View {
             if showsAutoDisconnect {
                 Section("Displays") {
                     CenteredToggle(title: "Auto-Disconnect Built-in",
-                                   detail: Text("Turns the built-in display off while an external display is connected"),
+                                   detail: Text("Turns off the built-in display when you connect an external one"),
                                    isOn: $settings.disconnectBuiltinWhenDocked)
                     .onChange(of: settings.disconnectBuiltinWhenDocked) { _, isOn in
                         if isOn {
@@ -137,7 +137,7 @@ struct AdvancedGeneralTab: View {
             if showsSwitches {
                 Section("Menu Bar") {
                     CenteredToggle(title: "Show Connection Switches",
-                                   detail: Text("A switch on each display row that disconnects it"),
+                                   detail: Text("Adds a switch to each display to disconnect it"),
                                    isOn: $settings.showConnectionSwitches)
                 }
             }
@@ -147,13 +147,13 @@ struct AdvancedGeneralTab: View {
                                    detail: Text("Click the cup to turn Keep Awake on or off, right-click it for a time limit"),
                                    isOn: $settings.showKeepAwakeInMenuBar)
                     CenteredToggle(title: "Keep Displays On",
-                                   detail: Text("Off, the Mac stays awake and the displays still sleep on their normal timer"),
+                                   detail: Text("If off, the Mac stays awake but the displays can sleep"),
                                    isOn: $settings.keepAwakeDisplaysOn)
                     CenteredToggle(title: "Stop on Battery Power",
-                                   detail: Text("Turns Keep Awake off when unplugged"),
+                                   detail: Text("Turns off Keep Awake when you unplug"),
                                    isOn: $settings.keepAwakeOnlyOnPower)
                     CenteredRow(title: "Stop Below Battery",
-                                detail: Text("Turns Keep Awake off on battery at or below this level")) {
+                                detail: Text("Turns off Keep Awake at this battery level")) {
                         Picker("Stop Below Battery", selection: $settings.keepAwakeBatteryFloor) {
                             Text("Off").tag(0)
                             ForEach([10, 15, 20, 30, 50], id: \.self) { Text(verbatim: "\($0)%").tag($0) }
@@ -166,17 +166,17 @@ struct AdvancedGeneralTab: View {
             }
             Section("Quick Fixes") {
                 CenteredRow(title: "Reset Menu Bar",
-                            detail: Text("Fixes a frozen menu bar, wrong display, or dark gray bar after waking")) {
+                            detail: Text("Fixes a stuck or gray menu bar")) {
                     Button("Reset") { Self.restartProcess("MenuBarAgent") }
                 }
                 CenteredRow(title: "Restart Dock",
-                            detail: Text("Fixes stuck Spaces, Mission Control, or Dock icons")) {
+                            detail: Text("Fixes a stuck Dock, Spaces or Mission Control")) {
                     Button("Restart") { Self.restartProcess("Dock") }
                 }
             }
             if CrispctlInstaller.isAvailable {
                 Section("Automation") {
-                    CenteredToggle(title: "Command Line Tool", detail: Text("Links crispctl into /usr/local/bin"), isOn: Binding(
+                    CenteredToggle(title: "Command Line Tool", detail: Text("Lets you use crispctl in Terminal"), isOn: Binding(
                         get: { cliInstalled },
                         set: { newValue in
                             Task {
@@ -261,7 +261,7 @@ struct AdvancedKeyboardTab: View {
                         Text("Finest (64)").tag(64)
                     }
                     CenteredToggle(title: "One Brightness Slider",
-                                   detail: Text("The keys show one slider from extra dim to extra bright. Off, macOS shows its own for the normal range."),
+                                   detail: Text("One slider from extra dim to extra bright, instead of the macOS one"),
                                    isOn: $settings.ownBrightnessSlider)
                     Picker("Volume Keys", selection: $settings.volumeKeyTarget) {
                         Text("Follow the audio output").tag(VolumeKeyTarget.audioOutput)
@@ -286,7 +286,7 @@ struct AdvancedKeyboardTab: View {
                     CenteredRow(
                         title: "Brightness and volume keys",
                         // swiftlint:disable:next line_length - localized literal, splitting would change its catalog key
-                        detail: Text("Navaja was added with Choose Apps, which cannot reach the keys. In System & App Protection Override, remove Navaja with −, then add it again with Override System Protections.")
+                        detail: Text("Navaja was added the wrong way. In System & App Protection Override, remove it with −, then add it with Override System Protections, not Choose Apps.")
                             .foregroundColor(.orange)
                     ) {
                         Button("Open System Settings") { BrightnessKeyService.openSettings() }
@@ -296,8 +296,8 @@ struct AdvancedKeyboardTab: View {
                     CenteredToggle(
                         title: "Brightness and volume keys",
                         detail: splitPermissions
-                            ? Text("Lets them control external displays. Needs System & App Protection Override once, no restart.")
-                            : Text("Lets them control external displays. Needs Accessibility access once, no restart."),
+                            ? Text("Lets the keys control external displays. Allow it once in System & App Protection Override.")
+                            : Text("Lets the keys control external displays. Allow Accessibility once."),
                         isOn: Binding(
                             get: { splitPermissions && (requesting || keyAccess == .pending) },
                             set: { on in
@@ -328,7 +328,7 @@ struct AdvancedKeyboardTab: View {
             if keyAccess == .full, KeyboardLightService.shared.isAvailable || ExternalKeyboardLightService.shared.isActive {
                 Section("Keyboard Brightness") {
                     CenteredToggle(title: "Use ⌥ with the Brightness Keys",
-                                   detail: Text("Hold Option and press a brightness key to make the keyboard dimmer or brighter"),
+                                   detail: Text("Hold ⌥ and press a brightness key to change the keyboard light"),
                                    isOn: $settings.optionKeysAdjustKeyboard)
                 }
             }
@@ -339,25 +339,25 @@ struct AdvancedKeyboardTab: View {
                 caption("Switches the display under the pointer between HiDPI and low resolution.")
                 recorder("Brightness Up", \.brightnessUpShortcut) { settings.brightnessUpShortcut = $0 }
                 recorder("Brightness Down", \.brightnessDownShortcut) { settings.brightnessDownShortcut = $0 }
-                caption("Steps brightness like the brightness keys, on the same displays. For keyboards without them.")
+                caption("For keyboards without brightness keys")
                 recorder("Volume Up", \.volumeUpShortcut) { settings.volumeUpShortcut = $0 }
                 recorder("Volume Down", \.volumeDownShortcut) { settings.volumeDownShortcut = $0 }
                 recorder("Mute", \.muteShortcut) { settings.muteShortcut = $0 }
-                caption("Presses the volume keys for the selected sound output. Needs the same access as the brightness keys.")
+                caption("For keyboards without volume keys. Needs the same permission as the brightness keys.")
                 if KeyboardLightService.shared.isAvailable {
                     actionRecorder("Keyboard Light Up", .keyboardLightUp)
                     actionRecorder("Keyboard Light Down", .keyboardLightDown)
                 }
                 actionRecorder("Toggle Extra Dim", .toggleExtraDim)
                 actionRecorder("Toggle Extra Brightness", .toggleExtraBrightness)
-                caption("Both toggles act on the display under the pointer.")
+                caption("For the display your pointer is on")
                 actionRecorder("Toggle Menu Bar in Full Screen", .toggleFullScreenMenuBar)
                 actionRecorder("Next Favorite Resolution", .nextFavoriteResolution)
-                caption("Switches the display under the pointer between the resolutions you marked with a star.")
+                caption("Switches the display your pointer is on between your starred resolutions")
                 if PhysicalDisplayToggleService.shared.isSupported {
                     actionRecorder("Disconnect Display Under Pointer", .disconnectDisplay)
                     actionRecorder("Reconnect All Displays", .reconnectDisplays)
-                    caption("The last screen that is on is never disconnected. Quitting the app turns disconnected displays back on.")
+                    caption("Your last display always stays on. Quitting Navaja brings the others back.")
                 }
             }
         }
@@ -635,7 +635,7 @@ private struct AdvancedDisplayPage: View {
                             if ColorProfileService.shared.setProfile(profile, for: display.displayID) {
                                 profilePath = path
                             } else {
-                                showError(String(localized: "Failed to apply. Please try again."))
+                                showError(String(localized: "That did not work. Try again."))
                             }
                         }
                     )) {
@@ -667,9 +667,9 @@ private struct AdvancedDisplayPage: View {
                 }
                 ExtraBrightnessView(display: display, inForm: true)
                 if display.isBuiltin, BrightnessBoostService.shared.isEligible(display) {
-                    CenteredToggle(title: "Pause Extra Brightness in Low Power Mode", detail: Text("It always pauses while the Mac is hot"),
+                    CenteredToggle(title: "Pause Extra Brightness in Low Power Mode", detail: Text("It always turns off while the Mac is hot"),
                                    isOn: $boostPausesInLowPower)
-                    CenteredToggle(title: "Ease Off Before the Fans Get Loud", detail: Text("Pauses Extra Brightness as soon as the Mac gets warm, and brings it back when it cools"),
+                    CenteredToggle(title: "Ease Off Before the Fans Get Loud", detail: Text("Turns off Extra Brightness when the Mac gets warm, and back on when it cools"),
                                    isOn: $boostEasesOffEarly)
                 }
                 SystemAutoBrightnessView(display: display)
@@ -680,7 +680,7 @@ private struct AdvancedDisplayPage: View {
                 if !display.isBuiltin,
                    display.ddcOff || BrightnessService.shared.brightnessControlRow(for: display).visible {
                     // swiftlint:disable:next line_length - localized literal, splitting would change its catalog key
-                    CenteredToggle(title: "Hardware Control (DDC)", detail: Text("Brightness, volume and input over the cable. Turn off if this display blanks or drops out when Navaja starts, as it can behind some USB-C hubs."),
+                    CenteredToggle(title: "Monitor Control", detail: Text("Controls the monitor's own brightness, volume and input. Turn it off if the screen goes black when Navaja starts."),
                                    isOn: Binding(
                         get: { !display.ddcOff },
                         set: { DDCService.shared.setOff(!$0, for: display) }
@@ -696,7 +696,7 @@ private struct AdvancedDisplayPage: View {
                     // repeated volume writes (#245). Shown whatever Show Volume Sliders says:
                     // the volume keys use DDC volume also with the sliders hidden.
                     CenteredToggle(title: "Volume Control", detail: Text(
-                        "Speaker volume over DDC. Turn it off if the monitor stops answering, or on if it doesn't report volume."),
+                        "Controls the monitor's speakers. Turn it off if the monitor stops responding."),
                                    isOn: Binding(
                         get: { display.volumeSupported },
                         set: { VolumeService.shared.setEnabled($0, for: display) }
@@ -704,7 +704,7 @@ private struct AdvancedDisplayPage: View {
                 }
                 if displayManager.displays.count > 1 {
                     CenteredToggle(title: "Picture in Picture",
-                                   detail: Text("Shows this display live in a small window on top. macOS asks for Screen Recording the first time; nothing is stored or sent."),
+                                   detail: Text("Shows this display in a small window. macOS asks for Screen Recording. Nothing is saved or sent."),
                                    isOn: Binding(get: { pictures.shown.contains(display.displayID) }, set: { _ in pictures.toggle(display) }))
                 }
                 // Last, as on the card: it removes the display from this tab.
@@ -765,7 +765,7 @@ private struct AdvancedDisplayPage: View {
     private func makeMain() {
         Task { @MainActor in
             if !(await ArrangementService.shared.setAsMainDisplay(display.displayID, among: displayManager.displays)) {
-                showError(String(localized: "Failed to set main display"))
+                showError(String(localized: "Could not set the main display"))
             }
         }
     }
@@ -839,13 +839,13 @@ private struct AdvancedInputPicker: View {
         if let message { return Text(message).foregroundColor(.red) }
         if service.macInput[uuid] == nil {
             return service.markedByUser.contains(uuid)
-                ? Text("Choose which input this Mac is on.")
-                : Text("Navaja could not read which input this Mac is on. Choose it once.")
+                ? Text("Choose the input this Mac is plugged into.")
+                : Text("Choose the input this Mac is plugged into.")
         }
         if PhysicalDisplayToggleService.shared.wouldLeaveNoActiveDisplay(display.displayID) {
-            return Text("This is the only display, so it stays connected while it shows the other input.")
+            return Text("This is your only display, so it stays connected.")
         }
-        return Text("Another input disconnects this display. Reconnect it from the menu bar to switch back.")
+        return Text("Switching disconnects this display. Reconnect it from the menu bar to come back.")
     }
 
     private func choose(_ value: UInt16) {

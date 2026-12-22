@@ -140,7 +140,7 @@ struct AdvancedPowerTab: View {
 
     private var wfhSection: some View {
         Section {
-            CenteredRow(title: "Build Your Navaja", detail: Text("\(moduleStore.enabledIDs.count) of \(FeatureCatalog.features.count) modules enabled. Disabled tools stay dormant.")) {
+            CenteredRow(title: "Choose Your Tools", detail: Text("\(moduleStore.enabledIDs.count) of \(FeatureCatalog.features.count) tools on. The rest don't run.")) {
                 Button("Open…") { showingModulePicker = true }
             }
             if isShown("cafe-mode", active: batteryMode.isActive),
@@ -150,7 +150,7 @@ struct AdvancedPowerTab: View {
                     set: { batteryMode.setActive($0, displays: displayManager.displays) }
                 ))
                 if batteryMode.isActive {
-                    Picker("Brightness Cap", selection: $batteryMode.targetPercent) {
+                    Picker("Brightness Limit", selection: $batteryMode.targetPercent) {
                         ForEach([30, 40, 45, 50, 60, 70], id: \.self) { level in
                             Text(verbatim: "\(level)%").tag(level)
                         }
@@ -166,9 +166,9 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("mouse-wiggler", active: wiggler.isEnabled) {
-                Toggle("Mouse Wiggler (Look Active)", isOn: $wiggler.isEnabled)
+                Toggle("Mouse Wiggler", isOn: $wiggler.isEnabled)
                 if wiggler.isEnabled {
-                    Picker("Nudge Every", selection: $wiggler.intervalSeconds) {
+                    Picker("Move Every", selection: $wiggler.intervalSeconds) {
                         Text("15 seconds").tag(15)
                         Text("30 seconds").tag(30)
                         Text("1 minute").tag(60)
@@ -183,7 +183,7 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("privacy-dim", active: privacyDim.isEnabled) {
-                Toggle("Privacy Peek Dim", isOn: $privacyDim.isEnabled)
+                Toggle("Privacy Dim", isOn: $privacyDim.isEnabled)
                 if privacyDim.isEnabled {
                     LabeledContent("Tint Strength") {
                         Slider(value: $privacyDim.strength, in: 0.35...0.85)
@@ -224,36 +224,36 @@ struct AdvancedPowerTab: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
-                    CenteredToggle(title: "Gentle Reminder", detail: Text("A warm glow for three seconds instead of a window. Waits during calls and full screen apps."), isOn: $breakTimer.isGentle)
+                    CenteredToggle(title: "Gentle Reminder", detail: Text("The screen glows for three seconds. No reminders during calls or in full screen."), isOn: $breakTimer.isGentle)
                 }
             }
             if isShown("disk-cleaner") {
-                CenteredRow(title: "Apps & Cleanup", detail: Text("Visual uninstaller, leftover remnants, and safe cache cleaner")) {
+                CenteredRow(title: "Apps & Cleanup", detail: Text("Remove apps and clear old caches")) {
                     Button("Open…") { showingMoleTools = true }
                 }
             }
             if isShown("command-palette") {
-                CenteredRow(title: "Command Palette", detail: Text("Offline launcher for tools, math, snippets, emoji & scratchpad")) {
+                CenteredRow(title: "Command Palette", detail: Text("Type to open tools, do math, or paste saved text and emoji")) {
                     Button("Open…") { showingCommandPalette = true }
                 }
             }
             if isShown("mini-calendar") {
-                CenteredRow(title: "Mini Calendar", detail: Text("Compact month grid with zero Calendar permissions")) {
+                CenteredRow(title: "Mini Calendar", detail: Text("See the month")) {
                     Button("Open…") { showingMiniCalendar = true }
                 }
             }
             if isShown("screenshot-annotate") {
-                CenteredRow(title: "Screenshot & Annotate", detail: Text("Capture, draw arrows/highlights, solidly redact & copy offline")) {
+                CenteredRow(title: "Screenshot & Annotate", detail: Text("Take a screenshot, draw on it and cover private details")) {
                     Button("Open…") { showingScreenshotAnnotator = true }
                 }
             }
             if isShown("private-translate") {
-                CenteredRow(title: "Private Translate", detail: Text("100% on-device translation with zero cloud or history saved")) {
+                CenteredRow(title: "Private Translate", detail: Text("Translate on your Mac. Nothing is sent or saved.")) {
                     Button("Open…") { showingPrivateTranslate = true }
                 }
             }
             if isShown("meeting-mode", active: meetingMode.isActive) {
-                CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "Active — click to end and restore every change" : "One-click call prep that snapshots and auto-reverts")) {
+                CenteredRow(title: "Meeting Mode", detail: Text(meetingMode.isActive ? "On. Click to end it and get your settings back." : "Get ready for a call. Your settings come back after.")) {
                     Button(meetingMode.isActive ? "Manage…" : "Open…") { showingMeetingMode = true }
                 }
             }
@@ -268,27 +268,27 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("display-downscale", active: !mirroredMode.activePhysicalIDs.isEmpty) {
-                CenteredRow(title: "Display Downscale", detail: Text(DisplayDownscaleCore.statusSummary(externalCount: displayManager.displays.filter { !$0.isBuiltin }.count, activeCount: mirroredMode.activePhysicalIDs.count))) {
+                CenteredRow(title: "More Screen Space", detail: Text(DisplayDownscaleCore.statusSummary(externalCount: displayManager.displays.filter { !$0.isBuiltin }.count, activeCount: mirroredMode.activePhysicalIDs.count))) {
                     Button(!mirroredMode.activePhysicalIDs.isEmpty ? "Configure…" : "Open…") { showingDisplayDownscale = true }
                 }
             }
             if isShown("audio-router", active: audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty) {
-                CenteredRow(title: "Per-App Audio Output", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
+                CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
                     Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { showingAudioRouter = true }
                 }
             }
             if isShown("auto-calculator") {
-                CenteredRow(title: "Auto Calculator", detail: Text("Offline expression & pasted list-sum evaluator")) {
+                CenteredRow(title: "Calculator", detail: Text("Do math, or add up a list of numbers")) {
                     Button("Open…") { showingAutoCalculator = true }
                 }
             }
             if isShown("shortcut-cheatsheet") {
-                CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("On-demand keyboard shortcut list for any running app")) {
+                CenteredRow(title: "Shortcut Cheat Sheet", detail: Text("See the shortcuts of any open app")) {
                     Button("Open…") { showingShortcutCheatSheet = true }
                 }
             }
             if isShown("keystroke-visualizer", active: keystrokeVisualizer.isEnabled) {
-                Toggle("Keystroke Visualizer", isOn: $keystrokeVisualizer.isEnabled)
+                Toggle("Show Keystrokes", isOn: $keystrokeVisualizer.isEnabled)
                 if let keyStatus = keystrokeVisualizer.statusMessage {
                     Text(keyStatus)
                         .font(.caption)
@@ -296,7 +296,7 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("dns-picker") {
-                CenteredRow(title: "Private DNS", detail: Text("Cloudflare, Quad9, Canadian Shield, AdGuard, Mullvad, NextDNS & speed test")) {
+                CenteredRow(title: "DNS Picker", detail: Text("Choose a DNS service and test which is fastest")) {
                     Button("Open…") { showingDNSPicker = true }
                 }
             }
@@ -304,24 +304,24 @@ struct AdvancedPowerTab: View {
                 CenteredRow(
                     title: "Family & Kid Mode",
                     detail: Text(familyMode.isActive && familyMode.timerEnabled
-                        ? "Active — \(FamilyModeCore.formatRemaining(familyMode.secondsRemaining)) remaining"
-                        : "Tamper-resistant DNS profile, session timer, volume cap & parent PIN")
+                        ? "On. \(FamilyModeCore.formatRemaining(familyMode.secondsRemaining)) left."
+                        : "Block unsafe sites, set a time limit and limit the volume")
                 ) {
                     Button("Open…") { showingFamilyMode = true }
                 }
             }
             if isShown("disk-analyzer") {
-                CenteredRow(title: "Disk Analyzer", detail: Text("On-demand folder size breakdown with zero background scanning")) {
+                CenteredRow(title: "Disk Analyzer", detail: Text("See which folders use the most space")) {
                     Button("Open…") { showingDiskAnalyzer = true }
                 }
             }
             if isShown("privacy-hardening") {
-                CenteredRow(title: "Privacy Hardening", detail: Text("Reversible switches for Apple Ads, Look Up web calls & Siri analytics")) {
+                CenteredRow(title: "Apple Ads & Analytics", detail: Text("Turn off Apple's ads, web suggestions and Siri analytics")) {
                     Button("Open…") { showingPrivacyHardening = true }
                 }
             }
             if isShown("tracker-zapper") {
-                CenteredRow(title: "Clean Copied URL", detail: Text("Strip utm_*, fbclid, gclid & tracking tags from clipboard")) {
+                CenteredRow(title: "Remove Link Tracking", detail: Text("Remove tracking codes from the link you copied")) {
                     Button("Clean") { trackerZapper.cleanClipboard() }
                 }
                 if let zapStatus = trackerZapper.lastStatus {
@@ -331,45 +331,45 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("file-inspector") {
-                CenteredRow(title: "File Signature & SHA-256", detail: Text("Inspect codesign, notarization, quarantine & checksum")) {
+                CenteredRow(title: "File Checker", detail: Text("See who made an app or download, and if it was changed")) {
                     Button("Inspect…") { showingFileInspector = true }
                 }
             }
             if isShown("terminal-themes") {
-                CenteredRow(title: "Terminal Themes", detail: Text("Curated color schemes for Ghostty and Terminal.app")) {
+                CenteredRow(title: "Terminal Themes", detail: Text("Colors for Terminal and Ghostty")) {
                     Button("Open…") { showingTerminalThemes = true }
                 }
             }
             if isShown("grayscale", active: grayscale.isEnabled), grayscale.isSupported {
-                Toggle("Grayscale Focus Mode", isOn: Binding(
+                Toggle("Grayscale", isOn: Binding(
                     get: { grayscale.isEnabled },
                     set: { grayscale.setEnabled($0) }
                 ))
             }
             if isShown("color-contrast") {
-                CenteredRow(title: "Color Contrast Checker", detail: Text("WCAG AA/AAA ratio check with screen eyedropper")) {
+                CenteredRow(title: "Color Contrast Checker", detail: Text("Check if text is easy to read on its background")) {
                     Button("Open…") { showingColorContrast = true }
                 }
             }
             if isShown("bulk-renamer") {
-                CenteredRow(title: "Bulk File Renamer", detail: Text("Find/replace, prefix/suffix & numbering with live preview")) {
+                CenteredRow(title: "Bulk File Renamer", detail: Text("Rename many files at once")) {
                     Button("Open…") { showingBulkRenamer = true }
                 }
             }
             if isShown("screen-cleaner", active: screenCleaner.isActive) {
-                CenteredRow(title: "Screen Cleaner Mode", detail: Text("Matte black wipe overlay across all displays (Esc or double-click to exit)")) {
+                CenteredRow(title: "Screen Cleaner", detail: Text("Turns every screen black so you can wipe it. Press Esc to close.")) {
                     Button(screenCleaner.isActive ? "Stop" : "Start") {
                         screenCleaner.toggle()
                     }
                 }
             }
             if isShown("artifact-purger") {
-                CenteredRow(title: "Project Artifact Purger", detail: Text("Find stale node_modules, target, .build, .venv & DerivedData")) {
+                CenteredRow(title: "Build Folder Cleaner", detail: Text("Find old build folders, such as node_modules")) {
                     Button("Open…") { showingArtifactPurger = true }
                 }
             }
             if isShown("installer-sweeper") {
-                CenteredRow(title: "Leftover Installers", detail: Text("Find forgotten .dmg, .pkg, .iso & .xip files in Downloads/Desktop")) {
+                CenteredRow(title: "Old Installers", detail: Text("Find old installers in Downloads and on the desktop")) {
                     Button("Open…") { showingInstallerSweeper = true }
                 }
             }
@@ -377,14 +377,14 @@ struct AdvancedPowerTab: View {
             TweakRows()
             QuickToolRows()
             if isShown("launchagent-watchdog", active: watchdog.isEnabled) {
-                Toggle("LaunchAgent Watchdog", isOn: $watchdog.isEnabled)
+                Toggle("Startup Item Alerts", isOn: $watchdog.isEnabled)
                 if watchdog.isEnabled {
                     HStack {
                         if let msg = watchdog.statusMessage {
                             Text(msg).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button("Accept Baseline") { watchdog.acceptCurrentAsBaseline() }
+                        Button("Accept List") { watchdog.acceptCurrentAsBaseline() }
                             .controlSize(.small)
                     }
                     ForEach(watchdog.alerts) { alert in
@@ -433,12 +433,12 @@ struct AdvancedPowerTab: View {
                 }
             }
             if isShown("clickguard", active: clickguard.isEnabled) {
-                Toggle("Clickguard (Mouse Bounce Fix)", isOn: $clickguard.isEnabled)
+                Toggle("Double-Click Fix", isOn: $clickguard.isEnabled)
                 if clickguard.isEnabled {
                     Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
                         .font(.caption.monospacedDigit())
                     if clickguard.blockedCount > 0 {
-                        Text("Filtered \(clickguard.blockedCount) phantom click\(clickguard.blockedCount == 1 ? "" : "s").")
+                        Text("Stopped \(clickguard.blockedCount) extra click\(clickguard.blockedCount == 1 ? "" : "s").")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -452,7 +452,7 @@ struct AdvancedPowerTab: View {
         } header: {
             Text("Tools & Modules")
         } footer: {
-            Text("Only enabled modules appear here. Active tools always remain visible so you can stop them.")
+            Text("Only tools you turned on show here.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -476,7 +476,7 @@ struct AdvancedPowerTab: View {
         } header: {
             Text("Fix My Mac")
         } footer: {
-            Text("Safe one-click resets that never ask for your password and run zero code until clicked.")
+            Text("Restarts the part that is stuck. Your files and windows are safe.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -492,7 +492,7 @@ struct AdvancedPowerTab: View {
                     .disabled(optimize.runningAction != nil)
                 }
             }
-            CenteredRow(title: "User LaunchAgents", detail: Text("Inspect login items in ~/Library/LaunchAgents")) {
+            CenteredRow(title: "Startup Items", detail: Text("See what starts when you log in")) {
                 Button(optimize.isScanningAgents ? "Scanning…" : "Inspect…") {
                     optimize.scanUserLaunchAgents()
                     showingLaunchAgents = true
@@ -501,13 +501,13 @@ struct AdvancedPowerTab: View {
             }
             .popover(isPresented: $showingLaunchAgents) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("User LaunchAgents")
+                    Text("Startup Items")
                         .font(.headline)
                     if optimize.isScanningAgents {
                         ProgressView()
                             .controlSize(.small)
                     } else if optimize.launchAgents.isEmpty {
-                        Text("No .plist files found in ~/Library/LaunchAgents.")
+                        Text("Nothing found.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -542,7 +542,7 @@ struct AdvancedPowerTab: View {
         } header: {
             Text("Optimize")
         } footer: {
-            Text("On-demand maintenance with zero sudo and zero background cost. Nothing is deleted automatically.")
+            Text("Nothing is deleted unless you click.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -568,7 +568,7 @@ struct AdvancedPowerTab: View {
             if let system = battery.systemWatts { LabeledContent("Used by the Mac") { Text(verbatim: Self.watts(system)) } }
             LabeledContent("Battery Voltage") { Text(verbatim: Self.volts(battery.volts)) }
             if let health = battery.health {
-                CenteredRow(title: "Health", detail: Text("How much it still holds, compared with new")) {
+                CenteredRow(title: "Health", detail: Text("How much charge it can hold, compared with new")) {
                     Text(health, format: .percent.precision(.fractionLength(0)))
                 }
             }
@@ -668,7 +668,7 @@ struct PortRows: View {
                 Text(verbatim: "\(cable.watts) W").monospacedDigit()
             }
         } else if !port.offered.isEmpty, port.name != "MagSafe" {
-            CenteredRow(title: "Cable", detail: Text("No chip to read. Such cables carry up to 60 W.")) { EmptyView() }
+            CenteredRow(title: "Cable", detail: Text("This cable doesn't report its limit. Usually 60 W.")) { EmptyView() }
         }
         if let limit = port.limitedByCable {
             Label("This cable carries \(limit.cable) W. The charger can give \(limit.charger) W.", systemImage: "exclamationmark.triangle.fill")

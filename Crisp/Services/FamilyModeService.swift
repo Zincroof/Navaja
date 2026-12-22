@@ -117,7 +117,7 @@ final class FamilyModeService: ObservableObject {
 
     func setPIN(_ pin: String) -> Bool {
         guard let hash = FamilyModeCore.hashPIN(pin) else {
-            statusMessage = "PIN must be at least 4 digits or characters."
+            statusMessage = "Use at least 4 characters."
             return false
         }
         defaults.set(hash, forKey: Keys.pinHash)
@@ -129,7 +129,7 @@ final class FamilyModeService: ObservableObject {
     func verifyPIN(_ pin: String) -> Bool {
         guard let stored = defaults.string(forKey: Keys.pinHash) else { return true }
         if let pinLockedUntil, Date() < pinLockedUntil {
-            statusMessage = "Too many wrong PIN attempts. Try again in a few seconds."
+            statusMessage = "Too many wrong PINs. Wait a few seconds."
             return false
         }
         let ok = FamilyModeCore.verifyPIN(pin, against: stored)
@@ -191,7 +191,7 @@ final class FamilyModeService: ObservableObject {
         }
 
         statusMessage = timerEnabled
-            ? "Family Mode on — \(durationMinutes) min timer active."
+            ? "Family Mode is on for \(durationMinutes) minutes."
             : "Family Mode on."
     }
 
@@ -225,7 +225,7 @@ final class FamilyModeService: ObservableObject {
             }
         }
 
-        statusMessage = "Family Mode off — previous settings restored."
+        statusMessage = "Family Mode is off. Your settings are back."
         return true
     }
 
@@ -238,7 +238,7 @@ final class FamilyModeService: ObservableObject {
         }
         secondsRemaining += max(minutes, 1) * 60
         warningBanner = nil
-        statusMessage = "Extended session by \(minutes) minutes."
+        statusMessage = "Added \(minutes) minutes."
         return true
     }
 
@@ -250,22 +250,22 @@ final class FamilyModeService: ObservableObject {
         case .cloudflareFamily:
             if let provider = DNSPickerService.presets.first(where: { $0.id == "cloudflare-family" }) {
                 picker.apply(provider)
-                statusMessage = "Requested Cloudflare Family DNS (1.1.1.3)."
+                statusMessage = "Switching to Cloudflare Family."
             }
         case .ciraFamily:
             if let provider = DNSPickerService.presets.first(where: { $0.id == "cira-family" }) {
                 picker.apply(provider)
-                statusMessage = "Requested Canadian Shield Family DNS."
+                statusMessage = "Switching to Canadian Shield Family."
             }
         case .nextDNS:
             guard let clean = FamilyModeCore.sanitizedNextDNSID(nextDNSID) else {
-                statusMessage = "Enter a valid NextDNS profile ID (3–12 alphanumeric chars)."
+                statusMessage = "Enter a NextDNS profile ID: 3 to 12 letters and numbers."
                 return
             }
             picker.nextDNSProfileID = clean
             if let provider = DNSPickerService.presets.first(where: { $0.isNextDNS }) {
                 picker.apply(provider)
-                statusMessage = "Opened NextDNS DoH profile (\(clean))."
+                statusMessage = "Opened the NextDNS profile \(clean)."
             }
         }
     }
@@ -279,15 +279,15 @@ final class FamilyModeService: ObservableObject {
                 disallowRemoval: disallowProfileRemoval
             )
         } catch FamilyModeCore.MobileConfigError.invalidNextDNSID {
-            statusMessage = "Enter a valid NextDNS profile ID (3–12 alphanumeric chars)."
+            statusMessage = "Enter a NextDNS profile ID: 3 to 12 letters and numbers."
             return
         } catch {
-            statusMessage = "Could not generate configuration profile."
+            statusMessage = "Could not make the profile."
             return
         }
 
         let panel = NSSavePanel()
-        panel.title = "Save Encrypted DNS Profile"
+        panel.title = "Save DNS Profile"
         panel.nameFieldStringValue = "Navaja-\(dnsPreset.rawValue).mobileconfig"
         panel.allowedContentTypes = [UTType(filenameExtension: "mobileconfig") ?? .propertyList]
         panel.canCreateDirectories = true
@@ -295,9 +295,9 @@ final class FamilyModeService: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url, options: .atomic)
-            statusMessage = "Saved \(url.lastPathComponent). Double-click to install in System Settings → Privacy & Security → Profiles as Admin."
+            statusMessage = "Saved \(url.lastPathComponent). Double-click it, then install it in System Settings > Profiles from an administrator account."
         } catch {
-            statusMessage = "Failed to save profile: \(error.localizedDescription)"
+            statusMessage = "Could not save the profile: \(error.localizedDescription)"
         }
     }
 
@@ -325,7 +325,7 @@ final class FamilyModeService: ObservableObject {
 
     private func triggerExpiry() {
         let action = expiryAction
-        statusMessage = action == .lockScreen ? "Time's up — locking screen." : "Time's up — logging out."
+        statusMessage = action == .lockScreen ? "Time's up. Locking the screen." : "Time's up. Logging out."
         warningBanner = "Session ended."
         Task.detached(priority: .userInitiated) {
             switch action {

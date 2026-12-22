@@ -91,9 +91,9 @@ final class TypeSwapTests: XCTestCase {
         XCTAssertTrue(label.hasPrefix("Chrome — "))
         XCTAssertTrue(label.hasSuffix("…"))
 
-        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: false, slotCount: 3, shortcutTitle: "⌥`").contains("off"))
-        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: true, slotCount: 0, shortcutTitle: "⌥`").contains("Listening"))
-        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: true, slotCount: 2, shortcutTitle: "⌥`").contains("2 input spaces"))
+        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: false, slotCount: 3, shortcutTitle: "⌥`").contains("Jump between"))
+        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: true, slotCount: 0, shortcutTitle: "⌥`").contains("Click in a text box"))
+        XCTAssertTrue(TypeSwapCore.statusSummary(isEnabled: true, slotCount: 2, shortcutTitle: "⌥`").contains("2 text boxes"))
 
         var config = TypeSwapCore.Config()
         XCTAssertEqual(config.activeKeyCode, 50)

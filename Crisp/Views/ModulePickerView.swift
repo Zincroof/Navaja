@@ -14,16 +14,16 @@ struct ModulePickerView: View {
         ("windows", "Windows & Input"),
         ("privacy", "Privacy & Security"),
         ("maintenance", "Rescue & Cleanup"),
-        ("pro", "Specialty Packs (Coming Soon)"),
+        ("pro", "Coming Later"),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Build Your Navaja")
+                    Text("Choose Your Tools")
                         .font(.title3.weight(.semibold))
-                    Text("Pick a starter suite or toggle individual modules. Off modules stay dormant.")
+                    Text("Pick a set or choose tools one by one. Tools that are off don't run.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -77,7 +77,7 @@ struct ModulePickerView: View {
 
     private var suitesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Starter Suites")
+            Text("Starter Sets")
                 .font(.headline)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 8)], spacing: 8) {
                 ForEach(FeatureCatalog.suites) { suite in

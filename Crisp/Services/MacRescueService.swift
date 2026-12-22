@@ -21,17 +21,17 @@ final class MacRescueService: ObservableObject {
             case .restartDock: "Dock & Spaces"
             case .restartFinder: "Finder"
             case .restartNotifications: "Notifications"
-            case .resetQuickLook: "QuickLook Cache"
+            case .resetQuickLook: "Quick Look"
             }
         }
 
         var detail: String {
             switch self {
-            case .restartMenuBar: "Fixes frozen or glitched menu bar icons"
-            case .restartDock: "Fixes stuck Mission Control, Spaces, or hot corners"
-            case .restartFinder: "Fixes frozen desktop icons or Finder windows"
-            case .restartNotifications: "Fixes stuck notification banners"
-            case .resetQuickLook: "Refreshes broken file thumbnails"
+            case .restartMenuBar: "Fixes stuck menu bar icons"
+            case .restartDock: "Fixes stuck Mission Control, Spaces or hot corners"
+            case .restartFinder: "Fixes stuck desktop icons or Finder windows"
+            case .restartNotifications: "Fixes stuck notifications"
+            case .resetQuickLook: "Fixes broken file previews"
             }
         }
 
@@ -54,11 +54,11 @@ final class MacRescueService: ObservableObject {
 
         nonisolated var doneMessage: String {
             switch self {
-            case .restartMenuBar: "Restarted menu bar services."
-            case .restartDock: "Restarted Dock & Spaces."
+            case .restartMenuBar: "Restarted the menu bar."
+            case .restartDock: "Restarted the Dock."
             case .restartFinder: "Restarted Finder."
             case .restartNotifications: "Restarted Notification Center."
-            case .resetQuickLook: "Cleared QuickLook thumbnail cache."
+            case .resetQuickLook: "Cleared old file previews."
             }
         }
     }
@@ -75,7 +75,7 @@ final class MacRescueService: ObservableObject {
 
         Task.detached(priority: .userInitiated) {
             let result = Self.execute(executable: action.executable, arguments: action.arguments)
-            let message = result ? action.doneMessage : "Couldn't finish \(action.title) — nothing was changed."
+            let message = result ? action.doneMessage : "\(action.title) failed. Nothing was changed."
             await MainActor.run {
                 self.runningAction = nil
                 self.statusMessage = message

@@ -15,7 +15,7 @@ struct CombinedTuningView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Fine-Tune Each Display").font(.headline)
-                Text("Open the same white window on every display. Then move the sliders until they look alike, at all three levels.")
+                Text("Open the same white window on every display. Move the sliders until they look the same at all three levels.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Picker("Level", selection: $level) {

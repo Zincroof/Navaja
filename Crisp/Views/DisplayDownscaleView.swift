@@ -16,9 +16,9 @@ struct DisplayDownscaleView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Display Downscale (Extra Space)")
+                    Text("More Screen Space")
                         .font(.title3.weight(.semibold))
-                    Text("KDE-style <100% scaling for external monitors — fits more on 1080p/1440p screens.")
+                    Text("Makes everything smaller so more fits on the screen.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -43,7 +43,7 @@ struct DisplayDownscaleView: View {
                         .foregroundStyle(.secondary)
                     Text("No external displays connected")
                         .font(.subheadline.weight(.medium))
-                    Text("Plug in an external monitor to unlock 90%, 85%, 75%, or 67% scaling.")
+                    Text("Connect an external monitor to use this.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -61,7 +61,7 @@ struct DisplayDownscaleView: View {
                 .frame(maxHeight: 320)
             }
 
-            Text("Uses a hidden HiDPI virtual mirror — zero sudo and automatically restores when you pick 100% or quit Navaja. On 1080p panels, small text looks slightly softer below 100% (85% or 75% is the sweet spot).")
+            Text("Small text looks a bit softer below 100%. On a 1080p monitor, 85% or 75% works best. Goes back to normal when you quit Navaja.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -107,7 +107,7 @@ struct DisplayDownscaleView: View {
             }
 
             if presets.count <= 1 {
-                Text("This display's native resolution is already near WindowServer's 8K HiDPI backing limit, so further downscaling isn't available.")
+                Text("macOS can't fit more on this display.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -161,7 +161,7 @@ struct DisplayDownscaleView: View {
                 if ok {
                     mirroredMode.forgetSaved(for: display)
                 } else {
-                    errorMessage = "Could not restore native mode on \(display.name)."
+                    errorMessage = "Could not bring \(display.name) back to normal."
                 }
             }
         }

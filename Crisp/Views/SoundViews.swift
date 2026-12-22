@@ -20,7 +20,7 @@ struct AdvancedSoundTab: View {
                 } header: {
                     Text("Apps")
                 } footer: {
-                    footer("macOS asks once for permission to hear other apps' sound, the first time you change something here. It is changed on this Mac as it plays, and never recorded or sent.")
+                    footer("macOS asks for permission the first time you change something. Sound is never recorded or sent.")
                 }
             } else {
                 Text("Volume per app needs macOS 14.2 or later.").foregroundStyle(.secondary)
@@ -35,14 +35,14 @@ struct AdvancedSoundTab: View {
             }
         }
         .alert("No Equalizer Settings in This File", isPresented: $importFailed) {} message: {
-            Text("Choose a parametric EQ text file, as AutoEq and Equalizer APO write them.")
+            Text("Choose a parametric EQ text file from AutoEq or Equalizer APO.")
         }
     }
 
     @ViewBuilder private func outputSection(_ output: SoundService.Output) -> some View {
         let sound = service.sound(of: output)
         Section {
-            CenteredRow(title: "Volume Boost", detail: Text("Louder than the Mac's own maximum")) {
+            CenteredRow(title: "Volume Boost", detail: Text("Louder than macOS allows")) {
                 HStack(spacing: 8) {
                     Slider(value: Binding(get: { sound.boost }, set: { new in change(output) { $0.boost = new < 1.04 ? 1 : new } }),
                            in: 1...SoundService.loudestOutput).tint(sound.boost > 1 ? .red : nil).frame(width: 190).accessibilityLabel("Volume Boost")
@@ -50,10 +50,10 @@ struct AdvancedSoundTab: View {
                 }
             }
             CenteredToggle(title: "Volume Keys Go Past 100%",
-                           detail: Text(AXIsProcessTrusted() ? "Up to 200%. The slider turns red past the Mac's own maximum." : "Needs Accessibility, which you can allow in the menu bar panel"),
+                           detail: Text(AXIsProcessTrusted() ? "Up to 200%. The slider turns red above 100%." : "Allow Accessibility in the menu bar panel first"),
                            isOn: Binding(get: { service.keysRaise }, set: { service.keysRaise = $0 && BoostNotice.sound.accept() }))
             if sound.boost > 2 {
-                Text("High boosts can distort, and can be loud enough to harm hearing in headphones.")
+                Text("High volume can sound bad and can damage your hearing.")
                     .font(.caption).foregroundStyle(.orange)
             }
             Picker("Sound Profile", selection: Binding(get: { sound.profile }, set: { choice in change(output) { $0.profile = choice } })) {
@@ -73,7 +73,7 @@ struct AdvancedSoundTab: View {
                 if let match = service.match(for: output) {
                     Label("Recognized as \(match)", systemImage: "headphones").foregroundStyle(.secondary)
                 } else {
-                    Text("No profile is known for this device. Choose Equalizer to set your own.").foregroundStyle(.secondary)
+                    Text("No profile for this device. Choose Equalizer to make your own.").foregroundStyle(.secondary)
                 }
             }
             if sound.profile == .graphic {
@@ -81,12 +81,12 @@ struct AdvancedSoundTab: View {
             }
             let profile = service.profile(for: output)
             if !profile.bands.isEmpty { ResponseCurve(profile: profile).frame(height: 90) }
-            CenteredToggle(title: "Recognize Headphones", detail: Text("Uses the right profile when known headphones connect"),
+            CenteredToggle(title: "Recognize Headphones", detail: Text("Picks the profile for your headphones by itself"),
                            isOn: $service.detectsHeadphones)
         } header: {
             Text(verbatim: output.name)
         } footer: {
-            footer("Kept for this device, and back when it connects again. Over 6,000 headphone profiles come with the app, from the AutoEq project.")
+            footer("Saved for this device. Includes over 6,000 headphone profiles from AutoEq.")
         }
     }
 

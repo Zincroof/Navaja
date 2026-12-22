@@ -9,9 +9,9 @@ struct ArtifactPurgerView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Project Artifact Purger")
+                    Text("Build Folder Cleaner")
                         .font(.title3.weight(.semibold))
-                    Text("Find stale node_modules, target, .build, .venv, DerivedData, and dist folders.")
+                    Text("Finds old build folders, such as node_modules and DerivedData.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

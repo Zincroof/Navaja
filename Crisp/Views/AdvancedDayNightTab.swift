@@ -34,7 +34,7 @@ struct AdvancedDayNightTab: View {
             }
             Section("Screen Warmth") {
                 CenteredToggle(title: "Warm the Screens",
-                               detail: Text("Less blue light on every display, changing gradually on a schedule"),
+                               detail: Text("Makes every display warmer at night"),
                                isOn: $service.settings.warmthOn)
                 if service.settings.warmthOn {
                     if scheduled { kelvinRow("Day", \.dayKelvin) }
@@ -49,7 +49,7 @@ struct AdvancedDayNightTab: View {
                     }
                     if effects.nightShiftEnabled {
                         HStack {
-                            caption("Night Shift is on too, so the screens get warmer than set here.")
+                            caption("Night Shift is on too, so screens get even warmer.")
                             Spacer()
                             Button("Turn Off Night Shift") { effects.setNightShift(false) }
                         }
@@ -58,16 +58,16 @@ struct AdvancedDayNightTab: View {
             }
             Section("Appearance") {
                 CenteredToggle(title: "Light by Day, Dark by Night",
-                               detail: Text("Switches the system appearance when day or night starts"),
+                               detail: Text("Switches between light and dark mode"),
                                isOn: $service.settings.switchesAppearance)
                 if service.settings.switchesAppearance, UserDefaults.standard.bool(forKey: "AppleInterfaceStyleSwitchesAutomatically") {
-                    caption("macOS is set to switch by itself. Choose Light or Dark in System Settings > Appearance, so the two do not compete.")
+                    caption("macOS already switches by itself. Choose Light or Dark in System Settings > Appearance first.")
                 }
             }
             .disabled(!scheduled)
             Section("Wallpaper") {
                 CenteredToggle(title: "Day and Night Wallpapers",
-                               detail: Text("Changes the desktop in view on each display. Turning this off brings your picture back."),
+                               detail: Text("Turn this off to get your own picture back."),
                                isOn: $service.settings.switchesWallpaper)
                 if service.settings.switchesWallpaper {
                     wallpaperRow("Day", \.dayWallpaper)
@@ -76,7 +76,7 @@ struct AdvancedDayNightTab: View {
             }
             .disabled(!scheduled)
             if !scheduled {
-                caption("Appearance and wallpaper need a schedule.")
+                caption("Set a schedule first.")
             }
         }
         .formStyle(.grouped)
@@ -107,7 +107,7 @@ struct AdvancedDayNightTab: View {
             let found = CityList.system.matches(search)
             ForEach(found, id: \.name) { choice($0) }
             if found.isEmpty, search.count > 2 {
-                caption("Not in the Mac's own list. Try the nearest large city, or coordinates.")
+                caption("City not found. Try a larger city nearby, or coordinates.")
             }
         }
         HStack {

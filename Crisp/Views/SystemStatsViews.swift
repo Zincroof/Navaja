@@ -317,7 +317,7 @@ struct AdvancedSystemTab: View {
     var body: some View {
         VStack(spacing: 10) {
             SystemTiles(model: model, columns: 3)
-            Text("Read every two seconds, and only while you are looking. 100% for a process is one core fully busy.")
+            Text("Updates every two seconds. 100% means one processor core is fully used.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(20)

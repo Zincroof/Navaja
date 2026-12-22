@@ -11,7 +11,7 @@ struct TerminalThemeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Terminal Themes")
                         .font(.title3.weight(.semibold))
-                    Text("Preview and install curated color schemes for Ghostty or Terminal.app.")
+                    Text("Choose colors for Ghostty or Terminal.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

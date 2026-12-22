@@ -10,7 +10,7 @@ struct TypeSwapView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("TypeSwap")
                         .font(.title3.weight(.semibold))
-                    Text("Alt-Tab directly between your active text boxes — keep typing without clicking.")
+                    Text("Jump between the text boxes you are typing in, without clicking.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -22,7 +22,7 @@ struct TypeSwapView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "hand.raised.fill")
                         .foregroundStyle(.orange)
-                    Text("Accessibility permission is needed to detect and refocus text boxes.")
+                    Text("Allow Accessibility to use this.")
                         .font(.caption)
                     Spacer()
                     Button("Grant…") { service.requestAccessibility() }
@@ -36,7 +36,7 @@ struct TypeSwapView: View {
                 Toggle("Enable TypeSwap", isOn: $service.isEnabled)
 
                 ShortcutRecorderRow(
-                    label: "Shortcut (press any combo)",
+                    label: "Shortcut",
                     shortcut: customShortcutBinding,
                     stopsOnPanelClose: false
                 )
@@ -48,10 +48,10 @@ struct TypeSwapView: View {
                 }
 
                 Toggle("Include Terminal apps", isOn: $service.config.includeTerminals)
-                Toggle("Show floating HUD pill while cycling", isOn: $service.config.showHUD)
+                Toggle("Show the name while switching", isOn: $service.config.showHUD)
 
                 Stepper(
-                    "Remember up to \(service.config.clampedMaxSlots) input spaces",
+                    "Remember up to \(service.config.clampedMaxSlots) text boxes",
                     value: $service.config.maxSlots,
                     in: 2...16
                 )
@@ -67,7 +67,7 @@ struct TypeSwapView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Tracked Input Spaces (\(service.slots.count))")
+                    Text("Text Boxes (\(service.slots.count))")
                         .font(.subheadline.weight(.medium))
                     Spacer()
                     if !service.slots.isEmpty {
@@ -78,8 +78,8 @@ struct TypeSwapView: View {
 
                 if service.slots.isEmpty {
                     Text(service.isEnabled
-                         ? "Click inside a text box in Notes, your browser, WhatsApp, or another app to add it here."
-                         : "Enable TypeSwap to start tracking active input spaces.")
+                         ? "Click in a text box in any app to add it here."
+                         : "Turn on TypeSwap to start.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 8)
@@ -114,7 +114,7 @@ struct TypeSwapView: View {
                 }
             }
 
-            Text("RAM-only. Never reads or stores what you type. Password fields are always skipped. When off, nothing runs.")
+            Text("Never reads or saves what you type. Skips password fields.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

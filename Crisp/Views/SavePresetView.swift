@@ -293,9 +293,9 @@ struct SavePresetForm: View {
             if editing != nil {
                 Toggle(isOn: $recaptureValues) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Update to current values")
+                        Text("Update")
                             .font(.callout)
-                        Text("Replace the stored values above with this display's current settings")
+                        Text("Save this display's current settings instead")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

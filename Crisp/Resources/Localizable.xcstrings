@@ -251,22 +251,6 @@
     "%lld%%" : {
       "shouldTranslate" : false
     },
-    "A switch on each display row that disconnects it" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每个显示器行上用于断开该显示器的开关"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每個顯示器列上用來中斷該顯示器連線的開關"
-          }
-        }
-      }
-    },
     "About" : {
       "localizations" : {
         "zh-Hans" : {
@@ -311,38 +295,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進階設定…"
-          }
-        }
-      }
-    },
-    "Another input disconnects this display. Reconnect it from the menu bar to switch back." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切换到其他输入源会断开此显示器。从菜单栏重新连接即可切换回来。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切換到其他輸入來源會中斷此顯示器的連線。從選單列重新連接即可切換回來。"
-          }
-        }
-      }
-    },
-    "Another input disconnects this display. Reconnect it here to switch back." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切换到其他输入源会断开此显示器。在这里重新连接即可切换回来。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切換到其他輸入來源會中斷此顯示器的連線。在這裡重新連接即可切換回來。"
           }
         }
       }
@@ -459,22 +411,6 @@
         }
       }
     },
-    "Copies versions, displays and the last 30 minutes of Navaja's log to the clipboard, for a bug report." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将版本、显示器信息和 Navaja 最近 30 分钟的日志拷贝到剪贴板，用于提交问题报告。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "將版本、顯示器資訊和 Navaja 最近 30 分鐘的記錄拷貝到剪貼簿，用於回報問題。"
-          }
-        }
-      }
-    },
     "Copy Debug Info" : {
       "localizations" : {
         "zh-Hans" : {
@@ -519,22 +455,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Navaja 無法讀取這台 Mac 使用的輸入來源。請在選單中選擇一次。"
-          }
-        }
-      }
-    },
-    "Navaja could not read which input this Mac is on. Choose it once." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 无法读取这台 Mac 使用的输入源。请选择一次。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 無法讀取這台 Mac 使用的輸入來源。請選擇一次。"
           }
         }
       }
@@ -779,38 +699,6 @@
         }
       }
     },
-    "Match brightness by luminance" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按尼特值匹配亮度"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依尼特值匹配亮度"
-          }
-        }
-      }
-    },
-    "Matched by each display's rated nits" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按各显示器的额定尼特值匹配"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依各顯示器的額定尼特值匹配"
-          }
-        }
-      }
-    },
     "Menu Bar" : {
       "localizations" : {
         "zh-Hans" : {
@@ -987,54 +875,6 @@
         }
       }
     },
-    "The monitor stopped answering. Click to keep brightness in software." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示器已停止响应。点按即可一直用软件调节亮度。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "顯示器已停止回應。按一下即可一律以軟體調整亮度。"
-          }
-        }
-      }
-    },
-    "The pointer jumps to the nearest display where edges don't line up" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在边缘未对齐处，指针会跳到最近的显示器"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在邊緣未對齊處，指標會跳到最近的顯示器"
-          }
-        }
-      }
-    },
-    "This is the only display, so it stays connected while it shows the other input." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这是唯一的显示器，因此在显示其他输入源时仍保持连接。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這是唯一的顯示器，因此在顯示其他輸入來源時仍保持連線。"
-          }
-        }
-      }
-    },
     "Turn Off" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1047,22 +887,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉"
-          }
-        }
-      }
-    },
-    "Turns the built-in display off while an external display is connected" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接外接显示器时关闭内建显示器"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連接外接顯示器時關閉內建顯示器"
           }
         }
       }
@@ -1120,54 +944,6 @@
     },
     "∞" : {
       "shouldTranslate" : false
-    },
-    "Adds finer in-between steps for how large everything looks" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加更精细的中间缩放档位，用于微调界面大小"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加更精細的中間縮放檔位，用於微調介面大小"
-          }
-        }
-      }
-    },
-    "Adds finer in-between steps for how large everything looks. Enabling asks for an administrator password and briefly flashes the screen" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加更精细的中间缩放档位，用于微调界面大小。启用需要管理员密码，并会短暂闪烁屏幕"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "增加更精細的中間縮放檔位，用於微調介面大小。啟用需要管理員密碼，並會短暫閃爍螢幕"
-          }
-        }
-      }
-    },
-    "Adjustments may affect HDR content!" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调整可能影响 HDR 内容！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "調整可能影響 HDR 內容！"
-          }
-        }
-      }
     },
     "All connected displays" : {
       "localizations" : {
@@ -1262,22 +1038,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "套用 Navaja 預設組"
-          }
-        }
-      }
-    },
-    "Are you sure you want to delete this virtual display configuration?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确定要删除此虚拟显示器配置吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "確定要刪除此虛擬顯示器配置嗎？"
           }
         }
       }
@@ -1528,38 +1288,6 @@
         }
       }
     },
-    "Lets them control external displays. Needs Accessibility access once, no restart." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让它们控制外接显示器。只需授予一次辅助功能权限，无需重启。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讓它們控制外接顯示器。只需授予一次輔助使用權限，無需重新開機。"
-          }
-        }
-      }
-    },
-    "Lets them control external displays. Needs System & App Protection Override once, no restart." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让它们控制外接显示器。只需授予一次“系统与App保护覆盖”权限，无需重启。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讓它們控制外接顯示器。只需授予一次「覆蓋系統與App防護」權限，無需重新開機。"
-          }
-        }
-      }
-    },
     "To finish in System Settings:" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1640,22 +1368,6 @@
         }
       }
     },
-    "Navaja was added with Choose Apps, which cannot reach the keys. In System & App Protection Override, remove Navaja with −, then add it again with Override System Protections." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 是通过“选取App”添加的，无法接收这些按键。请在“系统与App保护覆盖”中用 − 移除 Navaja，然后通过“覆盖系统保护”重新添加。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 是透過「選擇App」加入的，無法接收這些按鍵。請在「覆蓋系統與App防護」中以 − 移除 Navaja，然後透過「覆蓋系統防護」重新加入。"
-          }
-        }
-      }
-    },
     "Brightness Up" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1688,22 +1400,6 @@
         }
       }
     },
-    "Absolute brightness ratio" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "绝对亮度比率"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "絕對亮度比率"
-          }
-        }
-      }
-    },
     "Cancel" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1732,22 +1428,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含項目"
-          }
-        }
-      }
-    },
-    "Changes the monitor's backlight." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调节显示器的背光。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "調整顯示器的背光。"
           }
         }
       }
@@ -2240,22 +1920,6 @@
         }
       }
     },
-    "Darkens the picture. For a monitor that ignores brightness commands." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调暗画面。适用于忽略亮度指令的显示器。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "調暗畫面。適用於忽略亮度指令的顯示器。"
-          }
-        }
-      }
-    },
     "Dark Mode" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2553,54 +2217,6 @@
         }
       }
     },
-    "External displays fade to a new brightness. Off, the change is instant." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接显示器渐变到新的亮度。关闭后立即变化。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接顯示器漸變至新的亮度。關閉後會立即變更。"
-          }
-        }
-      }
-    },
-    "External displays follow the built-in but keep the difference you set" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接显示器跟随内建显示器，但保持你设置的亮度差异"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接顯示器跟隨內建顯示器，但保持你設定的亮度差異"
-          }
-        }
-      }
-    },
-    "External displays follow the built-in display's brightness" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接显示器跟随内建显示器的亮度"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外接顯示器跟隨內建顯示器的亮度"
-          }
-        }
-      }
-    },
     "Extra Brightness" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2618,102 +2234,6 @@
         }
       }
     },
-    "Failed to activate virtual display. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "激活虚拟显示器失败，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "啟用虛擬顯示器失敗，請重試。"
-          }
-        }
-      }
-    },
-    "Failed to apply. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "应用失败，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "套用失敗，請重試。"
-          }
-        }
-      }
-    },
-    "Failed to arrange displays. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "排列显示器失败，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "排列顯示器失敗，請重試。"
-          }
-        }
-      }
-    },
-    "Failed to create virtual display. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建虚拟显示器失败，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "建立虛擬顯示器失敗，請重試。"
-          }
-        }
-      }
-    },
-    "Failed to set main display" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "设置主显示器失败"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定主要顯示器失敗"
-          }
-        }
-      }
-    },
-    "Failed to update virtual display. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新虚拟显示器失败，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新虛擬顯示器失敗，請重試。"
-          }
-        }
-      }
-    },
     "Follow the pointer" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2726,22 +2246,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟隨指標"
-          }
-        }
-      }
-    },
-    "Speaker volume over DDC. Turn it off if the monitor stops answering, or on if it doesn't report volume." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过 DDC 控制扬声器音量。如果显示器停止响应，请关闭此项；如果显示器不报告音量，请打开此项。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "透過 DDC 控制揚聲器音量。如果顯示器停止回應，請關閉此項目；如果顯示器不報告音量，請開啟此項目。"
           }
         }
       }
@@ -2987,22 +2491,6 @@
         }
       }
     },
-    "HDR is on, so the monitor sets its own backlight." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HDR 已开启，因此由显示器自行控制背光。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HDR 已開啟，因此由顯示器自行控制背光。"
-          }
-        }
-      }
-    },
     "HDR" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3212,22 +2700,6 @@
         }
       }
     },
-    "Keep display offsets" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保持亮度偏移"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "保持亮度偏移"
-          }
-        }
-      }
-    },
     "Keyboard Shortcuts" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3293,22 +2765,6 @@
         }
       }
     },
-    "Navaja works from the menu bar, one click from your displays." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 在菜单栏中使用，一键即可调整显示器。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navaja 在選單列中使用，按一下即可調整顯示器。"
-          }
-        }
-      }
-    },
     "Choose Again…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3325,54 +2781,6 @@
         }
       }
     },
-    "Choose which input this Mac is on." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "请选择这台 Mac 使用的输入源。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "請選擇這台 Mac 使用的輸入來源。"
-          }
-        }
-      }
-    },
-    "Hardware Control (DDC)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "硬件控制 (DDC)"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "硬體控制 (DDC)"
-          }
-        }
-      }
-    },
-    "Brightness, volume and input over the cable. Turn off if this display blanks or drops out when Navaja starts, as it can behind some USB-C hubs." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通过线缆控制亮度、音量和输入源。如果 Navaja 启动时此显示器黑屏或断开（某些 USB-C 扩展坞会这样），请关闭此项。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "透過連接線控制亮度、音量和輸入來源。如果 Navaja 啟動時此顯示器黑畫面或中斷連線（某些 USB-C 集線器會這樣），請關閉此項目。"
-          }
-        }
-      }
-    },
     "Keep Displays On" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3385,22 +2793,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保持顯示器開啟"
-          }
-        }
-      }
-    },
-    "Off, the Mac stays awake and the displays still sleep on their normal timer" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭时，Mac 保持唤醒，显示器仍按正常时间进入睡眠"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉時，Mac 保持喚醒，顯示器仍依一般時間進入睡眠"
           }
         }
       }
@@ -3449,22 +2841,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有限範圍"
-          }
-        }
-      }
-    },
-    "Links crispctl into /usr/local/bin" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将 crispctl 链接到 /usr/local/bin"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "將 crispctl 連結到 /usr/local/bin"
           }
         }
       }
@@ -3651,22 +3027,6 @@
         }
       }
     },
-    "No built-in display detected" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未检测到内建显示器"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未偵測到內建顯示器"
-          }
-        }
-      }
-    },
     "No display modes available" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3711,22 +3071,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "非 HiDPI"
-          }
-        }
-      }
-    },
-    "Not available on this Mac. Its chip can't draw scaled sizes larger than the display" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Mac 不支持此功能。其芯片无法绘制大于显示器分辨率的缩放尺寸"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Mac 不支援此功能。其晶片無法繪製大於顯示器解析度的縮放尺寸"
           }
         }
       }
@@ -4301,22 +3645,6 @@
         }
       }
     },
-    "Replace the stored values above with this display's current settings" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用该显示器的当前设置替换上方存储的值"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用該顯示器的目前設定替換上方儲存的值"
-          }
-        }
-      }
-    },
     "Reset All" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4425,22 +3753,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存"
-          }
-        }
-      }
-    },
-    "Saved. Unplug and replug the monitor cable, or restart your Mac, to apply." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已保存。请拔掉并重新插入显示器连接线，或重启 Mac，以使更改生效。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已儲存。請拔除並重新插入顯示器連接線，或重新開機 Mac 來套用變更。"
           }
         }
       }
@@ -4864,38 +4176,6 @@
         }
       }
     },
-    "Steps brightness like the brightness keys, on the same displays. For keyboards without them." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以与亮度键相同的步进调节亮度，作用于相同的显示器。适用于没有亮度键的键盘。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以與亮度鍵相同的步進調整亮度，作用於相同的顯示器。適用於沒有亮度鍵的鍵盤。"
-          }
-        }
-      }
-    },
-    "Presses the volume keys for the selected sound output. Needs the same access as the brightness keys." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为所选的声音输出按下音量键。需要与亮度键相同的权限。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為所選的聲音輸出按下音量鍵。需要與亮度鍵相同的權限。"
-          }
-        }
-      }
-    },
     "Support Navaja" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4913,22 +4193,6 @@
         }
       }
     },
-    "Switch failed, please try again" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切换失败，请重试"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "切換失敗，請重試"
-          }
-        }
-      }
-    },
     "Switches the display under the pointer between HiDPI and low resolution." : {
       "localizations" : {
         "zh-Hans" : {
@@ -4941,22 +4205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將指標所在顯示器在 HiDPI 與低解析度之間切換。"
-          }
-        }
-      }
-    },
-    "Syncing with built-in display brightness" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在与内建显示器亮度同步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在與內建顯示器亮度同步"
           }
         }
       }
@@ -5022,22 +4270,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "藍綠色"
-          }
-        }
-      }
-    },
-    "This virtual display is currently active. Deleting it will disable it immediately." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此虚拟显示器当前处于活动状态。删除它会立即禁用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此虛擬顯示器目前正在使用中。刪除它會立即停用。"
           }
         }
       }
@@ -5173,22 +4405,6 @@
         }
       }
     },
-    "Unable to switch color mode. Please try again." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法切换色彩模式，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法切換色彩模式，請重試。"
-          }
-        }
-      }
-    },
     "Until %@" : {
       "localizations" : {
         "zh-Hans" : {
@@ -5265,22 +4481,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新為目前設定"
-          }
-        }
-      }
-    },
-    "Update to current values" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新为当前值"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更新為目前值"
           }
         }
       }
@@ -5512,6 +4712,758 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "黃色"
+          }
+        }
+      }
+    },
+    "For bug reports. Copies app and macOS versions, your displays and Navaja's log of the last 30 minutes." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将版本、显示器信息和 Navaja 最近 30 分钟的日志拷贝到剪贴板，用于提交问题报告。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將版本、顯示器資訊和 Navaja 最近 30 分鐘的記錄拷貝到剪貼簿，用於回報問題。"
+          }
+        }
+      }
+    },
+    "Shows the Navaja icon in the menu bar" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 在菜单栏中使用，一键即可调整显示器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 在選單列中使用，按一下即可調整顯示器。"
+          }
+        }
+      }
+    },
+    "External displays use the same brightness as the built-in one" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接显示器跟随内建显示器的亮度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接顯示器跟隨內建顯示器的亮度"
+          }
+        }
+      }
+    },
+    "External displays follow the built-in one and keep the difference you set" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接显示器跟随内建显示器，但保持你设置的亮度差异"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接顯示器跟隨內建顯示器，但保持你設定的亮度差異"
+          }
+        }
+      }
+    },
+    "Match real brightness" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按尼特值匹配亮度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依尼特值匹配亮度"
+          }
+        }
+      }
+    },
+    "Uses how bright each display can get" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按各显示器的额定尼特值匹配"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依各顯示器的額定尼特值匹配"
+          }
+        }
+      }
+    },
+    "External displays fade to the new brightness" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接显示器渐变到新的亮度。关闭后立即变化。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外接顯示器漸變至新的亮度。關閉後會立即變更。"
+          }
+        }
+      }
+    },
+    "Turns off the built-in display when you connect an external one" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接外接显示器时关闭内建显示器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接外接顯示器時關閉內建顯示器"
+          }
+        }
+      }
+    },
+    "Adds a switch to each display to disconnect it" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个显示器行上用于断开该显示器的开关"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個顯示器列上用來中斷該顯示器連線的開關"
+          }
+        }
+      }
+    },
+    "If off, the Mac stays awake but the displays can sleep" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时，Mac 保持唤醒，显示器仍按正常时间进入睡眠"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉時，Mac 保持喚醒，顯示器仍依一般時間進入睡眠"
+          }
+        }
+      }
+    },
+    "Lets you use crispctl in Terminal" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 crispctl 链接到 /usr/local/bin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 crispctl 連結到 /usr/local/bin"
+          }
+        }
+      }
+    },
+    "Lets the keys control external displays. Allow it once in System & App Protection Override." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让它们控制外接显示器。只需授予一次“系统与App保护覆盖”权限，无需重启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓它們控制外接顯示器。只需授予一次「覆蓋系統與App防護」權限，無需重新開機。"
+          }
+        }
+      }
+    },
+    "Lets the keys control external displays. Allow Accessibility once." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让它们控制外接显示器。只需授予一次辅助功能权限，无需重启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓它們控制外接顯示器。只需授予一次輔助使用權限，無需重新開機。"
+          }
+        }
+      }
+    },
+    "Navaja was added the wrong way. In System & App Protection Override, remove it with −, then add it with Override System Protections, not Choose Apps." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 是通过“选取App”添加的，无法接收这些按键。请在“系统与App保护覆盖”中用 − 移除 Navaja，然后通过“覆盖系统保护”重新添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 是透過「選擇App」加入的，無法接收這些按鍵。請在「覆蓋系統與App防護」中以 − 移除 Navaja，然後透過「覆蓋系統防護」重新加入。"
+          }
+        }
+      }
+    },
+    "For keyboards without brightness keys" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以与亮度键相同的步进调节亮度，作用于相同的显示器。适用于没有亮度键的键盘。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以與亮度鍵相同的步進調整亮度，作用於相同的顯示器。適用於沒有亮度鍵的鍵盤。"
+          }
+        }
+      }
+    },
+    "For keyboards without volume keys. Needs the same permission as the brightness keys." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为所选的声音输出按下音量键。需要与亮度键相同的权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為所選的聲音輸出按下音量鍵。需要與亮度鍵相同的權限。"
+          }
+        }
+      }
+    },
+    "That did not work. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用失败，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "套用失敗，請重試。"
+          }
+        }
+      }
+    },
+    "Controls the monitor's own brightness, volume and input. Turn it off if the screen goes black when Navaja starts." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过线缆控制亮度、音量和输入源。如果 Navaja 启动时此显示器黑屏或断开（某些 USB-C 扩展坞会这样），请关闭此项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過連接線控制亮度、音量和輸入來源。如果 Navaja 啟動時此顯示器黑畫面或中斷連線（某些 USB-C 集線器會這樣），請關閉此項目。"
+          }
+        }
+      }
+    },
+    "Controls the monitor's speakers. Turn it off if the monitor stops responding." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过 DDC 控制扬声器音量。如果显示器停止响应，请关闭此项；如果显示器不报告音量，请打开此项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過 DDC 控制揚聲器音量。如果顯示器停止回應，請關閉此項目；如果顯示器不報告音量，請開啟此項目。"
+          }
+        }
+      }
+    },
+    "Could not set the main display" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置主显示器失败"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定主要顯示器失敗"
+          }
+        }
+      }
+    },
+    "Choose the input this Mac is plugged into." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 无法读取这台 Mac 使用的输入源。请选择一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja 無法讀取這台 Mac 使用的輸入來源。請選擇一次。"
+          }
+        }
+      }
+    },
+    "This is your only display, so it stays connected." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是唯一的显示器，因此在显示其他输入源时仍保持连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是唯一的顯示器，因此在顯示其他輸入來源時仍保持連線。"
+          }
+        }
+      }
+    },
+    "Switching disconnects this display. Reconnect it from the menu bar to come back." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到其他输入源会断开此显示器。从菜单栏重新连接即可切换回来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到其他輸入來源會中斷此顯示器的連線。從選單列重新連接即可切換回來。"
+          }
+        }
+      }
+    },
+    "Switching disconnects this display. Reconnect it here to come back." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到其他输入源会断开此显示器。在这里重新连接即可切换回来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切換到其他輸入來源會中斷此顯示器的連線。在這裡重新連接即可切換回來。"
+          }
+        }
+      }
+    },
+    "Could not arrange the displays. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排列显示器失败，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排列顯示器失敗，請重試。"
+          }
+        }
+      }
+    },
+    "Following the built-in display" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在与内建显示器亮度同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在與內建顯示器亮度同步"
+          }
+        }
+      }
+    },
+    "No built-in display" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未检测到内建显示器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未偵測到內建顯示器"
+          }
+        }
+      }
+    },
+    "HDR is on, so the monitor sets its own brightness." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 已开启，因此由显示器自行控制背光。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HDR 已開啟，因此由顯示器自行控制背光。"
+          }
+        }
+      }
+    },
+    "The monitor stopped responding. Click to dim the picture instead." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示器已停止响应。点按即可一直用软件调节亮度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示器已停止回應。按一下即可一律以軟體調整亮度。"
+          }
+        }
+      }
+    },
+    "Changes the monitor's own brightness." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调节显示器的背光。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調整顯示器的背光。"
+          }
+        }
+      }
+    },
+    "Darkens the picture. For monitors the Mac can't control." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调暗画面。适用于忽略亮度指令的显示器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調暗畫面。適用於忽略亮度指令的顯示器。"
+          }
+        }
+      }
+    },
+    "Could not change the color mode. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法切换色彩模式，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法切換色彩模式，請重試。"
+          }
+        }
+      }
+    },
+    "This Mac can't do this" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 不支持此功能。其芯片无法绘制大于显示器分辨率的缩放尺寸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 不支援此功能。其晶片無法繪製大於顯示器解析度的縮放尺寸"
+          }
+        }
+      }
+    },
+    "Adds more sizes to choose from. Asks for your password, and the screen flashes once." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加更精细的中间缩放档位，用于微调界面大小。启用需要管理员密码，并会短暂闪烁屏幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加更精細的中間縮放檔位，用於微調介面大小。啟用需要管理員密碼，並會短暫閃爍螢幕"
+          }
+        }
+      }
+    },
+    "Adds more sizes to choose from" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加更精细的中间缩放档位，用于微调界面大小"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增加更精細的中間縮放檔位，用於微調介面大小"
+          }
+        }
+      }
+    },
+    "Saved. Reconnect the monitor or restart your Mac." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存。请拔掉并重新插入显示器连接线，或重启 Mac，以使更改生效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存。請拔除並重新插入顯示器連接線，或重新開機 Mac 來套用變更。"
+          }
+        }
+      }
+    },
+    "This can change how HDR video looks." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调整可能影响 HDR 内容！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "調整可能影響 HDR 內容！"
+          }
+        }
+      }
+    },
+    "Lets the pointer cross where display edges don't line up" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在边缘未对齐处，指针会跳到最近的显示器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在邊緣未對齊處，指標會跳到最近的顯示器"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新为当前值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新為目前值"
+          }
+        }
+      }
+    },
+    "Save this display's current settings instead" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用该显示器的当前设置替换上方存储的值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用該顯示器的目前設定替換上方儲存的值"
+          }
+        }
+      }
+    },
+    "Could not turn on the virtual display. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "激活虚拟显示器失败，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟用虛擬顯示器失敗，請重試。"
+          }
+        }
+      }
+    },
+    "This virtual display is on. Deleting it turns it off." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此虚拟显示器当前处于活动状态。删除它会立即禁用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此虛擬顯示器目前正在使用中。刪除它會立即停用。"
+          }
+        }
+      }
+    },
+    "Delete this virtual display?" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确定要删除此虚拟显示器配置吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定要刪除此虛擬顯示器配置嗎？"
+          }
+        }
+      }
+    },
+    "Could not create the virtual display. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建虚拟显示器失败，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立虛擬顯示器失敗，請重試。"
+          }
+        }
+      }
+    },
+    "Could not change the virtual display. Try again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新虚拟显示器失败，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新虛擬顯示器失敗，請重試。"
+          }
+        }
+      }
+    },
+    "Brightness match" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绝对亮度比率"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絕對亮度比率"
+          }
+        }
+      }
+    },
+    "Keep differences" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持亮度偏移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保持亮度偏移"
           }
         }
       }

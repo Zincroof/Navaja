@@ -81,7 +81,7 @@ struct PrivateTranslateView: View {
             Label("Private Translate", systemImage: "translate")
                 .font(.headline)
             Spacer()
-            Text("On-device · Zero cloud")
+            Text("On this Mac only")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button { dismiss() } label: {
@@ -149,7 +149,7 @@ struct PrivateTranslateView: View {
                             .strokeBorder(Color.primary.opacity(0.12))
                     )
                 if inputText.isEmpty {
-                    Text("Type or paste text to translate offline…")
+                    Text("Type or paste text…")
                         .font(.body)
                         .foregroundStyle(.tertiary)
                         .padding(.horizontal, 11)
@@ -197,7 +197,7 @@ struct PrivateTranslateView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if #unavailable(macOS 15.0) {
-                Text("Offline translation requires macOS 15+. Language detection works on macOS 14.")
+                Text("Translation needs macOS 15 or later.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -306,7 +306,7 @@ struct PrivateTranslateView: View {
             Image(systemName: "lock.shield")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text("Apple on-device Translation packs · Never sent to any server · Session history clears on close")
+            Text("Uses Apple's translation on your Mac. Nothing is sent. History clears when you close this.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -372,12 +372,12 @@ private struct TranslationRunnerModifier: ViewModifier {
                 }
         } else {
             content.onChange(of: triggerID) { _, _ in
-                onError("Apple's on-device Translation requires macOS 15 or newer.")
+                onError("Translation needs macOS 15 or later.")
             }
         }
         #else
         content.onChange(of: triggerID) { _, _ in
-            onError("Translation framework is unavailable in this build.")
+            onError("Translation is not available.")
         }
         #endif
     }

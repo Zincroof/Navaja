@@ -57,7 +57,7 @@ final class AudioRouterTests: XCTestCase {
     }
 
     func testStatusSummary() {
-        XCTAssertTrue(AudioRouterCore.statusSummary(routeCount: 0, alertsToBuiltIn: false).contains("split alerts"))
+        XCTAssertTrue(AudioRouterCore.statusSummary(routeCount: 0, alertsToBuiltIn: false).contains("its own speakers"))
         XCTAssertEqual(AudioRouterCore.statusSummary(routeCount: 0, alertsToBuiltIn: true), "Alerts → MacBook speakers")
         XCTAssertTrue(AudioRouterCore.statusSummary(routeCount: 2, alertsToBuiltIn: false).contains("2 apps"))
         XCTAssertTrue(AudioRouterCore.statusSummary(routeCount: 1, alertsToBuiltIn: true).contains("1 app"))

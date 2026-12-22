@@ -170,7 +170,7 @@ private struct NotchShelfView: View {
     var body: some View {
         HStack(spacing: 10) {
             if shelf.items.isEmpty {
-                Label(isDropTarget ? "Release to keep here" : "Drop files here to keep them at hand", systemImage: "tray.and.arrow.down")
+                Label(isDropTarget ? "Release to keep here" : "Drop files here", systemImage: "tray.and.arrow.down")
                     .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -284,22 +284,22 @@ struct AdvancedNotchTab: View {
                 }
             }
             Section {
-                CenteredToggle(title: "Media Controls", detail: Text("What is playing in any app, with its buttons"), isOn: $service.showsMedia)
+                CenteredToggle(title: "Media Controls", detail: Text("Shows what is playing, with play and skip buttons"), isOn: $service.showsMedia)
                 if service.showsMedia {
-                    CenteredToggle(title: "Show Beside the Notch", detail: Text("Its picture stays in the menu bar while it plays"),
+                    CenteredToggle(title: "Show Beside the Notch", detail: Text("Shows the cover in the menu bar while it plays"),
                                    isOn: $service.showsBeside)
                 }
                 if media.isBlocked {
                     Text("macOS does not share what is playing, so the controls stay empty.").foregroundStyle(.orange)
                 }
-                CenteredToggle(title: "File Shelf", detail: Text("Drop files on the notch, and drag them out anywhere later"),
+                CenteredToggle(title: "File Shelf", detail: Text("Drop files on the notch and drag them out later"),
                                isOn: $service.showsShelf)
-                CenteredToggle(title: "Volume and Brightness", detail: Text("The keys show their level at the notch instead of a slider"),
+                CenteredToggle(title: "Volume and Brightness", detail: Text("Shows the level at the notch instead of a slider"),
                                isOn: $service.showsLevels)
                 CenteredToggle(title: "Displays Without a Notch", detail: Text("Rest the pointer at the middle of the top edge"),
                                isOn: $service.onEveryDisplay)
             } footer: {
-                Text("Files on the shelf stay where they are; it only remembers them. The volume and brightness keys need Accessibility, as in Keyboard.")
+                Text("Files stay in their own folder. The volume and brightness keys need Accessibility.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }

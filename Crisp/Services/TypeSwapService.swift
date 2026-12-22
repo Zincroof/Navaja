@@ -87,7 +87,7 @@ final class TypeSwapService: ObservableObject {
     func start() {
         refreshAccessibility()
         guard hasAccessibility else {
-            statusMessage = "Accessibility permission required to track & focus input boxes."
+            statusMessage = "Allow Accessibility in System Settings to use this."
             return
         }
         statusMessage = nil
@@ -151,7 +151,7 @@ final class TypeSwapService: ObservableObject {
 
         guard !cycleSnapshot.isEmpty else {
             NSSound.beep()
-            statusMessage = "No text input spaces tracked yet — click inside a text box first."
+            statusMessage = "No text boxes yet. Click in one first."
             return
         }
 
@@ -189,7 +189,7 @@ final class TypeSwapService: ObservableObject {
             hotKeyRef = ref
             statusMessage = nil
         } else {
-            statusMessage = "Could not register \(config.activeShortcutTitle) (already in use)."
+            statusMessage = "Another app already uses \(config.activeShortcutTitle)."
         }
     }
 
@@ -218,7 +218,7 @@ final class TypeSwapService: ObservableObject {
             return noErr
         }, 1, &spec, nil, &handlerRef)
         if status != noErr {
-            statusMessage = "Could not install hotkey handler."
+            statusMessage = "Could not set the shortcut. Try again."
         }
     }
 

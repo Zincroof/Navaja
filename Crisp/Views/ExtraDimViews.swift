@@ -29,7 +29,7 @@ struct KeyboardLightBlock: View {
                     BrightnessStepButton(systemName: "light.min") { service.step(up: false) }
                     Slider(value: Binding(get: { service.fraction }, set: { service.select(fraction: $0) }), in: 0...1)
                         .overlay { SliderMarks(positions: service.nativeMarks, inset: 10) }
-                        .help(service.nativeMarks.isEmpty ? "" : "The mark shows the lowest level macOS offers")
+                        .help(service.nativeMarks.isEmpty ? "" : "The mark shows the lowest level in macOS")
                         .controlSize(SystemLook.isMacOS27OrLater ? .regular : .small)
                         .accessibilityLabel("Keyboard Light")
                         .accessibilityValue("\(Int((service.fraction * 100).rounded()))%")
@@ -50,15 +50,15 @@ struct ExtraDimSettingsSection: View {
     var body: some View {
         Section("Extra Dim") {
             CenteredToggle(title: "Screens",
-                           detail: Text("Brightness Down keeps dimming past a display's minimum"),
+                           detail: Text("The brightness key keeps going below the normal minimum"),
                            isOn: $settings.extraDimEnabled)
             if keyboard.isAvailable {
                 CenteredToggle(title: "Keyboard light",
-                               detail: Text("Adds eight levels below the lowest macOS step"),
+                               detail: Text("Adds eight darker levels"),
                                isOn: $settings.keyboardExtraDim)
                 if settings.keyboardExtraDim {
                     CenteredToggle(title: "Darkest keyboard levels",
-                                   detail: Text("Three more levels, held by fading. They may pulse, and use a little power while on."),
+                                   detail: Text("Adds three more. The light may flicker, and it uses a little more power."),
                                    isOn: $settings.keyboardDeepestLevels)
                 }
             }

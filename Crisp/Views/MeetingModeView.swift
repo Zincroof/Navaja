@@ -39,7 +39,7 @@ struct MeetingModeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Ready for your call")
                         .font(.subheadline.weight(.semibold))
-                    Text(items.isEmpty ? "No system settings were changed." : "Will restore: \(items.joined(separator: ", "))")
+                    Text(items.isEmpty ? "Nothing was changed." : "Will restore: \(items.joined(separator: ", "))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -75,14 +75,14 @@ struct MeetingModeView: View {
 
     private var setupControls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Snapshots your current settings and restores every change when you end Meeting Mode (or quit Navaja).")
+            Text("Your settings come back when you end Meeting Mode or quit Navaja.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
             Toggle("Keep Mac awake", isOn: $service.options.keepAwake)
-            Toggle("Disable grayscale for accurate color", isOn: $service.options.disableGrayscale)
-            Toggle("Start with microphone muted", isOn: $service.options.muteMicOnStart)
-            Toggle("Hide desktop icons (restarts Finder)", isOn: $service.options.hideDesktopIcons)
+            Toggle("Turn off grayscale", isOn: $service.options.disableGrayscale)
+            Toggle("Mute microphone", isOn: $service.options.muteMicOnStart)
+            Toggle("Hide desktop icons", isOn: $service.options.hideDesktopIcons)
 
             HStack {
                 Text("Auto-end timer")
@@ -101,7 +101,7 @@ struct MeetingModeView: View {
 
             HStack {
                 let tags = MeetingModeCore.summaryTags(for: service.options)
-                Text(tags.isEmpty ? "Select at least one action" : tags.joined(separator: " · "))
+                Text(tags.isEmpty ? "Choose at least one" : tags.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

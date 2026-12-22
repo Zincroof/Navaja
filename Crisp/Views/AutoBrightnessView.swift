@@ -36,7 +36,7 @@ struct AutoBrightnessView: View {
                     .accessibilityLabel("Auto Brightness")
                     // VoiceOver-only state confirmation; the visible subtitle
                     // intentionally stays static (native toggles don't switch text).
-                    .accessibilityValue(service.isEnabled ? "Syncing with built-in display brightness" : "Off")
+                    .accessibilityValue(service.isEnabled ? "Following the built-in display" : "Off")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 3)
@@ -45,9 +45,9 @@ struct AutoBrightnessView: View {
             // tracking is on, instead of popping in at full height.
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Keep display offsets")
+                    Text("Keep differences")
                         .font(.callout)
-                    Text("External displays follow the built-in but keep the difference you set")
+                    Text("External displays follow the built-in one and keep the difference you set")
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -67,7 +67,7 @@ struct AutoBrightnessView: View {
 
     private var statusText: String {
         builtinUnavailable
-            ? String(localized: "No built-in display detected")
-            : String(localized: "External displays follow the built-in display's brightness")
+            ? String(localized: "No built-in display")
+            : String(localized: "External displays use the same brightness as the built-in one")
     }
 }

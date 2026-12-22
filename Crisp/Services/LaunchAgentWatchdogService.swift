@@ -52,7 +52,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
         baseline = current
         UserDefaults.standard.set(Array(current).sorted(), forKey: baselineKey)
         alerts.removeAll()
-        statusMessage = "Baseline updated (\(current.count) item\(current.count == 1 ? "" : "s"))."
+        statusMessage = "List accepted (\(current.count) item\(current.count == 1 ? "" : "s"))."
     }
 
     func dismissAlert(_ alert: Alert) {
@@ -99,7 +99,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
         source = src
         src.resume()
         checkForNewAgents()
-        statusMessage = "Watching ~/Library/LaunchAgents (\(baseline.count) known)."
+        statusMessage = "Watching for new startup items (\(baseline.count) known)."
     }
 
     private func stopWatching() {
@@ -124,7 +124,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
             alerts.insert(Alert(id: "\(name)-\(Date().timeIntervalSince1970)", name: name, url: url, detectedAt: Date()), at: 0)
         }
         if !newlyAdded.isEmpty {
-            statusMessage = "Detected \(newlyAdded.count) new LaunchAgent\(newlyAdded.count == 1 ? "" : "s")."
+            statusMessage = "Found \(newlyAdded.count) new startup item\(newlyAdded.count == 1 ? "" : "s")."
         }
     }
 

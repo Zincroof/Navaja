@@ -41,7 +41,7 @@ struct AdvancedAboutTab: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
             VStack(spacing: 2) {
-                Text("A pocketknife for your Mac: displays, sound, keyboard, mouse and menu bar.")
+                Text("Mac tools for displays, sound, keyboard, mouse and menu bar.")
                 Text("Free and open source.")
             }
             .padding(.top, 14)
@@ -94,7 +94,7 @@ struct AdvancedAboutTab: View {
                 }
                 .padding(.top, 6)
             }
-            Text("Copies versions, displays and the last 30 minutes of Navaja's log to the clipboard, for a bug report.")
+            Text("For bug reports. Copies app and macOS versions, your displays and Navaja's log of the last 30 minutes.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)

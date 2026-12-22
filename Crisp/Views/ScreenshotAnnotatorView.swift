@@ -27,9 +27,9 @@ struct ScreenshotAnnotatorView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Quick Screenshot & Annotate")
+                Text("Screenshot & Annotate")
                     .font(.headline)
-                Text("Capture, draw arrows/highlights, solidly redact sensitive text, and copy or save offline.")
+                Text("Take a screenshot, draw on it and cover private details.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -113,9 +113,9 @@ struct ScreenshotAnnotatorView: View {
             Image(systemName: "viewfinder.rectangular")
                 .font(.system(size: 40))
                 .foregroundStyle(.secondary)
-            Text("Capture a region, paste a screenshot, or open an image to annotate.")
+            Text("Take a screenshot, paste one or open an image.")
                 .foregroundStyle(.secondary)
-            Text("All rendering happens locally in memory. Zero cloud uploads, zero saved history.")
+            Text("Nothing is saved until you save it.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

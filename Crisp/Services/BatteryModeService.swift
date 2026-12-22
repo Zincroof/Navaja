@@ -50,7 +50,7 @@ final class BatteryModeService: ObservableObject {
         let target = Double(targetPercent)
         guard builtin.brightness > target else { return }
         transitionTask?.cancel()
-        statusMessage = "Battery Mode on — updated cap to \(targetPercent)%."
+        statusMessage = "Battery Mode is on. Brightness limit: \(targetPercent)%."
         transitionTask = Task { @MainActor in
             guard !Task.isCancelled else { return }
             await BrightnessService.shared.setBrightness(target, for: builtin, isAutoAdjust: false)
@@ -59,7 +59,7 @@ final class BatteryModeService: ObservableObject {
 
     private func activate(displays: [DisplayInfo]) {
         guard let builtin = displays.first(where: { $0.isBuiltin }) else {
-            statusMessage = "No built-in display found on this Mac."
+            statusMessage = "This Mac has no built-in display."
             return
         }
 
@@ -79,8 +79,8 @@ final class BatteryModeService: ObservableObject {
         let shouldLower = builtin.brightness > target
 
         statusMessage = boostWasEnabled || shouldLower
-            ? "Battery Mode on — capped at \(targetPercent)% and disabled Boost."
-            : "Battery Mode on — display is already at or below \(targetPercent)%."
+            ? "Battery Mode is on. Brightness is limited to \(targetPercent)% and Extra Brightness is off."
+            : "Battery Mode is on. Brightness is already \(targetPercent)% or lower."
 
         transitionTask = Task { @MainActor in
             if boostWasEnabled {
@@ -106,7 +106,7 @@ final class BatteryModeService: ObservableObject {
             return
         }
 
-        statusMessage = "Battery Mode off — restored previous display settings."
+        statusMessage = "Battery Mode is off. Your display settings are back."
         transitionTask = Task { @MainActor in
             await BrightnessService.shared.setBrightness(snapshot.brightness, for: display, isAutoAdjust: false)
             guard !Task.isCancelled else { return }

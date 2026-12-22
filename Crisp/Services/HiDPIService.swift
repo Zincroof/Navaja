@@ -124,7 +124,7 @@ final class HiDPIService: @unchecked Sendable {
         do {
             command = try HiDPIOverrideCommand.install(vendor: vendor, product: product, scaledModes: scaledModes)
         } catch {
-            return "Failed to generate override: \(error.localizedDescription)"
+            return "Could not make the setting file: \(error.localizedDescription)"
         }
         if let err = await executePrivilegedCommand(HiDPIOverrideCommand.appleScriptLiteral(command)) {
             return err
@@ -176,7 +176,7 @@ final class HiDPIService: @unchecked Sendable {
                     do shell script "\(command)" with administrator privileges
                     """
                 guard let appleScript = NSAppleScript(source: script) else {
-                    continuation.resume(returning: "Failed to create AppleScript")
+                    continuation.resume(returning: "Could not ask for the password")
                     return
                 }
                 var error: NSDictionary?
@@ -189,7 +189,7 @@ final class HiDPIService: @unchecked Sendable {
                 if msg.contains("canceled") || msg.contains("Cancel") {
                     continuation.resume(returning: "User canceled authorization")
                 } else {
-                    continuation.resume(returning: "Administrator authorization failed: \(msg)")
+                    continuation.resume(returning: "The password was not accepted: \(msg)")
                 }
             }
         }

@@ -70,7 +70,7 @@ final class ArtifactPurgerService: ObservableObject {
         scanTask?.cancel()
         artifacts = []
         isScanning = true
-        statusMessage = "Scanning for dev build artifacts…"
+        statusMessage = "Looking for build folders…"
 
         scanTask = Task.detached(priority: .utility) {
             let found = Self.findArtifacts(in: roots)
@@ -81,8 +81,8 @@ final class ArtifactPurgerService: ObservableObject {
                 self.artifacts = found
                 self.isScanning = false
                 self.statusMessage = found.isEmpty
-                    ? "No regenerable build artifacts found."
-                    : "Found \(found.count) artifact folder\(found.count == 1 ? "" : "s") · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"
+                    ? "No build folders found."
+                    : "Found \(found.count) build folder\(found.count == 1 ? "" : "s") · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"
             }
         }
     }

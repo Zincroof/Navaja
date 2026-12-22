@@ -41,7 +41,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
             statusMessage = "No image found on the clipboard."
             return
         }
-        applyLoadedImage(cg, message: "Loaded image from clipboard.")
+        applyLoadedImage(cg, message: "Opened the image from the clipboard.")
     }
 
     func openImageFile() {
@@ -52,7 +52,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard let image = NSImage(contentsOf: url),
               let cg = Self.cgImage(from: image) else {
-            statusMessage = "Could not load \(url.lastPathComponent)."
+            statusMessage = "Could not open \(url.lastPathComponent)."
             return
         }
         applyLoadedImage(cg, message: "Opened \(url.lastPathComponent).")
@@ -80,7 +80,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.writeObjects([image])
-        statusMessage = "Copied annotated screenshot to clipboard."
+        statusMessage = "Copied."
     }
 
     func saveRenderedImage() {
@@ -120,7 +120,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
             } catch {
                 await MainActor.run {
                     self.isCapturing = false
-                    self.statusMessage = "Could not start screencapture."
+                    self.statusMessage = "Could not take a screenshot."
                 }
                 return
             }
@@ -138,7 +138,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
 
             await MainActor.run {
                 self.isCapturing = false
-                self.applyLoadedImage(cg, message: "Captured \(cg.width) × \(cg.height) px.")
+                self.applyLoadedImage(cg, message: "Screenshot: \(cg.width) × \(cg.height) pixels.")
             }
         }
     }

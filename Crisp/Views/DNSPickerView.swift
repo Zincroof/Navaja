@@ -10,9 +10,9 @@ struct DNSPickerView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Private DNS")
+                    Text("DNS Picker")
                         .font(.title3.weight(.semibold))
-                    Text("Choose a privacy-first resolver, add your NextDNS ID, or test which is fastest.")
+                    Text("Choose a DNS service, or test which is fastest.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -78,7 +78,7 @@ struct DNSPickerView: View {
                                 dns.copyDoHURL(for: provider)
                             }
                             .controlSize(.small)
-                            .help("Copy encrypted DNS-over-HTTPS URL")
+                            .help("Copy encrypted DNS address")
                         }
 
                         Button(provider.isNextDNS ? "Install Profile" : "Apply") {
@@ -90,7 +90,7 @@ struct DNSPickerView: View {
 
                     if provider.isNextDNS {
                         HStack(spacing: 8) {
-                            TextField("Paste NextDNS profile ID (e.g. a1b2c3)", text: $dns.nextDNSProfileID)
+                            TextField("NextDNS profile ID, such as a1b2c3", text: $dns.nextDNSProfileID)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.caption.monospaced())
                                 .frame(maxWidth: 260)
@@ -118,7 +118,7 @@ struct DNSPickerView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("Connect latency (TCP/53) is measured only when you click Test Speed. Zero background queries.")
+                    Text("Speed is tested only when you click Test Speed.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

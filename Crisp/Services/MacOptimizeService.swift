@@ -15,15 +15,15 @@ final class MacOptimizeService: ObservableObject {
 
         var title: String {
             switch self {
-            case .rebuildLaunchServices: "LaunchServices Index"
-            case .flushDNSCache: "DNS Resolver Cache"
+            case .rebuildLaunchServices: "Open With Menu"
+            case .flushDNSCache: "DNS Cache"
             }
         }
 
         var detail: String {
             switch self {
-            case .rebuildLaunchServices: "Fixes duplicate \"Open With\" entries and stale app icons"
-            case .flushDNSCache: "Refreshes user-space DNS lookup cache without sudo"
+            case .rebuildLaunchServices: "Fixes duplicate Open With entries and wrong app icons"
+            case .flushDNSCache: "Can fix sites that don't load after a DNS change"
             }
         }
 
@@ -45,8 +45,8 @@ final class MacOptimizeService: ObservableObject {
 
         nonisolated var doneMessage: String {
             switch self {
-            case .rebuildLaunchServices: "Rebuilt LaunchServices index."
-            case .flushDNSCache: "Flushed DNS resolver cache."
+            case .rebuildLaunchServices: "Rebuilt the Open With menu."
+            case .flushDNSCache: "Cleared the DNS cache."
             }
         }
     }
@@ -73,7 +73,7 @@ final class MacOptimizeService: ObservableObject {
 
         Task.detached(priority: .utility) {
             let ok = Self.execute(executable: action.executable, arguments: action.arguments)
-            let message = ok ? action.doneMessage : "Couldn't run \(action.title) — nothing was changed."
+            let message = ok ? action.doneMessage : "\(action.title) failed. Nothing was changed."
             await MainActor.run {
                 self.runningAction = nil
                 self.statusMessage = message
@@ -92,8 +92,8 @@ final class MacOptimizeService: ObservableObject {
                 self.hasScannedAgents = true
                 self.isScanningAgents = false
                 self.statusMessage = entries.isEmpty
-                    ? "No user LaunchAgents found."
-                    : "Found \(entries.count) user LaunchAgent\(entries.count == 1 ? "" : "s")."
+                    ? "No startup items found."
+                    : "Found \(entries.count) startup item\(entries.count == 1 ? "" : "s")."
             }
         }
     }

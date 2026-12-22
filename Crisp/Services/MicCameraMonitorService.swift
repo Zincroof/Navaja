@@ -42,7 +42,7 @@ final class MicCameraMonitorService: ObservableObject {
         attachRunningListener(for: Self.defaultInputDeviceID())
         let active = Self.isDeviceRunning(monitoredDeviceID)
         isMicInUse = active
-        log(active ? "Monitoring started — microphone is currently active." : "Monitoring started — microphone is idle.")
+        log(active ? "Started. The microphone is on." : "Started. The microphone is off.")
     }
 
     private func stopMonitoring() {
@@ -77,7 +77,7 @@ final class MicCameraMonitorService: ObservableObject {
             defaultInputListener = block
         } else {
             defaultInputListener = nil
-            log("Couldn't register default-input listener (status \(status)).")
+            log("Could not watch for a new microphone. (Error \(status))")
         }
     }
 
@@ -121,7 +121,7 @@ final class MicCameraMonitorService: ObservableObject {
         } else {
             runningListener = nil
             monitoredDeviceID = 0
-            log("Couldn't register mic activity listener (status \(status)).")
+            log("Could not watch the microphone. (Error \(status))")
         }
     }
 
