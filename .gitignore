@@ -18,3 +18,7 @@ docs/RELEASE_NOTES_*.md
 docs/ISSUE_REPLIES_*.md
 docs/superpowers/
 Crisp-dev.app/
+
+# Holds account details
+/HANDOFF.md
+/.wrangler/

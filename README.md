@@ -12,7 +12,7 @@ Displays, sound, keyboard, mouse and menu bar, in one native menu bar app.
 
 Free and open source · macOS 14 or later · Apple silicon · Works offline
 
-**[⬇ Download the beta](https://github.com/officenotfound/Navaja/releases/latest)**
+**[⬇ Download the beta](https://github.com/Zincroof/Navaja/releases/latest)**
 
 [Features](#features) · [Keyboards and mice](#keyboards-and-mice) · [Build it](#build-it) · [Privacy](#privacy) · [Credits](#credits)
 
@@ -30,11 +30,11 @@ Free and open source · macOS 14 or later · Apple silicon · Works offline
 *Navaja* (nah-VAH-hah) is Spanish for pocketknife. Open the tools you need and leave the rest folded: a feature you leave off does nothing and asks for no permission.
 
 > [!NOTE]
-> Navaja is in beta. Not every feature has been tried on every Mac, monitor, keyboard or mouse. If something misbehaves, please [open an issue](https://github.com/officenotfound/Navaja/issues).
+> Navaja is in beta. Not every feature has been tried on every Mac, monitor, keyboard or mouse. If something misbehaves, please [open an issue](https://github.com/Zincroof/Navaja/issues).
 
 ## Download
 
-Get the DMG from the [latest release](https://github.com/officenotfound/Navaja/releases/latest), open it and drag Navaja to Applications.
+Get the DMG from the [latest release](https://github.com/Zincroof/Navaja/releases/latest), open it and drag Navaja to Applications.
 
 The beta is not notarized by Apple, so macOS blocks it the first time. To allow it:
 
@@ -54,6 +54,7 @@ There are no automatic updates. After installing a newer beta, macOS may ask you
 - Resolutions including HiDPI, refresh rate, rotation, arrangement and monitor inputs
 - Disconnect and reconnect displays, virtual displays, and picture in picture of a display
 - Presets that can switch by app, and layout protection that puts your arrangement back
+- More space on external monitors than their normal resolution gives (Display Downscale)
 
 ### 🌗 Day and night
 
@@ -63,6 +64,8 @@ There are no automatic updates. After installing a newer beta, macOS may ask you
 ### 🔊 Sound
 
 - A volume slider for each app, and volume past the system maximum
+- A different output for each app, and alerts on the speakers while music stays on your headphones
+- One shortcut to mute the microphone, and muted speakers when headphones disconnect
 - Thousands of headphone sound profiles, chosen automatically when known headphones connect
 
 ### ⌨️ Keyboard and mouse
@@ -78,6 +81,15 @@ There are no automatic updates. After installing a newer beta, macOS may ask you
 - A system view with charger, cable, battery and memory details
 - Controls around the notch
 
+### 🧰 Everyday tools
+
+- TypeSwap: jump between the text boxes you were typing in, across apps
+- Screenshots with annotations, pixel ruler, color dropper and contrast checker
+- Clipboard history kept only in memory, a command palette, and a calculator for selected numbers
+- Break timer, meeting mode, family mode and a keyboard lock for cleaning
+- App uninstaller, disk analyzer and cleanup tools that show what they found and move it to the Trash
+- DNS picker, link tracker removal, file signature check and a watch on new launch agents
+
 > [!WARNING]
 > Extra brightness and extra volume can be hard on your eyes, ears and hardware. Navaja explains this before you first turn them on.
 
@@ -91,14 +103,14 @@ There are no automatic updates. After installing a newer beta, macOS may ask you
 
 Navaja asks each Logitech device what it can do and shows only that. Only a few have been tried so far, so yours may behave differently. It may also work with peripherals from other brands.
 
-Tried one? [Open an issue](https://github.com/officenotfound/Navaja/issues) and say what worked and what didn't.
+Tried one? [Open an issue](https://github.com/Zincroof/Navaja/issues) and say what worked and what didn't.
 
 ## Build it
 
 You need a Mac with Apple silicon, macOS 14 or later, and the Xcode Command Line Tools.
 
 ```sh
-git clone https://github.com/officenotfound/Navaja.git
+git clone https://github.com/Zincroof/Navaja.git
 cd Navaja
 make build
 open build/Navaja.app
@@ -122,7 +134,7 @@ crispctl preset apply Night
 
 ## Privacy
 
-Navaja works offline. It has no analytics, no accounts and no automatic updates, and it collects nothing. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
+Navaja works offline. It has no analytics, no accounts and no automatic updates, and it collects nothing. It goes online only when you click Check for Updates, which asks GitHub, or run the DNS speed test, which contacts the DNS providers it lists. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
 
 ## Credits
 

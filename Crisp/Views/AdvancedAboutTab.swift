@@ -14,7 +14,7 @@ struct AdvancedAboutTab: View {
     @State private var showingCrypto = false
     @State private var copiedCoin: String?
 
-    private static let repo = "https://github.com/officenotfound/Navaja"
+    private static let repo = "https://github.com/Zincroof/Navaja"
     private static let supportURL = URL(string: "https://buymeacoffee.com/zincroof")!
     private static let cryptoWallets: [(symbol: String, address: String)] = [
         ("BTC", "bc1q6wtv7efs5j9p5gu693slp5xm5nn43dc44vjq6l"),
@@ -26,7 +26,7 @@ struct AdvancedAboutTab: View {
         ("DOGE", "DP7YSU4cn9DNQZf7rit3aoDFTQe16L4VDz"),
         ("APTOS", "0x9b634e2f1f4ac53331ae295a9483a4454b66f5cb7f4eef47a68bf6d3653f06b4")
     ]
-    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/officenotfound/Navaja/releases/latest")!
+    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/Zincroof/Navaja/releases/latest")!
 
     var body: some View {
         VStack(spacing: 0) {
@@ -109,7 +109,7 @@ struct AdvancedAboutTab: View {
             .foregroundStyle(.secondary)
             .tint(.secondary)
             .padding(.top, 26)
-            Link(destination: URL(string: Self.repo)!) { Text(verbatim: "github.com/officenotfound/Navaja") }
+            Link(destination: URL(string: Self.repo)!) { Text(verbatim: "github.com/Zincroof/Navaja") }
                 .handCursor()
                 .font(.caption)
                 .padding(.top, 4)
@@ -165,8 +165,8 @@ struct AdvancedAboutTab: View {
                 updateStatus = String(localized: "Could not check for updates.")
                 return
             }
-            let latest = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
-            if latest.compare(AppInfo.version, options: .numeric) == .orderedDescending {
+            let latest = ReleaseVersion.number(fromTag: tag)
+            if ReleaseVersion.isNewer(tag: tag, than: AppInfo.version) {
                 updateStatus = String(localized: "Version \(latest) is available.")
                 if let urlString = json["html_url"] as? String, let url = URL(string: urlString), url.scheme == "https" {
                     latestReleaseURL = url
