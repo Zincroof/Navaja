@@ -74,6 +74,11 @@ enum CommandPaletteEngine {
         ToolItem(id: "artifact-purger", title: "Project Artifact Purger", subtitle: "Find node_modules, target, .build & DerivedData", symbol: "trash", keywords: ["dev", "clean", "build", "cache"]),
         ToolItem(id: "installer-sweeper", title: "Leftover Installers", subtitle: "Find old .dmg, .pkg, .iso & .xip files", symbol: "shippingbox", keywords: ["dmg", "pkg", "downloads"]),
         ToolItem(id: "mole-tools", title: "Apps & Cleanup", subtitle: "Visual uninstaller & leftover cache cleaner", symbol: "wrench.and.screwdriver", keywords: ["uninstall", "cleanup", "cache", "mole"]),
+        ToolItem(id: "plain-paste", title: "Paste as Plain Text", subtitle: "Remove formatting from the clipboard", symbol: "textformat", keywords: ["paste", "plain", "format", "clipboard", "text"]),
+        ToolItem(id: "text-extractor", title: "Text Extractor", subtitle: "Copy text or a QR code from the screen", symbol: "text.viewfinder", keywords: ["ocr", "text", "copy", "screen", "qr", "scan"]),
+        ToolItem(id: "pointer-tools", title: "Find My Mouse & Pointer Jump", subtitle: "Show where the pointer is", symbol: "cursorarrow.rays", keywords: ["mouse", "pointer", "cursor", "find", "spotlight"]),
+        ToolItem(id: "image-converter", title: "Image Converter", subtitle: "Resize, convert & remove location details", symbol: "photo.on.rectangle", keywords: ["image", "photo", "resize", "heic", "jpeg", "png", "exif"]),
+        ToolItem(id: "file-usage", title: "What's Using This?", subtitle: "Find what keeps a file or drive busy", symbol: "externaldrive.badge.questionmark", keywords: ["lock", "eject", "drive", "busy", "open", "lsof"]),
     ]
 
     static let builtInEmoji: [EmojiEntry] = [

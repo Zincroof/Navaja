@@ -197,6 +197,16 @@ final class HotkeyService {
             ColorDropperService.shared.pickColor()
         case .measurePixels:
             PixelRulerService.shared.toggle()
+        case .pastePlainText:
+            PlainPasteService.shared.paste()
+        case .extractText:
+            TextExtractorService.shared.extract()
+        case .findPointer:
+            PointerToolsService.shared.findPointer()
+        case .pointerToWindow:
+            PointerToolsService.shared.moveToActiveWindow()
+        case .pointerToNextDisplay:
+            PointerToolsService.shared.moveToNextDisplay()
         case .windowNextDisplay:
             WindowService.shared.moveToNextDisplay()
         case .windowRestore:

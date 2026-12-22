@@ -372,6 +372,7 @@ struct AdvancedPowerTab: View {
                     Button("Open…") { showingInstallerSweeper = true }
                 }
             }
+            QuickToolRows()
             if isShown("launchagent-watchdog", active: watchdog.isEnabled) {
                 Toggle("LaunchAgent Watchdog", isOn: $watchdog.isEnabled)
                 if watchdog.isEnabled {
@@ -623,6 +624,16 @@ struct AdvancedPowerTab: View {
         case "artifact-purger": showingArtifactPurger = true
         case "installer-sweeper": showingInstallerSweeper = true
         case "mole-tools": showingMoleTools = true
+        case "plain-paste": PlainPasteService.shared.stripClipboard()
+        case "text-extractor": TextExtractorService.shared.extract()
+        case "pointer-tools": PointerToolsService.shared.findPointer()
+        case "file-usage", "image-converter":
+            moduleStore.setEnabled(true, for: id)  // its window hangs on its row
+            // The palette's own sheet has to close first.
+            Task {
+                try? await Task.sleep(for: .milliseconds(400))
+                if id == "file-usage" { QuickToolsWindow.shared.showsFileUsage = true } else { QuickToolsWindow.shared.showsImageConverter = true }
+            }
         default: break
         }
     }

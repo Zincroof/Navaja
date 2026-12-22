@@ -80,6 +80,10 @@ enum FeatureCatalog {
         Feature(id: "auto-calculator", name: "Auto Calculator", summary: "Offline math expression and pasted list-sum evaluator with zero permissions.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "shortcut-cheatsheet", name: "Shortcut Cheat Sheet", summary: "On-demand searchable list of keyboard shortcuts for any running app.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "type-swap", name: "TypeSwap", summary: "Alt-Tab directly between active text boxes across apps and keep typing without clicking.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "plain-paste", name: "Paste as Plain Text", summary: "Paste without fonts, colors, or links, and keep the original on the clipboard.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "text-extractor", name: "Text Extractor", summary: "Drag over anything on screen to copy its text or QR code, recognized on your Mac.", group: "windows", tier: .free, priceUSD: 0, permission: "Screen Recording", defaultOn: false, shipped: true),
+        Feature(id: "pointer-tools", name: "Find My Mouse & Pointer Jump", summary: "Spotlight the pointer, or send it to the active window or next display.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "image-converter", name: "Image Converter", summary: "Batch resize, convert, and strip location details without touching originals.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Privacy & Security
         Feature(id: "privacy-hardening", name: "macOS Telemetry Hardening", summary: "Reversible switches for Apple Ads, Spotlight web suggestions, and analytics.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
@@ -96,6 +100,7 @@ enum FeatureCatalog {
         Feature(id: "disk-analyzer", name: "Disk Space Analyzer", summary: "On-demand folder breakdown with drill-down and Finder reveal.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "artifact-purger", name: "Dev Artifact Purger", summary: "Scan and trash node_modules, target, .build, .venv, and DerivedData.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "installer-sweeper", name: "Leftover Installer Sweeper", summary: "Find old .dmg, .pkg, .iso, and .xip installers in Downloads and Desktop.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "file-usage", name: "What's Using This?", summary: "See which app keeps a file, folder, or drive busy.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Specialty Packs (Coming Soon)
         Feature(id: "command-palette", name: "Offline Command Palette", summary: "Instant launcher, snippets, calculator, and Navaja toggles.", group: "pro", tier: .addon, priceUSD: 7, permission: "Accessibility", defaultOn: false, shipped: true),

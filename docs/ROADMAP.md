@@ -6,6 +6,33 @@ Every feature follows the **Porsche Rule**:
 - **100% private & offline** (only outbound call in the app is manual *Check for Updates*).
 - **Plain-English help** on every section explaining what it does and if it needs any macOS permission.
 
+## Build Order (easiest first)
+
+Work goes from top to bottom. Tick an item here and in its section below when it ships.
+
+1. **Small tools**
+   - [x] Paste as Plain Text, Text Extractor, Find My Mouse, Pointer Jump, What's Using This, Image Converter
+   - [ ] Extra quick toggles, low battery alerts, output volume limiter, fade between outputs
+   - [ ] "ON AIR" keyboard light, 20-20-20 warmth pulse, slow charger alert, battery time estimator
+2. **Watchers and automation**
+   - [ ] Hardware log, settings that drift after sleep, HDR and 120 Hz advisor, hub and Bluetooth hint
+   - [ ] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans spin up
+   - [ ] Mono, balance and automatic output switching, daylight curve
+   - [ ] Security checks: startup items, key loggers, processes and network, hijacked libraries, camera use, lid opened
+3. **Input and windows**
+   - [ ] Per-app mouse and scroll rules, 3-finger middle click, corner dial, typing flow shield, shortcut trainer
+   - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
+   - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
+4. **Apps within the app**
+   - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
+   - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
+   - [ ] Adjustable voice isolation, voice changer
+5. **Need a paid Apple developer account**
+   - [ ] Fan control, battery charge limit, virtual camera, outbound firewall, VPN
+6. **Projects of their own**
+   - [ ] Phone remote, then one keyboard and mouse across Mac, Windows and Linux
+   - [ ] Research: Always on Top
+
 ## Shipped on `origin/main`
 
 - [x] Crypto Donations popover (8 coins, one-click copy) + Buy Me a Coffee
@@ -32,7 +59,7 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Per-App Mouse & Scroll Rules** (custom scroll direction, speed, or buttons per app)
 - [x] **Clickguard — Logitech Double-Click / Bounce Fix** (`ClickguardService` — opt-in debounce `CGEventTap` in Settings, `20–150 ms`, off by default; `https://github.com/Officenotfound/Clickguard`)
 - [ ] **Window Switcher** (fast lightweight app/window switcher)
-- [ ] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
+- [x] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
 - [x] **Apple Telemetry & Privacy Hardening** (`PrivacyHardeningService` + `PrivacyHardeningView` — reversible toggles for Apple Ads, Siri analytics, Look Up web suggestions, CrashReporter dialog, plus 1-click System Settings links)
 - [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)
 - [ ] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
@@ -41,9 +68,9 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
 - [ ] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
 - [ ] **Silent Slow Charger & Downgraded Hub Watchdog** (alerts only on lower wattage, 120→60 Hz drop, or lost HiDPI)
-- [ ] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
+- [x] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
 - [ ] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)
-- [ ] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
+- [x] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
 - [ ] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
 - [ ] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
 - [ ] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
@@ -59,8 +86,8 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Quick Toggles Extras** (Dark Mode, one-click Bluetooth headset connect, Low Power Mode)
 - [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)
 - [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
-- [ ] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
-- [ ] **Mole-Style "Clean" & Cache Reclaimer** (preview-before-clean for user caches, logs, dev caches, Trash)
+- [x] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
+- [x] **Mole-Style "Clean" & Cache Reclaimer** (preview-before-clean for user caches, logs, dev caches, Trash)
 - [x] **Mole-Style "Optimize" Suite** (`MacOptimizeService` — rebuild LaunchServices, safe DNS flush, read-only `~/Library/LaunchAgents` inspection)
 - [x] **Full Disk Analyzer** (`DiskAnalyzerService` + `DiskAnalyzerView` — on-demand folder size breakdown with proportional bars, drill-down, cancel, Reveal in Finder)
 - [x] **Project Artifact Purger (Mole `mo purge`-style)** (`ArtifactPurgerService` + `ArtifactPurgerView` — finds `node_modules`, `target`, `.build`, `.venv`, `__pycache__`, `DerivedData`, `.next`, `dist` and moves to Trash)
@@ -72,17 +99,17 @@ Every feature follows the **Porsche Rule**:
 - [x] **Grayscale Focus Toggle** (`GrayscaleService` — 1-click system grayscale display mode via CoreGraphics)
 - [x] **Color Contrast Checker** (`ColorContrastService` + `ColorContrastView` — WCAG 2.1 AA/AAA ratio calculator with screen eyedropper)
 - [x] **Terminal Theme Switcher** (`TerminalThemeService` + `TerminalThemeView` — Catppuccin Mocha, Tokyo Night, Dracula, Nord, Gruvbox Dark, Solarized Light for Ghostty & Terminal.app)
-- [ ] **Keystroke Visualizer (KeyCastr-style)** (opt-in floating overlay for streamers, teachers & screen recordings)
-- [ ] **Active App Shortcut Cheat Sheet (KeyClu-style)** (popup listing keyboard shortcuts for the frontmost app)
+- [x] **Keystroke Visualizer (KeyCastr-style)** (opt-in floating overlay for streamers, teachers & screen recordings)
+- [x] **Active App Shortcut Cheat Sheet (KeyClu-style)** (popup listing keyboard shortcuts for the frontmost app)
 - [x] **Bulk File Renamer (Transnomino-style)** (`BulkRenamerService` + `BulkRenamerView` — find/replace, prefix/suffix, numbering, live preview, collision guard, two-phase swap)
 - [ ] **3-Finger Middle Click** (trackpad tap gesture for devs & designers)
-- [ ] **Compact Menu Bar Calendar (Itsycal-style)** (tiny month popover, zero background overhead)
-- [ ] **Quick Screenshot & Annotate (Shottr-style)** (later add-on pairing with Pixel Ruler & Color Dropper)
+- [x] **Compact Menu Bar Calendar (Itsycal-style)** (tiny month popover, zero background overhead)
+- [x] **Quick Screenshot & Annotate (Shottr-style)** (later add-on pairing with Pixel Ruler & Color Dropper)
 - [ ] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)
 - [ ] **Manual & Adaptive Fan Controls (SMC)** (per-Mac cooling curves & silent/balanced/max presets — like `mole.fit`, requires signed privileged SMC helper daemon)
 - [ ] **Battery Charge Limiter (AlDente / `mole.fit` Battery Care)** (60%–95% cap + resume threshold + wattage curve — requires signed privileged SMC helper daemon)
-- [ ] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
-- [ ] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
+- [x] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
+- [x] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
 - [ ] **Lightweight Podcast Manager & Player** (free/open-source Pocket Casts alternative — pure native Swift, zero deps, zero accounts, dormant when off)
   - OPML import/export (`XMLParser`) & conditional RSS 2.0/iTunes sync (`URLSession` ETag/`If-Modified-Since`)
   - Instant streaming + lightweight local downloads (`AVPlayer`), per-show auto-download, auto-delete played episodes, and disk cache cap
@@ -124,11 +151,12 @@ Every feature follows the **Porsche Rule**:
 - [ ] **Remote Input (Mobile Companion — iOS & Android)** (100% local LAN server with Bonjour discovery, QR/PIN pairing, trackpad/keyboard/media/couch controls & Navaja toggles — zero cloud, zero paygates; evaluate forking MIT-licensed [`omsingh02/beckon`](https://github.com/omsingh02/beckon) for its Kotlin/Compose Android app, Bluetooth HID fallback, Noise-encrypted UDP binary protocol, and Rust macOS/Linux/Windows companion, keeping MIT attribution; add SwiftUI iOS client or Phase 1 browser-based QR remote speaking the same protocol; clean-room additions inspired by CmdPalm's UX — **no AGPL code**: live **Screen Mirroring** via `ScreenCaptureKit` with pinch-to-zoom/pan, customizable **Shortcut Deck**, and **Voice Typing** dictation, all strictly opt-in/local)
 - [ ] **Software KVM (macOS · Linux · Windows)** (bigger milestone sharing the same encrypted LAN input protocol as Remote Input: screen-edge cursor warp, keyboard sharing, `⌘` ↔ `Ctrl` modifier mapping, scroll direction matching, clipboard sync, zero-config QR/PIN pairing with pinned TLS/Ed25519; tiny ~2–4 MB Rust tray agent for Windows & Linux with Wayland `libei`/`uinput` + X11 support)
 - [ ] **PowerToys-Inspired Utilities** (zero-sudo / offline-first unless noted)
-  - [ ] **Text Extractor (Offline OCR)** (drag region anywhere on screen → copy text via Apple Vision `VNRecognizeTextRequest`, 100% offline)
-  - [ ] **Paste as Plain Text** (global hotkey to strip formatting, fonts, and links before pasting)
-  - [ ] **File Locksmith ("Why won't it eject?")** (on-demand `lsof` check showing which app is locking a file, folder, or external drive)
-  - [ ] **Image Resizer & Converter** (batch resize, PNG/JPEG/HEIC/WebP convert, and offline EXIF/location strip)
-  - [ ] **Find My Mouse / Click Highlighter** (double-tap `⌃` or hotkey spotlights cursor with optional click rings for demos)
+  - [x] **Text Extractor (Offline OCR)** (drag region anywhere on screen → copy text via Apple Vision `VNRecognizeTextRequest`, 100% offline)
+  - [x] **Paste as Plain Text** (global hotkey to strip formatting, fonts, and links before pasting)
+  - [x] **File Locksmith ("Why won't it eject?")** (on-demand `lsof` check showing which app is locking a file, folder, or external drive)
+  - [x] **Image Resizer & Converter** (batch resize, PNG/JPEG/HEIC/WebP convert, and offline EXIF/location strip)
+  - [x] **Find My Mouse** (shortcut spotlights the pointer)
+  - [ ] **Click Highlighter** (optional click rings for demos)
   - [ ] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
   - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
