@@ -12,8 +12,9 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 
 1. **Small tools**
    - [x] Paste as Plain Text, Text Extractor, Find My Mouse, Pointer Jump, What's Using This, Image Converter
-   - [ ] Extra quick toggles, low battery alerts, output volume limiter, fade between outputs
-   - [ ] "ON AIR" keyboard light, 20-20-20 warmth pulse, slow charger alert, battery time estimator
+   - [x] Low battery alerts, output volume limiter, fade between outputs, slow charger and cable alerts
+   - [ ] Extra quick toggles, click highlighter
+   - [ ] "ON AIR" keyboard light, 20-20-20 warmth pulse, battery time estimator
 2. **Watchers and automation**
    - [ ] Hardware log, settings that drift after sleep, HDR and 120 Hz advisor, hub and Bluetooth hint
    - [ ] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans spin up
@@ -64,15 +65,15 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)
 - [ ] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
 - [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
-- [ ] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
+- [x] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
 - [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
 - [ ] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
 - [ ] **Silent Slow Charger & Downgraded Hub Watchdog** (alerts only on lower wattage, 120→60 Hz drop, or lost HiDPI)
 - [x] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
-- [ ] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)
+- [x] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)
 - [x] **Pointer Teleport to Active Window** (shortcut jumps cursor to center of frontmost window or next monitor)
 - [ ] **Wake-Up Drift Auto-Heal** (silently restores refresh rate, color profile, or brightness after sleep)
-- [ ] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
+- [x] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
 - [ ] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
 - [ ] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
 - [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)

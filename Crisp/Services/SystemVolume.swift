@@ -35,6 +35,11 @@ enum SystemVolume {
 
     static func canMute(_ device: AudioObjectID) -> Bool { canSet(device, kAudioDevicePropertyMute) }
 
+    /// Changes the volume and leaves mute as it is.
+    static func setLevel(_ level: Double, on device: AudioObjectID) {
+        write(device, kAudioHardwareServiceDeviceProperty_VirtualMainVolume, Float32(min(max(level, 0), 100) / 100))
+    }
+
     static func set(_ level: Double, muted: Bool, on device: AudioObjectID) {
         write(device, kAudioHardwareServiceDeviceProperty_VirtualMainVolume, Float32(min(max(level, 0), 100) / 100))
         if canMute(device) { write(device, kAudioDevicePropertyMute, UInt32(muted ? 1 : 0)) }

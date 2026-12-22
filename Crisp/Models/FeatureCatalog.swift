@@ -51,6 +51,7 @@ enum FeatureCatalog {
         Feature(id: "headphone-guard", name: "Headphone Disconnect Guard", summary: "Auto-mutes speakers if Bluetooth or USB headphones unplug.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "screen-share-safe", name: "Screen-Share Safe", summary: "One click hides desktop icons, mutes mic, and restores later.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "audio-router", name: "Per-App Audio Output Switcher", summary: "Route different apps to different headphones or speakers simultaneously, and send alerts to MacBook speakers.", group: "audio", tier: .free, priceUSD: 0, permission: "System Audio Recording", defaultOn: false, shipped: true),
+        Feature(id: "output-switch", name: "Safe Output Switching", summary: "Limit and fade in the volume when sound moves to another output.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Power & Focus
         Feature(id: "keep-awake", name: "Smart Keep Awake", summary: "Timers, power-only rules, and automatic battery floor.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
@@ -58,6 +59,7 @@ enum FeatureCatalog {
         Feature(id: "mouse-wiggler", name: "Mouse Wiggler (Look Active)", summary: "Invisible 1 px nudge with interval and auto-stop.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "break-timer", name: "Break & Pomodoro Timer", summary: "20-20-20 eye breaks and focus blocks without notification prompts.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "world-clock", name: "World Clock", summary: "Lightweight time zone readout in the menu bar.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "power-alerts", name: "Battery & Charger Alerts", summary: "One quiet note when a wireless device runs low or a charger or cable is slow.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Windows & Input
         Feature(id: "window-snap", name: "Window Snapping", summary: "Halves, thirds, maximize, center, and move across displays.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),

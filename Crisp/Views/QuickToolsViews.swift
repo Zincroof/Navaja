@@ -13,8 +13,26 @@ struct QuickToolRows: View {
     @ObservedObject private var modules = ModuleStore.shared
     @ObservedObject private var window = QuickToolsWindow.shared
     @ObservedObject private var extractor = TextExtractorService.shared
+    @ObservedObject private var output = OutputSwitchService.shared
+    @ObservedObject private var power = PowerAlertsService.shared
 
     var body: some View {
+        if modules.isEnabled("output-switch") || output.isOn {
+            CenteredToggle(title: "Limit Volume When Output Changes", detail: Text("Lowers the volume if new speakers or headphones start louder than this"), isOn: $output.limits)
+            if output.limits {
+                LabeledContent("Highest Volume") {
+                    HStack {
+                        Slider(value: $output.limit, in: 10...90, step: 5).labelsHidden().frame(width: 140)
+                        Text(verbatim: "\(Int(output.limit))%").monospacedDigit().frame(width: 40, alignment: .trailing)
+                    }
+                }
+            }
+            CenteredToggle(title: "Fade In on a New Output", detail: Text("Sound rises over a second instead of starting at full volume"), isOn: $output.fades)
+        }
+        if modules.isEnabled("power-alerts") || power.isOn {
+            CenteredToggle(title: "Low Battery Alerts", detail: Text("Says once when a wireless keyboard, mouse or trackpad drops to 15%"), isOn: $power.watchesBatteries)
+            CenteredToggle(title: "Slow Charger Alerts", detail: Text("Says when a charger or cable gives much less power than you usually get"), isOn: $power.watchesCharger)
+        }
         if modules.isEnabled("plain-paste") {
             CenteredRow(title: "Paste as Plain Text", detail: Text("Pastes without fonts, colors or links. The clipboard keeps the original.")) {
                 Button("Strip Clipboard") { PlainPasteService.shared.stripClipboard() }

@@ -114,6 +114,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         AudioGuardService.startIfEnabled()
+        OutputSwitchService.startIfEnabled()
+        PowerAlertsService.startIfEnabled()
         ClipboardHistoryService.startIfEnabled()
 
         // Route brightness keys to the display under the cursor, but only if
@@ -333,6 +335,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         GameFPSOverlayService.shared.restoreOnQuit()
         TypeSwapService.shared.stop()
         AudioRouterService.shared.restoreOnQuit()
+        if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()
         SoundService.shared.stop()
