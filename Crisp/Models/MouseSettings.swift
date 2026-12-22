@@ -18,14 +18,44 @@ struct MousePointerSettings: Codable, Equatable {
 
 enum MouseButtonAction: String, CaseIterable, Codable {
     case standard, back, forward, middleClick
-    case missionControl, appWindows, showDesktop
+    case missionControl, appWindows, showDesktop, spaceLeft, spaceRight
     case copy, paste, playPause, brighter, dimmer
+    /// Keys the user recorded, in `MouseButtonExtra`.
+    case shortcut
+    /// Hold and drag, one action for each direction.
+    case gestures
     case nothing
 }
 
 /// Everything past the left and right button. macOS numbers them from 0.
-enum MouseButton: Int, CaseIterable, Codable {
-    case middle = 2, back = 3, forward = 4
+struct MouseButton: RawRepresentable, Codable, Hashable {
+    let rawValue: Int
+    init(rawValue: Int) { self.rawValue = rawValue }
+
+    static let middle = Self(rawValue: 2), back = Self(rawValue: 3), forward = Self(rawValue: 4)
+    static let usual = [middle, back, forward]
+    var isOffered: Bool { (2...31).contains(rawValue) }
+}
+
+/// Where a button's action comes from: a click, or a drag while it is held.
+enum MouseButtonSlot: String, Codable, CaseIterable, CodingKeyRepresentable {
+    case click, up, down, left, right
+
+    static let distance = 40.0
+
+    /// Nil until the drag is long enough and clearly one way. Down is positive, as on screen.
+    static func drag(_ x: Double, _ y: Double) -> Self? {
+        guard max(abs(x), abs(y)) >= distance, max(abs(x), abs(y)) > 1.5 * min(abs(x), abs(y)) else { return nil }
+        return abs(x) > abs(y) ? (x < 0 ? .left : .right) : (y < 0 ? .up : .down)
+    }
+}
+
+/// What a button needs beside its action: recorded keys, and what each drag does.
+struct MouseButtonExtra: Codable, Equatable {
+    var shortcuts: [MouseButtonSlot: KeyboardShortcut] = [:]
+    var drags: [MouseButtonSlot: MouseButtonAction] = [
+        .click: .standard, .up: .missionControl, .down: .appWindows, .left: .spaceLeft, .right: .spaceRight
+    ]
 }
 
 /// What becomes of one press, release or drag of such a button.
@@ -35,13 +65,17 @@ enum MouseButtonVerdict: Equatable {
     case middle
     /// Swallowed, and the action runs.
     case perform(MouseButtonAction)
+    /// Swallowed, and followed until it is let go.
+    case follow
 
     static func of(button: Int, isPress: Bool, actions: [MouseButton: MouseButtonAction]) -> MouseButtonVerdict {
-        guard let button = MouseButton(rawValue: button) else { return .pass }
+        let button = MouseButton(rawValue: button)
+        guard button.isOffered else { return .pass }
         switch actions[button] ?? .standard {
         case .standard: return .pass
         case .nothing: return .swallow
         case .middleClick: return button == .middle ? .pass : .middle
+        case .gestures: return .follow
         case let action: return isPress ? .perform(action) : .swallow
         }
     }

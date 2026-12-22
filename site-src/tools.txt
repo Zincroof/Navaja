@@ -51,6 +51,9 @@ auto-calculator | Do math, or add up a list of numbers you paste in. | math calc
 keyboard-clean | Lock the keys for 30 or 60 seconds while you clean them. | wipe crumbs spill dirty kid cat | - | M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3
 pointer-tools | Find the pointer, or move it to another screen. | cursor find lost mouse shake monitor | - | M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 2.500V8M12 16v5.500M2.500 12H8M16 12h5.500
 clickguard | Fix a worn mouse that clicks twice when you click once. | double click logitech broken bounce debounce | - | M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 3v7M6 10h12
+focus-follows-mouse | Point at a window to bring it forward, without a click. | focus follows cursor autoraise x11 hover window | - | M3 5h13v10H3zM3 8h13M13 12l8 3-3.500 1.500L16 20z
+super-key | Turn Caps Lock or another key into ⌃⌥⇧⌘, for shortcuts no other app uses. | hyper key caps lock remap hyperkey modifier | - | M4 4h16v16H4zM12 7.500l4.500 4.500H14v4h-4v-4H7.500z
+key-filter | Fix a worn keyboard that types a letter twice. | double typing repeated letters chatter butterfly keyboard unshaky | - | M4 5h7v7H4zM13 12h7v7h-7zM16 5v4M14 7h4
 == create | Capture and design | #d9468f | M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.300 3.300 0 1 0 0 6.600 3.300 3.300 0 0 0 0-6.600z
 screenshot-annotate | Take a screenshot, draw on it and cover private details. | screen capture arrow redact markup blur | - | M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M9 15l6.500-6.500 2 2L11 17H9zM16 20h3a1 1 0 0 0 1-1v-3
 text-extractor | Drag over anything on screen to copy its text or read a QR code. | ocr copy image pdf video scan | - | M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3M8.500 9.500V8.500h7v1M12 8.500v7M10.500 15.500h3

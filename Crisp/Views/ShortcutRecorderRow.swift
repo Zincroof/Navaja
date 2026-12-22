@@ -17,6 +17,8 @@ struct ShortcutRecorderRow: View {
     var leadingInset: CGFloat = 0
     /// False in the Advanced Settings window, where a panel close must not cancel a recording.
     var stopsOnPanelClose = true
+    /// Also a key without ⌘, ⌥ or ⌃, for shortcuts that are sent.
+    var anyKey = false
     @State private var isRecording = false
     @State private var monitor: Any? = nil
     @State private var isHovered = false
@@ -97,7 +99,7 @@ struct ShortcutRecorderRow: View {
             // nil = no ⌘⌥⌃ anchor yet (typing, not a shortcut): swallow, keep listening.
             if let recorded = KeyboardShortcut(
                 keyCode: event.keyCode, nsModifierFlags: event.modifierFlags.rawValue,
-                keyLabel: label) {
+                keyLabel: label, anyKey: anyKey) {
                 shortcut = recorded
                 stopRecording()
             }

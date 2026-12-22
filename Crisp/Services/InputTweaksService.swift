@@ -206,6 +206,8 @@ enum Accessibility {
             waiting = nil
             InputTweaksService.shared.update()
             QuitOnCloseService.shared.update()
+            KeyTweaksService.shared.update()
+            FocusFollowsService.shared.update()
         }
     }
     private static var waiting: Task<Void, Never>?

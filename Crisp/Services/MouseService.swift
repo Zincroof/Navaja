@@ -26,6 +26,10 @@ final class MouseService: ObservableObject {
 
     /// What one mouse does differently from `actions`.
     @Published private(set) var ownActions: [String: [MouseButton: MouseButtonAction]] = load(Keys.ownActions) ?? [:]
+    /// Recorded keys and drags, by `extraKey`.
+    @Published private(set) var extras: [String: MouseButtonExtra] = load(Keys.extras) ?? [:]
+    /// Buttons past the usual three, once the user pressed them.
+    @Published private(set) var moreButtons: [MouseButton] = load(Keys.moreButtons) ?? []
     @Published private(set) var names: [String: String] = load(Keys.names) ?? [:]
     /// By mouse; under `allMice` what the others use.
     @Published private(set) var scrolling: [String: ScrollSettings] = load(Keys.scrolling) ?? [:]
@@ -39,6 +43,8 @@ final class MouseService: ObservableObject {
         static let originals = "crisp.mouse.originals"
         static let actions = "crisp.mouse.buttons"
         static let ownActions = "crisp.mouse.ownButtons"
+        static let extras = "navaja.mouse.buttonExtras"
+        static let moreButtons = "navaja.mouse.moreButtons"
         static let names = "crisp.mouse.names"
         static let scrolling = "crisp.mouse.scrolling"
     }
@@ -56,6 +62,9 @@ final class MouseService: ObservableObject {
     private var tapRetryTask: Task<Void, Never>?
     /// Which mouse each event service belongs to, to tell whose event one is.
     private var senders: [UInt64: String] = [:]
+    /// The button being held for a drag.
+    private var drag: (button: Int, home: String, x: Double, y: Double, done: Bool)?
+    private nonisolated static let ownEvent: Int64 = 0x4E41_4D42
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
 
@@ -228,6 +237,32 @@ final class MouseService: ObservableObject {
         updateTap()
     }
 
+    /// `home` is a mouse's id, or all of them.
+    private static func extraKey(_ button: MouseButton, _ home: String) -> String { "\(home)/\(button.rawValue)" }
+
+    func extra(for button: MouseButton, of home: String) -> MouseButtonExtra { extras[Self.extraKey(button, home)] ?? MouseButtonExtra() }
+
+    func setExtra(_ extra: MouseButtonExtra, for button: MouseButton, of home: String) {
+        extras[Self.extraKey(button, home)] = extra
+        Self.save(extras, Keys.extras)
+    }
+
+    func offer(_ button: MouseButton) {
+        guard button.isOffered, !MouseButton.usual.contains(button), !moreButtons.contains(button) else { return }
+        moreButtons = (moreButtons + [button]).sorted { $0.rawValue < $1.rawValue }
+        Self.save(moreButtons, Keys.moreButtons)
+    }
+
+    /// Takes the button off the list, with everything it did.
+    func forget(_ button: MouseButton) {
+        moreButtons.removeAll { $0 == button }
+        Self.save(moreButtons, Keys.moreButtons)
+        set(.standard, for: button)
+        for id in ownActions.keys { setOwn(nil, for: button, of: id) }
+        extras = extras.filter { !$0.key.hasSuffix("/\(button.rawValue)") }
+        Self.save(extras, Keys.extras)
+    }
+
     // MARK: - Names and scrolling
 
     func name(of mouse: Mouse) -> String { names[mouse.id] ?? mouse.name }
@@ -309,6 +344,7 @@ final class MouseService: ObservableObject {
         CFMachPortInvalidate(tap)
         self.tap = nil
         tapSource = nil
+        drag = nil
     }
 
     /// Called on the main run loop, where the tap is scheduled.
@@ -323,34 +359,76 @@ final class MouseService: ObservableObject {
             }
             return Unmanaged.passUnretained(event)
         }
+        guard event.getIntegerValueField(.eventSourceUserData) != Self.ownEvent else { return Unmanaged.passUnretained(event) }
         let button = Int(event.getIntegerValueField(.mouseEventButtonNumber))
         let isPress = type == .otherMouseDown
         nonisolated(unsafe) let event = event
-        let verdict = MainActor.assumeIsolated {
-            let own = self.ownActions.isEmpty ? nil : self.sender(of: event).flatMap { self.ownActions[$0] }
-            let effective: [MouseButton: MouseButtonAction]
-            if let own, !own.isEmpty {
-                effective = self.actions.merging(own) { $1 }
-            } else {
-                effective = self.actions
+        let passes = MainActor.assumeIsolated { () -> Bool in
+            // What was pressed for a drag stays one, whatever the settings are by now.
+            if !isPress, self.drag?.button == button {
+                self.follow(event, isRelease: type == .otherMouseUp)
+                return false
             }
-            return MouseButtonVerdict.of(button: button, isPress: isPress, actions: effective)
+            let sender = self.ownActions.isEmpty ? nil : self.sender(of: event)
+            let own = sender.flatMap { self.ownActions[$0] } ?? [:]
+            let home = own[MouseButton(rawValue: button)] == nil ? Self.allMice : sender ?? Self.allMice
+            switch MouseButtonVerdict.of(button: button, isPress: isPress, actions: self.actions.merging(own) { $1 }) {
+            case .pass:
+                return true
+            case .swallow:
+                return false
+            case .middle:
+                event.setIntegerValueField(.mouseEventButtonNumber, value: Int64(MouseButton.middle.rawValue))
+                return true
+            case .follow:
+                // A release whose press came before the tap goes on as it is.
+                guard isPress else { return true }
+                self.drag = (button, home, 0, 0, false)
+                return false
+            case .perform(let action):
+                Task { @MainActor in self.perform(action, .click, of: MouseButton(rawValue: button), home) }
+                return false
+            }
         }
-        switch verdict {
-        case .pass:
-            return Unmanaged.passUnretained(event)
-        case .swallow:
-            return nil
-        case .middle:
-            event.setIntegerValueField(.mouseEventButtonNumber, value: Int64(MouseButton.middle.rawValue))
-            return Unmanaged.passUnretained(event)
-        case .perform(let action):
-            Task { @MainActor in self.perform(action) }
-            return nil
+        return passes ? Unmanaged.passUnretained(event) : nil
+    }
+
+    private func follow(_ event: CGEvent, isRelease: Bool) {
+        guard var drag else { return }
+        let button = MouseButton(rawValue: drag.button), home = drag.home, point = event.location
+        var slot: MouseButtonSlot?
+        if isRelease {
+            self.drag = nil
+            if !drag.done { slot = .click }
+        } else if !drag.done {
+            // The way the hand moved: at the edge of the screen the pointer itself stands still.
+            drag.x += event.getDoubleValueField(.mouseEventDeltaX)
+            drag.y += event.getDoubleValueField(.mouseEventDeltaY)
+            slot = MouseButtonSlot.drag(drag.x, drag.y)
+            drag.done = slot != nil
+            self.drag = drag
+        }
+        guard let slot else { return }
+        Task { @MainActor in
+            switch self.extra(for: button, of: home).drags[slot] ?? .standard {
+            case .standard: if slot == .click { Self.click(button, at: point) }
+            case .middleClick: if slot == .click { Self.click(.middle, at: point) }
+            case let action: self.perform(action, slot, of: button, home)
+            }
         }
     }
 
-    private func perform(_ action: MouseButtonAction) {
+    /// The click that was held back while it could still become a drag.
+    private static func click(_ button: MouseButton, at point: CGPoint) {
+        for type in [CGEventType.otherMouseDown, .otherMouseUp] {
+            let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .center)
+            event?.setIntegerValueField(.mouseEventButtonNumber, value: Int64(button.rawValue))
+            event?.setIntegerValueField(.eventSourceUserData, value: ownEvent)
+            event?.post(tap: .cgSessionEventTap)
+        }
+    }
+
+    private func perform(_ action: MouseButtonAction, _ slot: MouseButtonSlot, of button: MouseButton, _ home: String) {
         switch action {
         case .back: press(33)      // Command-[
         case .forward: press(30)   // Command-]
@@ -359,17 +437,23 @@ final class MouseService: ObservableObject {
         case .missionControl: Self.dock("com.apple.expose.awake")
         case .appWindows: Self.dock("com.apple.expose.front.awake")
         case .showDesktop: Self.dock("com.apple.showdesktop.awake")
+        // Control and an arrow, which macOS takes only as from the real arrow keys.
+        case .spaceLeft: press(123, [.maskControl, .maskSecondaryFn])
+        case .spaceRight: press(124, [.maskControl, .maskSecondaryFn])
         case .playPause: playPause()
         case .brighter: BrightnessKeyService.shared.adjustFromShortcut(up: true)
         case .dimmer: BrightnessKeyService.shared.adjustFromShortcut(up: false)
-        case .standard, .middleClick, .nothing: break
+        case .shortcut:
+            guard let keys = extra(for: button, of: home).shortcuts[slot] else { return }
+            press(CGKeyCode(keys.keyCode), keys.eventFlags)
+        case .standard, .middleClick, .gestures, .nothing: break
         }
     }
 
-    private func press(_ key: CGKeyCode) {
+    private func press(_ key: CGKeyCode, _ flags: CGEventFlags = .maskCommand) {
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)
-            event?.flags = .maskCommand
+            event?.flags = flags
             event?.post(tap: .cgSessionEventTap)
         }
     }
@@ -392,5 +476,20 @@ final class MouseService: ObservableObject {
     private static func dock(_ name: String) {
         guard let dockSend else { NSSound.beep(); return }
         _ = dockSend(name as CFString, 0)
+    }
+}
+
+private extension KeyboardShortcut {
+    var eventFlags: CGEventFlags {
+        var flags: CGEventFlags = []
+        if carbonModifiers & Self.carbonCommand != 0 { flags.insert(.maskCommand) }
+        if carbonModifiers & Self.carbonShift != 0 { flags.insert(.maskShift) }
+        if carbonModifiers & Self.carbonOption != 0 { flags.insert(.maskAlternate) }
+        if carbonModifiers & Self.carbonControl != 0 { flags.insert(.maskControl) }
+        // Arrows and the F keys carry this from a real keyboard, and shortcuts look for it.
+        if [96, 97, 98, 99, 100, 101, 103, 109, 111, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126].contains(keyCode) {
+            flags.insert(.maskSecondaryFn)
+        }
+        return flags
     }
 }

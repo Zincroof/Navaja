@@ -41,11 +41,16 @@ struct AdvancedMouseTab: View {
             }
             scrolling
             Section("Buttons") {
-                picker("Middle Button", .middle)
-                picker("Back Side Button", .back)
-                picker("Forward Side Button", .forward)
+                MouseButtonRows(title: "Middle Button", button: .middle, mouse: mouse?.id)
+                MouseButtonRows(title: "Back Side Button", button: .back, mouse: mouse?.id)
+                MouseButtonRows(title: "Forward Side Button", button: .forward, mouse: mouse?.id)
+                ForEach(service.moreButtons, id: \.self) { button in
+                    MouseButtonRows(title: "Button \(button.rawValue + 1)", button: button, mouse: mouse?.id)
+                }
+                AddMouseButtonRow()
                 caption("To swap left and right, use Secondary Click in System Settings > Mouse.")
             }
+            FocusFollowsSection()
             if !service.isTrusted {
                 Section {
                     CenteredRow(title: "Accessibility Is Off", detail: Text("Needed for scrolling and buttons")) {
@@ -71,6 +76,23 @@ struct AdvancedMouseTab: View {
             if mouse == nil || service.hasOwnScroll(id) {
                 CenteredToggle(title: "Reverse Direction", detail: Text("Changes the mouse wheel only, not the trackpad"),
                                isOn: settings.reversed)
+                CenteredToggle(title: "Even Scrolling", detail: Text("Each wheel step scrolls the same distance, at any speed"), isOn: settings.even)
+                if settings.wrappedValue.even {
+                    LabeledContent("Lines per Step") {
+                        Stepper(value: settings.lines, in: ScrollSettings.linesRange) {
+                            Text("\(settings.wrappedValue.lines)").monospacedDigit()
+                        }
+                    }
+                }
+                Picker(selection: settings.sidewaysKey) {
+                    Text("Off").tag(ScrollSettings.SidewaysKey.none)
+                    Text(verbatim: "⌃").tag(ScrollSettings.SidewaysKey.control)
+                    Text(verbatim: "⌥").tag(ScrollSettings.SidewaysKey.option)
+                    Text(verbatim: "⌘").tag(ScrollSettings.SidewaysKey.command)
+                } label: {
+                    Text("Scroll Sideways While Holding")
+                    Text("⇧ already does this in most apps")
+                }
                 CenteredToggle(title: "Smooth Scrolling", detail: Text("Scrolls smoothly instead of in steps"), isOn: settings.smooth)
                 if settings.wrappedValue.smooth {
                     LabeledContent("Glide") {
@@ -81,11 +103,13 @@ struct AdvancedMouseTab: View {
                         }
                         .labelsHidden()
                     }
-                    LabeledContent("Distance") {
-                        HStack(spacing: 8) {
-                            Slider(value: settings.distance, in: ScrollSettings.distanceRange).accessibilityLabel("Distance")
-                            Text(verbatim: String(format: "%.1f×", settings.wrappedValue.distance)).monospacedDigit()
-                                .frame(width: 40, alignment: .trailing)
+                    if !settings.wrappedValue.even {
+                        LabeledContent("Distance") {
+                            HStack(spacing: 8) {
+                                Slider(value: settings.distance, in: ScrollSettings.distanceRange).accessibilityLabel("Distance")
+                                Text(verbatim: String(format: "%.1f×", settings.wrappedValue.distance)).monospacedDigit()
+                                    .frame(width: 40, alignment: .trailing)
+                            }
                         }
                     }
                 }
@@ -95,45 +119,8 @@ struct AdvancedMouseTab: View {
         }
     }
 
-    /// The buttons of all mice, or what the selected one does differently.
-    @ViewBuilder private func picker(_ title: LocalizedStringKey, _ button: MouseButton) -> some View {
-        if let mouse {
-            Picker(title, selection: Binding(
-                get: { service.ownAction(for: button, of: mouse.id) }, set: { service.setOwn($0, for: button, of: mouse.id) }
-            )) {
-                Text("Same as All Mice").tag(MouseButtonAction?.none)
-                Divider()
-                ForEach(MouseButtonAction.allCases, id: \.self) { Text(Self.name($0)).tag(MouseButtonAction?.some($0)) }
-            }
-        } else {
-            Picker(title, selection: Binding(
-                get: { service.action(for: button) }, set: { service.set($0, for: button) }
-            )) {
-                ForEach(MouseButtonAction.allCases, id: \.self) { Text(Self.name($0)).tag($0) }
-            }
-        }
-    }
-
     private func caption(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private static func name(_ action: MouseButtonAction) -> LocalizedStringKey {
-        switch action {
-        case .standard: "Standard"
-        case .back: "Back"
-        case .forward: "Forward"
-        case .middleClick: "Middle Click"
-        case .missionControl: "Mission Control"
-        case .appWindows: "Application Windows"
-        case .showDesktop: "Show Desktop"
-        case .copy: "Copy"
-        case .paste: "Paste"
-        case .playPause: "Play/Pause"
-        case .brighter: "Brightness Up"
-        case .dimmer: "Brightness Down"
-        case .nothing: "Do Nothing"
-        }
     }
 }
 

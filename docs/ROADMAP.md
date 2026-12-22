@@ -18,7 +18,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] "ON AIR" keyboard light
    - [x] Small tweaks: stop Music opening by itself, quit protection, quit on last window, fixed Space order, green button fills the screen, Bluetooth off during sleep, Finder cut and paste, rename shortcut
    - [x] Sound tweaks: preferred speakers and microphone, shortcut to switch output
-   - [ ] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
+   - [x] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
    - [ ] Settings backup, clipboard images, files and pins, camera mirror, system alerts
    - [ ] Keep awake with the lid closed, internet speed test, unit conversion, quit several apps at once, one list of all shortcuts
 2. **Watchers and automation**
@@ -172,12 +172,12 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Switch Output Shortcut** (steps through the outputs you choose, using the safe volume limit)
 
 **Mouse and keyboard**
-- [ ] **Even Scrolling** (every wheel notch moves the same distance, set for each mouse)
-- [ ] **Sideways Scroll Key** (hold a key to scroll sideways)
-- [ ] **Key Repeat Filter** (ignores accidental double letters from a worn keyboard)
-- [ ] **Super Key** (Caps Lock or another key becomes a full set of modifiers)
-- [ ] **Shortcuts on Mouse Buttons** (any key combination, hold-and-drag gestures, and more than three buttons, saved for each mouse)
-- [ ] **Focus Follows Mouse** (with a short delay and a list of apps to skip)
+- [x] **Even Scrolling** (every wheel notch moves the same distance, set for each mouse)
+- [x] **Sideways Scroll Key** (hold a key to scroll sideways)
+- [x] **Key Repeat Filter** (ignores accidental double letters from a worn keyboard)
+- [x] **Super Key** (Caps Lock or another key becomes a full set of modifiers)
+- [x] **Shortcuts on Mouse Buttons** (any key combination, hold-and-drag gestures, and more than three buttons, saved for each mouse)
+- [x] **Focus Follows Mouse** (with a short delay and a list of apps to skip)
 
 **Everyday tools**
 - [ ] **Settings Backup** (export and import everything in one file)

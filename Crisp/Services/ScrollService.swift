@@ -1,7 +1,7 @@
 import AppKit
 import QuartzCore
 
-/// Wheel scrolling: the other direction than the trackpad, and smooth. Its tap exists only
+/// Wheel scrolling: the other direction than the trackpad, smooth, even or sideways. Its tap exists only
 /// while a mouse uses one of them, and the frame clock only while something still glides.
 /// Trackpads and Magic Mouse scroll continuously and pass untouched.
 @MainActor
@@ -12,6 +12,8 @@ final class ScrollService: NSObject {
     private static let marker: Int64 = 0x41494F44
     /// A wheel's bare distance is short: apps expect to add their own.
     private static let baseDistance = 3.0
+    /// Even notches already have their full length: about 16 pixels a line.
+    private static let evenDistance = 1.6
 
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
@@ -19,6 +21,7 @@ final class ScrollService: NSObject {
     private var horizontal = ScrollSmoother()
     private var settings = ScrollSettings()
     private var flags: CGEventFlags = []
+    private var isSideways = false
     private var link: CADisplayLink?
     private var linkScreen: CGDirectDisplayID = 0
     private var lastFrame = 0.0
@@ -80,41 +83,56 @@ final class ScrollService: NSObject {
               event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else { return true }
         let settings = MouseService.shared.scroll(sentBy: event)
         guard settings.isActive else { return true }
-        // Zooming with a key held stays as it is, apart from the direction.
+        let key = Self.flag(settings.sidewaysKey)
+        let sideways = !key.isEmpty && event.flags.contains(key)
+        // The app must not see the key, or it would zoom as well.
+        if sideways { event.flags.subtract(key) }
+        let old = (Self.step(event, Self.down), Self.step(event, Self.across))
+        let new = WheelStep.turned(down: old.0, across: old.1, by: settings, sideways: sideways)
+        // Zooming with a key held stays as it is, apart from the direction and distance.
         guard settings.smooth, event.flags.isDisjoint(with: [.maskControl, .maskCommand, .maskAlternate]) else {
-            if settings.reversed { Self.reverse(event) }
+            if new.down != old.0 { Self.write(new.down, event, Self.down) }
+            if new.across != old.1 { Self.write(new.across, event, Self.across) }
             return true
         }
         let held = event.flags.intersection(.maskShift)
-        if held != flags { stopGliding() }
+        if held != flags || sideways != isSideways { stopGliding() }
         flags = held
+        isSideways = sideways
         self.settings = settings
-        let scale = Self.baseDistance * settings.distance * (settings.reversed ? -1 : 1)
-        vertical.add(Self.pixels(event, .scrollWheelEventPointDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1) * scale)
-        horizontal.add(Self.pixels(event, .scrollWheelEventPointDeltaAxis2, .scrollWheelEventFixedPtDeltaAxis2) * scale)
+        let scale = settings.even ? Self.evenDistance : Self.baseDistance * settings.distance
+        vertical.add(Self.pixels(new.down) * scale)
+        horizontal.add(Self.pixels(new.across) * scale)
         guard isGliding else { return true }
         startGliding(at: event.location)
         return false
     }
 
-    private static func pixels(_ event: CGEvent, _ point: CGEventField, _ fixed: CGEventField) -> Double {
-        let points = Double(event.getIntegerValueField(point))
-        return points != 0 ? points : event.getDoubleValueField(fixed) * 10
+    private static func flag(_ key: ScrollSettings.SidewaysKey) -> CGEventFlags {
+        switch key {
+        case .none: []
+        case .control: .maskControl
+        case .option: .maskAlternate
+        case .command: .maskCommand
+        }
     }
 
-    private static func reverse(_ event: CGEvent) {
-        let axes: [(CGEventField, CGEventField, CGEventField)] = [
-            (.scrollWheelEventDeltaAxis1, .scrollWheelEventPointDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1),
-            (.scrollWheelEventDeltaAxis2, .scrollWheelEventPointDeltaAxis2, .scrollWheelEventFixedPtDeltaAxis2)
-        ]
-        for (line, point, fixed) in axes {
-            // Writing the lines rewrites the other two, so all are read first.
-            let lines = event.getIntegerValueField(line), points = event.getIntegerValueField(point)
-            let exact = event.getDoubleValueField(fixed)
-            event.setIntegerValueField(line, value: -lines)
-            event.setIntegerValueField(point, value: -points)
-            event.setDoubleValueField(fixed, value: -exact)
-        }
+    private static func pixels(_ step: WheelStep) -> Double { step.points != 0 ? Double(step.points) : step.exact * 10 }
+
+    private typealias Axis = (line: CGEventField, point: CGEventField, fixed: CGEventField)
+    private static let down: Axis = (.scrollWheelEventDeltaAxis1, .scrollWheelEventPointDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis1)
+    private static let across: Axis = (.scrollWheelEventDeltaAxis2, .scrollWheelEventPointDeltaAxis2, .scrollWheelEventFixedPtDeltaAxis2)
+
+    private static func step(_ event: CGEvent, _ axis: Axis) -> WheelStep {
+        WheelStep(lines: event.getIntegerValueField(axis.line), points: event.getIntegerValueField(axis.point),
+                  exact: event.getDoubleValueField(axis.fixed))
+    }
+
+    /// Writing the lines rewrites the other two, so they come first.
+    private static func write(_ step: WheelStep, _ event: CGEvent, _ axis: Axis) {
+        event.setIntegerValueField(axis.line, value: step.lines)
+        event.setIntegerValueField(axis.point, value: step.points)
+        event.setDoubleValueField(axis.fixed, value: step.exact)
     }
 
     // MARK: - Gliding

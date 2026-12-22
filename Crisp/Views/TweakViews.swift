@@ -53,23 +53,28 @@ struct TweakRows: View {
             CenteredToggle(title: "Bluetooth Off During Sleep", detail: Text("Stops headphones from connecting while the Mac sleeps"), isOn: $bluetooth.isEnabled)
             if bluetooth.isEnabled {
                 CenteredToggle(title: "Even with a Bluetooth Keyboard or Mouse", detail: Text("They won't be able to wake the Mac"), isOn: $bluetooth.evenWithKeyboard)
-                if bluetooth.isDenied {
-                    note("Allow Navaja under Privacy & Security > Bluetooth.", pane: "Privacy_Bluetooth")
-                }
+                AccessNote(isNeeded: bluetooth.isDenied, text: "Allow Navaja under Privacy & Security > Bluetooth.", pane: "Privacy_Bluetooth")
             }
         }
     }
 
-    @ViewBuilder private func access(_ needed: Bool) -> some View {
-        if needed { note("Allow Navaja under Privacy & Security > Accessibility.", pane: "Privacy_Accessibility") }
-    }
+    private func access(_ needed: Bool) -> some View { AccessNote(isNeeded: needed) }
+}
 
-    private func note(_ text: LocalizedStringKey, pane: String) -> some View {
-        HStack {
-            Label(text, systemImage: "hand.raised").foregroundStyle(.orange)
-            Spacer()
-            Button("Open Settings") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") { NSWorkspace.shared.open(url) }
+/// Shown under a setting that is on but not allowed to work yet.
+struct AccessNote: View {
+    let isNeeded: Bool
+    var text: LocalizedStringKey = "Allow Navaja under Privacy & Security > Accessibility."
+    var pane = "Privacy_Accessibility"
+
+    var body: some View {
+        if isNeeded {
+            HStack {
+                Label(text, systemImage: "hand.raised").foregroundStyle(.orange)
+                Spacer()
+                Button("Open Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") { NSWorkspace.shared.open(url) }
+                }
             }
         }
     }
@@ -114,7 +119,7 @@ private struct AppMenu: View {
 }
 
 /// A list of apps, tucked away until opened. Apps that are not installed stay saved but are not shown.
-private struct AppList: View {
+struct AppList: View {
     let title: LocalizedStringKey
     @Binding var apps: [String]
 

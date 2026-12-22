@@ -334,6 +334,7 @@ struct AdvancedKeyboardTab: View {
             }
             ExtraDimSettingsSection()
             ExternalKeyboardSettingsSection()
+            KeyTweakSections()
             Section("Keyboard Shortcuts") {
                 recorder("Toggle HiDPI", \.hidpiShortcut) { settings.hidpiShortcut = $0 }
                 caption("Switches the display under the pointer between HiDPI and low resolution.")

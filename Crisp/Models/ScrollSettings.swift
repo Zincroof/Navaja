@@ -9,8 +9,61 @@ struct ScrollSettings: Codable, Equatable {
     /// Times the usual distance.
     var distance = 1.0
 
+    /// Every notch scrolls `lines`, however fast the wheel turns.
+    var even = false
+    var lines = 3
+    /// Held down, the wheel scrolls sideways.
+    var sidewaysKey = SidewaysKey.none
+
+    enum SidewaysKey: String, Codable, CaseIterable { case none, control, option, command }
+
     static let distanceRange = 0.3...3.0
-    var isActive: Bool { reversed || smooth }
+    static let linesRange = 1...10
+    var isActive: Bool { reversed || smooth || even || sidewaysKey != .none }
+}
+
+extension ScrollSettings {
+    /// Settings saved by an older version lack the newer values.
+    init(from decoder: Decoder) throws {
+        let saved = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        reversed = try saved.decodeIfPresent(Bool.self, forKey: .reversed) ?? reversed
+        smooth = try saved.decodeIfPresent(Bool.self, forKey: .smooth) ?? smooth
+        glide = try saved.decodeIfPresent(Double.self, forKey: .glide) ?? glide
+        distance = try saved.decodeIfPresent(Double.self, forKey: .distance) ?? distance
+        even = try saved.decodeIfPresent(Bool.self, forKey: .even) ?? even
+        lines = try saved.decodeIfPresent(Int.self, forKey: .lines) ?? lines
+        sidewaysKey = try saved.decodeIfPresent(SidewaysKey.self, forKey: .sidewaysKey) ?? sidewaysKey
+    }
+}
+
+/// What one turn of the wheel reports for one direction, in the three ways macOS counts it.
+struct WheelStep: Equatable {
+    var lines: Int64 = 0
+    var points: Int64 = 0
+    var exact = 0.0
+
+    var isZero: Bool { lines == 0 && points == 0 && exact == 0 }
+    private var isNegative: Bool { points != 0 ? points < 0 : lines != 0 ? lines < 0 : exact < 0 }
+
+    private func plus(_ other: Self) -> Self {
+        Self(lines: lines + other.lines, points: points + other.points, exact: exact + other.exact)
+    }
+
+    private func changed(by settings: ScrollSettings) -> Self {
+        guard !isZero else { return self }
+        if settings.even {
+            let lines = Int64(settings.lines) * (isNegative != settings.reversed ? -1 : 1)
+            return Self(lines: lines, points: lines * 10, exact: Double(lines))
+        }
+        return settings.reversed ? Self(lines: -lines, points: -points, exact: -exact) : self
+    }
+
+    /// Direction and distance first, then sideways while its key is held.
+    static func turned(down: Self, across: Self, by settings: ScrollSettings, sideways: Bool) -> (down: Self, across: Self) {
+        let down = down.changed(by: settings), across = across.changed(by: settings)
+        return sideways ? (Self(), across.plus(down)) : (down, across)
+    }
 }
 
 /// Spreads the distance of wheel notches over time, and keeps all of it.

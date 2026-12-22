@@ -737,6 +737,33 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "super-key",
+          "name": "Super Key",
+          "summary": "Turn Caps Lock or another key into ⌃⌥⇧⌘, for shortcuts no other app uses.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "key-filter",
+          "name": "Double Letter Fix",
+          "summary": "Fix a worn keyboard that types a letter twice.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "focus-follows-mouse",
+          "name": "Focus Follows Mouse",
+          "summary": "Point at a window to bring it forward, without a click.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

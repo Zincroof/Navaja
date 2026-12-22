@@ -136,6 +136,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     if AXIsProcessTrusted() {
                         BrightnessKeyService.shared.start()
                         InputTweaksService.shared.update()
+                        KeyTweaksService.shared.update()
                         QuitOnCloseService.shared.update()
                     } else if delay == 3.0 {
                         Self.log.notice("Accessibility still not trusted after 3 s, brightness keys stay off until armed from the panel")
@@ -160,6 +161,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         AudioRouterService.shared.startIfNeeded()
         MusicBlockerService.shared.start()
         InputTweaksService.shared.update()
+        KeyTweaksService.shared.update()
+        FocusFollowsService.shared.update()
         QuitOnCloseService.shared.update()
         BluetoothSleepService.shared.start()
         quitOnSignals()
@@ -341,6 +344,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         KeyboardLightService.shared.restore()
         ExternalKeyboardLightService.shared.restore()
         MouseService.shared.restore()
+        KeyTweaksService.shared.restore()
         LogitechMouseService.shared.restore()
         MeetingModeService.shared.restoreOnQuit()
         GameFPSOverlayService.shared.restoreOnQuit()

@@ -32,13 +32,14 @@ struct KeyboardShortcut: Equatable, Codable {
 
     /// Fails when the combo has none of ⌘, ⌥, ⌃: a bare key (or shift+key) is
     /// typing, not a shortcut, and registering it would swallow normal input.
-    init?(keyCode: UInt16, nsModifierFlags: UInt, keyLabel: String) {
+    /// `anyKey` allows it anyway, for keys that are sent and not listened for.
+    init?(keyCode: UInt16, nsModifierFlags: UInt, keyLabel: String, anyKey: Bool = false) {
         var carbon: UInt32 = 0
         if nsModifierFlags & Self.nsCommand != 0 { carbon |= Self.carbonCommand }
         if nsModifierFlags & Self.nsShift != 0 { carbon |= Self.carbonShift }
         if nsModifierFlags & Self.nsOption != 0 { carbon |= Self.carbonOption }
         if nsModifierFlags & Self.nsControl != 0 { carbon |= Self.carbonControl }
-        guard carbon & (Self.carbonCommand | Self.carbonOption | Self.carbonControl) != 0 else { return nil }
+        guard anyKey || carbon & (Self.carbonCommand | Self.carbonOption | Self.carbonControl) != 0 else { return nil }
         self.keyCode = UInt32(keyCode)
         self.carbonModifiers = carbon
         self.keyLabel = keyLabel

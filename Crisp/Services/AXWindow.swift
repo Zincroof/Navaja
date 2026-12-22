@@ -65,6 +65,15 @@ struct AXWindow {
         return [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role ?? "")
     }
 
+    /// Only this window, not all of the app's.
+    func bringForward() {
+        AXUIElementSetAttributeValue(element, kAXMainAttribute as CFString, kCFBooleanTrue)
+        AXUIElementPerformAction(element, kAXRaiseAction as CFString)
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(element, &pid) == .success else { return }
+        AXUIElementSetAttributeValue(Self.application(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+    }
+
     var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }
 
     func enterFullScreen() { AXUIElementSetAttributeValue(element, "AXFullScreen" as CFString, kCFBooleanTrue) }
