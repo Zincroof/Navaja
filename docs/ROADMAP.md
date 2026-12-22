@@ -16,7 +16,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Dark Mode and Eject All quick toggles, click rings
    - [x] 20-20-20 warmth pulse, battery time estimator
    - [ ] "ON AIR" keyboard light
-   - [ ] Small tweaks: stop Music opening by itself, quit protection, quit on last window, fixed Space order, green button fills the screen, Bluetooth off during sleep, Finder cut and paste, rename shortcut
+   - [x] Small tweaks: stop Music opening by itself, quit protection, quit on last window, fixed Space order, green button fills the screen, Bluetooth off during sleep, Finder cut and paste, rename shortcut
    - [ ] Sound tweaks: preferred speakers and microphone, shortcut to switch output
    - [ ] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
    - [ ] Settings backup, clipboard images, files and pins, camera mirror, system alerts
@@ -159,13 +159,13 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 Each one is off until turned on. We want all of them. Matching what people already know is enough; go further where it is easy.
 
 **Small tweaks**
-- [ ] **Stop Music Opening by Itself** (blocks Music when a play key or headphones launch it; can open the player you choose instead)
-- [ ] **Quit Protection** (hold or press twice for ⌘Q and ⌘W, only in the apps you pick)
-- [ ] **Quit on Last Window** (closing the last window quits the app, with a list of apps to leave alone)
-- [ ] **Fixed Space Order** (stops macOS rearranging Spaces, explained beside our other Spaces settings)
-- [ ] **Green Button Fills the Screen** (no separate full screen Space; hold ⌥ for the old behavior)
-- [ ] **Bluetooth Off During Sleep** (headphones in a bag stop connecting; stays on when a Bluetooth keyboard or mouse is needed to wake the Mac)
-- [ ] **Finder Cut & Paste** (⌘X and ⌘V move files) and a **Rename Shortcut** (F2 or any key)
+- [x] **Stop Music Opening by Itself** (blocks Music when a play key or headphones launch it; can open the player you choose instead)
+- [x] **Quit Protection** (hold or press twice for ⌘Q and ⌘W, only in the apps you pick)
+- [x] **Quit on Last Window** (closing the last window quits the app, with a list of apps to leave alone)
+- [x] **Fixed Space Order** (stops macOS rearranging Spaces, explained beside our other Spaces settings)
+- [x] **Green Button Fills the Screen** (no separate full screen Space; hold ⌥ for the old behavior)
+- [x] **Bluetooth Off During Sleep** (headphones in a bag stop connecting; stays on when a Bluetooth keyboard or mouse is needed to wake the Mac)
+- [x] **Finder Cut & Paste** (⌘X and ⌘V move files) and a **Rename Shortcut** (F2)
 
 **Sound**
 - [ ] **Preferred Speakers & Microphone** (an ordered list for each; keeps the good microphone when AirPods connect)

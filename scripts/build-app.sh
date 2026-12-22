@@ -87,6 +87,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>NSLocationWhenInUseUsageDescription</key><string>Used for sunrise and sunset times, only when you click Use My Location.</string>
 	<key>NSLocationUsageDescription</key><string>Used for sunrise and sunset times, only when you click Use My Location.</string>
 	<key>NSAudioCaptureUsageDescription</key><string>Used to change the volume and sound of apps. Nothing is recorded or sent.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key><string>Used only to turn Bluetooth off while your Mac sleeps, if you switch that on.</string>
 	<key>NSAppleEventsUsageDescription</key><string>Used to switch Dark Mode with the system's animated transition.</string>
 	<key>CFBundleSupportedPlatforms</key><array><string>MacOSX</string></array>
 	<key>CFBundleURLTypes</key>

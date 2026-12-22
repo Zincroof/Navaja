@@ -9,9 +9,12 @@ final class SpacesService: ObservableObject {
 
     /// As saved. macOS reads it at login, so `activeSeparateSpaces` can differ until then.
     @Published private(set) var separateSpaces = true
+    /// Whether macOS moves the Space used last to the front.
+    @Published private(set) var reordersSpaces = true
     @Published private(set) var menuBar = MenuBarVisibility(onDesktop: true, inFullScreen: false)
 
     private static let spaces = "com.apple.spaces" as CFString
+    private static let dock = "com.apple.dock" as CFString
     private static let controlCenter = "com.apple.controlcenter" as CFString
 
     private init() { refresh() }
@@ -25,6 +28,8 @@ final class SpacesService: ObservableObject {
         CFPreferencesAppSynchronize(Self.spaces)
         CFPreferencesAppSynchronize(kCFPreferencesAnyApplication)
         separateSpaces = !(Self.bool("spans-displays", Self.spaces) ?? false)
+        CFPreferencesAppSynchronize(Self.dock)
+        reordersSpaces = Self.bool("mru-spaces", Self.dock) ?? true
         menuBar = MenuBarVisibility(
             onDesktop: !(Self.bool("_HIHideMenuBar", kCFPreferencesAnyApplication) ?? false),
             inFullScreen: Self.bool("AppleMenuBarVisibleInFullscreen", kCFPreferencesAnyApplication) ?? false)
@@ -33,6 +38,17 @@ final class SpacesService: ObservableObject {
     func setSeparateSpaces(_ on: Bool) {
         CFPreferencesSetAppValue("spans-displays" as CFString, !on as CFBoolean, Self.spaces)
         refresh()
+    }
+
+    /// The Dock runs Spaces and reads this only when it starts, so it restarts for a moment.
+    func setReordersSpaces(_ on: Bool) {
+        CFPreferencesSetAppValue("mru-spaces" as CFString, on as CFBoolean, Self.dock)
+        CFPreferencesAppSynchronize(Self.dock)
+        refresh()
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+        process.arguments = ["Dock"]
+        try? process.run()
     }
 
     /// Takes effect at once: the notifications are the ones System Settings posts.

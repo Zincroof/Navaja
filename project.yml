@@ -31,6 +31,7 @@ targets:
         INFOPLIST_KEY_LSUIElement: true
         INFOPLIST_KEY_NSHumanReadableCopyright: "Crisp - Free & Open Source"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Used for sunrise and sunset times, only when you click Use My Location."
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Used only to turn Bluetooth off while your Mac sleeps, if you switch that on."
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Navaja uses System Events to switch Dark Mode with the system's animated transition."
         INFOPLIST_KEY_NSAudioCaptureUsageDescription: "Used only when you actively route an app's audio output to a different headphone or speaker."
         SWIFT_VERSION: "6.0"
@@ -128,6 +129,7 @@ targets:
       - path: Crisp/Services/GoonModeCore.swift
       - path: Crisp/Services/TypeSwapCore.swift
       - path: Crisp/Services/QuickToolsCore.swift
+      - path: Crisp/Services/TweaksCore.swift
       - path: Crisp/Services/AlertsCore.swift
       - path: Crisp/Services/SystemWatchCore.swift
       - path: Crisp/Services/DisplayAdviceCore.swift

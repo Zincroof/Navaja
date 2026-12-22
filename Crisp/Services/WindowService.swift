@@ -51,6 +51,18 @@ final class WindowService: ObservableObject {
         move(window, from: frame, to: placement.frame(for: frame, in: usable(screen), gap: gap))
     }
 
+    /// Fills the screen with a window, or puts it back when it already does.
+    func toggleFill(_ window: AXWindow) {
+        guard let frame = window.frame, let screen = screen(of: frame) else { return }
+        let target = WindowPlacement.maximize.frame(for: frame, in: usable(screen), gap: gap)
+        if TweaksCore.isFilled(frame, target: target), let id = window.id, let original = originals.removeValue(forKey: id) {
+            window.setFrame(original)
+        } else {
+            if let id = window.id { originals[id] = nil }  // a size chosen since then is the one to return to
+            move(window, from: frame, to: target)
+        }
+    }
+
     func moveToNextDisplay() {
         let screens = NSScreen.screens
         guard screens.count > 1, let window = AXWindow.focused, let frame = window.frame,

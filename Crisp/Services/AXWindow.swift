@@ -43,7 +43,31 @@ struct AXWindow {
         return id
     }
 
+    /// A normal window, not a panel, sheet or splash screen.
+    var isStandard: Bool { Self.value(element, kAXSubroleAttribute) as? String == kAXStandardWindowSubrole }
+
+    /// The window whose green button is at this point, in top left coordinates.
+    static func withFullScreenButton(at point: CGPoint) -> AXWindow? {
+        let everything = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(everything, 0.3)
+        var found: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(everything, Float(point.x), Float(point.y), &found) == .success, let found,
+              value(found, kAXSubroleAttribute) as? String == "AXFullScreenButton",
+              let window = value(found, kAXWindowAttribute) ?? value(found, kAXParentAttribute),
+              CFGetTypeID(window) == AXUIElementGetTypeID() else { return nil }
+        return AXWindow(element: window as! AXUIElement) // swiftlint:disable:this force_cast - checked above
+    }
+
+    /// Whether the app's keyboard focus is somewhere text is typed. Nil when the app does not answer.
+    static func isTyping(in pid: pid_t) -> Bool? {
+        guard let focus = value(application(pid), kAXFocusedUIElementAttribute), CFGetTypeID(focus) == AXUIElementGetTypeID() else { return nil }
+        let role = value(focus as! AXUIElement, kAXRoleAttribute) as? String // swiftlint:disable:this force_cast - checked above
+        return [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role ?? "")
+    }
+
     var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }
+
+    func enterFullScreen() { AXUIElementSetAttributeValue(element, "AXFullScreen" as CFString, kCFBooleanTrue) }
 
     var frame: CGRect? {
         guard let position = Self.value(element, kAXPositionAttribute), CFGetTypeID(position) == AXValueGetTypeID(),

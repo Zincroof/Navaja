@@ -51,6 +51,7 @@ enum FeatureCatalog {
         Feature(id: "headphone-guard", name: "Headphone Disconnect Guard", summary: "Auto-mutes speakers if Bluetooth or USB headphones unplug.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "screen-share-safe", name: "Screen-Share Safe", summary: "One click hides desktop icons, mutes mic, and restores later.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "audio-router", name: "Per-App Audio Output Switcher", summary: "Route different apps to different headphones or speakers simultaneously, and send alerts to MacBook speakers.", group: "audio", tier: .free, priceUSD: 0, permission: "System Audio Recording", defaultOn: false, shipped: true),
+        Feature(id: "music-blocker", name: "Stop Music Opening by Itself", summary: "Play keys and headphones no longer open Music, or open the player you choose instead.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "output-switch", name: "Safe Output Switching", summary: "Limit and fade in the volume when sound moves to another output.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Power & Focus
@@ -59,6 +60,7 @@ enum FeatureCatalog {
         Feature(id: "mouse-wiggler", name: "Mouse Wiggler (Look Active)", summary: "Invisible 1 px nudge with interval and auto-stop.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "break-timer", name: "Break & Pomodoro Timer", summary: "20-20-20 eye breaks and focus blocks without notification prompts.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "world-clock", name: "World Clock", summary: "Lightweight time zone readout in the menu bar.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "bluetooth-sleep", name: "Bluetooth Off During Sleep", summary: "Headphones in a bag stop connecting to a sleeping Mac.", group: "power", tier: .free, priceUSD: 0, permission: "Bluetooth", defaultOn: false, shipped: true),
         Feature(id: "power-alerts", name: "Battery & Charger Alerts", summary: "One quiet note when a wireless device runs low or a charger or cable is slow.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "battery-estimate", name: "Battery Estimate", summary: "Time left at your present power use, and the apps using the most.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
@@ -87,6 +89,10 @@ enum FeatureCatalog {
         Feature(id: "text-extractor", name: "Text Extractor", summary: "Drag over anything on screen to copy its text or QR code, recognized on your Mac.", group: "windows", tier: .free, priceUSD: 0, permission: "Screen Recording", defaultOn: false, shipped: true),
         Feature(id: "pointer-tools", name: "Find My Mouse & Pointer Jump", summary: "Spotlight the pointer, or send it to the active window or next display.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "click-rings", name: "Click Rings", summary: "Draw a ring around each click for demos and recordings.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "quit-guard", name: "Quit Protection", summary: "Press ⌘Q or ⌘W twice, or hold it, so a slip never closes your work.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "quit-on-close", name: "Quit on Last Window", summary: "Closing an app's last window quits the app, except the ones you leave alone.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "green-button", name: "Green Button Fills the Screen", summary: "Fill the screen without a separate full screen Space; hold ⌥ for full screen.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "finder-keys", name: "Finder Cut & Paste", summary: "Move files with ⌘X and ⌘V, and rename them with F2.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "image-converter", name: "Image Converter", summary: "Batch resize, convert, and strip location details without touching originals.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Privacy & Security

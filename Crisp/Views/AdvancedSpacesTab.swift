@@ -42,6 +42,15 @@ struct AdvancedSpacesTab: View {
             }
 
             Section {
+                CenteredToggle(title: "Keep Spaces in Order", detail: Text("Stops macOS moving the Space you used last to the front"),
+                               isOn: Binding(get: { !service.reordersSpaces }, set: { service.setReordersSpaces(!$0) }))
+            } header: {
+                Text("Space Order")
+            } footer: {
+                footer("The Dock restarts for a moment to apply this. Your windows stay where they are.")
+            }
+
+            Section {
                 menuBarToggle("Show on the Desktop", "Off, it slides in when the pointer touches the top edge", \.onDesktop)
                 menuBarToggle("Show in Full Screen", "Keeps the clock, menus and status icons in view over full-screen apps",
                               \.inFullScreen)

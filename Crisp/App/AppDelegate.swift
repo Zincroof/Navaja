@@ -134,6 +134,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                     if AXIsProcessTrusted() {
                         BrightnessKeyService.shared.start()
+                        InputTweaksService.shared.update()
+                        QuitOnCloseService.shared.update()
                     } else if delay == 3.0 {
                         Self.log.notice("Accessibility still not trusted after 3 s, brightness keys stay off until armed from the panel")
                     }
@@ -155,6 +157,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         PresetRuleService.shared.start()
         TypeSwapService.shared.startIfEnabled()
         AudioRouterService.shared.startIfNeeded()
+        MusicBlockerService.shared.start()
+        InputTweaksService.shared.update()
+        QuitOnCloseService.shared.update()
+        BluetoothSleepService.shared.start()
         quitOnSignals()
 
         // Register all global shortcuts (preset shortcuts + Toggle HiDPI, issue #61).
