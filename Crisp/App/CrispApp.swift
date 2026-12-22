@@ -5,6 +5,7 @@ import SwiftUI
 enum Main {
     static func main() {
         FormerName.carryOver()
+        SettingsLoader.apply()
         CrispApp.main()
     }
 }

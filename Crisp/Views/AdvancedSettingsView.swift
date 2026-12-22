@@ -174,6 +174,22 @@ struct AdvancedGeneralTab: View {
                     Button("Restart") { Self.restartProcess("Dock") }
                 }
             }
+            Section {
+                CenteredRow(title: "Save Settings", detail: Text("Saves all your settings and presets in one file")) {
+                    Button("Save…") { SettingsBackupService.save() }
+                }
+                CenteredRow(title: "Load Settings", detail: Text("Replaces your settings with the ones in a file")) {
+                    HStack(spacing: 8) {
+                        if SettingsBackupService.canUndo { Button("Undo Last Load…") { SettingsBackupService.undo() } }
+                        Button("Load…") { SettingsBackupService.load() }
+                    }
+                }
+            } header: {
+                Text("Backup")
+            } footer: {
+                Text("The file can include your Day & Night location and saved text. Launch at Login and Family & Kid Mode are not included.")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            }
             if CrispctlInstaller.isAvailable {
                 Section("Automation") {
                     CenteredToggle(title: "Command Line Tool", detail: Text("Lets you use crispctl in Terminal"), isOn: Binding(
