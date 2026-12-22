@@ -29,6 +29,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
 4. **Apps within the app**
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
+   - [ ] Homebrew manager: see, update, search, install and remove packages
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [ ] Adjustable voice isolation, voice changer
 5. **Need a paid Apple developer account**
