@@ -1,0 +1,30 @@
+title: Free SoundSource Alternatives for Mac (Volume per App)
+short: Choose a free SoundSource alternative
+desc: Free and open source ways to set volume per app on a Mac: FineTune, Background Music and Vorssaint compared, with their limits and macOS versions.
+date: 2026-12-22
+topic: Choosing an app
+related: mac-volume-mixer-per-app, mute-mac-microphone-shortcut, all-in-one-mac-utility-apps
+answer: FineTune is the closest free alternative to SoundSource. It has volume per app, output per app, an equalizer and headphone correction, and it needs macOS 15 or later. On older versions, Background Music gives you volume per app with fewer features.
+---
+<h2>Compared at a glance</h2>
+<table>
+<thead><tr><th>App</th><th>What you get</th><th>Needs</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/ronitsingh10/FineTune">FineTune</a></td><td>Volume and output per app, 10-band equalizer, headphone correction</td><td>macOS 15</td></tr>
+<tr><td><a href="https://github.com/kyleneideck/BackgroundMusic">Background Music</a></td><td>Volume per app, pauses music when other sound plays</td><td>macOS 10.13</td></tr>
+<tr><td><a href="https://github.com/vorssaint/vorssaint-utils">Vorssaint</a></td><td>Volume mixer and output per app inside a larger toolkit</td><td>macOS 14, Apple silicon</td></tr>
+<tr><td><a href="https://rogueamoeba.com/soundsource/">SoundSource</a></td><td>All of that plus Audio Units and AirPlay per app, paid</td><td>macOS 15</td></tr>
+</tbody>
+</table>
+<p>The first three are free and open source. Details were checked on December 22, 2026, on each project's own page.</p>
+<h2>Which one fits</h2>
+<ul>
+<li><strong>You want the most features for free:</strong> FineTune. It can also send one app to several outputs and boost quiet apps.</li>
+<li><strong>You only want to turn one app down:</strong> Background Music. Its makers still call it alpha, and it works with stereo outputs only.</li>
+<li><strong>You also want window and clipboard tools:</strong> an <a href="/guides/all-in-one-mac-utility-apps">all-in-one app</a>.</li>
+<li><strong>You use Audio Units or depend on it for work:</strong> SoundSource is worth paying for.</li>
+</ul>
+<h2>What every mixer has to do</h2>
+<p>macOS has no volume per app, so a mixer has to receive an app's sound and play it again. That is why these apps ask for the <strong>System Audio Recording</strong> permission or install an audio driver. Our guide explains <a href="/guides/mac-volume-mixer-per-app">how that works and what you can do without an app</a>.</p>
+<h2>Where Navaja fits</h2>
+<p>Navaja is our open source app. It has volume and output per app, and headphone profiles that load when known headphones connect. It is still in development and has no download yet, so for now use one of the apps above.</p>

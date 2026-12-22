@@ -13,7 +13,7 @@ URL = "https://navaja.ca"
 REPO = "https://github.com/Zincroof/Navaja"
 CSS = "8"
 TOOLS = "2"  # tools.css and tools.js
-TOPICS = ["Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
+TOPICS = ["Choosing an app", "Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
 # The day each page last really changed. Search engines stop trusting dates that move by themselves.
 DATES = {"/": "2026-12-22", "/build": "2026-12-22", "/tools": "2026-12-22"}
 esc = lambda text: html.escape(text, quote=True)
