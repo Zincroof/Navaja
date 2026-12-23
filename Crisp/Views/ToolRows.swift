@@ -153,6 +153,7 @@ struct ToolRow: View {
         case "mic-monitor": MicCameraMonitorService.shared.isEnabled
         case "clickguard": ClickguardService.shared.isEnabled
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
+        case "corner-dial": CornerDialService.shared.isEnabled
         case "clipboard": ClipboardHistoryService.shared.isEnabled
         case "audio-priority": AudioPriorityService.shared.isOn
         case "music-blocker": MusicBlockerService.shared.isEnabled
@@ -192,6 +193,7 @@ struct ToolRow: View {
         case "mic-monitor": MicMonitorRow()
         case "clickguard": ClickguardRow()
         case "three-finger-click": ThreeFingerClickRow()
+        case "corner-dial": CornerDialRow()
         case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
         case "audio-priority", "output-cycle": AudioPriorityRows(tool: id)
         case "output-switch", "power-alerts", "plain-paste", "text-extractor", "pointer-tools", "file-usage", "image-converter": QuickToolRows(tool: id)
@@ -616,6 +618,36 @@ private struct ThreeFingerClickRow: View {
                     .font(.caption).foregroundStyle(.orange)
             }
         }
+    }
+}
+
+private struct CornerDialRow: View {
+    @ObservedObject private var service = CornerDialService.shared
+
+    var body: some View {
+        CenteredToggle(title: "Corner Dial", detail: Text("Scroll in a corner of the screen to change a setting"), isOn: $service.isEnabled)
+        if service.isEnabled {
+            AccessNote(isNeeded: service.needsAccess)
+            picker("Top Left", .topLeft)
+            picker("Top Right", .topRight)
+            picker("Bottom Left", .bottomLeft)
+            picker("Bottom Right", .bottomRight)
+        }
+    }
+
+    private func picker(_ title: LocalizedStringKey, _ corner: CornerDial.Corner) -> some View {
+        Picker(selection: Binding(get: { service.action(of: corner) }, set: { service.set($0, for: corner) })) {
+            Text("Off").tag(CornerDial.Action.nothing)
+            Text("Brightness").tag(CornerDial.Action.brightness)
+            Text("Volume").tag(CornerDial.Action.volume)
+            Text("Keyboard Light").tag(CornerDial.Action.keyboardLight)
+        } label: {
+            Text(title)
+            if service.action(of: corner) != .nothing, CornerDialService.isHotCorner(corner) {
+                Text("This is also a Hot Corner in macOS. Stop just short of the corner.")
+            }
+        }
+        .padding(.leading, 16)
     }
 }
 

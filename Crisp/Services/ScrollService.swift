@@ -81,6 +81,7 @@ final class ScrollService: NSObject {
     private func handle(_ event: CGEvent) -> Bool {
         guard event.getIntegerValueField(.eventSourceUserData) != Self.marker,
               event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else { return true }
+        guard CornerDialService.shared.dialAction(at: event.location) == .nothing else { return true }
         let settings = MouseService.shared.scroll(sentBy: event)
         guard settings.isActive else { return true }
         let key = Self.flag(settings.sidewaysKey)

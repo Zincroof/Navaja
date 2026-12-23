@@ -39,7 +39,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 3. **Input and windows**
    - [x] Per-app mouse and scroll rules
    - [x] 3-finger middle click
-   - [ ] Corner dial, typing flow shield, shortcut trainer
+   - [x] Corner dial
+   - [ ] Typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
@@ -96,7 +97,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
 - [x] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
 - [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
-- [ ] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
+- [x] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
 - [ ] **Silent Slow Charger & Downgraded Hub Watchdog** (alerts only on lower wattage, 120→60 Hz drop, or lost HiDPI)
 - [x] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)
 - [x] **Output-Switch Volume Limiter** (safe per-output ceiling before switching to HDMI/speakers)

@@ -800,6 +800,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "corner-dial",
+          "name": "Corner Dial",
+          "summary": "Scroll in a corner of the screen to change brightness, volume or the keyboard light.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

@@ -102,6 +102,7 @@ enum FeatureCatalog {
         Feature(id: "key-filter", name: "Double Letter Fix", summary: "Fix a worn keyboard that types a letter twice.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "focus-follows-mouse", name: "Focus Follows Mouse", summary: "Point at a window to bring it forward, without a click.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "three-finger-click", name: "3-Finger Middle Click", summary: "Tap the trackpad with three fingers to middle-click.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "corner-dial", name: "Corner Dial", summary: "Scroll in a corner of the screen to change brightness, volume or the keyboard light.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "image-converter", name: "Image Converter", summary: "Resize or convert many images at once and remove their location.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Privacy & Security
