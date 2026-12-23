@@ -119,6 +119,7 @@ enum FeatureCatalog {
         Feature(id: "installer-sweeper", name: "Old Installer Cleaner", summary: "Find old installers in Downloads and on the desktop.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "file-usage", name: "What's Using This?", summary: "See which app is using a file or drive.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "system-alerts", name: "System Alerts", summary: "Get told when your Mac stays hot or busy, runs low on memory, or its disk is nearly full.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "speed-test", name: "Internet Speed Test", summary: "Test your download and upload speed.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "hardware-log", name: "Hardware Log", summary: "Keep a log of display, sleep and charger changes. Helps find a bad cable or dock.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "display-advice", name: "Display Advice", summary: "See why a display looks blurry or runs slow, and how to fix it.", group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 

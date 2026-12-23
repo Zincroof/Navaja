@@ -86,4 +86,5 @@ family-dns | Block unsafe sites, set a time limit and limit the volume. | child 
 mac-rescue | Restart the menu bar, Dock or Finder when it gets stuck. | frozen broken repair stuck glitch slow | - | M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5
 mac-optimize | Fix duplicate Open With entries, clear the DNS cache and see what starts by itself. | launchservices duplicate slow startup cleanup | - | M4 18a8.500 8.500 0 1 1 16 0M12 15.500L8 10.500M12 15.500v.01
 system-alerts | Get told when your Mac stays hot or busy, runs low on memory, or its disk is nearly full. | hot overheating temperature cpu ram memory storage full slow warning | - | M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4M12 8v3.500M12 14v.01
+speed-test | Test your download and upload speed. | internet wifi network bandwidth mbps ping slow | - | M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5M12 15v.01
 hardware-log | Keep a log of display, sleep and charger changes. Helps find a bad cable or dock. | disconnect flicker monitor cable random | - | M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 12h2l1.500-3 2 6 1.500-3h1

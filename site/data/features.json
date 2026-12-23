@@ -929,6 +929,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "speed-test",
+          "name": "Internet Speed Test",
+          "summary": "Test your download and upload speed.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

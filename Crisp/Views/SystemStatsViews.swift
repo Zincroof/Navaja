@@ -318,8 +318,14 @@ struct AdvancedSystemTab: View {
     var body: some View {
         VStack(spacing: 0) {
             readings
-            if !ToolSection.shown(on: .system, modules).isEmpty {
-                Form { ToolSection(page: .system, title: "Alerts", note: "Each alert shows once at the bottom of the screen. It waits until a call, film or game is over.") }
+            let hasSpeedTest = ToolSection.isOn("speed-test", modules)
+            if hasSpeedTest || !ToolSection.shown(on: .system, modules).isEmpty {
+                Form {
+                    if hasSpeedTest {
+                        Section("Internet") { SpeedTestRow().foundTool("speed-test") }
+                    }
+                    ToolSection(page: .system, title: "Alerts", note: "Each alert shows once at the bottom of the screen. It waits until a call, film or game is over.")
+                }
                     .formStyle(.grouped)
                     .scrollDisabled(true)  // the window's scroll view scrolls
             }

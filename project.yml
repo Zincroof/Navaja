@@ -140,6 +140,7 @@ targets:
       - path: Crisp/Services/FocusFollowsCore.swift
       - path: Crisp/Services/AudioPriorityCore.swift
       - path: Crisp/Services/AlertsCore.swift
+      - path: Crisp/Models/SpeedTestResult.swift
       - path: Crisp/Services/SystemWatchCore.swift
       - path: Crisp/Services/DisplayAdviceCore.swift
       - path: Crisp/Services/DisplayDownscaleCore.swift

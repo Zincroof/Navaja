@@ -96,7 +96,7 @@ struct ToolSection: View {
         }
     }
 
-    static let ownSections: Set<String> = ["super-key", "key-filter", "focus-follows-mouse", "clipboard", "color-dropper", "mac-rescue", "mac-optimize"]
+    static let ownSections: Set<String> = ["super-key", "key-filter", "focus-follows-mouse", "clipboard", "color-dropper", "mac-rescue", "mac-optimize", "speed-test"]
 
     /// Chosen, or still running from before it was turned off.
     static func isOn(_ id: String, _ modules: ModuleStore = .shared) -> Bool { modules.isEnabled(id) || ToolRow.isRunning(id) }
@@ -195,6 +195,7 @@ struct ToolRow: View {
         case "click-rings", "camera-mirror", "battery-estimate", "security-check", "display-advice", "hardware-log": WatchToolRows(tool: id)
         case "pixel-ruler": PixelRulerRow()
         case "system-alerts": SystemAlertRows()
+        case "speed-test": SpeedTestRow()
         default: OpenToolRow(id: id)
         }
     }
