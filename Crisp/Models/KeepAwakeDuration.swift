@@ -29,3 +29,17 @@ enum KeepAwakeDuration: Int, CaseIterable, Identifiable {
         return formatter.string(from: seconds) ?? ""
     }
 }
+
+/// When Keep Awake turns itself off.
+enum KeepAwakeRules {
+    /// Below this the battery is kept for later, if the lid is closed.
+    static let closedLidFloor = 20
+
+    /// `lidClosed`: closed, and awake only because of Keep Awake.
+    static func shouldStop(isPluggedIn: Bool, percent: Int, onlyOnPower: Bool, floor: Int, lidClosed: Bool, isHot: Bool) -> Bool {
+        if lidClosed, isHot { return true }
+        guard !isPluggedIn else { return false }
+        let lowest = max(floor, lidClosed ? closedLidFloor : 0)
+        return onlyOnPower || lowest > 0 && percent <= lowest
+    }
+}

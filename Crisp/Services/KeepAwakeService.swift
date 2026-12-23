@@ -41,6 +41,7 @@ final class KeepAwakeService: ObservableObject {
             updatePowerMonitor()
         } else {
             stopPowerMonitor()
+            LidHold.set(false)
             if assertionID != 0 {
                 IOPMAssertionRelease(assertionID)
                 assertionID = 0
@@ -49,7 +50,7 @@ final class KeepAwakeService: ObservableObject {
         }
     }
 
-    /// Stop on Battery Power or Stop Below Battery changed: starts or stops the check.
+    /// Stop on Battery Power, Stop Below Battery or the lid switch changed: starts or stops the check.
     func powerRulesChanged() {
         guard isActive else { return }
         updatePowerMonitor()
@@ -57,7 +58,8 @@ final class KeepAwakeService: ObservableObject {
 
     private func updatePowerMonitor() {
         let settings = SettingsService.shared
-        guard settings.keepAwakeOnlyOnPower || settings.keepAwakeBatteryFloor > 0 else {
+        LidHold.set(settings.keepAwakeLidClosed)
+        guard settings.keepAwakeOnlyOnPower || settings.keepAwakeBatteryFloor > 0 || settings.keepAwakeLidClosed else {
             stopPowerMonitor()
             return
         }
@@ -85,8 +87,10 @@ final class KeepAwakeService: ObservableObject {
             let battery = await Task.detached { PowerReader.battery() }.value
             guard isActive, powerCheckGeneration == generation, let b = battery else { return }
             let settings = SettingsService.shared
-            let floor = settings.keepAwakeBatteryFloor
-            if !b.isPluggedIn && (settings.keepAwakeOnlyOnPower || (floor > 0 && b.percent <= floor)) {
+            let thermal = ProcessInfo.processInfo.thermalState
+            if KeepAwakeRules.shouldStop(isPluggedIn: b.isPluggedIn, percent: b.percent, onlyOnPower: settings.keepAwakeOnlyOnPower,
+                                         floor: settings.keepAwakeBatteryFloor, lidClosed: LidHold.isOn && LidHold.isLidClosed,
+                                         isHot: thermal == .serious || thermal == .critical) {
                 setActive(false)
             }
         }

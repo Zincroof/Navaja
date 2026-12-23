@@ -152,6 +152,11 @@ private struct KeepAwakeSection: View {
                 CenteredToggle(title: "Keep Displays On",
                                detail: Text("If off, the Mac stays awake but the displays can sleep"),
                                isOn: $settings.keepAwakeDisplaysOn)
+                if LidHold.isSupported {
+                    CenteredToggle(title: "Work with the Lid Closed",
+                                   detail: Text("Turns off Keep Awake if the closed Mac gets hot or the battery reaches 20%"),
+                                   isOn: Binding(get: { settings.keepAwakeLidClosed }, set: { settings.keepAwakeLidClosed = $0 && BoostNotice.lid.accept() }))
+                }
                 CenteredToggle(title: "Stop on Battery Power",
                                detail: Text("Turns off Keep Awake when you unplug"),
                                isOn: $settings.keepAwakeOnlyOnPower)

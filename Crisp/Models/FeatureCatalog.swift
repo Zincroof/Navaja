@@ -57,7 +57,7 @@ enum FeatureCatalog {
         Feature(id: "output-switch", name: "Safe Volume When Switching", summary: "Lower the volume when sound moves to another device.", group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Power & Focus
-        Feature(id: "keep-awake", name: "Keep Awake", summary: "Stop the Mac from sleeping. Set a time limit or a battery level.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
+        Feature(id: "keep-awake", name: "Keep Awake", summary: "Stop the Mac from sleeping, even with the lid closed. Set a time limit or a battery level.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "cafe-mode", name: "Café / Flight Mode", summary: "Lower the brightness to save battery. Turn it off to go back.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "mouse-wiggler", name: "Mouse Wiggler", summary: "Move the pointer a little so you look active.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "break-timer", name: "Break & Focus Timer", summary: "Get reminded to rest your eyes, or work in timed blocks.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),

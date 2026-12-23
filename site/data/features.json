@@ -402,7 +402,7 @@
         {
           "id": "keep-awake",
           "name": "Keep Awake",
-          "summary": "Stop the Mac from sleeping. Set a time limit or a battery level.",
+          "summary": "Stop the Mac from sleeping, even with the lid closed. Set a time limit or a battery level.",
           "tier": "free",
           "price": 0,
           "permission": "None",

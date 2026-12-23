@@ -60,6 +60,7 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         static let keepAwakeDisplaysOn    = "crisp.keepAwakeDisplaysOn"
         static let keepAwakeOnlyOnPower   = "crisp.keepAwakeOnlyOnPower"
         static let keepAwakeBatteryFloor  = "crisp.keepAwakeBatteryFloor"
+        static let keepAwakeLidClosed     = "navaja.keepAwakeLidClosed"
         static let crossDisplayGaps       = "crisp.crossDisplayGaps"
         static let disconnectBuiltinWhenDocked = "crisp.disconnectBuiltinWhenDocked"
         static let ddcCacheTTL            = "crisp.ddcCacheTTL"
@@ -171,6 +172,14 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
     @Published var keepAwakeBatteryFloor: Int = 0 {
         didSet {
             defaults.set(keepAwakeBatteryFloor, forKey: Keys.keepAwakeBatteryFloor)
+            KeepAwakeService.shared.powerRulesChanged()
+        }
+    }
+
+    /// Keep Awake also works with the lid closed.
+    @Published var keepAwakeLidClosed: Bool = false {
+        didSet {
+            defaults.set(keepAwakeLidClosed, forKey: Keys.keepAwakeLidClosed)
             KeepAwakeService.shared.powerRulesChanged()
         }
     }
@@ -443,6 +452,7 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         keepAwakeDisplaysOn = defaults.object(forKey: Keys.keepAwakeDisplaysOn) != nil
             ? defaults.bool(forKey: Keys.keepAwakeDisplaysOn) : true
         keepAwakeOnlyOnPower = defaults.bool(forKey: Keys.keepAwakeOnlyOnPower)
+        keepAwakeLidClosed = defaults.bool(forKey: Keys.keepAwakeLidClosed)
         keepAwakeBatteryFloor = max(0, min(100, defaults.integer(forKey: Keys.keepAwakeBatteryFloor)))
         crossDisplayGaps = defaults.bool(forKey: Keys.crossDisplayGaps)
         disconnectBuiltinWhenDocked = defaults.bool(forKey: Keys.disconnectBuiltinWhenDocked)

@@ -21,7 +21,7 @@ headphone-guard | Mute the speakers when your headphones disconnect. | airpods b
 mic-mute | Mute the microphone in every app with a shortcut. | call zoom teams meet mute microphone | mute-mac-microphone-shortcut | M9 9V6a3 3 0 0 1 6 0v5M9 11a3 3 0 0 0 4.500 2.600M6 11a6 6 0 0 0 9.500 4.900M18 11c0 .900-.200 1.700-.500 2.400M12 17v4M4 4l16 16
 music-blocker | Close Music when a play key or headphones open it. Or open another player. | apple music itunes launch play key autoplay | - | M9 17V6l9-2v11M9 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM3 3l18 18
 == power | Power and focus | #1f9d55 | M13 3L5 13.500h6L10 21l9-11h-6.500z
-keep-awake | Stop the Mac from sleeping. Set a time limit or a battery level. | sleep caffeine amphetamine screen off | keep-mac-awake | M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500
+keep-awake | Stop the Mac from sleeping, even with the lid closed. Set a time limit or a battery level. | sleep caffeine amphetamine screen off lid clamshell | keep-mac-awake | M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500
 cafe-mode | Lower the brightness to save battery. Turn it off to go back. | flight plane travel battery saver | - | M12 20c-4.500 0-8-3-8-8 0-4 3-8 16-8 0 11-3 16-8 16zM4 21c2-5 5-8 9-10
 bluetooth-sleep | Stop headphones from connecting to your Mac while it sleeps. | airpods headphones disconnect lid | - | M7 8l10 8-5 4V4l5 4L7 16
 power-alerts | Get told when a wireless device is low, or a charger or cable is slow. | battery mouse keyboard airpods watts wattage charging cable slow | check-mac-charger-wattage | M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4

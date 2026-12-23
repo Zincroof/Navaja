@@ -4,7 +4,7 @@ import AppKit
 /// boost stays off until it is accepted, however it is turned on.
 @MainActor
 enum BoostNotice: String {
-    case brightness, sound
+    case brightness, sound, lid
 
     private static var isAsking = false
     private var key: String { "crisp.acceptedNotice.\(rawValue)" }
@@ -31,6 +31,10 @@ enum BoostNotice: String {
             alert.messageText = String(localized: "Before You Raise the Volume Past 100%")
             alert.informativeText = String(localized: "This makes sound louder than the Mac or the app normally allows.\n\n• Loud sound can damage your hearing for good, above all in headphones.\n• It can distort, and may damage speakers or headphones.\n• macOS headphone safety may not count the added loudness.\n\nRaise it slowly, starting from a low volume. You use it at your own risk.")
             alert.addButton(withTitle: String(localized: "Allow"))
+        case .lid:
+            alert.messageText = String(localized: "Before You Close the Lid")
+            alert.informativeText = String(localized: "While Keep Awake is on, the Mac keeps running with the lid closed.\n\n• Don't put it in a bag or cover it. It can get very hot.\n• The battery keeps running down.\n\nWith the lid closed, Keep Awake turns off if the Mac gets hot or the battery reaches 20%.")
+            alert.addButton(withTitle: String(localized: "Turn On"))
         }
         alert.addButton(withTitle: String(localized: "Cancel"))
         // Return must not accept a warning nobody has read.

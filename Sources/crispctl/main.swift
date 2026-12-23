@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+if CommandLine.arguments.dropFirst().first == "hold-lid" { holdLid() }
 private struct ClientFailure: Error { let message: String }
 /// --json prints the server's reply as it came, for scripts and agents; without it,
 /// text for people (#227). It may stand anywhere among the arguments.
