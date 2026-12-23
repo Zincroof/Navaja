@@ -41,6 +41,10 @@ struct QuickToolRows: View {
                 Button("Show") { PointerToolsService.shared.findPointer() }
             }
             ActionShortcutRow(label: "Find My Mouse Shortcut", action: .findPointer)
+            CenteredRow(title: "Mouse Jump", detail: Text("Click a small map of your screens to move the pointer there")) {
+                Button("Open") { MouseJumpService.shared.toggle() }
+            }
+            ActionShortcutRow(label: "Mouse Jump Shortcut", action: .mouseJump)
             ActionShortcutRow(label: "Pointer to Active Window", action: .pointerToWindow)
             ActionShortcutRow(label: "Pointer to Next Display", action: .pointerToNextDisplay)
         }

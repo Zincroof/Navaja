@@ -203,6 +203,8 @@ final class HotkeyService {
             TextExtractorService.shared.extract()
         case .findPointer:
             PointerToolsService.shared.findPointer()
+        case .mouseJump:
+            MouseJumpService.shared.toggle()
         case .pointerToWindow:
             PointerToolsService.shared.moveToActiveWindow()
         case .pointerToNextDisplay:

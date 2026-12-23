@@ -28,6 +28,7 @@ extension ShortcutAction {
         case .findPointer: "Find My Mouse"
         case .pointerToWindow: "Pointer to Active Window"
         case .pointerToNextDisplay: "Pointer to Next Display"
+        case .mouseJump: "Mouse Jump"
         case .toggleClickRings: "Click Rings"
         case .ejectDrives: "Eject All External Drives"
         case .nextOutput: "Switch Sound Output"
@@ -54,7 +55,7 @@ extension ShortcutAction {
         case .toggleExtraDim, .toggleExtraBrightness, .disconnectDisplay, .reconnectDisplays, .nextFavoriteResolution, .togglePrivacyDim: .displays
         case .toggleMicMute, .nextOutput: .sound
         case .keyboardLightUp, .keyboardLightDown: .keyboard
-        case .findPointer, .pointerToWindow, .pointerToNextDisplay, .toggleClickRings: .pointer
+        case .findPointer, .pointerToWindow, .pointerToNextDisplay, .mouseJump, .toggleClickRings: .pointer
         case .toggleFullScreenMenuBar, .toggleScreenShareSafe, .pickColor, .measurePixels, .pastePlainText, .extractText,
              .ejectDrives, .showClipboardHistory, .toggleCameraMirror: .tools
         case .toggleFocusDim, .windowLeftHalf, .windowRightHalf, .windowTopHalf, .windowBottomHalf, .windowLeftThird, .windowCenterThird,

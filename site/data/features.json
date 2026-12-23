@@ -678,7 +678,7 @@
         {
           "id": "pointer-tools",
           "name": "Find My Mouse & Pointer Jump",
-          "summary": "Find the pointer, or move it to another screen.",
+          "summary": "Find the pointer, or move it to another screen with a small map.",
           "tier": "free",
           "price": 0,
           "permission": "None",

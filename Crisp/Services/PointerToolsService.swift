@@ -76,7 +76,7 @@ final class PointerToolsService {
         move(to: QuickToolsCore.pointOnNextDisplay(from: point, displays: ids.prefix(Int(count)).map(CGDisplayBounds)))
     }
 
-    private func move(to point: CGPoint?) {
+    func move(to point: CGPoint?) {
         guard let point else { NSSound.beep(); return }
         CGWarpMouseCursorPosition(point)
         CGAssociateMouseAndMouseCursorPosition(1)  // without this the pointer sticks for a moment

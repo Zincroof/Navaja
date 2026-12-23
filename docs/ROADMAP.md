@@ -42,7 +42,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Corner dial
    - [x] Shortcut trainer
    - [ ] Typing flow shield
-   - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
+   - [x] Mouse Jump map
+   - [ ] Workspaces, window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
@@ -254,7 +255,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - [x] **Image Resizer & Converter** (batch resize, PNG/JPEG/HEIC/WebP convert, and offline EXIF/location strip)
   - [x] **Find My Mouse** (shortcut spotlights the pointer)
   - [x] **Click Highlighter** (optional click rings for demos)
-  - [ ] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
+  - [x] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
   - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
   - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
