@@ -101,6 +101,7 @@ enum FeatureCatalog {
         Feature(id: "super-key", name: "Super Key", summary: "Turn Caps Lock or another key into ⌃⌥⇧⌘, for shortcuts no other app uses.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "key-filter", name: "Double Letter Fix", summary: "Fix a worn keyboard that types a letter twice.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "focus-follows-mouse", name: "Focus Follows Mouse", summary: "Point at a window to bring it forward, without a click.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "three-finger-click", name: "3-Finger Middle Click", summary: "Tap the trackpad with three fingers to middle-click.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "image-converter", name: "Image Converter", summary: "Resize or convert many images at once and remove their location.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Privacy & Security

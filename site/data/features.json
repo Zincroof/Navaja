@@ -791,6 +791,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "three-finger-click",
+          "name": "3-Finger Middle Click",
+          "summary": "Tap the trackpad with three fingers to middle-click.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

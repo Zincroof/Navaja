@@ -38,7 +38,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**
    - [x] Per-app mouse and scroll rules
-   - [ ] 3-finger middle click, corner dial, typing flow shield, shortcut trainer
+   - [x] 3-finger middle click
+   - [ ] Corner dial, typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
@@ -131,7 +132,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Keystroke Visualizer (KeyCastr-style)** (opt-in floating overlay for streamers, teachers & screen recordings)
 - [x] **Active App Shortcut Cheat Sheet (KeyClu-style)** (popup listing keyboard shortcuts for the frontmost app)
 - [x] **Bulk File Renamer (Transnomino-style)** (`BulkRenamerService` + `BulkRenamerView` — find/replace, prefix/suffix, numbering, live preview, collision guard, two-phase swap)
-- [ ] **3-Finger Middle Click** (trackpad tap gesture for devs & designers)
+- [x] **3-Finger Middle Click** (trackpad tap gesture for devs & designers)
 - [x] **Compact Menu Bar Calendar (Itsycal-style)** (tiny month popover, zero background overhead)
 - [x] **Quick Screenshot & Annotate (Shottr-style)** (later add-on pairing with Pixel Ruler & Color Dropper)
 - [ ] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)

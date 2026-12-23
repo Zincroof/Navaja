@@ -127,6 +127,7 @@ struct ToolRow: View {
     static func isAvailable(_ id: String) -> Bool {
         switch id {
         case "bluetooth-sleep": BluetoothSleepService.isAvailable
+        case "three-finger-click": ThreeFingerClickService.isAvailable
         case "grayscale": GrayscaleService.shared.isSupported
         default: true
         }
@@ -151,6 +152,7 @@ struct ToolRow: View {
         case "launchagent-watchdog": LaunchAgentWatchdogService.shared.isEnabled
         case "mic-monitor": MicCameraMonitorService.shared.isEnabled
         case "clickguard": ClickguardService.shared.isEnabled
+        case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "clipboard": ClipboardHistoryService.shared.isEnabled
         case "audio-priority": AudioPriorityService.shared.isOn
         case "music-blocker": MusicBlockerService.shared.isEnabled
@@ -189,6 +191,7 @@ struct ToolRow: View {
         case "launchagent-watchdog": LaunchagentWatchdogRow()
         case "mic-monitor": MicMonitorRow()
         case "clickguard": ClickguardRow()
+        case "three-finger-click": ThreeFingerClickRow()
         case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
         case "audio-priority", "output-cycle": AudioPriorityRows(tool: id)
         case "output-switch", "power-alerts", "plain-paste", "text-extractor", "pointer-tools", "file-usage", "image-converter": QuickToolRows(tool: id)
@@ -596,6 +599,22 @@ private struct ClickguardRow: View {
             Text(cgMsg)
                 .font(.caption)
                 .foregroundStyle(.orange)
+        }
+    }
+}
+
+private struct ThreeFingerClickRow: View {
+    @ObservedObject private var service = ThreeFingerClickService.shared
+
+    var body: some View {
+        CenteredToggle(title: "3-Finger Middle Click", detail: Text("Tap a link with three fingers to open it in a new tab"),
+                       isOn: $service.isEnabled)
+        if service.isEnabled {
+            AccessNote(isNeeded: service.needsAccess)
+            if ThreeFingerClickService.looksUpWords {
+                Text("macOS uses this tap to look up words. In System Settings > Trackpad, change Look Up & Data Detectors.")
+                    .font(.caption).foregroundStyle(.orange)
+            }
         }
     }
 }

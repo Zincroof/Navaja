@@ -53,6 +53,7 @@ auto-calculator | Do math, convert units, or add up a list of numbers you paste 
 keyboard-clean | Lock the keys for 30 or 60 seconds while you clean them. | wipe crumbs spill dirty kid cat | - | M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM8 11V8a4 4 0 0 1 8 0v3
 pointer-tools | Find the pointer, or move it to another screen. | cursor find lost mouse shake monitor | - | M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 2.500V8M12 16v5.500M2.500 12H8M16 12h5.500
 clickguard | Fix a worn mouse that clicks twice when you click once. | double click logitech broken bounce debounce | - | M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 3v7M6 10h12
+three-finger-click | Tap the trackpad with three fingers to middle-click. | middleclick trackpad gesture new tab middle button | - | M7 11V6a1.500 1.500 0 0 1 3 0v4M10 9V4.500a1.500 1.500 0 0 1 3 0V10M13 9V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4-2-6-6l1-1 2 1.500V11
 focus-follows-mouse | Point at a window to bring it forward, without a click. | focus follows cursor autoraise x11 hover window | - | M3 5h13v10H3zM3 8h13M13 12l8 3-3.500 1.500L16 20z
 super-key | Turn Caps Lock or another key into ⌃⌥⇧⌘, for shortcuts no other app uses. | hyper key caps lock remap hyperkey modifier | - | M4 4h16v16H4zM12 7.500l4.500 4.500H14v4h-4v-4H7.500z
 key-filter | Fix a worn keyboard that types a letter twice. | double typing repeated letters chatter butterfly keyboard unshaky | - | M4 5h7v7H4zM13 12h7v7h-7zM16 5v4M14 7h4

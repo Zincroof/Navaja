@@ -464,6 +464,11 @@ final class MouseService: ObservableObject {
         }
     }
 
+    /// A plain middle click where the pointer is, whatever that button is set to do.
+    static func middleClick() {
+        if let point = CGEvent(source: nil)?.location { click(.middle, at: point) }
+    }
+
     /// The click that was held back while it could still become a drag.
     private static func click(_ button: MouseButton, at point: CGPoint) {
         for type in [CGEventType.otherMouseDown, .otherMouseUp] {

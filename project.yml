@@ -110,6 +110,7 @@ targets:
       - path: Crisp/Models/MultiDisplaySetup.swift
       - path: Crisp/Models/LogitechLighting.swift
       - path: Crisp/Models/MouseSettings.swift
+      - path: Crisp/Models/FingerTap.swift
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift
