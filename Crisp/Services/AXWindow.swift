@@ -102,6 +102,13 @@ struct AXWindow {
     }
 
     var title: String? { Self.value(element, kAXTitleAttribute) as? String }
+    func minimize() { AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanTrue) }
+    func pressClose() {
+        guard let button = Self.value(element, kAXCloseButtonAttribute), CFGetTypeID(button) == AXUIElementGetTypeID() else { return }
+        AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString) // swiftlint:disable:this force_cast - checked above
+    }
+    static func text(_ element: AXUIElement, _ name: String) -> String? { value(element, name) as? String }
+    static func url(_ element: AXUIElement) -> URL? { value(element, kAXURLAttribute) as? URL }
     func restore() { AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
     var isMinimized: Bool { Self.value(element, kAXMinimizedAttribute) as? Bool ?? false }
     var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }

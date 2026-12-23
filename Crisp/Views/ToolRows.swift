@@ -155,6 +155,8 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
         case "window-drag": WindowDragService.shared.isEnabled
+        case "dock-clicks": DockService.shared.clicksEnabled
+        case "dock-previews": DockService.shared.previewsEnabled
         case "shortcut-trainer": ShortcutTrainerService.shared.isEnabled
         case "clipboard": ClipboardHistoryService.shared.isEnabled
         case "audio-priority": AudioPriorityService.shared.isOn
@@ -197,6 +199,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "dock-clicks", "dock-previews": DockRows(tool: id)
         case "window-drag": WindowDragRow()
         case "window-switcher": WindowSwitcherRow()
         case "shortcut-trainer": ShortcutTrainerRow()

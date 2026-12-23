@@ -845,6 +845,24 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "dock-previews",
+          "name": "Dock Previews",
+          "summary": "Point at an app in the Dock to see its windows, with pictures if you want.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "dock-clicks",
+          "name": "Dock Clicks",
+          "summary": "Click an app in the Dock to minimize or hide it. Click again to bring it back.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

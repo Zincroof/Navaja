@@ -47,7 +47,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Window switcher
    - [ ] Previews in the window switcher
    - [x] Snapping at screen edges, move and resize from anywhere in a window
-   - [ ] Dock previews and Dock clicks
+   - [x] Dock previews and Dock clicks
    - [ ] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
 4. **Apps within the app**
@@ -212,7 +212,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [ ] **More Languages**
 
 **Windows and Dock**
-- [ ] **Dock Previews & Dock Clicks** (see an app's windows, click its icon to minimize or switch them)
+- [x] **Dock Previews & Dock Clicks** (see an app's windows, click its icon to minimize or switch them)
 - [x] **Snap at Screen Edges** (drag to an edge without holding ⇧, and never between two displays by accident)
 - [x] **Move & Resize from Anywhere** (hold a key and drag any part of a window)
 
