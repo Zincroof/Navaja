@@ -10,7 +10,7 @@ display-downscale | Scale an external display below 100% to fit more on it. | sc
 focus-dim | Dim everything except the window you are using. | concentrate distraction multiple screens external | - | M3 6h8v10H3zM15 6h6v10h-6zM5 20h4M17 9.500v.01M17 12.500v.01
 privacy-dim | Darken every screen with one shortcut. | hide peek plane coworker boss | - | M3 3l18 18M10 5.300A9.500 9.500 0 0 1 21.500 12a14 14 0 0 1-2.700 3.600M6.200 6.800A14 14 0 0 0 2.500 12 10 10 0 0 0 16.500 17.500M9.900 9.900a3 3 0 0 0 4.200 4.200
 grayscale | Turn the screen black and white. | grey gray color monochrome focus | - | M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 8h6.800M12 12h9M12 16h6.800
-wallpaper-picker | Browse your pictures and use one on any display. | change mac wallpaper different each monitor desktop background | - | M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9.500h.010
+wallpaper-picker | Use your own pictures or free 4K ones from NASA and Wikimedia, on one display or split across all. | change mac wallpaper different each monitor desktop background | - | M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9.500h.010
 screen-cleaner | Turn every screen black so you can see dust and wipe it off. | clean smudge fingerprints wipe | - | M10 3l1.800 5.200L17 10l-5.200 1.800L10 17l-1.800-5.200L3 10l5.200-1.800zM18 15l.900 2.100L21 18l-2.100.900L18 21l-.900-2.100L15 18l2.100-.900z
 game-fps-overlay | Show the frame rate in games. | gaming performance metal hud frames | - | M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5M12 15v.01
 == sound | Sound and mic | #ef5b5b | M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18.300 6.300a8 8 0 0 1 0 11.400

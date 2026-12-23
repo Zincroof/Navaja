@@ -33,6 +33,16 @@ enum Wallpaper {
         return lstat(url.path, &facts) == 0 && facts.st_flags & UInt32(bitPattern: SF_DATALESS) != 0
     }
 
+    /// One picture over all screens, as if they were windows onto it: the part each one shows, in the picture's own pixels from its top left.
+    /// Screens are as macOS places them, counted from the bottom.
+    static func parts(of picture: CGSize, over screens: [CGRect]) -> [CGRect] {
+        let all = screens.reduce(CGRect.null) { $0.union($1) }
+        guard !all.isEmpty, picture.width > 0, picture.height > 0 else { return [] }
+        let scale = min(picture.width / all.width, picture.height / all.height)
+        let left = (picture.width - all.width * scale) / 2, top = (picture.height - all.height * scale) / 2
+        return screens.map { CGRect(x: left + ($0.minX - all.minX) * scale, y: top + (all.maxY - $0.maxY) * scale, width: $0.width * scale, height: $0.height * scale) }
+    }
+
     struct File: Identifiable, Equatable {
         let url: URL
         let date: Date

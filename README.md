@@ -127,7 +127,7 @@ crispctl preset apply Night
 
 ## Privacy
 
-Navaja works offline. It has no analytics, no accounts and no automatic updates, and it collects nothing. A few features need the internet: checking for a new Navaja, App Updates, Homebrew, and the internet and DNS speed tests. Each one asks you first and lists the sites it connects to. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
+Navaja works offline. It has no analytics, no accounts and no automatic updates, and it collects nothing. A few features need the internet: checking for a new Navaja, App Updates, Homebrew, online wallpapers, and the internet and DNS speed tests. Each one asks you first and lists the sites it connects to. "Copy Debug Info" puts a report on your clipboard, and you decide whether to share it.
 
 ## Credits
 

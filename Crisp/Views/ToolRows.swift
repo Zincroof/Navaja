@@ -273,7 +273,7 @@ private struct OpenToolRow: View {
             }
         case "disk-images": DiskImageRow()
         case "wallpaper-picker":
-            CenteredRow(title: "Wallpaper Picker", detail: Text("Browse your pictures and use one on any display")) {
+            CenteredRow(title: "Wallpaper Picker", detail: Text("Use your own pictures or free 4K ones, on one display or split across all")) {
                 Button("Open…") { ToolWindow.shared.open("wallpaper-picker") }
             }
         case "floating-notes": FloatingNotesRow()

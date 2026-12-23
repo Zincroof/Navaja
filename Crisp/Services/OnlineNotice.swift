@@ -4,7 +4,7 @@ import Foundation
 /// and what it sends, and does nothing until the user agrees. Asked once for each feature.
 @MainActor
 enum OnlineNotice: String, CaseIterable {
-    case navajaUpdate, appUpdates, homebrew, speedTest, dnsTest
+    case navajaUpdate, appUpdates, homebrew, speedTest, dnsTest, wallpapers
 
     // Under this name so that a settings file never carries an answer to another Mac.
     private var key: String { "crisp.acceptedNotice.online.\(rawValue)" }
@@ -25,6 +25,7 @@ enum OnlineNotice: String, CaseIterable {
         case .homebrew: String(localized: "Let Homebrew Go Online?")
         case .speedTest: String(localized: "Go Online to Test Your Speed?")
         case .dnsTest: String(localized: "Go Online to Test DNS Services?")
+        case .wallpapers: String(localized: "Go Online to Find Wallpapers?")
         }
     }
 
@@ -40,6 +41,8 @@ enum OnlineNotice: String, CaseIterable {
             String(localized: "Connects to:\n• Apple's speed test servers\n\nIt downloads and uploads test data, 300 MB or more on a fast connection.")
         case .dnsTest:
             String(localized: "Connects to:\n• \(DNSPickerService.presets.filter { $0.testHost != nil }.map(\.name).joined(separator: "\n• "))\n\nIt only times how fast each one answers.")
+        case .wallpapers:
+            String(localized: "Connects to:\n• NASA (images.nasa.gov)\n• Wikimedia Commons (commons.wikimedia.org)\n\nIt connects only to the one you choose, which can see what you search for and download. Pictures you use are saved on this Mac.")
         }
         return facts + "\n\n" + String(localized: "As with any website, they can see your IP address. Navaja asks once for each feature. To be asked again, go to Settings > About.")
     }

@@ -65,7 +65,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Floating notes
    - [x] Wallpaper picker
    - [ ] Radial menu
-   - [ ] Free online wallpapers, and one picture across all displays
+   - [x] Free online wallpapers, and one picture across all displays
    - [ ] Scheduled cleaning, cleanup of files saved by chat apps, more languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
@@ -239,7 +239,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Process & Port Manager** (find what is slow or holds a port, then stop it)
 - [x] **Floating Notes** (over other windows, on every desktop, saved in one local file)
 - [x] **Wallpaper Picker** (any folder, each display on its own)
-- [ ] **Free Online Wallpapers** (NASA and Wikimedia Commons, very wide ones too, and one picture split across all displays; asks before going online)
+- [x] **Free Online Wallpapers** (NASA and Wikimedia Commons, 4K or larger, very wide ones too, and one picture split across all displays; asks before going online)
 - [ ] **Radial Menu**
 - [ ] **AI Usage Tracker** (plan limits and tokens for AI coding tools, in the notch or menu bar; reads what is on the Mac first and goes online only if allowed)
 - [ ] **Screenshot Share Links** (upload only when you press Share, with links that expire; use your own storage or a service you choose)
