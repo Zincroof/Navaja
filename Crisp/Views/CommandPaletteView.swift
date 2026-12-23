@@ -83,7 +83,8 @@ struct CommandPaletteView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 240)
+                .labelsHidden()
+                .fixedSize()
                 Button("Done") { dismiss() }
                     .controlSize(.small)
             }

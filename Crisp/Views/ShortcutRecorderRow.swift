@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import SwiftUI
 import os.log
 
@@ -21,6 +22,9 @@ struct ShortcutRecorderRow: View {
     var anyKey = false
     @State private var isRecording = false
     @State private var monitor: Any? = nil
+    /// macOS's own shortcuts are off while recording, so ⌘Space can be recorded instead of opening
+    /// Spotlight. Needs Accessibility, and macOS turns them back on if Navaja quits or is not in front.
+    @State private var systemShortcutsOff: UnsafeMutableRawPointer?
     @State private var isHovered = false
     /// Identity for the takeover notification, so this row can ignore its own
     /// post (see startRecording).
@@ -88,6 +92,7 @@ struct ShortcutRecorderRow: View {
         isRecording = true
         // Free every bound combo so any of them can be re-recorded here.
         HotkeyService.shared.beginSuspension()
+        systemShortcutsOff = PushSymbolicHotKeyMode(OptionBits(kHIHotKeyModeAllDisabled))
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             recorderLog.info("recorder keyDown: code \(event.keyCode)")
             if event.keyCode == 53 {  // kVK_Escape cancels
@@ -114,6 +119,8 @@ struct ShortcutRecorderRow: View {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         isRecording = false
+        if let systemShortcutsOff { PopSymbolicHotKeyMode(systemShortcutsOff) }
+        systemShortcutsOff = nil
         HotkeyService.shared.endSuspension()
     }
 }

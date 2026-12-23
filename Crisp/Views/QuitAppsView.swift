@@ -34,7 +34,7 @@ struct QuitAppsView: View {
                 }
                 .disabled(available.isEmpty)
                 Spacer()
-                Button(service.chosen.count == 1 ? "Quit 1 App" : "Quit \(service.chosen.count) Apps") { service.quitChosen() }
+                Button(service.chosen.isEmpty ? "Quit" : service.chosen.count == 1 ? "Quit 1 App" : "Quit \(service.chosen.count) Apps") { service.quitChosen() }
                     .buttonStyle(.borderedProminent)
                     .disabled(service.chosen.isEmpty)
             }
