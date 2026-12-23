@@ -1082,6 +1082,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "disk-images",
+          "name": "Install from Disk Images",
+          "summary": "Open a .dmg and press Install. The app is copied, and the image ejected and moved to the Trash.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

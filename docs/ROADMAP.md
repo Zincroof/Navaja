@@ -57,7 +57,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
    - [x] Homebrew manager: see, update, search, install and remove packages
    - [x] App updates list
-   - [ ] Disk image installer, process and port manager
+   - [x] Disk image installer
+   - [ ] Process and port manager
    - [ ] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
@@ -231,7 +232,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [ ] **Scrolling Screenshots** and screenshot backgrounds
 - [ ] **Video & GIF Compressor**
 - [x] **App Updates List** (checks only when asked, since it needs the internet)
-- [ ] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
+- [x] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
 - [ ] **Process & Port Manager** (find what is slow or holds a port, then stop it)
 - [ ] **Radial Menu**, **Floating Notes**, **Wallpaper Picker**
 - [ ] **AI Usage Tracker** (plan limits and tokens for AI coding tools, in the notch or menu bar; reads what is on the Mac first and goes online only if allowed)

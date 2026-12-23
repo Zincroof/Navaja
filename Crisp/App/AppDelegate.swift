@@ -173,6 +173,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         DockService.shared.update()
         SnippetService.shared.update()
         AppUsageService.startIfEnabled()
+        DiskImageService.startIfEnabled()
         QuitOnCloseService.shared.update()
         BluetoothSleepService.shared.start()
         quitOnSignals()

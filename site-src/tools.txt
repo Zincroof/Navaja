@@ -98,6 +98,7 @@ tracker-zapper | Remove tracking codes like utm and fbclid from links before you
 family-dns | Block unsafe sites, set a time limit and limit the volume. | child parental children kids safe | - | M8.500 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM3.500 20v-2a5 5 0 0 1 10 0v2M17 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM16.500 16.500A3.500 3.500 0 0 1 20.500 20
 == fix | Fix and look after | #6b7280 | M14.500 6.500a4.500 4.500 0 0 0-6 5.700L3.500 17.200l3.300 3.300 5-5a4.500 4.500 0 0 0 5.700-6L14.800 12 12 9.200z
 mac-rescue | Restart the menu bar, Dock or Finder when it gets stuck. | frozen broken repair stuck glitch slow | - | M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5
+disk-images | Open a .dmg and press Install. The app is copied, and the image ejected and moved to the Trash. | install dmg automatically mac eject delete | - | M5 4h14v16H5zM12 7v7M9 11l3 3 3-3M9 17h6
 app-updates | Find newer versions of your apps, wherever you got them. | update all mac apps checker latest version | - | M12 4v11M8 11l4 4 4-4M5 20h14
 homebrew | See, update, install and remove Homebrew packages without Terminal. | homebrew gui brew cask manager update packages | - | M6 8h10v12H6zM16 11h3v6h-3M8 4v2M11 4v2M14 4v2
 mac-optimize | Fix duplicate Open With entries, clear the DNS cache and see what starts by itself. | launchservices duplicate slow startup cleanup | - | M4 18a8.500 8.500 0 1 1 16 0M12 15.500L8 10.500M12 15.500v.01

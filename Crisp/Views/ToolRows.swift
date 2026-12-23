@@ -155,6 +155,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
         case "window-drag": WindowDragService.shared.isEnabled
+        case "disk-images": DiskImageService.shared.isEnabled
         case "app-usage": AppUsageService.shared.isEnabled
         case "text-snippets": SnippetService.shared.isEnabled
         case "dock-clicks": DockService.shared.clicksEnabled
@@ -269,6 +270,7 @@ private struct OpenToolRow: View {
             CenteredRow(title: "Disk Space Analyzer", detail: Text("See which folders use the most space")) {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
             }
+        case "disk-images": DiskImageRow()
         case "app-updates":
             CenteredRow(title: "App Updates", detail: Text("Find newer versions of your apps, wherever you got them")) {
                 Button("Open…") { ToolWindow.shared.open("app-updates") }
