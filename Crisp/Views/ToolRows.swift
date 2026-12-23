@@ -155,6 +155,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
         case "window-drag": WindowDragService.shared.isEnabled
+        case "app-usage": AppUsageService.shared.isEnabled
         case "text-snippets": SnippetService.shared.isEnabled
         case "dock-clicks": DockService.shared.clicksEnabled
         case "dock-previews": DockService.shared.previewsEnabled
@@ -200,6 +201,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
         case "window-drag": WindowDragRow()
@@ -266,6 +268,10 @@ private struct OpenToolRow: View {
         case "disk-analyzer":
             CenteredRow(title: "Disk Space Analyzer", detail: Text("See which folders use the most space")) {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
+            }
+        case "hosts-file":
+            CenteredRow(title: "Hosts File", detail: Text("Block websites, or send a name to another address")) {
+                Button("Edit…") { ToolWindow.shared.open("hosts-file") }
             }
         case "privacy-hardening":
             CenteredRow(title: "Apple Ads & Analytics", detail: Text("Turn off Apple's ads, web suggestions and Siri analytics")) {
@@ -958,12 +964,14 @@ struct ToolSheet: View {
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()
+        case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()
         case "shortcut-cheatsheet": ShortcutCheatSheetView()
         case "dns-picker": DNSPickerView()
         case "disk-analyzer": DiskAnalyzerView()
         case "privacy-hardening": PrivacyHardeningView()
+        case "hosts-file": HostsFileView()
         case "file-inspector": FileInspectorView()
         case "terminal-themes": TerminalThemeView()
         case "color-contrast": ColorContrastView()

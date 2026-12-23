@@ -50,7 +50,9 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Dock previews and Dock clicks
    - [x] Text snippets in every app
    - [x] Menu bar spacing, rules for showing hidden icons
-   - [ ] Second menu bar for hidden icons, app usage stats, hosts file editor
+   - [ ] Second menu bar for hidden icons
+   - [x] Hosts file editor
+   - [x] App usage stats
 4. **Apps within the app**
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
    - [ ] Homebrew manager: see, update, search, install and remove packages
@@ -142,7 +144,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **3-Finger Middle Click** (trackpad tap gesture for devs & designers)
 - [x] **Compact Menu Bar Calendar (Itsycal-style)** (tiny month popover, zero background overhead)
 - [x] **Quick Screenshot & Annotate (Shottr-style)** (later add-on pairing with Pixel Ruler & Color Dropper)
-- [ ] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)
+- [x] **App Usage Time Stats** (local-only opt-in screen-time per app, zero cloud)
 - [ ] **Manual & Adaptive Fan Controls (SMC)** (per-Mac cooling curves & silent/balanced/max presets — like `mole.fit`, requires signed privileged SMC helper daemon)
 - [ ] **Battery Charge Limiter (AlDente / `mole.fit` Battery Care)** (60%–95% cap + resume threshold + wattage curve — requires signed privileged SMC helper daemon)
 - [x] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
@@ -261,7 +263,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - [x] **Click Highlighter** (optional click rings for demos)
   - [x] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
   - [x] **Workspaces** (one-click save & restore of app sets and window layouts)
-  - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
+  - [x] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
   - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
 - [ ] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story**
   - Inspired by Windows PowerToys — born out of frustration with a cluttered menu bar, installing a dozen single-purpose apps, paying separate fees/subscriptions for each, and running background features you never asked for. One fast, offline, privacy-first app where you only turn on what you use.
