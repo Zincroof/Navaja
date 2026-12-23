@@ -81,6 +81,9 @@ private struct ProtectedLabel: View {
     var body: some View {
         if ProcessList.isPartOfMacOS(path) { Text("macOS").foregroundStyle(.tertiary) } else if !isOwn {
             Text("Admin").foregroundStyle(.tertiary).help("Runs as an administrator or another user, so Navaja can't stop it")
+        } else {
+            // Keeps the numbers in line.
+            Color.clear.frame(height: 1)
         }
     }
 }
