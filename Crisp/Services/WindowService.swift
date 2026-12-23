@@ -10,6 +10,7 @@ final class WindowService: ObservableObject {
     private enum Keys {
         static let zones = "crisp.windows.zones"
         static let layout = "crisp.windows.zoneLayout"
+        static let edges = "navaja.windows.edges"
         static let gap = "crisp.windows.gap"
         static let memory = "crisp.windows.memory"
     }
@@ -19,6 +20,18 @@ final class WindowService: ObservableObject {
             UserDefaults.standard.set(zonesEnabled, forKey: Keys.zones)
             updateDragMonitor()
         }
+    }
+    @Published var snapsAtEdges = UserDefaults.standard.bool(forKey: Keys.edges) {
+        didSet {
+            UserDefaults.standard.set(snapsAtEdges, forKey: Keys.edges)
+            updateDragMonitor()
+        }
+    }
+    /// macOS 15 and later tile windows at the edges too, unless turned off in Desktop & Dock.
+    static var macOSTilesAtEdges: Bool {
+        guard #available(macOS 15, *) else { return false }
+        let settings = UserDefaults(suiteName: "com.apple.WindowManager")
+        return settings?.object(forKey: "EnableTilingByEdgeDrag") as? Bool ?? true || settings?.object(forKey: "EnableTopTilingByEdgeDrag") as? Bool ?? true
     }
     @Published var layout = UserDefaults.standard.string(forKey: Keys.layout).flatMap(ZoneLayout.init) ?? .thirds {
         didSet { UserDefaults.standard.set(layout.rawValue, forKey: Keys.layout) }
@@ -96,16 +109,16 @@ final class WindowService: ObservableObject {
     // MARK: - Zones
 
     private var monitor: Any?
-    /// The window under a Shift drag and its frame when Shift was first seen.
+    /// The window being dragged and its frame when the drag was first seen.
     private var drag: (window: AXWindow, start: CGRect, moving: Bool)?
     private var overlay: NSPanel?
-    private var target: (screen: NSScreen, zone: Int)?
+    private var target: (screen: NSScreen, zones: [CGRect], index: Int)?
 
     private func updateDragMonitor() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         endDrag()
-        guard zonesEnabled else { return }
+        guard zonesEnabled || snapsAtEdges else { return }
         // Heard only while a mouse button is down.
         monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDragged, .leftMouseUp]) { [weak self] event in
             MainActor.assumeIsolated { self?.handle(event) }
@@ -114,33 +127,49 @@ final class WindowService: ObservableObject {
 
     private func handle(_ event: NSEvent) {
         if event.type == .leftMouseUp { return drop() }
-        guard event.modifierFlags.contains(.shift) else { return endDrag() }
+        let usesZones = zonesEnabled && event.modifierFlags.contains(.shift)
+        guard usesZones || snapsAtEdges else { return endDrag() }
         if drag == nil {
             guard let window = AXWindow.focused, let frame = window.frame else { return }
             drag = (window, frame, false)
         }
         guard var current = drag else { return }
+        let pointer = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) else { return }
+        guard let new = usesZones ? zone(at: pointer, on: screen) : edge(at: pointer, on: screen) else {
+            target = nil
+            overlay?.orderOut(nil)
+            return
+        }
         if !current.moving {
-            // Selecting text with Shift drags too; only a window that moves counts.
+            // Selecting text drags too; only a window that moves counts.
             guard let now = current.window.frame, now.origin != current.start.origin, now.size == current.start.size else { return }
             current.moving = true
             drag = current
         }
-        let pointer = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(pointer, $0.frame, false) }) else { return }
+        if target?.screen != screen || target?.zones != new.zones || target?.index != new.index {
+            target = (screen, new.zones, new.index)
+            show(on: screen, zones: new.zones, selected: new.index)
+        }
+    }
+
+    private func edge(at pointer: NSPoint, on screen: NSScreen) -> (zones: [CGRect], index: Int)? {
+        func flipped(_ rect: CGRect) -> CGRect { WindowLayout.flipped(rect, primaryHeight: primaryHeight) }
+        let zone = EdgeSnap.zone(at: CGPoint(x: pointer.x, y: primaryHeight - pointer.y), on: flipped(screen.frame),
+                                 others: NSScreen.screens.filter { $0 != screen }.map { flipped($0.frame) })
+        return zone.map { ([$0], 0) }
+    }
+
+    private func zone(at pointer: NSPoint, on screen: NSScreen) -> (zones: [CGRect], index: Int)? {
         let area = screen.visibleFrame
         let point = CGPoint(x: min(0.9999, max(0, (pointer.x - area.minX) / area.width)),
                             y: min(0.9999, max(0, (area.maxY - pointer.y) / area.height)))
-        guard let zone = layout.index(at: point) else { return }
-        if target?.zone != zone || target?.screen != screen {
-            target = (screen, zone)
-            show(on: screen, zone: zone)
-        }
+        return layout.index(at: point).map { (layout.zones, $0) }
     }
 
     private func drop() {
         guard let drag, drag.moving, let target else { return endDrag() }
-        let frame = WindowLayout.frame(layout.zones[target.zone], in: usable(target.screen), gap: gap)
+        let frame = WindowLayout.frame(target.zones[target.index], in: usable(target.screen), gap: gap)
         endDrag()
         // After the app has finished its own drag.
         Task {
@@ -155,7 +184,7 @@ final class WindowService: ObservableObject {
         overlay?.orderOut(nil)
     }
 
-    private func show(on screen: NSScreen, zone: Int) {
+    private func show(on screen: NSScreen, zones: [CGRect], selected: Int) {
         let panel = overlay ?? {
             let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             panel.isReleasedWhenClosed = false
@@ -168,7 +197,7 @@ final class WindowService: ObservableObject {
             overlay = panel
             return panel
         }()
-        panel.contentView = NSHostingView(rootView: ZoneOverlay(layout: layout, gap: gap, selected: zone))
+        panel.contentView = NSHostingView(rootView: ZoneOverlay(zones: zones, gap: gap, selected: selected))
         panel.setFrame(screen.visibleFrame, display: true)
         panel.orderFrontRegardless()
     }
@@ -274,16 +303,16 @@ final class WindowService: ObservableObject {
     }
 }
 
-/// The zones over a screen while a window is dragged with Shift.
+/// The zones over a screen while a window is dragged.
 private struct ZoneOverlay: View {
-    let layout: ZoneLayout
+    let zones: [CGRect]
     let gap: Double
     let selected: Int
 
     var body: some View {
         GeometryReader { geo in
-            ForEach(layout.zones.indices, id: \.self) { index in
-                let frame = WindowLayout.frame(layout.zones[index], in: CGRect(origin: .zero, size: geo.size), gap: max(gap, 8))
+            ForEach(zones.indices, id: \.self) { index in
+                let frame = WindowLayout.frame(zones[index], in: CGRect(origin: .zero, size: geo.size), gap: max(gap, 8))
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(index == selected ? Color.accentColor.opacity(0.35) : Color.white.opacity(0.10))
                     .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.35)) }

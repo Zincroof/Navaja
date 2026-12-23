@@ -154,6 +154,7 @@ struct ToolRow: View {
         case "clickguard": ClickguardService.shared.isEnabled
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
+        case "window-drag": WindowDragService.shared.isEnabled
         case "shortcut-trainer": ShortcutTrainerService.shared.isEnabled
         case "clipboard": ClipboardHistoryService.shared.isEnabled
         case "audio-priority": AudioPriorityService.shared.isOn
@@ -196,6 +197,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "window-drag": WindowDragRow()
         case "window-switcher": WindowSwitcherRow()
         case "shortcut-trainer": ShortcutTrainerRow()
         case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
@@ -621,6 +623,21 @@ private struct ThreeFingerClickRow: View {
                 Text("macOS uses this tap to look up words. In System Settings > Trackpad, change Look Up & Data Detectors.")
                     .font(.caption).foregroundStyle(.orange)
             }
+        }
+    }
+}
+
+private struct WindowDragRow: View {
+    @ObservedObject private var service = WindowDragService.shared
+
+    var body: some View {
+        CenteredToggle(title: "Move & Resize from Anywhere", detail: Text("Hold the keys and drag any part of a window. Drag with the right button to resize."), isOn: $service.isEnabled)
+        if service.isEnabled {
+            AccessNote(isNeeded: service.needsAccess)
+            Picker("Keys to Hold", selection: $service.keys) {
+                ForEach(WindowDragService.HoldKeys.allCases, id: \.self) { Text(verbatim: $0.label).tag($0) }
+            }
+            .padding(.leading, 16)
         }
     }
 }

@@ -58,6 +58,18 @@ struct AXWindow {
         return AXWindow(element: window as! AXUIElement) // swiftlint:disable:this force_cast - checked above
     }
 
+    /// The window at this point, in top left coordinates. Not one of Navaja's own.
+    static func at(_ point: CGPoint) -> AXWindow? {
+        let everything = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(everything, 0.3)
+        var found: AXUIElement?, pid: pid_t = 0
+        guard AXUIElementCopyElementAtPosition(everything, Float(point.x), Float(point.y), &found) == .success, let found,
+              AXUIElementGetPid(found, &pid) == .success, pid != getpid() else { return nil }
+        if value(found, kAXRoleAttribute) as? String == kAXWindowRole { return AXWindow(element: found) }
+        guard let window = value(found, kAXWindowAttribute), CFGetTypeID(window) == AXUIElementGetTypeID() else { return nil }
+        return AXWindow(element: window as! AXUIElement) // swiftlint:disable:this force_cast - checked above
+    }
+
     /// The app a click at this point would reach, in top left coordinates.
     static func owner(at point: CGPoint) -> pid_t? {
         let everything = AXUIElementCreateSystemWide()

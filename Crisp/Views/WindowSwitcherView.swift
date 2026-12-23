@@ -82,7 +82,7 @@ struct WindowSwitcherRow: View {
         }
         ActionShortcutRow(label: "Window Switcher Shortcut", action: .switchWindows)
         if settings.actionShortcuts[.switchWindows] == nil {
-            Button("Use \(Self.suggested.display)") {
+            Button("Use Option-Tab") {
                 settings.assignStaticShortcut(Self.suggested) { settings.actionShortcuts[.switchWindows] = $0 }
             }
         } else {

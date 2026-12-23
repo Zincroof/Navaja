@@ -480,7 +480,7 @@
         {
           "id": "window-snap",
           "name": "Window Snapping",
-          "summary": "Move windows to halves, thirds or another screen.",
+          "summary": "Snap windows to halves, quarters or thirds, or move them to another screen.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
@@ -832,6 +832,15 @@
           "id": "window-switcher",
           "name": "Window Switcher",
           "summary": "Hold a shortcut to see all open windows and switch to one.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "window-drag",
+          "name": "Move & Resize from Anywhere",
+          "summary": "Hold two keys and drag any part of a window to move or resize it.",
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",

@@ -5,6 +5,7 @@ struct AdvancedWindowsTab: View {
     @ObservedObject private var focus = FocusDimService.shared
     @ObservedObject private var windows = WindowService.shared
     @State private var trusted = AXIsProcessTrusted()
+    @State private var tilesInMacOS = WindowService.macOSTilesAtEdges
 
     var body: some View {
         Form {
@@ -41,6 +42,18 @@ struct AdvancedWindowsTab: View {
                     }
                     .padding(.vertical, 4)
                 }
+                CenteredToggle(title: "Snap at Screen Edges", detail: Text("Drag a window to a side for half, a corner for a quarter, the top to fill, or the bottom for a third"),
+                               isOn: $windows.snapsAtEdges)
+                if windows.snapsAtEdges, tilesInMacOS {
+                    HStack {
+                        Label("macOS also does this. Turn off tiling at the edges in Desktop & Dock.", systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Button("Open Settings") {
+                            if let url = URL(string: "x-apple.systempreferences:com.apple.Desktop-Settings.extension") { NSWorkspace.shared.open(url) }
+                        }
+                    }
+                }
                 LabeledContent("Space Between Windows") {
                     HStack(spacing: 8) {
                         Slider(value: $windows.gap, in: 0...24, step: 4).accessibilityLabel("Space Between Windows")
@@ -48,7 +61,7 @@ struct AdvancedWindowsTab: View {
                     }
                 }
             } header: {
-                Text("Zones")
+                Text("Snapping")
             }
             if AXWindow.hasIDs {
                 Section("Monitors") {
@@ -84,6 +97,7 @@ struct AdvancedWindowsTab: View {
         .onAppear { trusted = AXIsProcessTrusted() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             trusted = AXIsProcessTrusted()
+            tilesInMacOS = WindowService.macOSTilesAtEdges
         }
     }
 }

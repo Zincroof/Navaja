@@ -67,7 +67,7 @@ enum FeatureCatalog {
         Feature(id: "battery-estimate", name: "Battery Estimate", summary: "See how long the battery will last and which apps use the most.", group: "power", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Windows & Input
-        Feature(id: "window-snap", name: "Window Snapping", summary: "Move windows to halves, thirds or another screen.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "window-snap", name: "Window Snapping", summary: "Snap windows to halves, quarters or thirds, or move them to another screen.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "clipboard", name: "Clipboard History", summary: "Find text, pictures and files you copied earlier. Open it anywhere with a shortcut and pin what you use often. Nothing is saved to disk, and password managers are skipped.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "color-dropper", name: "Color Dropper", summary: "Pick any color on screen and copy it as HEX, RGB or SwiftUI.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "color-contrast", name: "Color Contrast Checker", summary: "Check text and background colors against WCAG AA and AAA.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
@@ -96,6 +96,7 @@ enum FeatureCatalog {
         Feature(id: "quit-guard", name: "Quit Protection", summary: "Press ⌘Q or ⌘W twice, or hold it, so you don't quit by accident.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "quit-on-close", name: "Quit on Last Window", summary: "Quit an app when you close its last window.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "window-switcher", name: "Window Switcher", summary: "Hold a shortcut to see all open windows and switch to one.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
+        Feature(id: "window-drag", name: "Move & Resize from Anywhere", summary: "Hold two keys and drag any part of a window to move or resize it.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "workspaces", name: "Workspaces", summary: "Save your open apps and windows, then bring them back with one click.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
         Feature(id: "quit-apps", name: "Quit Several Apps", summary: "Choose from a list of open apps and quit them together.", group: "windows", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "green-button", name: "Green Button Fills the Screen", summary: "Fill the screen without going full screen. Hold ⌥ for full screen.", group: "windows", tier: .free, priceUSD: 0, permission: "Accessibility", defaultOn: false, shipped: true),
