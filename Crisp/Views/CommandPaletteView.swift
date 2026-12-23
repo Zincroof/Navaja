@@ -206,7 +206,7 @@ struct CommandPaletteView: View {
                                         .lineLimit(1)
                                 }
                                 Spacer()
-                                Button("Copy") { copy(snippet.body, label: "Copied snippet “\(snippet.title)”.") }
+                                Button("Copy") { copy(SnippetService.fill(snippet.body).text, label: "Copied snippet “\(snippet.title)”.") }
                                     .controlSize(.mini)
                                 Button("Delete") { store.removeSnippet(id: snippet.id) }
                                     .controlSize(.mini)
@@ -248,7 +248,7 @@ struct CommandPaletteView: View {
         case .calculation(let formatted, _):
             copy(formatted, label: "Copied \(formatted).")
         case .snippet(let snippet):
-            copy(snippet.body, label: "Copied snippet “\(snippet.title)”.")
+            copy(SnippetService.fill(snippet.body).text, label: "Copied snippet “\(snippet.title)”.")
         case .emoji(let entry):
             copy(entry.symbol, label: "Copied \(entry.symbol).")
         case .openURL(let url):

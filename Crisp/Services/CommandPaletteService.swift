@@ -85,6 +85,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "click-rings", title: "Click Rings", subtitle: "Draw a ring around each click", symbol: "cursorarrow.click.2", keywords: ["click", "demo", "record", "highlight"]),
         ToolItem(id: "camera-mirror", title: "Camera Mirror", subtitle: "See yourself before a call", symbol: "web.camera", keywords: ["camera", "webcam", "mirror", "face", "call", "video"]),
         ToolItem(id: "all-shortcuts", title: "Navaja Shortcuts", subtitle: "See and change every Navaja shortcut", symbol: "keyboard", keywords: ["keys", "hotkeys", "shortcuts", "clash"]),
+        ToolItem(id: "text-snippets", title: "Text Snippets", subtitle: "Edit your short codes and saved text", symbol: "text.append", keywords: ["snippet", "expand", "text", "code"]),
         ToolItem(id: "workspaces", title: "Workspaces", subtitle: "Save your open apps and windows, and bring them back", symbol: "macwindow.on.rectangle", keywords: ["layout", "windows", "restore", "session"]),
         ToolItem(id: "quit-apps", title: "Quit Several Apps", subtitle: "Choose open apps and quit them together", symbol: "xmark.app", keywords: ["quit", "close", "apps", "all"]),
         ToolItem(id: "eject-drives", title: "Eject All External Drives", subtitle: "Safely eject drives and disk images", symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),

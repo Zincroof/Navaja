@@ -155,6 +155,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
         case "window-drag": WindowDragService.shared.isEnabled
+        case "text-snippets": SnippetService.shared.isEnabled
         case "dock-clicks": DockService.shared.clicksEnabled
         case "dock-previews": DockService.shared.previewsEnabled
         case "shortcut-trainer": ShortcutTrainerService.shared.isEnabled
@@ -199,6 +200,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
         case "window-drag": WindowDragRow()
         case "window-switcher": WindowSwitcherRow()
@@ -956,6 +958,7 @@ struct ToolSheet: View {
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()
+        case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()
         case "shortcut-cheatsheet": ShortcutCheatSheetView()
         case "dns-picker": DNSPickerView()

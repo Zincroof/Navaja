@@ -60,6 +60,7 @@ pointer-tools | Find the pointer, or move it to another screen with a small map.
 clickguard | Fix a worn mouse that clicks twice when you click once. | double click logitech broken bounce debounce | - | M12 3a6 6 0 0 0-6 6v6a6 6 0 0 0 12 0V9a6 6 0 0 0-6-6zM12 3v7M6 10h12
 three-finger-click | Tap the trackpad with three fingers to middle-click. | middleclick trackpad gesture new tab middle button | - | M7 11V6a1.500 1.500 0 0 1 3 0v4M10 9V4.500a1.500 1.500 0 0 1 3 0V10M13 9V6a1.500 1.500 0 0 1 3 0v8a6 6 0 0 1-6 6c-3 0-4-2-6-6l1-1 2 1.500V11
 corner-dial | Scroll in a corner of the screen to change brightness, volume or the keyboard light. | hot corner scroll volume brightness knob | - | M4 4h16v16H4zM20 12a8 8 0 0 0-8 8M16 16l1.500 1.500
+text-snippets | Type a short code in any app and it becomes your saved text. | text expander expansion abbreviation autotext shortcuts | - | M4 6h16M4 11h9M4 16h6M17 11v9M14.500 11h5M14.500 20h5
 shortcut-trainer | Click a menu item to see its keyboard shortcut. | learn keyboard shortcuts hotkeys teach menu | - | M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8
 focus-follows-mouse | Point at a window to bring it forward, without a click. | focus follows cursor autoraise x11 hover window | - | M3 5h13v10H3zM3 8h13M13 12l8 3-3.500 1.500L16 20z
 super-key | Turn Caps Lock or another key into ⌃⌥⇧⌘, for shortcuts no other app uses. | hyper key caps lock remap hyperkey modifier | - | M4 4h16v16H4zM12 7.500l4.500 4.500H14v4h-4v-4H7.500z

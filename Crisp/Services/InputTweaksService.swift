@@ -208,6 +208,7 @@ enum Accessibility {
             QuitOnCloseService.shared.update()
             KeyTweaksService.shared.update()
             FocusFollowsService.shared.update()
+            SnippetService.shared.update()
         }
     }
     private static var waiting: Task<Void, Never>?

@@ -30,20 +30,29 @@ final class PlainPasteService {
             return
         }
         let board = NSPasteboard.general
-        guard !isPasting else { return }
         guard let text = board.string(forType: .string) else { NSSound.beep(); return }
+        insert(text, isSecret: board.types?.contains(Self.concealed) == true)
+    }
+
+    /// Pastes this text and puts the clipboard back. `before` and `after` are for keys to press around it.
+    func insert(_ text: String, isSecret: Bool = false, before: () -> Void = {}, after: @escaping @MainActor () -> Void = {}) {
+        let board = NSPasteboard.general
+        guard !isPasting else { return }
         isPasting = true
         let original = (board.pasteboardItems ?? []).map { item in
             item.types.compactMap { type in item.data(forType: type).map { (type, $0) } }
         }
-        write(text, to: board, isSecret: board.types?.contains(Self.concealed) == true, isTransient: true)
+        write(text, to: board, isSecret: isSecret, isTransient: true)
+        before()
         let count = board.changeCount
         Task {
             defer { isPasting = false }
             await waitForModifiersUp()
             sendPaste()
             // The app in front reads the clipboard after the key press, not during it.
-            try? await Task.sleep(for: .milliseconds(500))
+            try? await Task.sleep(for: .milliseconds(100))
+            after()
+            try? await Task.sleep(for: .milliseconds(400))
             guard board.changeCount == count else { return }  // something new was copied: keep that
             board.clearContents()
             board.writeObjects(original.map { types in

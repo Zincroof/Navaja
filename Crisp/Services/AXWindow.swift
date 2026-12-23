@@ -92,6 +92,11 @@ struct AXWindow {
         AXUIElementSetAttributeValue(application(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
+    static func isPasswordField(in pid: pid_t) -> Bool {
+        guard let focus = value(application(pid), kAXFocusedUIElementAttribute), CFGetTypeID(focus) == AXUIElementGetTypeID() else { return false }
+        return value(focus as! AXUIElement, kAXSubroleAttribute) as? String == kAXSecureTextFieldSubrole // swiftlint:disable:this force_cast - checked above
+    }
+
     /// Only this window, not all of the app's.
     func bringForward() {
         AXUIElementSetAttributeValue(element, kAXMainAttribute as CFString, kCFBooleanTrue)

@@ -48,7 +48,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Previews in the window switcher
    - [x] Snapping at screen edges, move and resize from anywhere in a window
    - [x] Dock previews and Dock clicks
-   - [ ] Text snippets in every app
+   - [x] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
 4. **Apps within the app**
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
@@ -200,7 +200,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [ ] **Permissions Page** (what each permission is for, which tools use it, and which ones nothing needs any more)
 - [x] **Settings Backup** (export and import everything in one file)
 - [x] **Clipboard Images, Files & Pins** (a shortcut opens the history over any app and pastes what you choose; still only in memory, with automatic clearing)
-- [ ] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
+- [x] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)
 - [x] **Camera Mirror** (check yourself before a call)
 - [x] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)
 - [x] **Keep Awake with the Lid Closed** (with a battery floor, and it stops if the Mac gets hot)

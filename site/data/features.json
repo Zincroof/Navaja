@@ -863,6 +863,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "text-snippets",
+          "name": "Text Snippets",
+          "summary": "Type a short code in any app and it becomes your saved text.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

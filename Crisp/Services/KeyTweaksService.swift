@@ -41,7 +41,7 @@ final class KeyTweaksService: ObservableObject {
     /// Double letters ignored since the app opened.
     @Published private(set) var stopped = 0
 
-    private static let ownEvent: Int64 = 0x4E41_4B54
+    static let ownEvent: Int64 = 0x4E41_4B54
     private var tap: Tap?
     private var tapHearsModifiers = false
     private var filter = KeyTweaksCore.RepeatFilter()
