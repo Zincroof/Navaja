@@ -420,6 +420,11 @@ SOFTWARE.
 - [@kud](https://github.com/kud) ([#361](https://github.com/didriksg/Crisp/pull/361))
 - [@sangeet259](https://github.com/sangeet259) ([#360](https://github.com/didriksg/Crisp/pull/360))
 
+## Ideas
+
+[CaskHub](https://github.com/alielsokary/CaskHub) by Ali Elsokary (MIT License) inspired how App Updates
+matches apps to Homebrew's list, and pinning in the Homebrew manager. No code was copied.
+
 ## Translations
 
 Simplified Chinese (简体中文) localization contributed by
