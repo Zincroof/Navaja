@@ -360,6 +360,7 @@ final class SettingsService: ObservableObject, @unchecked Sendable {
         if muteShortcut?.sameKeys(as: shortcut) == true { muteShortcut = nil }
         let kept = actionShortcuts.filter { !$0.value.sameKeys(as: shortcut) }
         if kept.count != actionShortcuts.count { actionShortcuts = kept }
+        WorkspaceService.shared.release(shortcut)
     }
 
     /// One combo, one action: clears `shortcut` off every other row and preset holding it

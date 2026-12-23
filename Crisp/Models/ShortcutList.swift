@@ -3,7 +3,7 @@ import Foundation
 /// The list of every Navaja shortcut: its groups, names and clashes.
 enum ShortcutGroup: String, CaseIterable {
     case displays = "Displays", presets = "Presets", sound = "Sound and Mic", keyboard = "Keyboard Light"
-    case windows = "Windows", pointer = "Pointer", tools = "Tools"
+    case windows = "Windows", workspaces = "Workspaces", pointer = "Pointer", tools = "Tools"
 }
 
 extension ShortcutAction {

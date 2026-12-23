@@ -22,6 +22,7 @@ final class HotkeyService {
         case volume(up: Bool)
         case muteVolume
         case action(ShortcutAction)
+        case workspace(UUID)
     }
 
     /// An action that may repeat while its hotkey is held down.
@@ -91,6 +92,9 @@ final class HotkeyService {
         for (action, shortcut) in SettingsService.shared.actionShortcuts {
             register(shortcut, for: .action(action))
         }
+        for workspace in WorkspaceService.shared.workspaces {
+            if let shortcut = workspace.shortcut { register(shortcut, for: .workspace(workspace.id)) }
+        }
         Self.log.info("synced: \(self.registrations.count) hotkey(s) registered")
     }
 
@@ -150,6 +154,8 @@ final class HotkeyService {
                   !PresetService.shared.isApplying
             else { return }
             Task { await PresetService.shared.applyPreset(preset) }
+        case .workspace(let id):
+            WorkspaceService.shared.open(id)
         case .hidpiToggle:
             toggleHiDPIUnderCursor()
         case .brightness(let up):

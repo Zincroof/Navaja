@@ -114,6 +114,7 @@ targets:
       - path: Crisp/Models/CornerDial.swift
       - path: Crisp/Models/MenuShortcut.swift
       - path: Crisp/Models/JumpMap.swift
+      - path: Crisp/Models/Workspace.swift
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift

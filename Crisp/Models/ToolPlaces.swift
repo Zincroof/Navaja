@@ -6,7 +6,7 @@ enum ToolPlaces {
     /// Pages by the raw value of `SettingsPage`, tools in the order they are shown.
     static let pages: [(page: String, tools: [String])] = [
         ("displays", ["displays", "extra-dim", "edr-boost", "display-downscale", "display-advice", "privacy-dim", "grayscale", "game-fps-overlay", "screen-cleaner"]),
-        ("windows", ["window-snap", "focus-dim", "green-button", "quit-guard", "quit-on-close", "quit-apps"]),
+        ("windows", ["window-snap", "workspaces", "focus-dim", "green-button", "quit-guard", "quit-on-close", "quit-apps"]),
         ("menuBar", ["menu-bar-stats", "world-clock", "menu-bar-hide", "quick-toggles", "screen-share-safe"]),
         ("sound", ["mic-mute", "headphone-guard", "audio-router", "audio-priority", "output-cycle", "output-switch", "music-blocker"]),
         ("keyboard", ["all-shortcuts", "super-key", "key-filter", "type-swap", "shortcut-cheatsheet", "shortcut-trainer", "keyboard-clean"]),
@@ -38,7 +38,7 @@ enum ToolPlaces {
         "color-dropper": "picker eyedropper rgb", "clipboard": "copy paste history", "camera-mirror": "webcam video face",
         "screenshot-annotate": "capture snip blur", "text-extractor": "ocr", "disk-cleaner": "uninstall delete apps junk",
         "keep-awake": "caffeine sleep insomnia", "mouse-wiggler": "jiggler", "audio-router": "sound volume", "edr-boost": "nits brighter hdr",
-        "window-snap": "tile split resize", "break-timer": "pomodoro eyes", "disk-analyzer": "storage", "menu-bar-hide": "bartender", "pointer-tools": "mouse jump map cursor lost", "shortcut-trainer": "learn hotkeys menu", "corner-dial": "hot corners knob wheel sound", "three-finger-click": "button tab scroll wheel gesture",
+        "window-snap": "tile split resize", "break-timer": "pomodoro eyes", "disk-analyzer": "storage", "menu-bar-hide": "bartender", "workspaces": "layout restore session arrange positions", "pointer-tools": "mouse jump map cursor lost", "shortcut-trainer": "learn hotkeys menu", "corner-dial": "hot corners knob wheel sound", "three-finger-click": "button tab scroll wheel gesture",
         "shortcut-cheatsheet": "hotkeys", "all-shortcuts": "hotkeys keys clash conflict", "mac-rescue": "restart stuck frozen", "command-palette": "launcher spotlight snippets emoji",
         "launchagent-watchdog": "login", "family-dns": "parental child", "system-alerts": "temperature overheating cpu ram storage notification warning", "speed-test": "wifi wi-fi network bandwidth mbps ping slow", "quit-apps": "close all", "pixel-ruler": "measure", "auto-calculator": "math sum converter miles km celsius fahrenheit"
     ]

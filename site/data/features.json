@@ -818,6 +818,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "workspaces",
+          "name": "Workspaces",
+          "summary": "Save your open apps and windows, then bring them back with one click.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

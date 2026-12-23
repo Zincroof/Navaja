@@ -6,6 +6,7 @@ struct AllShortcutsView: View {
     @ObservedObject private var settings = SettingsService.shared
     @ObservedObject private var presets = PresetService.shared
     @ObservedObject private var typeSwap = TypeSwapService.shared
+    @ObservedObject private var workspaces = WorkspaceService.shared
     @State private var search = ""
     @State private var onlySet = false
     @State private var system = Self.systemShortcuts()
@@ -95,6 +96,9 @@ struct AllShortcutsView: View {
             Entry(id: preset.id.uuidString, title: preset.name, group: .presets, shortcut: preset.shortcut) {
                 PresetService.shared.commitShortcut($0, forPresetID: preset.id)
             }
+        }
+        list += workspaces.workspaces.map { one in
+            Entry(id: one.id.uuidString, title: one.name, group: .workspaces, shortcut: one.shortcut) { WorkspaceService.shared.setShortcut($0, one.id) }
         }
         list += ShortcutAction.allCases.filter(isAvailable).map { action in
             Entry(id: action.rawValue, title: action.title, group: action.group, shortcut: settings.actionShortcuts[action]) { new in

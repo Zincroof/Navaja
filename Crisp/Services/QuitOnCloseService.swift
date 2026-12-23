@@ -111,7 +111,7 @@ final class QuitOnCloseService: ObservableObject {
 
     /// Accessibility leaves out windows on other Spaces. Private calls tell them from the hidden windows
     /// apps keep around; without those calls any hidden window counts, so an app may stay but never quits wrongly.
-    private static func hasWindowElsewhere(_ pid: pid_t) -> Bool {
+    static func hasWindowElsewhere(_ pid: pid_t) -> Bool {
         let list = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
         let ids = list.compactMap { info -> CGWindowID? in
             guard info[kCGWindowOwnerPID as String] as? pid_t == pid, info[kCGWindowLayer as String] as? Int == 0 else { return nil }

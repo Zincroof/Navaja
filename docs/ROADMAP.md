@@ -43,7 +43,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Shortcut trainer
    - [ ] Typing flow shield
    - [x] Mouse Jump map
-   - [ ] Workspaces, window switcher, then previews in it
+   - [x] Workspaces
+   - [ ] Window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
@@ -256,7 +257,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - [x] **Find My Mouse** (shortcut spotlights the pointer)
   - [x] **Click Highlighter** (optional click rings for demos)
   - [x] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
-  - [ ] **Workspaces** (one-click save & restore of app sets and window layouts)
+  - [x] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [ ] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
   - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
 - [ ] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story**

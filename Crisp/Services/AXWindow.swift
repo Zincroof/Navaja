@@ -84,6 +84,7 @@ struct AXWindow {
         AXUIElementSetAttributeValue(Self.application(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
+    var isMinimized: Bool { Self.value(element, kAXMinimizedAttribute) as? Bool ?? false }
     var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }
 
     func enterFullScreen() { AXUIElementSetAttributeValue(element, "AXFullScreen" as CFString, kCFBooleanTrue) }
