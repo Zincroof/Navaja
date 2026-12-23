@@ -27,6 +27,24 @@ enum MouseButtonAction: String, CaseIterable, Codable {
     case nothing
 }
 
+/// Settings are saved by "home": a mouse, all mice, or an app. An app's come first, whatever the mouse.
+enum MouseHome {
+    static let all = "all"
+    private static let appPrefix = "app:"
+
+    static func app(_ bundleID: String) -> String { appPrefix + bundleID }
+    static func bundleID(of home: String) -> String? {
+        home.hasPrefix(appPrefix) ? String(home.dropFirst(appPrefix.count)) : nil
+    }
+
+    /// The first with settings of its own: the app, then the mouse, then all mice.
+    static func first(app: String?, mouse: String?, where hasOwn: (String) -> Bool) -> String {
+        if let app, hasOwn(Self.app(app)) { return Self.app(app) }
+        if let mouse, hasOwn(mouse) { return mouse }
+        return all
+    }
+}
+
 /// Everything past the left and right button. macOS numbers them from 0.
 struct MouseButton: RawRepresentable, Codable, Hashable {
     let rawValue: Int

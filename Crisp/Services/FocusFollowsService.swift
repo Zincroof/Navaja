@@ -83,6 +83,14 @@ final class FocusFollowsService: ObservableObject {
         AXWindow.all(of: target.pid).first { $0.id == target.id }?.bringForward()
     }
 
+    /// The app whose window is under a point. Nil over a menu, the menu bar or Navaja itself.
+    static func app(at point: CGPoint) -> String? {
+        var display = CGMainDisplayID(), count: UInt32 = 0
+        _ = CGGetDisplaysWithPoint(point, 1, &display, &count)
+        return FocusFollowsCore.target(at: point, in: windows(), own: getpid(), screen: CGDisplayBounds(display))
+            .flatMap { NSRunningApplication(processIdentifier: $0.pid)?.bundleIdentifier }
+    }
+
     private static func windows() -> [FocusFollowsCore.Window] {
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
         return list.compactMap { info in

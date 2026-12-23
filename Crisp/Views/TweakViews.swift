@@ -81,7 +81,7 @@ struct AccessNote: View {
 }
 
 @MainActor
-private enum AppName {
+enum AppName {
     static func of(_ id: String) -> String {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else { return id }
         return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
@@ -89,7 +89,7 @@ private enum AppName {
 }
 
 /// Picks an app from the open ones or from the Applications folder.
-private struct AppMenu: View {
+struct AppMenu: View {
     let title: Text
     var none: (() -> Void)?
     let choose: (String) -> Void

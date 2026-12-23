@@ -85,7 +85,7 @@ struct FocusFollowsSection: View {
     }
 }
 
-/// One button's action, with the keys or drags it needs below. `mouse` is nil for all mice.
+/// One button's action, with the keys or drags it needs below. `mouse` is a mouse or an app, nil for all mice.
 struct MouseButtonRows: View {
     let title: LocalizedStringKey
     let button: MouseButton
@@ -100,7 +100,7 @@ struct MouseButtonRows: View {
             Picker(title, selection: Binding(
                 get: { service.ownAction(for: button, of: mouse) }, set: { service.setOwn($0, for: button, of: mouse) }
             )) {
-                Text("Same as All Mice").tag(MouseButtonAction?.none)
+                Text(MouseHome.bundleID(of: mouse) == nil ? "Same as All Mice" : "Same as Other Apps").tag(MouseButtonAction?.none)
                 Divider()
                 ForEach(MouseButtonAction.allCases, id: \.self) { Text($0.title).tag(MouseButtonAction?.some($0)) }
             }

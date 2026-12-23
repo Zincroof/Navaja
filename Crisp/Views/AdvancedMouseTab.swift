@@ -3,23 +3,49 @@ import SwiftUI
 /// Advanced Settings > Mouse.
 struct AdvancedMouseTab: View {
     @ObservedObject private var service = MouseService.shared
-    /// A mouse's id, or all of them.
+    /// A mouse's id, all of them, or an app.
     @State private var selection: String?
 
     private var mouse: MouseService.Mouse? {
-        selection == MouseService.allMice ? nil : service.mice.first { $0.id == selection } ?? service.mice.first
+        selection == MouseService.allMice || app != nil ? nil : service.mice.first { $0.id == selection } ?? service.mice.first
     }
+    private var app: String? { selection.flatMap(MouseHome.bundleID).flatMap { service.apps.contains($0) ? $0 : nil } }
+    private var home: String { app.map(MouseHome.app) ?? mouse?.id ?? MouseService.allMice }
+
+    /// Nil while the settings are those of all mice.
+    private var ownHome: String? { home == MouseService.allMice ? nil : home }
 
     var body: some View {
         Form {
             Section {
                 Picker("Settings For", selection: Binding(
-                    get: { mouse?.id ?? MouseService.allMice }, set: { selection = $0 }
+                    get: { home }, set: { selection = $0 }
                 )) {
                     ForEach(service.mice) { Text(verbatim: service.name(of: $0)).tag($0.id) }
                     Text("All Mice").tag(MouseService.allMice)
+                    if !service.apps.isEmpty {
+                        Divider()
+                        ForEach(service.apps, id: \.self) { Text(verbatim: AppName.of($0)).tag(MouseHome.app($0)) }
+                    }
                 }
-                if let mouse {
+                CenteredRow(title: "Settings for One App", detail: Text("Scroll or use the buttons differently in an app")) {
+                    HStack(spacing: 8) {
+                        if let app {
+                            Button("Remove \(AppName.of(app))") {
+                                service.remove(app: app)
+                                selection = nil
+                            }
+                        }
+                        AppMenu(title: Text("Add App")) {
+                            service.add(app: $0)
+                            selection = MouseHome.app($0)
+                        }
+                        .fixedSize()
+                    }
+                }
+                if app != nil {
+                    caption("Scrolling follows the app under the pointer. Buttons follow the app in front.")
+                } else if let mouse {
                     TextField("Name", text: Binding(
                         get: { service.names[mouse.id] ?? "" }, set: { service.rename(mouse.id, to: $0) }
                     ), prompt: Text(verbatim: mouse.name))
@@ -41,14 +67,16 @@ struct AdvancedMouseTab: View {
             }
             scrolling
             Section("Buttons") {
-                MouseButtonRows(title: "Middle Button", button: .middle, mouse: mouse?.id)
-                MouseButtonRows(title: "Back Side Button", button: .back, mouse: mouse?.id)
-                MouseButtonRows(title: "Forward Side Button", button: .forward, mouse: mouse?.id)
+                MouseButtonRows(title: "Middle Button", button: .middle, mouse: ownHome)
+                MouseButtonRows(title: "Back Side Button", button: .back, mouse: ownHome)
+                MouseButtonRows(title: "Forward Side Button", button: .forward, mouse: ownHome)
                 ForEach(service.moreButtons, id: \.self) { button in
-                    MouseButtonRows(title: "Button \(button.rawValue + 1)", button: button, mouse: mouse?.id)
+                    MouseButtonRows(title: "Button \(button.rawValue + 1)", button: button, mouse: ownHome)
                 }
-                AddMouseButtonRow()
-                caption("To swap left and right, use Secondary Click in System Settings > Mouse.")
+                if app == nil {
+                    AddMouseButtonRow()
+                    caption("To swap left and right, use Secondary Click in System Settings > Mouse.")
+                }
             }
             FocusFollowsSection()
             ToolSection(page: .mouse)
@@ -67,14 +95,14 @@ struct AdvancedMouseTab: View {
     }
 
     @ViewBuilder private var scrolling: some View {
-        let id = mouse?.id ?? MouseService.allMice
+        let id = home
         let settings = Binding(get: { service.scroll(for: id) }, set: { service.setScroll($0, for: id) })
         Section {
-            if mouse != nil {
-                Toggle("Same as All Mice", isOn: Binding(
+            if ownHome != nil {
+                Toggle(app == nil ? "Same as All Mice" : "Same as Other Apps", isOn: Binding(
                     get: { !service.hasOwnScroll(id) }, set: { service.setScroll($0 ? nil : service.scroll(for: id), for: id) }))
             }
-            if mouse == nil || service.hasOwnScroll(id) {
+            if ownHome == nil || service.hasOwnScroll(id) {
                 CenteredToggle(title: "Reverse Direction", detail: Text("Changes the mouse wheel only, not the trackpad"),
                                isOn: settings.reversed)
                 CenteredToggle(title: "Even Scrolling", detail: Text("Each wheel step scrolls the same distance, at any speed"), isOn: settings.even)

@@ -37,7 +37,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Security Check: startup items, key loggers, camera and microphone use
    - [x] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**
-   - [ ] Per-app mouse and scroll rules, 3-finger middle click, corner dial, typing flow shield, shortcut trainer
+   - [x] Per-app mouse and scroll rules
+   - [ ] 3-finger middle click, corner dial, typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
@@ -84,7 +85,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Café / Flight Battery Mode** (`BatteryModeService` — one-click preset: cap brightness, disable Boost, persist/restore across relaunch)
 - [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
 - [x] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
-- [ ] **Per-App Mouse & Scroll Rules** (custom scroll direction, speed, or buttons per app)
+- [x] **Per-App Mouse & Scroll Rules** (scrolling and buttons for each app)
 - [x] **Clickguard — Logitech Double-Click / Bounce Fix** (`ClickguardService` — opt-in debounce `CGEventTap` in Settings, `20–150 ms`, off by default; `https://github.com/Officenotfound/Clickguard`)
 - [ ] **Window Switcher** (fast lightweight app/window switcher)
 - [x] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)

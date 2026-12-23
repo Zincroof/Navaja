@@ -33,7 +33,9 @@ final class MouseService: ObservableObject {
     @Published private(set) var names: [String: String] = load(Keys.names) ?? [:]
     /// By mouse; under `allMice` what the others use.
     @Published private(set) var scrolling: [String: ScrollSettings] = load(Keys.scrolling) ?? [:]
-    static let allMice = "all"
+    static let allMice = MouseHome.all
+    /// Apps with settings of their own, by bundle id.
+    @Published private(set) var apps: [String] = UserDefaults.standard.stringArray(forKey: Keys.apps) ?? []
 
     /// False if a macOS update took the private call away; the settings then hide.
     var canSetSpeed: Bool { Self.createClient != nil }
@@ -47,6 +49,7 @@ final class MouseService: ObservableObject {
         static let moreButtons = "navaja.mouse.moreButtons"
         static let names = "crisp.mouse.names"
         static let scrolling = "crisp.mouse.scrolling"
+        static let apps = "navaja.mouse.apps"
     }
 
     /// What a mouse had before the app changed it. Saved first, so it survives a crash.
@@ -64,6 +67,10 @@ final class MouseService: ObservableObject {
     private var senders: [UInt64: String] = [:]
     /// The button being held for a drag.
     private var drag: (button: Int, home: String, x: Double, y: Double, done: Bool)?
+    /// The app in front when a button went down. Its release belongs there too, even if the press changed the app.
+    private var pressedIn: [Int: String] = [:]
+    /// The app found under the pointer, for the notches that follow at once.
+    private var pointedAt: (app: String?, point: CGPoint, time: Double)?
     private nonisolated static let ownEvent: Int64 = 0x4E41_4D42
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
@@ -286,7 +293,39 @@ final class MouseService: ObservableObject {
         updateTap()
     }
 
-    func scroll(sentBy event: CGEvent) -> ScrollSettings { scroll(for: sender(of: event) ?? Self.allMice) }
+    func scroll(sentBy event: CGEvent) -> ScrollSettings {
+        let app = apps.contains { hasOwnScroll(MouseHome.app($0)) } ? app(at: event.location) : nil
+        return scroll(for: MouseHome.first(app: app, mouse: sender(of: event), where: hasOwnScroll))
+    }
+
+    /// Scrolling goes to the window under the pointer, not to the app in front.
+    private func app(at point: CGPoint) -> String? {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = pointedAt, now - last.time < 0.25, hypot(last.point.x - point.x, last.point.y - point.y) < 8 { return last.app }
+        let app = FocusFollowsService.app(at: point) ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        pointedAt = (app, point, now)
+        return app
+    }
+
+    // MARK: - Apps
+
+    func add(app: String) {
+        guard !apps.contains(app) else { return }
+        apps.append(app)
+        UserDefaults.standard.set(apps, forKey: Keys.apps)
+    }
+
+    /// The app goes back to the settings of the mouse.
+    func remove(app: String) {
+        let home = MouseHome.app(app)
+        apps.removeAll { $0 == app }
+        UserDefaults.standard.set(apps, forKey: Keys.apps)
+        ownActions[home] = nil
+        Self.save(ownActions, Keys.ownActions)
+        extras = extras.filter { !$0.key.hasPrefix(home + "/") }
+        Self.save(extras, Keys.extras)
+        setScroll(nil, for: home)
+    }
 
     private typealias CopyHIDEvent = @convention(c) (CGEvent) -> Unmanaged<AnyObject>?
     private typealias GetSender = @convention(c) (AnyObject) -> UInt64
@@ -345,6 +384,7 @@ final class MouseService: ObservableObject {
         self.tap = nil
         tapSource = nil
         drag = nil
+        pressedIn = [:]
     }
 
     /// Called on the main run loop, where the tap is scheduled.
@@ -369,10 +409,16 @@ final class MouseService: ObservableObject {
                 self.follow(event, isRelease: type == .otherMouseUp)
                 return false
             }
+            let kind = MouseButton(rawValue: button)
+            if isPress {
+                self.pressedIn[button] = self.apps.isEmpty ? nil : NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+            }
+            let app = self.pressedIn[button]
+            if type == .otherMouseUp { self.pressedIn[button] = nil }
             let sender = self.ownActions.isEmpty ? nil : self.sender(of: event)
-            let own = sender.flatMap { self.ownActions[$0] } ?? [:]
-            let home = own[MouseButton(rawValue: button)] == nil ? Self.allMice : sender ?? Self.allMice
-            switch MouseButtonVerdict.of(button: button, isPress: isPress, actions: self.actions.merging(own) { $1 }) {
+            let home = MouseHome.first(app: app, mouse: sender) { self.ownActions[$0]?[kind] != nil }
+            let action = self.ownActions[home]?[kind] ?? self.actions[kind]
+            switch MouseButtonVerdict.of(button: button, isPress: isPress, actions: action.map { [kind: $0] } ?? [:]) {
             case .pass:
                 return true
             case .swallow:

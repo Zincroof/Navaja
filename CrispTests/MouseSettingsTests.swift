@@ -24,4 +24,15 @@ final class MouseSettingsTests: XCTestCase {
         XCTAssertEqual(verdict(3, .middleClick, press: false), .middle)
         XCTAssertEqual(verdict(2, .middleClick), .pass)
     }
+
+    func testAnAppComesBeforeTheMouse() {
+        func first(_ app: String?, _ mouse: String?, _ own: Set<String>) -> String { MouseHome.first(app: app, mouse: mouse) { own.contains($0) } }
+        XCTAssertEqual(first("com.a", "1:2", ["app:com.a", "1:2"]), "app:com.a")
+        XCTAssertEqual(first("com.b", "1:2", ["app:com.a", "1:2"]), "1:2")
+        XCTAssertEqual(first("com.a", "3:4", ["1:2"]), MouseHome.all)
+        XCTAssertEqual(first(nil, nil, ["app:com.a"]), MouseHome.all)
+        XCTAssertEqual(MouseHome.bundleID(of: MouseHome.app("com.a")), "com.a")
+        XCTAssertNil(MouseHome.bundleID(of: "1133:16500"))
+        XCTAssertNil(MouseHome.bundleID(of: MouseHome.all))
+    }
 }
