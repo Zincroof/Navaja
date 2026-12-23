@@ -33,7 +33,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
    - [x] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans get loud
    - [x] Mono and balance
-   - [ ] Automatic output switching, daylight curve
+   - [x] Automatic output switching (Preferred Speakers & Microphone), daylight curve
    - [x] Security Check: startup items, key loggers, camera and microphone use
    - [ ] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**

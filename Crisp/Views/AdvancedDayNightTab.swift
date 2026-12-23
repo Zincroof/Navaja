@@ -45,6 +45,10 @@ struct AdvancedDayNightTab: View {
                             Text("20 minutes").tag(20.0)
                             Text("45 minutes").tag(45.0)
                             Text("90 minutes").tag(90.0)
+                            Text("Gradually All Day").tag(DayNightSettings.allDay)
+                        }
+                        if service.settings.fadeMinutes == DayNightSettings.allDay {
+                            caption("Coolest at midday, then slowly warmer until night starts.")
                         }
                     }
                     if effects.nightShiftEnabled {

@@ -124,6 +124,8 @@ struct DayNightSettings: Codable, Equatable {
     var nightWallpaper: String?
 
     static let kelvinRange = 1900.0...6500.0
+    /// For `fadeMinutes`: the warmth follows the sun the whole day instead of changing over.
+    static let allDay = -1.0
 
     struct Change: Equatable {
         let date: Date
@@ -177,6 +179,9 @@ struct DayNightSettings: Codable, Equatable {
         guard warmthOn else { return (6500, nil) }
         let phase = phase(at: now, calendar: calendar)
         let target = phase.isNight ? nightKelvin : dayKelvin
+        if fadeMinutes == Self.allDay, !phase.isNight, let since = phase.since, let end = phase.next {
+            return daylight(at: now, from: since, to: end)
+        }
         guard let since = phase.since, fadeMinutes > 0 else { return (target, phase.next) }
         let fade = fadeMinutes * 60, elapsed = now.timeIntervalSince(since)
         guard elapsed < fade else { return (target, phase.next) }
@@ -185,6 +190,28 @@ struct DayNightSettings: Codable, Equatable {
         let step = (elapsed / fade * steps).rounded(.down)
         let next = since.addingTimeInterval(fade * (step + 1) / steps)
         return (1e6 / (start + (end - start) * step / steps), min(next, phase.next ?? next))
+    }
+
+    /// The night's warmth at both ends of the day and the day's at noon. It changes fastest
+    /// near the ends, as daylight does: two hours from sunset a quarter of the way.
+    private func daylight(at now: Date, from start: Date, to end: Date) -> (kelvin: Double, next: Date?) {
+        let length = end.timeIntervalSince(start), day = 1e6 / dayKelvin, night = 1e6 / nightKelvin
+        let steps = max(1, (abs(night - day) / 2).rounded(.up))
+        let passed = min(1, max(0, now.timeIntervalSince(start) / length)), isMorning = passed < 0.5
+        let share = pow(1 - sin(.pi * passed), 2)
+        let step = (share * steps).rounded()
+        /// Just after the share is reached, before or after noon, so that it is never rounded back.
+        func date(_ share: Double, morning: Bool) -> Date {
+            let part = asin(1 - share.squareRoot()) / .pi
+            return start.addingTimeInterval(length * (morning ? part : 1 - part) + 1)
+        }
+        let next: Date
+        if isMorning, step > 0 {
+            next = date((step - 0.5) / steps, morning: true)
+        } else {
+            next = step + 0.5 >= steps ? end : date((step + 0.5) / steps, morning: false)
+        }
+        return (1e6 / (day + (night - day) * step / steps), min(end, max(next, now.addingTimeInterval(1))))
     }
 }
 

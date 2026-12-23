@@ -64,6 +64,36 @@ final class DayNightTests: XCTestCase {
         XCTAssertNil(settings.warmth(at: date("2026-12-20T12:00:00Z"), calendar: utc).next)
     }
 
+    func testWarmthFollowsTheSunAllDay() {
+        var settings = DayNightSettings()
+        settings.schedule = .times
+        settings.dayStart = 6 * 60
+        settings.nightStart = 18 * 60
+        settings.warmthOn = true
+        settings.fadeMinutes = DayNightSettings.allDay
+        func kelvin(_ time: String) -> Double { settings.warmth(at: date("2026-12-20T\(time):00Z"), calendar: utc).kelvin }
+        XCTAssertEqual(kelvin("12:00"), 6500, accuracy: 0.01)
+        XCTAssertEqual(kelvin("03:00"), 3400, accuracy: 0.01)
+        XCTAssertEqual(kelvin("22:00"), 3400, accuracy: 0.01)
+        XCTAssertEqual(kelvin("16:00"), 5290, accuracy: 60)
+        XCTAssertEqual(kelvin("08:00"), kelvin("16:00"), accuracy: 0.01)
+
+        // From one timer to the next through two days: always ahead, never a step one could see.
+        var now = date("2026-12-20T00:00:00Z"), last = kelvin("00:00"), count = 0
+        while now < date("2026-12-22T00:00:00Z"), count < 1000 {
+            let (value, next) = settings.warmth(at: now, calendar: utc)
+            XCTAssertLessThan(abs(1e6 / value - 1e6 / last), 4.1, "\(now)")
+            guard let next, next > now else { XCTAssertTrue(false, "\(now)"); return }
+            (last, now, count) = (value, next, count + 1)
+        }
+        XCTAssertLessThan(count, 300)
+
+        // A day without end has nothing to follow.
+        settings.schedule = .sun
+        settings.place = GeoPlace(name: "", latitude: 69.65, longitude: 18.96)
+        XCTAssertEqual(settings.warmth(at: date("2026-06-21T20:00:00Z"), calendar: utc).kelvin, 6500)
+    }
+
     func testFactors() {
         XCTAssertEqual(WarmthFactors(kelvin: 6500), WarmthFactors())
         let warm = WarmthFactors(kelvin: 3400)
