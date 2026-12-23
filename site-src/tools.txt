@@ -103,5 +103,6 @@ app-updates | Find newer versions of your apps, wherever you got them. | update 
 homebrew | See, update, install and remove Homebrew packages without Terminal. | homebrew gui brew cask manager update packages | - | M6 8h10v12H6zM16 11h3v6h-3M8 4v2M11 4v2M14 4v2
 mac-optimize | Fix duplicate Open With entries, clear the DNS cache and see what starts by itself. | launchservices duplicate slow startup cleanup | - | M4 18a8.500 8.500 0 1 1 16 0M12 15.500L8 10.500M12 15.500v.01
 system-alerts | Get told when your Mac stays hot or busy, runs low on memory, or its disk is nearly full. | hot overheating temperature cpu ram memory storage full slow warning | - | M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4M12 8v3.500M12 14v.01
+processes | See what's slowing your Mac down or using a port, and stop it. | task manager mac kill process port in use force quit cpu | - | M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4
 speed-test | Test your download and upload speed. | internet wifi network bandwidth mbps ping slow | - | M4 17a8.500 8.500 0 1 1 16 0M12 15l4-5M12 15v.01
 hardware-log | Keep a log of display, sleep and charger changes. Helps find a bad cable or dock. | disconnect flicker monitor cable random | - | M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 12h2l1.500-3 2 6 1.500-3h1

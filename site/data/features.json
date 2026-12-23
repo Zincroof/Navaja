@@ -1091,6 +1091,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "processes",
+          "name": "Processes & Ports",
+          "summary": "See what's slowing your Mac down or using a port, and stop it.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

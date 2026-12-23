@@ -271,6 +271,10 @@ private struct OpenToolRow: View {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
             }
         case "disk-images": DiskImageRow()
+        case "processes":
+            CenteredRow(title: "Processes & Ports", detail: Text("See what's slowing your Mac down or using a port, and stop it")) {
+                Button("Open…") { ToolWindow.shared.open("processes") }
+            }
         case "app-updates":
             CenteredRow(title: "App Updates", detail: Text("Find newer versions of your apps, wherever you got them")) {
                 Button("Open…") { ToolWindow.shared.open("app-updates") }
@@ -983,6 +987,7 @@ struct ToolSheet: View {
         case "privacy-hardening": PrivacyHardeningView()
         case "hosts-file": HostsFileView()
         case "homebrew": BrewView()
+        case "processes": ProcessView()
         case "app-updates": AppUpdatesView()
         case "file-inspector": FileInspectorView()
         case "terminal-themes": TerminalThemeView()
