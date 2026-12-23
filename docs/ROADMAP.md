@@ -25,7 +25,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] System alerts
    - [x] Keep awake with the lid closed
    - [x] Internet speed test
-   - [ ] Unit conversion, quit several apps at once, one list of all shortcuts
+   - [x] Unit conversion
+   - [ ] Quit several apps at once, one list of all shortcuts
 2. **Watchers and automation**
    - [x] Hardware log
    - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
@@ -194,7 +195,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **System Alerts** (one quiet note for lasting heat, high processor or memory use, or a full disk)
 - [x] **Keep Awake with the Lid Closed** (with a battery floor, and it stops if the Mac gets hot)
 - [x] **Internet Speed Test** (`SpeedTestService`: macOS's own `networkQuality`, runs only when you press it)
-- [ ] **Unit Conversion** in the command palette
+- [x] **Unit Conversion** (`UnitConverter`: in the command palette and the calculator)
 - [ ] **Quit Several Apps** (pick from a list and close them together)
 - [ ] **All Shortcuts in One List** (change any of them and see clashes)
 - [ ] **Scheduled Cleaning** and **Chat App Cleanup** (files saved by messaging apps; always to the Trash, with a preview first)

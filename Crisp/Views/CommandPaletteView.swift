@@ -109,7 +109,7 @@ struct CommandPaletteView: View {
 
     private var searchContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Type a tool, math, saved text, emoji or web address…", text: $query)
+            TextField("Type a tool, math, 5 miles in km, saved text or emoji…", text: $query)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit {
                     if let first = results.first {

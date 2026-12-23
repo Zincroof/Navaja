@@ -40,7 +40,7 @@ enum ToolPlaces {
         "keep-awake": "caffeine sleep insomnia", "mouse-wiggler": "jiggler", "audio-router": "sound volume", "edr-boost": "nits brighter hdr",
         "window-snap": "tile split resize", "break-timer": "pomodoro eyes", "disk-analyzer": "storage", "menu-bar-hide": "bartender",
         "shortcut-cheatsheet": "hotkeys", "mac-rescue": "restart stuck frozen", "command-palette": "launcher spotlight snippets emoji",
-        "launchagent-watchdog": "login", "family-dns": "parental child", "system-alerts": "temperature overheating cpu ram storage notification warning", "speed-test": "wifi wi-fi network bandwidth mbps ping slow", "pixel-ruler": "measure", "auto-calculator": "math sum"
+        "launchagent-watchdog": "login", "family-dns": "parental child", "system-alerts": "temperature overheating cpu ram storage notification warning", "speed-test": "wifi wi-fi network bandwidth mbps ping slow", "pixel-ruler": "measure", "auto-calculator": "math sum converter miles km celsius fahrenheit"
     ]
 
     /// Finished tools with every typed word at the start of a word of theirs. By name first.

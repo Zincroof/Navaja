@@ -49,7 +49,7 @@ enum CommandPaletteEngine {
     }
 
     static let builtInTools: [ToolItem] = [
-        ToolItem(id: "auto-calculator", title: "Calculator", subtitle: "Do math, or add up a list of numbers", symbol: "plus.forwardslash.minus", keywords: ["calc", "math", "sum", "numbers"]),
+        ToolItem(id: "auto-calculator", title: "Calculator", subtitle: "Do math, convert units or add up a list", symbol: "plus.forwardslash.minus", keywords: ["calc", "math", "sum", "numbers", "convert", "units"]),
         ToolItem(id: "shortcut-cheatsheet", title: "Shortcut Cheat Sheet", subtitle: "See the shortcuts of any open app", symbol: "command", keywords: ["keys", "hotkeys", "menu", "keyclu"]),
         ToolItem(id: "mini-calendar", title: "Mini Calendar", subtitle: "See the month", symbol: "calendar", keywords: ["date", "month", "week", "itsycal"]),
         ToolItem(id: "screenshot-annotate", title: "Screenshot & Annotate", subtitle: "Take a screenshot, draw on it and cover private details", symbol: "viewfinder", keywords: ["shot", "shottr", "capture", "redact", "annotate", "image"]),
@@ -130,6 +130,7 @@ enum CommandPaletteEngine {
                 switch eval.kind {
                 case .expression: "Press Return to copy result"
                 case .listSum(let count): "Sum of \(count) numbers. Press Return to copy."
+                case .conversion(let detail): "\(detail). Press Return to copy."
                 }
             }()
             results.append(SearchResult(

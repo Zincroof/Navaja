@@ -126,6 +126,7 @@ targets:
       - path: Crisp/Models/ToolPlaces.swift
       - path: Crisp/Models/ReleaseVersion.swift
       - path: Crisp/Services/AutoCalculatorService.swift
+      - path: Crisp/Services/UnitConverter.swift
       - path: Crisp/Services/CommandPaletteService.swift
       - path: Crisp/Services/FamilyModeCore.swift
       - path: Crisp/Services/ScreenshotAnnotatorCore.swift

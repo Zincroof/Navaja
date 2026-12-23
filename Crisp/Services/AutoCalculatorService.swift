@@ -7,6 +7,8 @@ enum AutoCalculatorService {
         enum Kind: Equatable, Sendable {
             case expression
             case listSum(count: Int)
+            /// The whole sum, "5 mi = 8.04672 km".
+            case conversion(detail: String)
         }
 
         let kind: Kind
@@ -37,10 +39,15 @@ enum AutoCalculatorService {
             return Evaluation(kind: .listSum(count: values.count), value: total, formatted: format(total))
         }
 
-        let normalized = normalizeExpression(lines[0])
-        var parser = ExpressionParser(input: normalized)
+        if let result = calculate(lines[0]) { return Evaluation(kind: .expression, value: result, formatted: format(result)) }
+        return UnitConverter.convert(lines[0]).map { Evaluation(kind: .conversion(detail: $0.detail), value: $0.value, formatted: $0.formatted) }
+    }
+
+    /// One line of math.
+    static func calculate(_ line: String) -> Double? {
+        var parser = ExpressionParser(input: normalizeExpression(line))
         guard let result = parser.parse(), result.isFinite else { return nil }
-        return Evaluation(kind: .expression, value: result, formatted: format(result))
+        return result
     }
 
     static func format(_ value: Double) -> String {

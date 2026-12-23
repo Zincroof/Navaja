@@ -28,7 +28,7 @@ struct AutoCalculatorView: View {
                     .controlSize(.small)
             }
 
-            Text("Type 125 * 1.13, or paste a list of numbers to add them up.")
+            Text("Type 125 * 1.13 or 5 miles in km, or paste a list of numbers to add them up.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -64,7 +64,7 @@ struct AutoCalculatorView: View {
                 } else {
                     Text(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                          ? "Ready."
-                         : "Type a sum, or one number per line.")
+                         : "Type a sum, a conversion, or one number per line.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
@@ -82,6 +82,7 @@ struct AutoCalculatorView: View {
         switch kind {
         case .expression: "Result"
         case .listSum(let count): "Sum of \(count) numbers"
+        case .conversion(let detail): detail
         }
     }
 }

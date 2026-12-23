@@ -633,7 +633,7 @@
         {
           "id": "auto-calculator",
           "name": "Calculator",
-          "summary": "Do math, or add up a list of numbers you paste in.",
+          "summary": "Do math, convert units, or add up a list of numbers you paste in.",
           "tier": "free",
           "price": 0,
           "permission": "None",

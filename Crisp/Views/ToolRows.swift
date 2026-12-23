@@ -228,7 +228,7 @@ private struct OpenToolRow: View {
                 Button("Open…") { ToolWindow.shared.open("private-translate") }
             }
         case "auto-calculator":
-            CenteredRow(title: "Calculator", detail: Text("Do math, or add up a list of numbers")) {
+            CenteredRow(title: "Calculator", detail: Text("Do math, convert units, or add up a list of numbers")) {
                 Button("Open…") { ToolWindow.shared.open("auto-calculator") }
             }
         case "shortcut-cheatsheet":
