@@ -62,7 +62,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
-   - [ ] Radial menu, floating notes, wallpaper picker
+   - [x] Floating notes
+   - [ ] Radial menu, wallpaper picker
    - [ ] Scheduled cleaning, cleanup of files saved by chat apps, more languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
@@ -234,7 +235,8 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **App Updates List** (checks only when asked, since it needs the internet)
 - [x] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
 - [x] **Process & Port Manager** (find what is slow or holds a port, then stop it)
-- [ ] **Radial Menu**, **Floating Notes**, **Wallpaper Picker**
+- [x] **Floating Notes** (over other windows, on every desktop, saved in one local file)
+- [ ] **Radial Menu**, **Wallpaper Picker**
 - [ ] **AI Usage Tracker** (plan limits and tokens for AI coding tools, in the notch or menu bar; reads what is on the Mac first and goes online only if allowed)
 - [ ] **Screenshot Share Links** (upload only when you press Share, with links that expire; use your own storage or a service you choose)
 

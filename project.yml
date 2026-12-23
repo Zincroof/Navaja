@@ -126,6 +126,7 @@ targets:
       - path: Crisp/Models/AppUpdates.swift
       - path: Crisp/Models/DiskImage.swift
       - path: Crisp/Models/ProcessList.swift
+      - path: Crisp/Models/FloatingNote.swift
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift

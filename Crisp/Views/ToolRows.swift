@@ -156,6 +156,7 @@ struct ToolRow: View {
         case "corner-dial": CornerDialService.shared.isEnabled
         case "window-drag": WindowDragService.shared.isEnabled
         case "disk-images": DiskImageService.shared.isEnabled
+        case "floating-notes": FloatingNotesService.shared.isEnabled
         case "app-usage": AppUsageService.shared.isEnabled
         case "text-snippets": SnippetService.shared.isEnabled
         case "dock-clicks": DockService.shared.clicksEnabled
@@ -271,6 +272,7 @@ private struct OpenToolRow: View {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
             }
         case "disk-images": DiskImageRow()
+        case "floating-notes": FloatingNotesRow()
         case "processes":
             CenteredRow(title: "Processes & Ports", detail: Text("See what's slowing your Mac down or using a port, and stop it")) {
                 Button("Open…") { ToolWindow.shared.open("processes") }
@@ -987,6 +989,7 @@ struct ToolSheet: View {
         case "privacy-hardening": PrivacyHardeningView()
         case "hosts-file": HostsFileView()
         case "homebrew": BrewView()
+        case "floating-notes": FloatingNotesView()
         case "processes": ProcessView()
         case "app-updates": AppUpdatesView()
         case "file-inspector": FileInspectorView()

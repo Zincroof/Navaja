@@ -890,6 +890,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "floating-notes",
+          "name": "Floating Notes",
+          "summary": "Keep small notes on top of your windows. Saved only on your Mac.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
