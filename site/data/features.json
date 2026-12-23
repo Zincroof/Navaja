@@ -1064,6 +1064,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "homebrew",
+          "name": "Homebrew Manager",
+          "summary": "See, update, install and remove Homebrew packages without Terminal.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

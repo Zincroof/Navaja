@@ -269,6 +269,10 @@ private struct OpenToolRow: View {
             CenteredRow(title: "Disk Space Analyzer", detail: Text("See which folders use the most space")) {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
             }
+        case "homebrew":
+            CenteredRow(title: "Homebrew", detail: Text("See, update, install and remove Homebrew packages")) {
+                Button("Open…") { ToolWindow.shared.open("homebrew") }
+            }
         case "hosts-file":
             CenteredRow(title: "Hosts File", detail: Text("Block websites, or send a name to another address")) {
                 Button("Edit…") { ToolWindow.shared.open("hosts-file") }
@@ -972,6 +976,7 @@ struct ToolSheet: View {
         case "disk-analyzer": DiskAnalyzerView()
         case "privacy-hardening": PrivacyHardeningView()
         case "hosts-file": HostsFileView()
+        case "homebrew": BrewView()
         case "file-inspector": FileInspectorView()
         case "terminal-themes": TerminalThemeView()
         case "color-contrast": ColorContrastView()

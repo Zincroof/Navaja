@@ -55,7 +55,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] App usage stats
 4. **Apps within the app**
    - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
-   - [ ] Homebrew manager: see, update, search, install and remove packages
+   - [x] Homebrew manager: see, update, search, install and remove packages
    - [ ] App updates list, disk image installer, process and port manager
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools

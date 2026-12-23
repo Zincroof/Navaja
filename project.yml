@@ -122,6 +122,7 @@ targets:
       - path: Crisp/Models/MenuBarRules.swift
       - path: Crisp/Models/UsageLog.swift
       - path: Crisp/Models/HostsFile.swift
+      - path: Crisp/Models/BrewList.swift
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift
