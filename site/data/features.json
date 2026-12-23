@@ -579,7 +579,7 @@
         {
           "id": "menu-bar-hide",
           "name": "Menu Bar Icon Hider",
-          "summary": "Hide menu bar icons you don't need.",
+          "summary": "Hide menu bar icons you don't need, and choose when they show.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -871,6 +871,15 @@
           "tier": "free",
           "price": 0,
           "permission": "Accessibility",
+          "defaultOn": false
+        },
+        {
+          "id": "menu-bar-spacing",
+          "name": "Menu Bar Spacing",
+          "summary": "Put menu bar icons closer together so more of them fit.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
           "defaultOn": false
         }
       ]

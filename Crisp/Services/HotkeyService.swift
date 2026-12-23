@@ -212,6 +212,8 @@ final class HotkeyService {
         case .switchWindows:
             WindowSwitcherService.shared.press()
             startRepeat { if WindowSwitcherService.shared.isOpen { WindowSwitcherService.shared.move(by: 1) } }
+        case .toggleHiddenIcons:
+            MenuBarHideService.shared.toggleByHand()
         case .mouseJump:
             MouseJumpService.shared.toggle()
         case .pointerToWindow:

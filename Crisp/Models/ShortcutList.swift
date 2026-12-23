@@ -29,6 +29,7 @@ extension ShortcutAction {
         case .pointerToWindow: "Pointer to Active Window"
         case .pointerToNextDisplay: "Pointer to Next Display"
         case .switchWindows: "Window Switcher"
+        case .toggleHiddenIcons: "Show or Hide Menu Bar Icons"
         case .mouseJump: "Mouse Jump"
         case .toggleClickRings: "Click Rings"
         case .ejectDrives: "Eject All External Drives"
@@ -58,7 +59,7 @@ extension ShortcutAction {
         case .keyboardLightUp, .keyboardLightDown: .keyboard
         case .findPointer, .pointerToWindow, .pointerToNextDisplay, .mouseJump, .toggleClickRings: .pointer
         case .toggleFullScreenMenuBar, .toggleScreenShareSafe, .pickColor, .measurePixels, .pastePlainText, .extractText,
-             .ejectDrives, .showClipboardHistory, .toggleCameraMirror: .tools
+             .ejectDrives, .showClipboardHistory, .toggleCameraMirror, .toggleHiddenIcons: .tools
         case .toggleFocusDim, .switchWindows, .windowLeftHalf, .windowRightHalf, .windowTopHalf, .windowBottomHalf, .windowLeftThird, .windowCenterThird,
              .windowRightThird, .windowLeftTwoThirds, .windowRightTwoThirds, .windowMaximize, .windowCenter, .windowNextDisplay, .windowRestore: .windows
         }

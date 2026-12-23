@@ -42,7 +42,8 @@ dock-previews | Point at an app in the Dock to see its windows, with pictures if
 dock-clicks | Click an app in the Dock to minimize or hide it. Click again to bring it back. | click dock icon to minimize windows | - | M3 16h18v5H3zM12 3v9M8.500 8.500l3.500 3.500 3.500-3.500
 workspaces | Save your open apps and windows, then bring them back with one click. | save window layout restore session arrange apps | - | M3 5h12v9H3zM9 14v4h12V9h-6M3 8h12
 quit-apps | Choose from a list of open apps and quit them together. | close all apps at once | - | M4 6.500h2M4 12h2M4 17.500h2M9 6.500h6M9 12h4M9 17.500h4M16 13.500l5 5M21 13.500l-5 5
-menu-bar-hide | Hide menu bar icons you don't need. | bartender ice notch clutter icons too many | hide-menu-bar-icons-mac | M3 5h18v5H3zM7 7.500v.01M11 7.500v.01M12 20v-6M9 16.500l3-3 3 3
+menu-bar-spacing | Put menu bar icons closer together so more of them fit. | menu bar icon spacing notch padding hidden icons | - | M3 5h18v5H3zM8 7.500v.01M12 7.500v.01M16 7.500v.01M4 16h5M20 16h-5M7 14l2 2-2 2M17 14l-2 2 2 2
+menu-bar-hide | Hide menu bar icons you don't need, and choose when they show. | bartender ice notch clutter icons too many | hide-menu-bar-icons-mac | M3 5h18v5H3zM7 7.500v.01M11 7.500v.01M12 20v-6M9 16.500l3-3 3 3
 menu-bar-stats | Show processor, memory, temperature and network in the menu bar. | cpu gpu ram heat hot fan istat slow | - | M5 20v-6M10 20V8M15 20v-9M20 20V4
 quick-toggles | Hide desktop icons, show hidden files or turn off the display. | dark mode eject finder clean | - | M8 5h8a3.500 3.500 0 0 1 0 7H8a3.500 3.500 0 0 1 0-7zM16 8.500v.01M8 14.500h8a3 3 0 0 1 0 6H8a3 3 0 0 1 0-6zM8 17.500v.01
 command-palette | Type to open apps, paste saved text or turn tools on and off. | launcher raycast alfred spotlight snippets emoji | - | M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 9.500l2.500 2.500L8 14.500M13 15h3

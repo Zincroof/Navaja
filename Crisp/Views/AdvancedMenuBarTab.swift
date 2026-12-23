@@ -4,6 +4,7 @@ import SwiftUI
 struct AdvancedMenuBarTab: View {
     @ObservedObject private var stats = MenuBarStatsService.shared
     @ObservedObject private var hiding = MenuBarHideService.shared
+    @ObservedObject private var spacing = MenuBarSpacingService.shared
     @ObservedObject private var quickToggles = QuickTogglesService.shared
     @ObservedObject private var appearance = CoreBrightnessService.shared
 
@@ -26,13 +27,18 @@ struct AdvancedMenuBarTab: View {
             } footer: {
                 footer("Right-click the icon to see everything. Charging watts show only while a charger is connected. If something is missing, there may be no room beside the notch.")
             }
-            if hiding.isSupported { hidingSection }
+            if hiding.isSupported {
+                hidingSection
+                if !hiding.hidden.isEmpty { rulesSection }
+            }
+            spacingSection
             quickTogglesSection
         }
         .formStyle(.grouped)
         .onAppear {
             quickToggles.refresh()
             appearance.refresh()
+            spacing.refresh()
         }
         .task {
             while !Task.isCancelled {
@@ -97,13 +103,45 @@ struct AdvancedMenuBarTab: View {
                     }
                 }
             }
-            if !hiding.hidden.isEmpty {
-                Toggle("Show Hidden Icons While the Pointer Is in the Menu Bar", isOn: $hiding.showsOnHover)
-            }
         } header: {
             Text("Icons")
         } footer: {
             footer("Turn one off to hide it. Hidden icons come back while the pointer is at the clock, and when Navaja quits.")
+        }
+    }
+
+    private var rulesSection: some View {
+        Section {
+            Toggle("While the Pointer Is in the Menu Bar", isOn: $hiding.showsOnHover)
+            Toggle("While a Monitor Is Connected", isOn: $hiding.rules.withExternalDisplay)
+            if hiding.hidden["system:0"] != nil {
+                Toggle(isOn: $hiding.rules.batteryWhenLow) {
+                    Text("Battery When Low")
+                    Text("Only the battery icon, at 20% or less")
+                }
+            }
+            AppList(title: "While Using These Apps", apps: $hiding.rules.apps)
+            ActionShortcutRow(label: "Show or Hide Them Now", action: .toggleHiddenIcons)
+        } header: {
+            Text("Show Hidden Icons")
+        }
+    }
+
+    private var spacingSection: some View {
+        Section {
+            Picker("Space Between Icons", selection: Binding(get: { spacing.current }, set: { spacing.set($0) })) {
+                Text("Standard").tag(MenuBarSpacing.standard)
+                Text("Small").tag(MenuBarSpacing.small)
+                Text("Smaller").tag(MenuBarSpacing.smaller)
+                Text("Smallest").tag(MenuBarSpacing.smallest)
+            }
+            if spacing.hasChanged {
+                Label("Each app changes the next time it opens. Log out and in to change all of them.", systemImage: "info.circle").foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Spacing")
+        } footer: {
+            footer("Less space fits more icons, which helps beside a notch. It stays when Navaja quits. Choose Standard to go back.")
         }
     }
 

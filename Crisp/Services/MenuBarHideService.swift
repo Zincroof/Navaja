@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import IOKit.ps
 import os.log
 
 /// Asks macOS 27 to leave chosen icons out of the menu bar.
@@ -97,6 +98,7 @@ final class MenuBarHideService: ObservableObject {
     private enum Keys {
         static let hidden = "crisp.menuBar.hiddenIcons"
         static let hover = "crisp.menuBar.showsHiddenOnHover"
+        static let rules = "navaja.menuBar.rules"
     }
 
     /// Identifier to name, so that one whose app is closed can still be listed.
@@ -110,11 +112,26 @@ final class MenuBarHideService: ObservableObject {
             pointerMoved()
         }
     }
+    @Published var rules = UserDefaults.standard.data(forKey: Keys.rules).flatMap { try? JSONDecoder().decode(MenuBarRules.self, from: $0) } ?? MenuBarRules() {
+        didSet {
+            UserDefaults.standard.set(try? JSONEncoder().encode(rules), forKey: Keys.rules)
+            guard rules != oldValue, !monitors.isEmpty else { return }
+            listenForRules()
+            rulesChanged()
+        }
+    }
+    /// With the shortcut, until it is pressed again.
+    @Published private(set) var isShownByHand = false
 
     private lazy var restriction = MenuBarRestriction()
     private var monitors: [Any] = []
     private var observers: [NSObjectProtocol] = []
     private var isLifted = false
+    private var isPointerThere = false
+    private var ruleShowsAll = false
+    private var showsBattery = false
+    private var ruleObservers: [(NotificationCenter, NSObjectProtocol)] = []
+    private var powerSource: CFRunLoopSource?
     private var pending: Task<Void, Never>?
 
     var isSupported: Bool { if #available(macOS 27, *) { restriction.isAvailable } else { false } }
@@ -142,7 +159,7 @@ final class MenuBarHideService: ObservableObject {
     private func apply() {
         listen(true)
         guard !isLifted else { return }
-        let system = (0..<256).filter { hidden["system:\($0)"] == nil }.map { NSNumber(value: $0) }
+        let system = (0..<256).filter { hidden["system:\($0)"] == nil || ($0 == 0 && showsBattery) }.map { NSNumber(value: $0) }
         var apps = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)).subtracting(hidden.keys)
         apps.formUnion(Self.alwaysAllowed)
         if let own = Bundle.main.bundleIdentifier { apps.insert(own) }
@@ -158,7 +175,8 @@ final class MenuBarHideService: ObservableObject {
         guard on else {
             monitors.forEach(NSEvent.removeMonitor)
             observers.forEach(center.removeObserver)
-            (monitors, observers, isLifted) = ([], [], false)
+            (monitors, observers, isLifted, isPointerThere, isShownByHand) = ([], [], false, false, false)
+            listenForRules(false)
             return
         }
         // The list says who may show, so it has to learn of every app that opens.
@@ -168,6 +186,52 @@ final class MenuBarHideService: ObservableObject {
         let moved = { [weak self] (_: NSEvent) -> Void in MainActor.assumeIsolated { self?.pointerMoved() } }
         if let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: moved) { monitors.append(global) }
         if let local = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { moved($0); return $0 }) { monitors.append(local) }
+        listenForRules()
+        rulesChanged()
+    }
+
+    // MARK: Rules
+
+    /// Hears only what the rules in use need.
+    private func listenForRules(_ on: Bool = true) {
+        ruleObservers.forEach { $0.0.removeObserver($0.1) }
+        ruleObservers = []
+        if let powerSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), powerSource, .commonModes) }
+        powerSource = nil
+        guard on else { (ruleShowsAll, showsBattery) = (false, false); return }
+        func observe(_ center: NotificationCenter, _ name: Notification.Name) {
+            ruleObservers.append((center, center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.rulesChanged() }
+            }))
+        }
+        if rules.withExternalDisplay { observe(.default, NSApplication.didChangeScreenParametersNotification) }
+        if !rules.apps.isEmpty { observe(NSWorkspace.shared.notificationCenter, NSWorkspace.didActivateApplicationNotification) }
+        if rules.batteryWhenLow {
+            powerSource = IOPSNotificationCreateRunLoopSource({ _ in MainActor.assumeIsolated { MenuBarHideService.shared.rulesChanged() } }, nil)?.takeRetainedValue()
+            if let powerSource { CFRunLoopAddSource(CFRunLoopGetMain(), powerSource, .commonModes) }
+        }
+    }
+
+    private func rulesChanged() {
+        guard !monitors.isEmpty else { return }
+        let hasExternal = rules.withExternalDisplay && NSScreen.screens.contains { CGDisplayIsBuiltin($0.displayID) == 0 }
+        ruleShowsAll = rules.showsAll(hasExternalDisplay: hasExternal, front: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
+        let battery = rules.batteryWhenLow ? PowerReader.battery() : nil
+        let shows = rules.showsBattery(percent: battery?.percent, isPluggedIn: battery?.isPluggedIn ?? false)
+        if shows != showsBattery {
+            showsBattery = shows
+            applySoon()
+        }
+        lift()
+    }
+
+    func toggleByHand() {
+        guard isSupported, !hidden.isEmpty else {
+            QuickToast.show(String(localized: "No menu bar icons are hidden"), symbol: "menubar.rectangle")
+            return
+        }
+        isShownByHand.toggle()
+        lift()
     }
 
     private func applySoon() {
@@ -183,11 +247,16 @@ final class MenuBarHideService: ObservableObject {
     private func pointerMoved() {
         guard !hidden.isEmpty, !monitors.isEmpty else { return }
         let point = NSEvent.mouseLocation
-        let lifts = NSScreen.screens.contains { screen in
+        isPointerThere = NSScreen.screens.contains { screen in
             let height = max(24, screen.frame.maxY - screen.visibleFrame.maxY)
             guard screen.frame.insetBy(dx: 0, dy: -1).contains(point), point.y > screen.frame.maxY - height else { return false }
             return showsOnHover || point.x > screen.frame.maxX - 190
         }
+        lift()
+    }
+
+    private func lift() {
+        let lifts = isPointerThere || isShownByHand || ruleShowsAll
         guard lifts != isLifted else { return }
         isLifted = lifts
         pending?.cancel()
