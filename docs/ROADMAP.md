@@ -32,7 +32,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Hardware log
    - [x] Settings that drift after sleep, refresh rate and sharpness advisor, hub and Bluetooth hint
    - [x] Automatic desk and café setups, more Keep Awake triggers, ease off before the fans get loud
-   - [ ] Mono, balance and automatic output switching, daylight curve
+   - [x] Mono and balance
+   - [ ] Automatic output switching, daylight curve
    - [x] Security Check: startup items, key loggers, camera and microphone use
    - [ ] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**
@@ -109,7 +110,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
 - [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
 - [x] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor)
-- [ ] **Per-App Audio Polish** (mono/balance toggle, auto-switch output when headset/monitor connects)
+- [ ] **Per-App Audio Polish** (mono and balance are done, per output; auto-switch output when headset/monitor connects)
 - [ ] **Quick Toggles Extras** (empty the Trash, one-click Bluetooth headset connect, Low Power Mode)
 - [ ] **Menu Bar Power Features** (icon spacing control, custom reveal rules, collapsible secondary bar)
 - [ ] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)

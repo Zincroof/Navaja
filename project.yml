@@ -113,6 +113,7 @@ targets:
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift
+      - path: Crisp/Models/OutputSound.swift
       - path: Crisp/Models/PresetRule.swift
       - path: Crisp/Models/DisplayLayout.swift
       - path: Crisp/Models/NowPlaying.swift

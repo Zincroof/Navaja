@@ -58,6 +58,16 @@ struct AdvancedSoundTab: View {
                 Text("High volume can sound bad and can damage your hearing.")
                     .font(.caption).foregroundStyle(.orange)
             }
+            CenteredRow(title: "Balance", detail: Text("Makes one side quieter than the other")) {
+                HStack(spacing: 6) {
+                    Text("L").foregroundStyle(.secondary)
+                    Slider(value: Binding(get: { sound.balance }, set: { new in change(output) { $0.balance = abs(new) < 0.06 ? 0 : new } }), in: -1...1)
+                        .labelsHidden().frame(width: 190).accessibilityLabel("Balance")
+                    Text("R").foregroundStyle(.secondary)
+                }
+            }
+            CenteredToggle(title: "Mono Sound", detail: Text("Plays the left and right sound on both sides. Good for one earbud."),
+                           isOn: Binding(get: { sound.isMono }, set: { new in change(output) { $0.isMono = new } }))
             Picker("Sound Profile", selection: Binding(get: { sound.profile }, set: { choice in change(output) { $0.profile = choice } })) {
                 Text("Automatic").tag(ProfileChoice.automatic)
                 Text("None").tag(ProfileChoice.flat)

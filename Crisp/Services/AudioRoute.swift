@@ -50,18 +50,21 @@ enum HAL {
 final class SoundProcessor: @unchecked Sendable {
     private struct State { var z1 = 0.0, z2 = 0.0 }
 
-    private let target = UnsafeMutablePointer<Float>.allocate(capacity: 1)
+    /// The level, the left side, the right side, and how much of it is mono.
+    private let target = UnsafeMutablePointer<Float>.allocate(capacity: 4)
     private let filters = UnsafeMutablePointer<Biquad>.allocate(capacity: 2 * SoundProfile.mostBands)
     private let counts = UnsafeMutablePointer<Int32>.allocate(capacity: 2)
     private let current = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
     private let flags = UnsafeMutablePointer<Int32>.allocate(capacity: 2)
     /// Only the audio thread touches these two.
     private let state = UnsafeMutablePointer<State>.allocate(capacity: 2 * SoundProfile.mostBands)
-    private let gain = UnsafeMutablePointer<Float>.allocate(capacity: 1)
+    private let gain = UnsafeMutablePointer<Float>.allocate(capacity: 4)
 
     init() {
-        target.initialize(to: 1)
-        gain.initialize(to: 0)
+        target.initialize(repeating: 1, count: 4)
+        target[3] = 0
+        gain.initialize(from: target, count: 4)
+        gain[0] = 0
         filters.initialize(repeating: Biquad(), count: 2 * SoundProfile.mostBands)
         counts.initialize(repeating: 0, count: 2)
         current.initialize(to: 0)
@@ -84,8 +87,12 @@ final class SoundProcessor: @unchecked Sendable {
         set { flags[1] = newValue ? 1 : 0 }
     }
 
-    func set(gain level: Float, profile: SoundProfile, rate: Double) {
-        target.pointee = level * Float(pow(10, profile.preamp / 20))
+    /// `balance`: from -1, only the left side, to 1, only the right.
+    func set(gain level: Float, profile: SoundProfile, rate: Double, isMono: Bool = false, balance: Double = 0) {
+        target[1] = Float(min(1, max(0, 1 - balance)))
+        target[2] = Float(min(1, max(0, 1 + balance)))
+        target[3] = isMono ? 1 : 0
+        target[0] = level * Float(pow(10, profile.preamp / 20))
         let next = 1 - current.pointee, bands = profile.bands.prefix(SoundProfile.mostBands)
         let start = Int(next) * SoundProfile.mostBands
         for (index, band) in bands.enumerated() { filters[start + index] = Biquad(band, rate: rate) }
@@ -122,21 +129,23 @@ final class SoundProcessor: @unchecked Sendable {
         }
         let set = Int(current.pointee), bands = Int(counts[set])
         let active = filters + set * SoundProfile.mostBands
-        // The level glides over one buffer, so a moving slider does not crackle.
-        var level = gain.pointee
-        let step = (target.pointee - level) / Float(count)
+        // The levels glide over one buffer, so a moving slider does not crackle.
+        var level = gain[0], leftSide = gain[1], rightSide = gain[2], mono = gain[3]
+        let goal = (target[0], target[1], target[2], target[3]), share = 1 / Float(count)
+        let step = ((goal.0 - level) * share, (goal.1 - leftSide) * share, (goal.2 - rightSide) * share, (goal.3 - mono) * share)
         for frame in 0..<count {
-            level += step
+            level += step.0; leftSide += step.1; rightSide += step.2; mono += step.3
             let l = filter(source[frame * width], 0, active, bands)
             let r = width > 1 ? filter(source[frame * width + 1], 1, active, bands) : l
             if let right {
-                left[frame * wide] = SoundGain.limited(l * level)
-                right[frame * rightStep] = SoundGain.limited(r * level)
-            } else {
+                let half = (r - l) * 0.5 * mono
+                left[frame * wide] = SoundGain.limited((l + half) * level * leftSide)
+                right[frame * rightStep] = SoundGain.limited((r - half) * level * rightSide)
+            } else {  // one speaker has no sides
                 left[frame * wide] = SoundGain.limited((l + r) * 0.5 * level)
             }
         }
-        gain.pointee = target.pointee
+        (gain[0], gain[1], gain[2], gain[3]) = goal
     }
 
     @inline(__always)

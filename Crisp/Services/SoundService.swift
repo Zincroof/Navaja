@@ -15,20 +15,6 @@ struct AppSound: Codable, Equatable {
     var isStandard: Bool { level == 1 && !isMuted && output == nil }
 }
 
-enum ProfileChoice: Codable, Hashable {
-    /// The headphones' own profile, if the device's name tells which they are.
-    case automatic
-    case flat, graphic
-    case named(String)
-}
-
-/// What one output does to everything it plays. Saved by device, so it returns with it.
-struct OutputSound: Codable, Equatable {
-    var boost = 1.0
-    var profile = ProfileChoice.automatic
-    var graphic = Array(repeating: 0.0, count: SoundProfile.graphicFrequencies.count)
-}
-
 /// Volume per app, volume above the Mac's loudest, and equaliser profiles per output.
 ///
 /// Sound is touched only where something is set, and only while it plays. With everything at
@@ -352,7 +338,8 @@ final class SoundService: ObservableObject {
             let output = appSounds[id]?.output.flatMap { devices[$0] == nil ? nil : $0 } ?? current.id
             wanted.append(RouteKey(app: id, processes: objects.sorted(), output: output, rate: rate(of: output)))
         }
-        if isRecent(""), sound(of: current).boost != 1 || !profile(for: current).bands.isEmpty {
+        let whole = sound(of: current)
+        if isRecent(""), whole.boost != 1 || whole.isMono || whole.balance != 0 || !profile(for: current).bands.isEmpty {
             wanted.append(RouteKey(app: nil, processes: (wanted.flatMap(\.processes) + [own].compactMap { $0 }).sorted(),
                                    output: current.id, rate: rate(of: current.id)))
         }
@@ -384,9 +371,10 @@ final class SoundService: ObservableObject {
     @available(macOS 14.2, *)
     private func tune(_ route: AudioRoute, _ key: RouteKey) {
         guard let output = outputs.first(where: { $0.id == key.output }) else { return }
-        var gain = SoundGain.factor(sound(of: output).boost)
+        let whole = sound(of: output)
+        var gain = SoundGain.factor(whole.boost)
         if let id = key.app, let sound = appSounds[id] { gain *= sound.isMuted ? 0 : SoundGain.factor(sound.level) }
-        route.processor.set(gain: gain, profile: profile(for: output), rate: key.rate)
+        route.processor.set(gain: gain, profile: profile(for: output), rate: key.rate, isMono: whole.isMono, balance: whole.balance)
     }
 
     /// Until macOS allows it only silence arrives, so the apps keep their own sound until
