@@ -3,7 +3,7 @@
 Every feature follows the **Porsche Rule**:
 - **Off by default, zero cost when off** (no timers, no listeners, no memory bloat, no permission prompts).
 - **Progressive disclosure** (sub-options stay hidden until the main toggle is turned on).
-- **100% private & offline** (only outbound call in the app is manual *Check for Updates*).
+- **Private & offline** (the few features that go online ask first and name the sites, through `OnlineNotice`; nothing loads before the user agrees).
 - **Plain-English help** on every section explaining what it does and if it needs any macOS permission.
 
 ## Build Order (easiest first)
@@ -63,7 +63,9 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
    - [x] Floating notes
-   - [ ] Radial menu, wallpaper picker
+   - [x] Wallpaper picker
+   - [ ] Radial menu
+   - [ ] Free online wallpapers, and one picture across all displays
    - [ ] Scheduled cleaning, cleanup of files saved by chat apps, more languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
@@ -236,7 +238,9 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
 - [x] **Process & Port Manager** (find what is slow or holds a port, then stop it)
 - [x] **Floating Notes** (over other windows, on every desktop, saved in one local file)
-- [ ] **Radial Menu**, **Wallpaper Picker**
+- [x] **Wallpaper Picker** (any folder, each display on its own)
+- [ ] **Free Online Wallpapers** (NASA and Wikimedia Commons, very wide ones too, and one picture split across all displays; asks before going online)
+- [ ] **Radial Menu**
 - [ ] **AI Usage Tracker** (plan limits and tokens for AI coding tools, in the notch or menu bar; reads what is on the Mac first and goes online only if allowed)
 - [ ] **Screenshot Share Links** (upload only when you press Share, with links that expire; use your own storage or a service you choose)
 

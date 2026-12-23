@@ -272,6 +272,10 @@ private struct OpenToolRow: View {
                 Button("Open…") { ToolWindow.shared.open("disk-analyzer") }
             }
         case "disk-images": DiskImageRow()
+        case "wallpaper-picker":
+            CenteredRow(title: "Wallpaper Picker", detail: Text("Browse your pictures and use one on any display")) {
+                Button("Open…") { ToolWindow.shared.open("wallpaper-picker") }
+            }
         case "floating-notes": FloatingNotesRow()
         case "processes":
             CenteredRow(title: "Processes & Ports", detail: Text("See what's slowing your Mac down or using a port, and stop it")) {
@@ -989,6 +993,7 @@ struct ToolSheet: View {
         case "privacy-hardening": PrivacyHardeningView()
         case "hosts-file": HostsFileView()
         case "homebrew": BrewView()
+        case "wallpaper-picker": WallpaperView()
         case "floating-notes": FloatingNotesView()
         case "processes": ProcessView()
         case "app-updates": AppUpdatesView()

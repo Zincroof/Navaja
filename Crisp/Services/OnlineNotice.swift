@@ -1,0 +1,46 @@
+import Foundation
+
+/// Navaja works offline. A feature that goes online asks here first, says where it connects
+/// and what it sends, and does nothing until the user agrees. Asked once for each feature.
+@MainActor
+enum OnlineNotice: String, CaseIterable {
+    case navajaUpdate, appUpdates, homebrew, speedTest, dnsTest
+
+    // Under this name so that a settings file never carries an answer to another Mac.
+    private var key: String { "crisp.acceptedNotice.online.\(rawValue)" }
+    var isAccepted: Bool { UserDefaults.standard.bool(forKey: key) }
+    static var hasAccepted: Bool { allCases.contains(where: \.isAccepted) }
+
+    /// True once the user has agreed.
+    func accept() -> Bool {
+        Notice.ask(key: key, title: title, text: text, button: String(localized: "Go Online"))
+    }
+
+    static func askAgain() { allCases.forEach { UserDefaults.standard.removeObject(forKey: $0.key) } }
+
+    var title: String {
+        switch self {
+        case .navajaUpdate: String(localized: "Go Online to Check for a New Navaja?")
+        case .appUpdates: String(localized: "Go Online to Check Your Apps?")
+        case .homebrew: String(localized: "Let Homebrew Go Online?")
+        case .speedTest: String(localized: "Go Online to Test Your Speed?")
+        case .dnsTest: String(localized: "Go Online to Test DNS Services?")
+        }
+    }
+
+    var text: String {
+        let facts = switch self {
+        case .navajaUpdate:
+            String(localized: "Connects to:\n• GitHub (api.github.com)\n\nIt sends the version of Navaja you have.")
+        case .appUpdates:
+            String(localized: "Connects to:\n• Homebrew (formulae.brew.sh), for its public list of apps\n• Apple (itunes.apple.com), which is told your App Store apps and your country\n• The makers of some of your other apps, for their latest version")
+        case .homebrew:
+            String(localized: "Connects to:\n• Homebrew (brew.sh) and GitHub\n• The makers of the apps you install or update\n\nThey can see what you download. Homebrew's usage statistics stay off when Navaja runs it.")
+        case .speedTest:
+            String(localized: "Connects to:\n• Apple's speed test servers\n\nIt downloads and uploads test data, 300 MB or more on a fast connection.")
+        case .dnsTest:
+            String(localized: "Connects to:\n• \(DNSPickerService.presets.filter { $0.testHost != nil }.map(\.name).joined(separator: "\n• "))\n\nIt only times how fast each one answers.")
+        }
+        return facts + "\n\n" + String(localized: "As with any website, they can see your IP address. Navaja asks once for each feature. To be asked again, go to Settings > About.")
+    }
+}

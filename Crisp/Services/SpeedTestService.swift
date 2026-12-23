@@ -16,7 +16,7 @@ final class SpeedTestService: ObservableObject {
     private var process: Process?
 
     func start() {
-        guard process == nil else { return }
+        guard process == nil, OnlineNotice.speedTest.accept() else { return }
         run(["-c", "-M", "15"])
     }
 

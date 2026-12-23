@@ -314,6 +314,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "wallpaper-picker",
+          "name": "Wallpaper Picker",
+          "summary": "Browse your pictures and use one on any display.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

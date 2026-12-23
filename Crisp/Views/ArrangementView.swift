@@ -425,10 +425,12 @@ struct DisplayThumbnailView: View {
 
 /// Loads and caches a downsampled desktop-picture thumbnail per display, so
 /// the arrangement thumbnails show each screen's wallpaper. Cached for the
-/// session; a wallpaper change needs a relaunch to refresh.
+/// session, until the Wallpaper Picker changes one.
 @MainActor
 enum DesktopWallpaper {
     private static var cache: [CGDirectDisplayID: NSImage] = [:]
+
+    static func forget() { cache = [:] }
 
     static func image(for displayID: CGDirectDisplayID, maxPixel: Int = 400) async -> NSImage? {
         if let cached = cache[displayID] { return cached }

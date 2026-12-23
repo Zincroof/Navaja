@@ -11,6 +11,7 @@ struct AdvancedAboutTab: View {
     @State private var updateStatus: String?
     @State private var latestReleaseURL: URL?
     @State private var checkingUpdates = false
+    @State private var wasAsked = false
     @State private var showingCrypto = false
     @State private var copiedCoin: String?
 
@@ -99,6 +100,20 @@ struct AdvancedAboutTab: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 6)
 
+            Text("Navaja works offline. The few features that go online ask you first.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top, 14)
+                .onAppear { wasAsked = OnlineNotice.hasAccepted }
+            if wasAsked {
+                Button("Ask Me Again Before Going Online") {
+                    OnlineNotice.askAgain()
+                    wasAsked = false
+                }
+                .controlSize(.small)
+                .padding(.top, 6)
+            }
+
             HStack(spacing: 4) {
                 Text(verbatim: "© 2026 Didrik Galteland ·")
                 Link("MIT License", destination: URL(string: Self.repo + "/blob/main/LICENSE")!).handCursor()
@@ -151,6 +166,8 @@ struct AdvancedAboutTab: View {
 
     /// Runs only when clicked, so Navaja stays offline unless the user asks.
     private func checkForUpdates() {
+        guard OnlineNotice.navajaUpdate.accept() else { return }
+        wasAsked = OnlineNotice.hasAccepted
         checkingUpdates = true
         updateStatus = nil
         latestReleaseURL = nil

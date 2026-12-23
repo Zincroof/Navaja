@@ -92,6 +92,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "app-updates", title: "App Updates", subtitle: "Find newer versions of your apps", symbol: "arrow.down.app", keywords: ["update", "version", "upgrade"]),
         ToolItem(id: "processes", title: "Processes & Ports", subtitle: "See what is busy or using a port, and stop it", symbol: "cpu", keywords: ["kill", "port", "task manager", "activity", "slow"]),
         ToolItem(id: "floating-notes", title: "Floating Notes", subtitle: "Small notes on top of your windows", symbol: "note.text", keywords: ["sticky", "note", "memo"]),
+        ToolItem(id: "wallpaper-picker", title: "Wallpaper Picker", subtitle: "Browse pictures and use one on any display", symbol: "photo.on.rectangle", keywords: ["wallpaper", "desktop", "background", "picture"]),
         ToolItem(id: "workspaces", title: "Workspaces", subtitle: "Save your open apps and windows, and bring them back", symbol: "macwindow.on.rectangle", keywords: ["layout", "windows", "restore", "session"]),
         ToolItem(id: "quit-apps", title: "Quit Several Apps", subtitle: "Choose open apps and quit them together", symbol: "xmark.app", keywords: ["quit", "close", "apps", "all"]),
         ToolItem(id: "eject-drives", title: "Eject All External Drives", subtitle: "Safely eject drives and disk images", symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),

@@ -228,7 +228,7 @@ final class DNSPickerService: ObservableObject {
     }
 
     func runSpeedTest() {
-        guard !isTesting else { return }
+        guard !isTesting, OnlineNotice.dnsTest.accept() else { return }
         isTesting = true
         latencies = [:]
         statusMessage = "Testing speed…"

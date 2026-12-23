@@ -29,7 +29,7 @@ final class AppUpdatesService: ObservableObject {
     var updates: [Row] { rows.filter { $0.isOutdated == true && !ignoredApps.contains($0.app.bundleID) } }
 
     func check() {
-        guard !isChecking else { return }
+        guard !isChecking, OnlineNotice.appUpdates.accept() else { return }
         isChecking = true
         message = nil
         Task {

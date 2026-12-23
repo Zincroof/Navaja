@@ -28,7 +28,13 @@ struct BrewView: View {
         .frame(width: 620, height: 600)
         .task { await service.load() }
         .onChange(of: search) { _, new in if page == .add { service.look(for: new) } }
-        .onChange(of: page) { _, new in search = ""; if new == .add { service.look(for: "") } }
+        .onChange(of: page) { _, new in 
+            search = ""
+            guard new == .add else { return }
+            service.look(for: "")
+            // After the tab has changed: the question stops everything else.
+            Task { if !OnlineNotice.homebrew.accept() { page = .installed } }
+        }
         .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
             Button("Remove", role: .destructive) { service.remove(one) }
         } message: { _ in Text("Homebrew also removes what only this one needed.") }

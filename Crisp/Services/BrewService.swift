@@ -30,10 +30,19 @@ final class BrewService: ObservableObject {
         ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"].first { FileManager.default.fileExists(atPath: $0) }
     }
 
+    private static var hasList: Bool {
+        !((try? FileManager.default.contentsOfDirectory(atPath: NSHomeDirectory() + "/Library/Caches/Homebrew/api")) ?? []).isEmpty
+    }
+
     // MARK: Reading
 
     func load() async {
         guard let brew = Self.brew, !isLoading else { return }
+        // Without its list Homebrew would download one now, unasked.
+        guard OnlineNotice.homebrew.isAccepted || Self.hasList else {
+            message = String(localized: "Homebrew has no list of packages yet. Click Updates, then Check Now.")
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         async let info = Self.read(brew, ["info", "--json=v2", "--installed"])
@@ -51,7 +60,7 @@ final class BrewService: ObservableObject {
     func look(for text: String) {
         search?.cancel()
         let query = text.trimmingCharacters(in: .whitespaces).lowercased()
-        guard let brew = Self.brew, query.count > 1, BrewList.isToken(query) else {
+        guard let brew = Self.brew, OnlineNotice.homebrew.isAccepted, query.count > 1, BrewList.isToken(query) else {
             found = []
             isSearching = false
             return
@@ -105,20 +114,20 @@ final class BrewService: ObservableObject {
 
     // MARK: Changing
 
-    func install(_ one: BrewList.Package) { start(String(localized: "Installing \(one.name)"), ["install", kind(one), one.token]) }
+    func install(_ one: BrewList.Package) { start(String(localized: "Installing \(one.name)"), ["install", kind(one), one.token], isOnline: true) }
     func remove(_ one: BrewList.Package) { start(String(localized: "Removing \(one.name)"), ["uninstall", kind(one), one.token]) }
-    func update(_ one: BrewList.Package) { start(String(localized: "Updating \(one.name)"), ["upgrade", kind(one), one.token]) }
+    func update(_ one: BrewList.Package) { start(String(localized: "Updating \(one.name)"), ["upgrade", kind(one), one.token], isOnline: true) }
     func pin(_ one: BrewList.Package) {
         start(one.isPinned ? String(localized: "Allowing updates for \(one.name)") : String(localized: "Keeping \(one.name) at this version"), [one.isPinned ? "unpin" : "pin", kind(one), one.token])
     }
-    func updateAll() { start(String(localized: "Updating all packages"), ["upgrade"]) }
+    func updateAll() { start(String(localized: "Updating all packages"), ["upgrade"], isOnline: true) }
     /// Gets the newest list from Homebrew.
-    func check() { start(String(localized: "Checking for updates"), ["update"]) }
+    func check() { start(String(localized: "Checking for updates"), ["update"], isOnline: true) }
 
     private func kind(_ one: BrewList.Package) -> String { one.isApp ? "--cask" : "--formula" }
 
-    private func start(_ title: String, _ arguments: [String]) {
-        guard job == nil, let brew = Self.brew, arguments.dropFirst().allSatisfy({ ["--cask", "--formula"].contains($0) || BrewList.isToken($0) }) else { return }
+    private func start(_ title: String, _ arguments: [String], isOnline: Bool = false) {
+        guard job == nil, !isOnline || OnlineNotice.homebrew.accept(), let brew = Self.brew, arguments.dropFirst().allSatisfy({ ["--cask", "--formula"].contains($0) || BrewList.isToken($0) }) else { return }
         job = title
         log = ""
         message = nil
