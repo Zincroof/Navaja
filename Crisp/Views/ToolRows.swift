@@ -227,6 +227,10 @@ private struct OpenToolRow: View {
             CenteredRow(title: "Private Translate", detail: Text("Translate on your Mac. Nothing is sent or saved.")) {
                 Button("Open…") { ToolWindow.shared.open("private-translate") }
             }
+        case "all-shortcuts":
+            CenteredRow(title: "Navaja Shortcuts", detail: Text("See and change every Navaja shortcut in one list")) {
+                Button("Show…") { ToolWindow.shared.open("all-shortcuts") }
+            }
         case "quit-apps":
             CenteredRow(title: "Quit Several Apps", detail: Text("Choose from a list of open apps and quit them together")) {
                 Button("Choose…") { ToolWindow.shared.open("quit-apps") }
@@ -867,6 +871,7 @@ struct ToolSheet: View {
         case "audio-router": AudioRouterView()
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
+        case "all-shortcuts": AllShortcutsView()
         case "shortcut-cheatsheet": ShortcutCheatSheetView()
         case "dns-picker": DNSPickerView()
         case "disk-analyzer": DiskAnalyzerView()

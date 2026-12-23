@@ -66,6 +66,22 @@ final class TypeSwapService: ObservableObject {
         }
     }
 
+    /// The one in use, recorded or picked from the list.
+    var shortcut: KeyboardShortcut {
+        KeyboardShortcut(keyCode: config.activeKeyCode, carbonModifiers: config.activeCarbonModifiers,
+                         keyLabel: config.customKeyLabel ?? String(config.activeShortcutTitle.drop { "⌃⌥⇧⌘ +".contains($0) }))
+    }
+
+    /// nil goes back to the one picked from the list.
+    func setCustomShortcut(_ new: KeyboardShortcut?) {
+        var config = config
+        config.customKeyCode = new?.keyCode
+        config.customCarbonModifiers = new?.carbonModifiers
+        config.customKeyLabel = new?.keyLabel
+        config.customKeyDisplay = new?.display
+        self.config = config
+    }
+
     func refreshAccessibility() {
         hasAccessibility = AXIsProcessTrusted()
     }

@@ -126,27 +126,7 @@ struct TypeSwapView: View {
     }
 
     private var customShortcutBinding: Binding<KeyboardShortcut?> {
-        Binding(
-            get: {
-                guard let code = service.config.customKeyCode,
-                      let mods = service.config.customCarbonModifiers,
-                      let label = service.config.customKeyLabel else { return nil }
-                return KeyboardShortcut(keyCode: code, carbonModifiers: mods, keyLabel: label)
-            },
-            set: { newValue in
-                if let newValue {
-                    service.config.customKeyCode = newValue.keyCode
-                    service.config.customCarbonModifiers = newValue.carbonModifiers
-                    service.config.customKeyLabel = newValue.keyLabel
-                    service.config.customKeyDisplay = newValue.display
-                } else {
-                    service.config.customKeyCode = nil
-                    service.config.customCarbonModifiers = nil
-                    service.config.customKeyLabel = nil
-                    service.config.customKeyDisplay = nil
-                }
-            }
-        )
+        Binding(get: { service.config.customKeyCode == nil ? nil : service.shortcut }, set: { service.setCustomShortcut($0) })
     }
 
     private var presetBinding: Binding<TypeSwapCore.HotkeyPreset> {

@@ -81,6 +81,8 @@ targets:
       - path: Crisp/Models/HiDPIOverrideCommand.swift
       - path: Crisp/Models/VariableRefreshModes.swift
       - path: Crisp/Models/KeyboardShortcut.swift
+      - path: Crisp/Models/ShortcutAction.swift
+      - path: Crisp/Models/ShortcutList.swift
       - path: Crisp/Models/CombinedBrightnessMath.swift
       - path: Crisp/Models/DisplayPreset.swift
       - path: Crisp/Models/CrispVirtualDisplayIdentity.swift

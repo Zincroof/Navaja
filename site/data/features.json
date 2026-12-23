@@ -782,6 +782,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "all-shortcuts",
+          "name": "Navaja Shortcuts",
+          "summary": "See and change every Navaja shortcut in one list.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
