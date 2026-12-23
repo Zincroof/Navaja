@@ -89,6 +89,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "app-usage", title: "App Usage", subtitle: "See how long you use each app", symbol: "chart.bar", keywords: ["time", "screen time", "stats", "hours"]),
         ToolItem(id: "hosts-file", title: "Hosts File", subtitle: "Block websites, or send a name to another address", symbol: "network", keywords: ["hosts", "block", "website", "dns"]),
         ToolItem(id: "homebrew", title: "Homebrew", subtitle: "Update, install and remove packages", symbol: "shippingbox", keywords: ["brew", "cask", "update", "package"]),
+        ToolItem(id: "app-updates", title: "App Updates", subtitle: "Find newer versions of your apps", symbol: "arrow.down.app", keywords: ["update", "version", "upgrade"]),
         ToolItem(id: "workspaces", title: "Workspaces", subtitle: "Save your open apps and windows, and bring them back", symbol: "macwindow.on.rectangle", keywords: ["layout", "windows", "restore", "session"]),
         ToolItem(id: "quit-apps", title: "Quit Several Apps", subtitle: "Choose open apps and quit them together", symbol: "xmark.app", keywords: ["quit", "close", "apps", "all"]),
         ToolItem(id: "eject-drives", title: "Eject All External Drives", subtitle: "Safely eject drives and disk images", symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),

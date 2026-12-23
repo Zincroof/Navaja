@@ -47,7 +47,7 @@ enum BrewList {
             }
             let token: String, full_token: String?
             let name: [String]?, desc: String?, homepage: String?, version: String?, installed: String?
-            let outdated: Bool?, deprecated: Bool?, disabled: Bool?, artifacts: [Artifact]?
+            let outdated: Bool?, pinned: Bool?, deprecated: Bool?, disabled: Bool?, artifacts: [Artifact]?
         }
         let formulae: [Formula]?, casks: [Cask]?
     }
@@ -68,7 +68,7 @@ enum BrewList {
         }
         let apps = (info.casks ?? []).map { one in
             Package(token: one.full_token ?? one.token, isApp: true, name: one.name?.first ?? one.token, about: one.desc ?? "", homepage: web(one.homepage),
-                    installed: one.installed.map(short), latest: short(one.version ?? ""), isOutdated: one.outdated ?? false,
+                    installed: one.installed.map(short), latest: short(one.version ?? ""), isOutdated: one.outdated ?? false, isPinned: one.pinned ?? false,
                     isRetired: (one.deprecated ?? false) || (one.disabled ?? false), bundle: one.artifacts?.lazy.compactMap(\.app).first)
         }
         return sorted(formulae + apps)

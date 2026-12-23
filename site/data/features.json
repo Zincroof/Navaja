@@ -1073,6 +1073,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "app-updates",
+          "name": "App Updates",
+          "summary": "Find newer versions of your apps, wherever you got them.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

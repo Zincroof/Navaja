@@ -5,7 +5,6 @@ struct BrewView: View {
     @State private var page = Page.installed
     @State private var search = ""
     @State private var showsNeeded = false
-    @State private var showsLog = false
     @State private var removing: BrewList.Package?
     @State private var updating: [BrewList.Package] = []
 
@@ -62,8 +61,8 @@ struct BrewView: View {
             case .add: if service.isSearching { ProgressView().controlSize(.small) }
             }
         }
-        BrewPackages(packages: shown, isBusy: service.job != nil, empty: empty, update: { update([$0]) }, install: service.install, remove: { removing = $0 })
-        if service.job != nil || service.message != nil || showsLog { status }
+        BrewPackages(packages: shown, isBusy: service.job != nil, empty: empty, update: { update([$0]) }, install: service.install, remove: { removing = $0 }, pin: service.pin)
+        BrewStatus()
         Text("Homebrew goes online when you search, check, update or install.").font(.caption).foregroundStyle(.secondary)
     }
 
@@ -78,6 +77,16 @@ struct BrewView: View {
         if page == .add { return search.isEmpty ? "Type a name, such as firefox or ffmpeg" : service.isSearching ? "Searching…" : "Nothing found" }
         if service.isLoading, service.packages.isEmpty { return "Loading…" }
         return !search.isEmpty ? "Nothing found" : page == .updates ? "Everything is up to date" : "Nothing installed yet"
+    }
+}
+
+/// What Homebrew does now, or why it could not.
+struct BrewStatus: View {
+    @ObservedObject private var service = BrewService.shared
+    @State private var showsLog = false
+
+    var body: some View {
+        if service.job != nil || service.message != nil || showsLog { status }
     }
 
     private var status: some View {
@@ -114,6 +123,7 @@ struct BrewPackages: View {
     let update: (BrewList.Package) -> Void
     let install: (BrewList.Package) -> Void
     let remove: (BrewList.Package) -> Void
+    let pin: (BrewList.Package) -> Void
 
     var body: some View {
         if packages.isEmpty {
@@ -138,7 +148,7 @@ struct BrewPackages: View {
                 HStack(spacing: 6) {
                     Text(verbatim: one.name).lineLimit(1)
                     Text(verbatim: version(one)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    if one.isPinned { Text("Pinned").font(.caption).foregroundStyle(.secondary) }
+                    if one.isPinned { Text("Kept at this version").font(.caption).foregroundStyle(.secondary) }
                     if one.isRetired { Text("No longer kept up").font(.caption).foregroundStyle(.orange) }
                 }
                 if !one.about.isEmpty { Text(verbatim: one.about).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(one.about) }
@@ -151,6 +161,7 @@ struct BrewPackages: View {
             }
             Menu {
                 if let page = one.homepage { Link("Open Website", destination: page) }
+                if one.installed != nil { Button(one.isPinned ? "Allow Updates" : "Keep This Version") { pin(one) }.disabled(isBusy) }
                 if one.installed != nil { Button("Remove…", role: .destructive) { remove(one) }.disabled(isBusy) }
             } label: { Image(systemName: "ellipsis.circle") }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More")

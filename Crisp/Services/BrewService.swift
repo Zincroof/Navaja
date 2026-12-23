@@ -25,6 +25,11 @@ final class BrewService: ObservableObject {
         ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"].first { FileManager.default.isExecutableFile(atPath: $0) }.map(URL.init(fileURLWithPath:))
     }
 
+    /// Where it notes the apps it installed.
+    nonisolated static var caskroom: String? {
+        ["/opt/homebrew/Caskroom", "/usr/local/Caskroom"].first { FileManager.default.fileExists(atPath: $0) }
+    }
+
     // MARK: Reading
 
     func load() async {
@@ -103,6 +108,9 @@ final class BrewService: ObservableObject {
     func install(_ one: BrewList.Package) { start(String(localized: "Installing \(one.name)"), ["install", kind(one), one.token]) }
     func remove(_ one: BrewList.Package) { start(String(localized: "Removing \(one.name)"), ["uninstall", kind(one), one.token]) }
     func update(_ one: BrewList.Package) { start(String(localized: "Updating \(one.name)"), ["upgrade", kind(one), one.token]) }
+    func pin(_ one: BrewList.Package) {
+        start(one.isPinned ? String(localized: "Allowing updates for \(one.name)") : String(localized: "Keeping \(one.name) at this version"), [one.isPinned ? "unpin" : "pin", kind(one), one.token])
+    }
     func updateAll() { start(String(localized: "Updating all packages"), ["upgrade"]) }
     /// Gets the newest list from Homebrew.
     func check() { start(String(localized: "Checking for updates"), ["update"]) }
