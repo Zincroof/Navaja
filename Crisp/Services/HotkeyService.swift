@@ -209,6 +209,9 @@ final class HotkeyService {
             TextExtractorService.shared.extract()
         case .findPointer:
             PointerToolsService.shared.findPointer()
+        case .switchWindows:
+            WindowSwitcherService.shared.press()
+            startRepeat { if WindowSwitcherService.shared.isOpen { WindowSwitcherService.shared.move(by: 1) } }
         case .mouseJump:
             MouseJumpService.shared.toggle()
         case .pointerToWindow:
@@ -239,7 +242,7 @@ final class HotkeyService {
     /// held must not cut that repeat short.
     private func releaseHeld(id: UInt32) {
         switch registrations[id]?.target {
-        case .brightness, .volume, .action(.keyboardLightUp), .action(.keyboardLightDown): stopRepeat()
+        case .brightness, .volume, .action(.keyboardLightUp), .action(.keyboardLightDown), .action(.switchWindows): stopRepeat()
         default: break
         }
     }

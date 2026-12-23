@@ -827,6 +827,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "window-switcher",
+          "name": "Window Switcher",
+          "summary": "Hold a shortcut to see all open windows and switch to one.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

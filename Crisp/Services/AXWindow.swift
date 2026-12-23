@@ -75,6 +75,11 @@ struct AXWindow {
         return [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role ?? "")
     }
 
+    /// All of the app, also when its windows are on another desktop: macOS then goes there.
+    static func bringAppForward(_ pid: pid_t) {
+        AXUIElementSetAttributeValue(application(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
+    }
+
     /// Only this window, not all of the app's.
     func bringForward() {
         AXUIElementSetAttributeValue(element, kAXMainAttribute as CFString, kCFBooleanTrue)
@@ -84,6 +89,8 @@ struct AXWindow {
         AXUIElementSetAttributeValue(Self.application(pid), kAXFrontmostAttribute as CFString, kCFBooleanTrue)
     }
 
+    var title: String? { Self.value(element, kAXTitleAttribute) as? String }
+    func restore() { AXUIElementSetAttributeValue(element, kAXMinimizedAttribute as CFString, kCFBooleanFalse) }
     var isMinimized: Bool { Self.value(element, kAXMinimizedAttribute) as? Bool ?? false }
     var isFullScreen: Bool { Self.value(element, "AXFullScreen") as? Bool ?? false }
 

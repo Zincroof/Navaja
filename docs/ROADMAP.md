@@ -44,7 +44,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Typing flow shield
    - [x] Mouse Jump map
    - [x] Workspaces
-   - [ ] Window switcher, then previews in it
+   - [x] Window switcher
+   - [ ] Previews in the window switcher
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
    - [ ] Menu bar spacing, reveal rules and second bar, app usage stats, hosts file editor
@@ -92,7 +93,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
 - [x] **Per-App Mouse & Scroll Rules** (scrolling and buttons for each app)
 - [x] **Clickguard — Logitech Double-Click / Bounce Fix** (`ClickguardService` — opt-in debounce `CGEventTap` in Settings, `20–150 ms`, off by default; `https://github.com/Officenotfound/Clickguard`)
-- [ ] **Window Switcher** (fast lightweight app/window switcher)
+- [x] **Window Switcher** (fast lightweight app/window switcher)
 - [x] **Family / Kid Mode DNS Filter** (1-click Cloudflare Family DNS `1.1.1.3` / `1.0.0.3` adult + malware filter, bedtime dim, volume cap)
 - [x] **Apple Telemetry & Privacy Hardening** (`PrivacyHardeningService` + `PrivacyHardeningView` — reversible toggles for Apple Ads, Siri analytics, Look Up web suggestions, CrashReporter dialog, plus 1-click System Settings links)
 - [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)

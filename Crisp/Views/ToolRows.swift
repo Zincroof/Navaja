@@ -196,6 +196,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "window-switcher": WindowSwitcherRow()
         case "shortcut-trainer": ShortcutTrainerRow()
         case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
         case "audio-priority", "output-cycle": AudioPriorityRows(tool: id)
