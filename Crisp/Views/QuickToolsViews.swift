@@ -57,7 +57,7 @@ struct QuickToolRows: View {
     }
 }
 
-private struct SheetHeader: View {
+struct SheetHeader: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
     @Environment(\.dismiss) private var dismiss

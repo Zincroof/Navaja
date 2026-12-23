@@ -773,6 +773,15 @@
           "price": 0,
           "permission": "Camera",
           "defaultOn": false
+        },
+        {
+          "id": "quit-apps",
+          "name": "Quit Several Apps",
+          "summary": "Choose from a list of open apps and quit them together.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

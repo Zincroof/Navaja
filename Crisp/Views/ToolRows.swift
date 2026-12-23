@@ -227,6 +227,10 @@ private struct OpenToolRow: View {
             CenteredRow(title: "Private Translate", detail: Text("Translate on your Mac. Nothing is sent or saved.")) {
                 Button("Open…") { ToolWindow.shared.open("private-translate") }
             }
+        case "quit-apps":
+            CenteredRow(title: "Quit Several Apps", detail: Text("Choose from a list of open apps and quit them together")) {
+                Button("Choose…") { ToolWindow.shared.open("quit-apps") }
+            }
         case "auto-calculator":
             CenteredRow(title: "Calculator", detail: Text("Do math, convert units, or add up a list of numbers")) {
                 Button("Open…") { ToolWindow.shared.open("auto-calculator") }
@@ -862,6 +866,7 @@ struct ToolSheet: View {
         case "display-downscale": DisplayDownscaleView()
         case "audio-router": AudioRouterView()
         case "auto-calculator": AutoCalculatorView()
+        case "quit-apps": QuitAppsView()
         case "shortcut-cheatsheet": ShortcutCheatSheetView()
         case "dns-picker": DNSPickerView()
         case "disk-analyzer": DiskAnalyzerView()
