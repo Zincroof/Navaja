@@ -855,7 +855,7 @@
         {
           "id": "security-check",
           "name": "Security Check",
-          "summary": "See what starts by itself, what can watch your keyboard, and if the camera or microphone is on.",
+          "summary": "See what starts by itself, uses the network or can watch your keyboard, and when your lid was opened.",
           "tier": "free",
           "price": 0,
           "permission": "None",

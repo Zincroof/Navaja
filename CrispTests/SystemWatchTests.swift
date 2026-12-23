@@ -46,4 +46,55 @@ final class SystemWatchTests: XCTestCase {
         XCTAssertEqual(SystemWatchCore.powerUsers(top: top), [.init(name: "Web Browser", power: 40.1), .init(name: "Mail", power: 2.5)])
         XCTAssertTrue(SystemWatchCore.powerUsers(top: "").isEmpty)
     }
+
+    func testNetworkUse() {
+        let text = """
+        ,state,bytes_in,bytes_out,
+        launchd.1,,0,0,
+        tcp6 ::1.8021<->*.*,Listen,,,
+        tcp4 127.0.0.1:8021<->*:*,Listen,,,
+        My, App 2.0.77,,10,20,
+        tcp4 10.0.0.2:61028<->17.1.2.3:5223,Established,7123,12822,
+        tcp6 2001:db8::5.50000<->2001:db8::1.443,Established,1,1,
+        udp4 10.0.0.2:5000<->17.1.2.4:443,,1,1,
+        udp4 *:5353<->*:*,,1,1,
+        tcp4 127.0.0.1:5000<->127.0.0.1:6000,Established,1,1,
+        tcp4 10.0.0.2:61030<->17.1.2.9:80,TimeWait,1,1,
+        server.88,,0,0,
+        tcp4 *:3000<->*:*,Listen,,,
+        tcp6 *.3000<->*.*,Listen,,,
+        """
+        XCTAssertEqual(SystemWatchCore.networkUse(nettop: text), [
+            .init(pid: 77, remotes: ["17.1.2.3", "2001:db8::1", "17.1.2.4"], openPorts: []),
+            .init(pid: 88, remotes: [], openPorts: [3000])
+        ])
+        XCTAssertTrue(SystemWatchCore.networkUse(nettop: "tcp4 1.1.1.1:1<->2.2.2.2:2,Established,1,1,\nno").isEmpty)
+    }
+
+    func testLidOpenings() {
+        let log = """
+        2026-12-18 11:16:37 -0500 Assertions          \tPID 378(powerd) Created UserIsActive "com.apple.powermanagement.lidopen" 00:00:00  id:0x1
+        2026-12-18 11:16:38 -0500 Assertions          \tPID 378(powerd) Created UserIsActive "com.apple.powermanagement.lidopen" 00:00:00  id:0x2
+        2026-12-18 11:18:37 -0500 Assertions          \tPID 378(powerd) TimedOut UserIsActive "com.apple.powermanagement.lidopen" 00:02:00  id:0x1
+        2026-12-22 22:51:56 +0100 Assertions          \tPID 371(powerd) Created UserIsActive "com.apple.powermanagement.lidopen" 00:00:00  id:0x3
+        """
+        let dates = SystemWatchCore.lidOpenings(log: log), format = ISO8601DateFormatter()
+        XCTAssertEqual(dates.map { format.string(from: $0) }, ["2026-12-22T21:51:56Z", "2026-12-18T16:16:37Z"])
+        XCTAssertTrue(SystemWatchCore.lidOpenings(log: "").isEmpty)
+    }
+
+    func testAddedLibraries() {
+        func added(_ inside: Bool, _ signed: Bool, apple: Bool = false, same: Bool = false) -> Bool {
+            SystemWatchCore.isAddedLibrary(isInsideApp: inside, isSigned: signed, isApple: apple, sameDeveloper: same)
+        }
+        XCTAssertFalse(added(true, true))
+        XCTAssertTrue(added(true, false))
+        XCTAssertTrue(added(false, true))
+        XCTAssertFalse(added(false, true, same: true))
+        XCTAssertFalse(added(false, true, apple: true))
+        XCTAssertTrue(SystemWatchCore.isSystemLibrary("/usr/lib/dyld"))
+        XCTAssertFalse(SystemWatchCore.isSystemLibrary("/usr/local/lib/a.dylib"))
+        XCTAssertEqual(SystemWatchCore.appBundle(of: "/Applications/A.app/Contents/Helper.app/Contents/MacOS/H"), "/Applications/A.app")
+        XCTAssertNil(SystemWatchCore.appBundle(of: "/usr/local/bin/tool"))
+    }
 }

@@ -110,7 +110,7 @@ enum FeatureCatalog {
         Feature(id: "file-inspector", name: "File Checker", summary: "Check who signed an app or download, if Apple notarized it, and its SHA-256.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "launchagent-watchdog", name: "Startup Item Alerts", summary: "Get told when an app adds something that starts by itself.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "mic-monitor", name: "Mic Activity Monitor", summary: "See when your microphone was turned on.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
-        Feature(id: "security-check", name: "Security Check", summary: "See what starts by itself, what can watch your keyboard, and if the camera or microphone is on.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "security-check", name: "Security Check", summary: "See what starts by itself, uses the network or can watch your keyboard, and when your lid was opened.", group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Rescue & Cleanup
         Feature(id: "mac-rescue", name: "Fix My Mac", summary: "Restart the menu bar, Dock or Finder when it gets stuck.", group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),

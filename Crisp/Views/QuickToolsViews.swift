@@ -238,6 +238,7 @@ struct WatchToolRows: View {
 
 struct SecurityCheckView: View {
     @ObservedObject private var service = SecurityCheckService.shared
+    @State private var allLids = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -247,6 +248,38 @@ struct SecurityCheckView: View {
                     Section("Right Now") {
                         status("Camera", isOn: report.cameraIsOn)
                         status("Microphone", isOn: report.microphoneIsOn)
+                    }
+                    if !report.lidOpenings.isEmpty {
+                        Section("Lid Opened") {
+                            ForEach(report.lidOpenings.prefix(allLids ? 100 : 3), id: \.self) { date in
+                                Text(date, format: .dateTime.weekday(.wide).month().day().hour().minute())
+                            }
+                            if report.lidOpenings.count > 3, !allLids {
+                                Button("Show All \(report.lidOpenings.count)") { allLids = true }.buttonStyle(.link)
+                            }
+                        }
+                    }
+                    Section("Uses the Network") {
+                        ForEach(report.network) { app in
+                            row(app.name, networkDetail(app), app.signature, reveal: app.path).help(app.devices.sorted().joined(separator: "\n"))
+                        }
+                        if report.macOSNetworkPrograms > 0 {
+                            Text("\(report.macOSNetworkPrograms) more are part of macOS").foregroundStyle(.secondary)
+                        } else if report.network.isEmpty {
+                            Text("Nothing right now").foregroundStyle(.secondary)
+                        }
+                    }
+                    Section("Libraries Added to Apps") {
+                        if report.libraries.isEmpty { Text("Nothing found").foregroundStyle(.secondary) }
+                        ForEach(report.libraries) { library in
+                            row(library.program, library.path, library.signature, reveal: library.path)
+                        }
+                    }
+                    Section("Running Without a Signature") {
+                        if report.unsigned.isEmpty { Text("Nothing found").foregroundStyle(.secondary) }
+                        ForEach(report.unsigned) { program in
+                            row((program.path as NSString).lastPathComponent, program.path, program.signature, reveal: program.path)
+                        }
                     }
                     Section("Can Watch Your Keyboard") {
                         if report.watchers.isEmpty { Text("Nothing besides Navaja").foregroundStyle(.secondary) }
@@ -274,6 +307,16 @@ struct SecurityCheckView: View {
         .padding(18)
         .frame(width: 600, height: 500)
         .onAppear { service.check() }
+    }
+
+    private func networkDetail(_ app: SecurityCheckService.NetworkApp) -> String {
+        var parts: [String] = []
+        if app.connections > 0 { parts.append(app.connections == 1 ? String(localized: "1 connection") : String(localized: "\(app.connections) connections")) }
+        if !app.openPorts.isEmpty {
+            let ports = app.openPorts.sorted().prefix(4).map(String.init).joined(separator: ", ")
+            parts.append(String(localized: "Open to other devices: port \(ports)"))
+        }
+        return parts.joined(separator: ". ")
     }
 
     private func status(_ name: LocalizedStringKey, isOn: Bool) -> some View {

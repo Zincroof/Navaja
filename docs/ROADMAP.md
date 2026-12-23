@@ -35,7 +35,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Mono and balance
    - [x] Automatic output switching (Preferred Speakers & Microphone), daylight curve
    - [x] Security Check: startup items, key loggers, camera and microphone use
-   - [ ] More security checks: processes and network, hijacked libraries, lid opened
+   - [x] More security checks: processes and network, hijacked libraries, lid opened
 3. **Input and windows**
    - [ ] Per-app mouse and scroll rules, 3-finger middle click, corner dial, typing flow shield, shortcut trainer
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
