@@ -40,7 +40,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Per-app mouse and scroll rules
    - [x] 3-finger middle click
    - [x] Corner dial
-   - [ ] Typing flow shield, shortcut trainer
+   - [x] Shortcut trainer
+   - [ ] Typing flow shield
    - [ ] Mouse Jump map, Workspaces, window switcher, then previews in it
    - [ ] Dock previews and Dock clicks, snapping at screen edges, move and resize from anywhere in a window
    - [ ] Text snippets in every app
@@ -111,7 +112,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **"Fix My Mac" One-Click Rescue Buttons** (`MacRescueService` — restart Menu Bar, Dock & Spaces, Finder, Notifications, QuickLook cache; zero sudo)
 - [x] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
 - [x] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)
-- [ ] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
+- [x] **Interactive Shortcut Trainer** (tiny toast showing the hotkey after manually clicking a menu item)
 - [x] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor)
 - [ ] **Per-App Audio Polish** (mono and balance are done, per output; auto-switch output when headset/monitor connects)
 - [ ] **Quick Toggles Extras** (empty the Trash, one-click Bluetooth headset connect, Low Power Mode)

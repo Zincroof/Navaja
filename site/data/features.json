@@ -809,6 +809,15 @@
           "price": 0,
           "permission": "Accessibility",
           "defaultOn": false
+        },
+        {
+          "id": "shortcut-trainer",
+          "name": "Shortcut Trainer",
+          "summary": "Click a menu item to see its keyboard shortcut.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
+          "defaultOn": false
         }
       ]
     },

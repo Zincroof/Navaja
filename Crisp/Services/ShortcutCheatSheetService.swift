@@ -94,9 +94,7 @@ final class ShortcutCheatSheetService: ObservableObject {
             if visited >= maxNodes { return }
 
             let title = stringAttribute(kAXTitleAttribute as CFString, on: item) ?? ""
-            if let keyChar = stringAttribute("AXMenuItemCmdChar" as CFString, on: item), !keyChar.isEmpty, !title.isEmpty {
-                let modifiers = intAttribute("AXMenuItemCmdModifiers" as CFString, on: item) ?? 0
-                let formatted = formatShortcut(key: keyChar, modifiers: modifiers)
+            if !title.isEmpty, let formatted = item.menuShortcut {
                 let label = (path + [title]).joined(separator: " › ")
                 let entryID = "\(menuTitle)::\(label)::\(formatted)"
                 results.append(ShortcutEntry(id: entryID, menu: menuTitle, title: label, keys: formatted))
@@ -124,22 +122,5 @@ final class ShortcutCheatSheetService: ObservableObject {
         var ref: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, attr, &ref) == .success else { return nil }
         return ref as? String
-    }
-
-    private func intAttribute(_ attr: CFString, on element: AXUIElement) -> Int? {
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attr, &ref) == .success else { return nil }
-        return (ref as? NSNumber)?.intValue
-    }
-
-    private func formatShortcut(key: String, modifiers: Int) -> String {
-        // AXMenuItemCmdModifiers bitmask: 0x01 Shift, 0x02 Option, 0x04 Control, 0x08 No Command
-        var parts = ""
-        if modifiers & 0x04 != 0 { parts += "⌃" }
-        if modifiers & 0x02 != 0 { parts += "⌥" }
-        if modifiers & 0x01 != 0 { parts += "⇧" }
-        if modifiers & 0x08 == 0 { parts += "⌘" }
-        parts += key.uppercased()
-        return parts
     }
 }

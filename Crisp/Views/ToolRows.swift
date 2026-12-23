@@ -154,6 +154,7 @@ struct ToolRow: View {
         case "clickguard": ClickguardService.shared.isEnabled
         case "three-finger-click": ThreeFingerClickService.shared.isEnabled
         case "corner-dial": CornerDialService.shared.isEnabled
+        case "shortcut-trainer": ShortcutTrainerService.shared.isEnabled
         case "clipboard": ClipboardHistoryService.shared.isEnabled
         case "audio-priority": AudioPriorityService.shared.isOn
         case "music-blocker": MusicBlockerService.shared.isEnabled
@@ -194,6 +195,7 @@ struct ToolRow: View {
         case "clickguard": ClickguardRow()
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
+        case "shortcut-trainer": ShortcutTrainerRow()
         case "music-blocker", "quit-guard", "quit-on-close", "green-button", "finder-keys", "bluetooth-sleep": TweakRows(tool: id)
         case "audio-priority", "output-cycle": AudioPriorityRows(tool: id)
         case "output-switch", "power-alerts", "plain-paste", "text-extractor", "pointer-tools", "file-usage", "image-converter": QuickToolRows(tool: id)
@@ -648,6 +650,15 @@ private struct CornerDialRow: View {
             }
         }
         .padding(.leading, 16)
+    }
+}
+
+private struct ShortcutTrainerRow: View {
+    @ObservedObject private var service = ShortcutTrainerService.shared
+
+    var body: some View {
+        CenteredToggle(title: "Shortcut Trainer", detail: Text("Click a menu item to see its keyboard shortcut"), isOn: $service.isEnabled)
+        if service.isEnabled { AccessNote(isNeeded: service.needsAccess) }
     }
 }
 

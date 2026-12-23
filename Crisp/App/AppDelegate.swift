@@ -168,6 +168,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         FocusFollowsService.shared.update()
         ThreeFingerClickService.shared.update()
         CornerDialService.shared.update()
+        ShortcutTrainerService.shared.update()
         QuitOnCloseService.shared.update()
         BluetoothSleepService.shared.start()
         quitOnSignals()
