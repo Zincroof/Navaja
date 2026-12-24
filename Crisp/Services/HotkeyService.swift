@@ -211,6 +211,8 @@ final class HotkeyService {
             PixelRulerService.shared.toggle()
         case .pastePlainText:
             PlainPasteService.shared.paste()
+        case .recordScreen:
+            ScreenRecordingService.shared.toggle()
         case .extractText:
             TextExtractorService.shared.extract()
         case .findPointer:

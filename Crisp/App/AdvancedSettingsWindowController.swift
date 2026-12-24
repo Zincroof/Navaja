@@ -135,6 +135,8 @@ final class AdvancedSettingsWindowController: NSWindowController, NSWindowDelega
         window?.makeFirstResponder(nil)
     }
 
+    var isInFront: Bool { NSApp.isActive && window?.isVisible == true && window?.isMiniaturized == false }
+
     private func makeWindow() -> NSWindow {
         let host = NSHostingController(rootView: SettingsWindowView(navigation: navigation)
             .environmentObject(displayManager))

@@ -52,6 +52,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "auto-calculator", title: "Calculator", subtitle: "Do math, convert units or add up a list", symbol: "plus.forwardslash.minus", keywords: ["calc", "math", "sum", "numbers", "convert", "units"]),
         ToolItem(id: "shortcut-cheatsheet", title: "Shortcut Cheat Sheet", subtitle: "See the shortcuts of any open app", symbol: "command", keywords: ["keys", "hotkeys", "menu", "keyclu"]),
         ToolItem(id: "mini-calendar", title: "Mini Calendar", subtitle: "See the month", symbol: "calendar", keywords: ["date", "month", "week", "itsycal"]),
+        ToolItem(id: "screen-recording", title: "Screen Recording", subtitle: "Record your screen, trim it and save a GIF", symbol: "record.circle", keywords: ["record", "video", "gif", "capture", "trim", "mp4"]),
         ToolItem(id: "screenshot-annotate", title: "Screenshot & Annotate", subtitle: "Take a screenshot, draw on it and cover private details", symbol: "viewfinder", keywords: ["shot", "shottr", "capture", "redact", "annotate", "image"]),
         ToolItem(id: "private-translate", title: "Private Translate", subtitle: "Translate on your Mac. Nothing is sent.", symbol: "translate", keywords: ["translate", "language", "offline", "dictionary", "spanish", "french"]),
         ToolItem(id: "meeting-mode", title: "Meeting Mode", subtitle: "Get ready for a call", symbol: "video.badge.checkmark", keywords: ["meeting", "call", "zoom", "teams", "present", "share", "mute", "awake"]),

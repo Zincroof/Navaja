@@ -62,7 +62,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
    - [x] Notch extras: calendar, timers, downloads, accessory batteries, trackpad swipes
    - [ ] More for the notch: notifications, lyrics, up next, bars that follow the music, watch an area
-   - [ ] Screen recording, scrolling screenshots, video and GIF tools
+   - [x] Screen recording, with trimming, smaller videos and GIFs
+   - [ ] Scrolling screenshots, screenshot backgrounds
    - [x] Floating notes
    - [x] Wallpaper picker
    - [x] Radial menu
@@ -234,9 +235,9 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [ ] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
 
 **Bigger tools**
-- [ ] **Screen Recording** (area, window or display, with trimming and GIF export; uses our Click Rings and Keystroke Visualizer)
+- [x] **Screen Recording** (area, window or display, with trimming and GIF export; uses our Click Rings and Keystroke Visualizer)
 - [ ] **Scrolling Screenshots** and screenshot backgrounds
-- [ ] **Video & GIF Compressor**
+- [x] **Video & GIF Compressor** (open any video in Screen Recording and save it smaller or as a GIF)
 - [x] **App Updates List** (checks only when asked, since it needs the internet)
 - [x] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)
 - [x] **Process & Port Manager** (find what is slow or holds a port, then stop it)

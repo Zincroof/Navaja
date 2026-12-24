@@ -25,6 +25,7 @@ extension ShortcutAction {
         case .measurePixels: "Pixel Ruler"
         case .pastePlainText: "Paste as Plain Text"
         case .extractText: "Text Extractor"
+        case .recordScreen: "Record Screen"
         case .findPointer: "Find My Mouse"
         case .pointerToWindow: "Pointer to Active Window"
         case .pointerToNextDisplay: "Pointer to Next Display"
@@ -61,7 +62,7 @@ extension ShortcutAction {
         case .toggleMicMute, .nextOutput: .sound
         case .keyboardLightUp, .keyboardLightDown: .keyboard
         case .findPointer, .pointerToWindow, .pointerToNextDisplay, .mouseJump, .toggleClickRings: .pointer
-        case .toggleFullScreenMenuBar, .toggleScreenShareSafe, .pickColor, .measurePixels, .pastePlainText, .extractText,
+        case .toggleFullScreenMenuBar, .toggleScreenShareSafe, .pickColor, .measurePixels, .pastePlainText, .extractText, .recordScreen,
              .ejectDrives, .showClipboardHistory, .toggleCameraMirror, .toggleHiddenIcons, .newNote, .toggleNotes, .radialMenu: .tools
         case .toggleFocusDim, .switchWindows, .windowLeftHalf, .windowRightHalf, .windowTopHalf, .windowBottomHalf, .windowLeftThird, .windowCenterThird,
              .windowRightThird, .windowLeftTwoThirds, .windowRightTwoThirds, .windowMaximize, .windowCenter, .windowNextDisplay, .windowRestore: .windows

@@ -157,6 +157,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         WindowService.shared.start()
         SoundService.shared.start()
         MenuBarHideService.shared.start()
+        ToolWindow.shared.showWindow = { [weak self] in
+            guard let self, !self.advancedSettings.isInFront else { return }
+            self.openAdvancedSettings()
+        }
+        ToolWindow.shared.hideWindow = { [weak self] in self?.advancedSettings.window?.close() }
         NotchService.shared.start()
         LayoutGuardService.shared.start()
         PresetRuleService.shared.start()
@@ -369,6 +374,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         SoundService.shared.stop()
         MenuBarHideService.shared.stop()
         NotchService.shared.stop()
+        ScreenRecordingService.shared.finishOnQuit()
         ExtraDimService.shared.clearAll()
         // Drop EDR overlays and restore SDR on externals Crisp switched to HDR,
         // so no monitor is left bright with no boost and no DDC control.

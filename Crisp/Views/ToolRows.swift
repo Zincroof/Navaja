@@ -9,7 +9,24 @@ final class ToolWindow: ObservableObject {
     struct Tool: Identifiable { let id: String }
     @Published var tool: Tool?
 
-    func open(_ id: String) { tool = Tool(id: id) }
+    /// Tools are drawn in the Settings window. Set by the app, which owns it.
+    var showWindow: () -> Void = {}
+    var hideWindow: () -> Void = {}
+
+    /// From anywhere, also when Settings is closed.
+    func open(_ id: String) {
+        showWindow()
+        tool = Tool(id: id)
+    }
+
+    /// Closes the tool and the window behind it, if it is open.
+    func close(_ id: String) async {
+        guard tool?.id == id else { return }
+        tool = nil
+        // The sheet slides away first.
+        try? await Task.sleep(for: .milliseconds(450))
+        hideWindow()
+    }
 
     /// The tool just found by search. Its row scrolls into view and lights up for a moment.
     @Published private(set) var found: String?
@@ -175,6 +192,7 @@ struct ToolRow: View {
         case "power-alerts": PowerAlertsService.shared.isOn
         case "click-rings": ClickRingsService.shared.isEnabled
         case "camera-mirror": CameraMirrorService.shared.isOpen
+        case "screen-recording": ScreenRecordingService.shared.isRecording
         case "hardware-log": HardwareLogService.shared.isEnabled
         case "system-alerts": SystemAlertsService.shared.isOn
         case "scheduled-cleaning": CleaningService.shared.plan.isOn
@@ -240,6 +258,10 @@ private struct OpenToolRow: View {
         case "mini-calendar":
             CenteredRow(title: "Mini Calendar", detail: Text("See the month")) {
                 Button("Open…") { ToolWindow.shared.open("mini-calendar") }
+            }
+        case "screen-recording":
+            CenteredRow(title: "Screen Recording", detail: Text("Record your screen, trim the video and save it as a GIF")) {
+                Button("Open…") { ToolWindow.shared.open("screen-recording") }
             }
         case "screenshot-annotate":
             CenteredRow(title: "Screenshot & Annotate", detail: Text("Take a screenshot, draw on it and cover private details")) {
@@ -986,6 +1008,7 @@ struct ToolSheet: View {
         case "family-dns": FamilyModeView()
         case "mini-calendar": MiniCalendarView()
         case "screenshot-annotate": ScreenshotAnnotatorView()
+        case "screen-recording": ScreenRecordingView()
         case "private-translate": PrivateTranslateView()
         case "meeting-mode": MeetingModeView()
         case "game-fps-overlay": GameFPSOverlayView()

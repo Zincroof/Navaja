@@ -44,6 +44,7 @@ extension ShortcutAction {
         case .measurePixels: "ruler"
         case .pastePlainText: "doc.on.clipboard"
         case .extractText: "text.viewfinder"
+        case .recordScreen: "record.circle"
         case .findPointer: "cursorarrow.rays"
         case .pointerToWindow: "cursorarrow.and.square.on.square.dashed"
         case .pointerToNextDisplay: "cursorarrow.motionlines"

@@ -917,6 +917,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "screen-recording",
+          "name": "Screen Recording",
+          "summary": "Record part of the screen, a window or a display. Trim the video and save it as a GIF.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Screen Recording",
+          "defaultOn": false
         }
       ]
     },
