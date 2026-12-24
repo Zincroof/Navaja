@@ -13,6 +13,8 @@ final class NotchService: ObservableObject {
         static let shelf = "crisp.notch.files", levels = "crisp.notch.levels", every = "crisp.notch.everyDisplay"
         static let timers = "crisp.notch.timers", calendar = "crisp.notch.calendar", downloads = "crisp.notch.downloads"
         static let batteries = "crisp.notch.batteries", swipes = "crisp.notch.swipes"
+        static let bars = "crisp.notch.bars", lyrics = "crisp.notch.lyrics", queue = "crisp.notch.queue"
+        static let notifications = "crisp.notch.notifications", watch = "crisp.notch.watch"
     }
 
     private static func saved(_ key: String, _ standard: Bool) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? standard }
@@ -35,6 +37,12 @@ final class NotchService: ObservableObject {
     @Published var showsBatteries = saved(Keys.batteries, false) { didSet { changed(Keys.batteries, showsBatteries) } }
     @Published var takesSwipes = saved(Keys.swipes, true) { didSet { changed(Keys.swipes, takesSwipes) } }
 
+    @Published var showsBars = saved(Keys.bars, false) { didSet { changed(Keys.bars, showsBars) } }
+    @Published var showsLyrics = saved(Keys.lyrics, false) { didSet { changed(Keys.lyrics, showsLyrics) } }
+    @Published var showsQueue = saved(Keys.queue, false) { didSet { changed(Keys.queue, showsQueue) } }
+    @Published var showsNotifications = saved(Keys.notifications, false) { didSet { changed(Keys.notifications, showsNotifications) } }
+    @Published var showsWatch = saved(Keys.watch, false) { didSet { changed(Keys.watch, showsWatch) } }
+
     /// The page to show when the notch opens.
     @Published var page = NotchPage.home
     @Published private(set) var batteries: [DeviceBattery] = []
@@ -43,9 +51,12 @@ final class NotchService: ObservableObject {
         NotchPage.allCases.filter { page in
             switch page {
             case .home: showsMedia || showsShelf
+            case .music: showsMedia && (showsLyrics || showsQueue)
             case .calendar: showsCalendar
             case .timers: showsTimers
             case .downloads: showsDownloads
+            case .notifications: showsNotifications
+            case .watch: showsWatch
             }
         }
     }
@@ -64,6 +75,9 @@ final class NotchService: ObservableObject {
     func stop() {
         NowPlayingService.shared.run(false)
         NotchDownloadsService.shared.run(false)
+        NotchNotificationsService.shared.run(false)
+        NotchWatchService.shared.stop()
+        SoundBarsService.shared.run(nil)
         batteries = []
         observers = []
         screens.values.forEach { $0.remove() }
@@ -105,7 +119,7 @@ final class NotchService: ObservableObject {
                 NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
                     .sink { [weak self] _ in MainActor.assumeIsolated { self?.update() } },
                 // A published value is set after this is sent, so look a moment later.
-                NowPlayingService.shared.$item.map { $0?.isPlaying ?? false }.removeDuplicates()
+                NowPlayingService.shared.$item.map { $0?.isPlaying == true ? $0?.pid : nil }.removeDuplicates()
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] _ in MainActor.assumeIsolated { self?.layOut() } },
                 NotchTimerService.shared.$timers.map { $0.contains(where: \.isRunning) }.removeDuplicates()
@@ -129,10 +143,28 @@ final class NotchService: ObservableObject {
         screens.values.forEach { $0.layOut() }
         NowPlayingService.shared.run(showsMedia && !screens.isEmpty)
         NotchDownloadsService.shared.run(showsDownloads && !screens.isEmpty)
+        NotchNotificationsService.shared.run(showsNotifications && !screens.isEmpty)
+        if !showsWatch { NotchWatchService.shared.stop() }
         if showsShelf { ShelfService.shared.load() }
+        runBars()
     }
 
-    private func layOut() { screens.values.forEach { $0.layOut() } }
+    private func layOut() {
+        screens.values.forEach { $0.layOut() }
+        runBars()
+    }
+
+    private func runBars() {
+        let item = NowPlayingService.shared.item, isSeen = showsMedia && showsBeside && showsBars && screens.values.contains { $0.geometry.isReal }
+        SoundBarsService.shared.run(isSeen && item?.isPlaying == true ? item?.pid : nil)
+    }
+
+    // MARK: - Notifications
+
+    func show(_ notice: NotchNotice) {
+        let all = screens.values, screen = all.first { $0.geometry.isReal } ?? all.first
+        if let screen, !screen.isOpen { screen.show(notice) }
+    }
 
     // MARK: - Volume and brightness
 
@@ -191,6 +223,8 @@ final class NotchScreen: ObservableObject {
     private let sensor: NotchWindow
     private var panel: NotchWindow?
     private var levelWindow: NotchWindow?
+    private var banner: NotchWindow?
+    private var bannerHiding: Task<Void, Never>?
     private var opening: Task<Void, Never>?
     private var watching: Task<Void, Never>?
     private var hiding: Task<Void, Never>?
@@ -218,14 +252,16 @@ final class NotchScreen: ObservableObject {
         sensor.root.acceptsFiles = NotchService.shared.showsShelf
         if isOpen, let panel {
             panel.root.acceptsFiles = NotchService.shared.showsShelf
-            panel.setFrame(geometry.open(bodyHeight: NotchService.shared.bodyHeight), display: true)
+            panel.setFrame(openFrame, display: true)
         }
     }
 
+    private var openFrame: CGRect { geometry.open(bodyHeight: NotchService.shared.bodyHeight, pages: NotchService.shared.pages.count) }
+
     func remove() {
-        [opening, watching, hiding].forEach { $0?.cancel() }
-        [sensor, panel, levelWindow].forEach { $0?.close() }
-        (panel, levelWindow) = (nil, nil)
+        [opening, watching, hiding, bannerHiding].forEach { $0?.cancel() }
+        [sensor, panel, levelWindow, banner].forEach { $0?.close() }
+        (panel, levelWindow, banner) = (nil, nil, nil)
     }
 
     // MARK: - Opening
@@ -246,7 +282,8 @@ final class NotchScreen: ObservableObject {
         opening?.cancel()
         NotchService.shared.readBatteries()
         hideLevel()
-        let panel = self.panel ?? NotchWindow(geometry.open(bodyHeight: NotchService.shared.bodyHeight))
+        hideBanner()
+        let panel = self.panel ?? NotchWindow(openFrame)
         self.panel = panel
         panel.root.acceptsFiles = NotchService.shared.showsShelf
         panel.root.onDrag = { [weak self] in
@@ -320,6 +357,34 @@ final class NotchScreen: ObservableObject {
             try? await Task.sleep(nanoseconds: 1_300_000_000)
             if !Task.isCancelled { self?.hideLevel() }
         }
+    }
+
+    // MARK: - Notifications
+
+    func show(_ notice: NotchNotice) {
+        let window = banner ?? NotchWindow(geometry.banner)
+        banner = window
+        window.root.onHover = { [weak self] in if $0 { self?.bannerHiding?.cancel() } else { self?.hideBanner(after: 1.5) } }
+        window.root.show(NotchBannerView(notice: notice, notchHeight: geometry.notch.height).onTapGesture { [weak self] in
+            self?.hideBanner()
+            NotchNotificationsService.shared.open(notice)
+        })
+        window.orderFrontRegardless()
+        hideBanner(after: 5)
+    }
+
+    private func hideBanner(after seconds: Double) {
+        bannerHiding?.cancel()
+        bannerHiding = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            if !Task.isCancelled { self?.hideBanner() }
+        }
+    }
+
+    private func hideBanner() {
+        bannerHiding?.cancel()
+        banner?.close()
+        banner = nil
     }
 
     private func hideLevel() {

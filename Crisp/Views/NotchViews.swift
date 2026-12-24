@@ -32,6 +32,7 @@ struct NotchSensorView: View {
     @ObservedObject private var media = NowPlayingService.shared
     @ObservedObject private var timers = NotchTimerService.shared
     @ObservedObject private var downloads = NotchDownloadsService.shared
+    @ObservedObject private var sound = SoundBarsService.shared
     @ObservedObject private var service = NotchService.shared
 
     private var timer: NotchTimer? { service.showsTimers ? timers.next : nil }
@@ -51,6 +52,8 @@ struct NotchSensorView: View {
             }
         } else if !downloads.active.isEmpty {
             TimelineView(.periodic(from: .now, by: 1)) { _ in DownloadRing(fraction: downloads.fraction) }.frame(width: 16, height: 16)
+        } else if let bands = sound.bands {
+            SoundBarsView(bands: bands)
         } else {
             Image(systemName: "waveform").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
         }
@@ -109,6 +112,9 @@ struct NotchPanelView: View {
             VStack(spacing: 0) {
                 NotchTopBar(notchWidth: notch.width).frame(height: notch.height)
                 switch service.current {
+                case .music: NotchMusicPage()
+                case .notifications: NotchNotificationsPage()
+                case .watch: NotchWatchPage()
                 case .calendar: NotchCalendarView()
                 case .timers: NotchTimersView()
                 case .downloads: NotchDownloadsView()
@@ -304,6 +310,7 @@ struct AdvancedNotchTab: View {
     @ObservedObject private var service = NotchService.shared
     @ObservedObject private var media = NowPlayingService.shared
     @ObservedObject private var calendar = NotchCalendarService.shared
+    @ObservedObject private var sound = SoundBarsService.shared
 
     private var hasNotch: Bool { NSScreen.screens.contains { $0.safeAreaInsets.top > 0 } }
 
@@ -320,6 +327,14 @@ struct AdvancedNotchTab: View {
                 if service.showsMedia {
                     CenteredToggle(title: "Show Beside the Notch", detail: Text("Shows the cover in the menu bar while it plays"),
                                    isOn: $service.showsBeside)
+                    if service.showsBeside, SoundBarsService.isSupported {
+                        CenteredToggle(title: "Bars That Follow the Music", detail: Text("Measures how loud the player is. macOS asks to allow this the first time."), isOn: $service.showsBars)
+                        AccessNote(isNeeded: service.showsBars && sound.seemsBlocked, text: "No sound arrives. Allow Navaja under Privacy & Security > Screen & System Audio Recording.", pane: "Privacy_ScreenCapture")
+                    }
+                    CenteredToggle(title: "Lyrics", detail: Text("Looks up the song at lrclib.net while the lyrics are open"), isOn: Binding(get: { service.showsLyrics }, set: { on in
+                        if on { Task { service.showsLyrics = OnlineNotice.lyrics.accept() } } else { service.showsLyrics = false }
+                    }))
+                    CenteredToggle(title: "Up Next", detail: Text("Lists the next songs. Some players do not share them."), isOn: $service.showsQueue)
                 }
                 if media.isBlocked {
                     Text("macOS does not share what is playing, so the controls stay empty.").foregroundStyle(.orange)
@@ -341,6 +356,9 @@ struct AdvancedNotchTab: View {
                     }
                 }
                 CenteredToggle(title: "Downloads", detail: Text("Shows how far your browser's downloads are"), isOn: $service.showsDownloads)
+                CenteredToggle(title: "Notifications", detail: Text("Shows new ones at the notch and keeps the last \(NotchNotice.most) until you lock your Mac. The banner of macOS still appears."), isOn: $service.showsNotifications)
+                AccessNote(isNeeded: service.showsNotifications && !AXIsProcessTrusted())
+                CenteredToggle(title: "Watch an Area", detail: Text("Shows a part of the screen in the notch, and can tell you when it changes. Needs Screen Recording."), isOn: $service.showsWatch)
                 CenteredToggle(title: "Device Batteries", detail: Text("Shows the two wireless devices with the lowest battery"), isOn: $service.showsBatteries)
                 CenteredToggle(title: "Volume and Brightness", detail: Text("Shows the level at the notch instead of a slider"),
                                isOn: $service.showsLevels)

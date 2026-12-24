@@ -45,7 +45,7 @@ final class RecordingChooser {
     }
 
     /// Front to back, in AppKit's coordinates.
-    private static func windows() -> [(id: CGWindowID, frame: CGRect)] {
+    static func windows() -> [(id: CGWindowID, frame: CGRect)] {
         let height = NSScreen.screens.first?.frame.maxY ?? 0
         let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[CFString: Any]] ?? []
         return all.compactMap { info in

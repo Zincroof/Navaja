@@ -8,6 +8,16 @@ final class NowPlayingService: ObservableObject {
 
     @Published private(set) var item: NowPlaying?
     @Published private(set) var artwork: NSImage?
+    /// The songs after this one. nil until the player has told.
+    @Published private(set) var upNext: [NowPlaying.Song]?
+    /// Asked for only while the list is on screen.
+    var wantsQueue = false {
+        didSet {
+            guard wantsQueue != oldValue else { return }
+            if !wantsQueue { upNext = nil }
+            send("queue \(wantsQueue ? 1 : 0)")
+        }
+    }
     /// macOS did not let the helper work.
     @Published private(set) var isBlocked = false
 
@@ -62,6 +72,10 @@ final class NowPlayingService: ObservableObject {
         // A button pressed just as the helper ends must not end this app with SIGPIPE.
         _ = fcntl(commands.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         let lines = LineReader { line in
+            if let songs = NowPlaying.readQueue(line) {
+                DispatchQueue.main.async { MainActor.assumeIsolated { NowPlayingService.shared.take(songs) } }
+                return
+            }
             guard let read = NowPlaying.read(line) else { return }
             DispatchQueue.main.async { MainActor.assumeIsolated { NowPlayingService.shared.take(read.item, read.artwork) } }
         }
@@ -76,12 +90,13 @@ final class NowPlayingService: ObservableObject {
         do { try process.run() } catch { isBlocked = true; return }
         self.process = process
         input = commands.fileHandleForWriting
+        if wantsQueue { send("queue 1") }
     }
 
     private func end() {
         try? input?.close()  // the helper ends with its input
         process?.terminate()
-        (process, input, item, artwork) = (nil, nil, nil, nil)
+        (process, input, item, artwork, upNext) = (nil, nil, nil, nil, nil)
     }
 
     private func ended(_ id: Int32) {
@@ -98,6 +113,8 @@ final class NowPlayingService: ObservableObject {
             self.launch()
         }
     }
+
+    private func take(_ songs: [NowPlaying.Song]) { if isWanted, wantsQueue, songs != upNext { upNext = songs } }
 
     private func take(_ new: NowPlaying?, _ picture: NowPlaying.Artwork) {
         guard isWanted else { return }

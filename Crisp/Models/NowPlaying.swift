@@ -4,6 +4,7 @@ import Foundation
 struct NowPlaying: Equatable {
     var title = ""
     var artist = ""
+    var album = ""
     var duration = 0.0
     var isPlaying = false
     var pid: Int32 = 0
@@ -23,9 +24,17 @@ struct NowPlaying: Equatable {
         guard let title = json["title"] as? String, !title.isEmpty else { return (nil, artwork) }
         func number(_ key: String) -> Double? { (json[key] as? NSNumber)?.doubleValue }
         let playing = json["playing"] as? Bool ?? false, rate = number("playbackrate") ?? 1
-        return (NowPlaying(title: title, artist: json["artist"] as? String ?? "", duration: max(0, number("duration") ?? 0),
+        return (NowPlaying(title: title, artist: json["artist"] as? String ?? "", album: json["album"] as? String ?? "", duration: max(0, number("duration") ?? 0),
                            isPlaying: playing, pid: Int32(clamping: Int(number("pid") ?? 0)), position: number("elapsedtime") ?? 0,
                            rate: rate > 0 ? rate : 1, date: number("timestamp").map(Date.init(timeIntervalSince1970:)) ?? Date()), artwork)
+    }
+
+    struct Song: Equatable { var title: String, artist: String }
+
+    /// The songs after the one that plays. nil if the line is about something else.
+    static func readQueue(_ line: Data) -> [Song]? {
+        guard let json = try? JSONSerialization.jsonObject(with: line) as? [String: Any], let songs = json["queue"] as? [[String]] else { return nil }
+        return songs.dropFirst().prefix(20).compactMap { $0.count == 2 && !$0[0].isEmpty ? Song(title: $0[0], artist: $0[1]) : nil }
     }
 
     func elapsed(at now: Date) -> Double {
@@ -70,7 +79,13 @@ struct NotchGeometry: Equatable {
         return showsSides ? notch.insetBy(dx: -Self.sideWidth, dy: 0) : notch
     }
 
-    func open(bodyHeight: Double) -> CGRect { hanging(width: max(Self.openWidth, notch.width + 80), height: notch.height + bodyHeight) }
+    /// Wide enough for a button for each page beside the notch.
+    func open(bodyHeight: Double, pages: Int = 1) -> CGRect {
+        hanging(width: max(Self.openWidth, notch.width + 80, notch.width + 2 * (Double(pages) * 29 + 26)), height: notch.height + bodyHeight)
+    }
+
+    /// A notification, below the notch.
+    var banner: CGRect { hanging(width: max(360, notch.width + 40), height: notch.height + 58) }
 
     var level: CGRect { hanging(width: notch.width + 2 * 96, height: notch.height) }
 

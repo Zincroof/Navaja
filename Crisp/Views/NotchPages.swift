@@ -42,27 +42,33 @@ extension NotchPage {
     var title: LocalizedStringKey {
         switch self {
         case .home: "Media and Files"
+        case .music: "Lyrics and Up Next"
         case .calendar: "Calendar"
         case .timers: "Timers"
         case .downloads: "Downloads"
+        case .notifications: "Notifications"
+        case .watch: "Watch an Area"
         }
     }
     func symbol(showsMedia: Bool) -> String {
         switch self {
         case .home: showsMedia ? "music.note" : "tray"
+        case .music: "quote.bubble"
         case .calendar: "calendar"
         case .timers: "timer"
         case .downloads: "arrow.down.circle"
+        case .notifications: "bell"
+        case .watch: "eye"
         }
     }
 }
 
-private struct NotchNote: View {
+struct NotchNote: View {
     let text: LocalizedStringKey
     var body: some View { Text(text).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: .infinity, maxHeight: .infinity) }
 }
 
-private struct RoundButton: View {
+struct RoundButton: View {
     let symbol: String
     let name: LocalizedStringKey
     let action: () -> Void
@@ -75,7 +81,7 @@ private struct RoundButton: View {
     }
 }
 
-private struct PillButton: View {
+struct PillButton: View {
     let title: Text
     var isStrong = false
     let action: () -> Void

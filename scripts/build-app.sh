@@ -86,7 +86,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>LSUIElement</key><true/>
 	<key>NSLocationWhenInUseUsageDescription</key><string>Used for sunrise and sunset times, only when you click Use My Location.</string>
 	<key>NSLocationUsageDescription</key><string>Used for sunrise and sunset times, only when you click Use My Location.</string>
-	<key>NSAudioCaptureUsageDescription</key><string>Used to change the volume and sound of apps. Nothing is recorded or sent.</string>
+	<key>NSAudioCaptureUsageDescription</key><string>Used to change the volume and sound of apps, and to move the bars at the notch to the music. Nothing is recorded or sent.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key><string>Used only to turn Bluetooth off while your Mac sleeps, if you switch that on.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key><string>Used only to show today and tomorrow in the notch, if you switch that on. Events are never changed or sent.</string>
 	<key>NSMicrophoneUsageDescription</key><string>Used only while you record the screen with the microphone switched on. The recording stays on this Mac.</string>

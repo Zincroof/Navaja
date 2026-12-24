@@ -37,7 +37,7 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: "Used only while Camera Mirror is open, to show you yourself. Nothing is recorded or sent."
         INFOPLIST_KEY_NSCameraUseContinuityCameraDeviceType: true
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Navaja uses System Events to switch Dark Mode with the system's animated transition."
-        INFOPLIST_KEY_NSAudioCaptureUsageDescription: "Used only when you actively route an app's audio output to a different headphone or speaker."
+        INFOPLIST_KEY_NSAudioCaptureUsageDescription: "Used to change the volume and sound of apps, and to move the bars at the notch to the music. Nothing is recorded or sent."
         SWIFT_VERSION: "6.0"
         CODE_SIGN_ENTITLEMENTS: Crisp/Crisp.entitlements
         ENABLE_HARDENED_RUNTIME: YES
@@ -142,6 +142,7 @@ targets:
       - path: Crisp/Models/DisplayLayout.swift
       - path: Crisp/Models/NowPlaying.swift
       - path: Crisp/Models/NotchExtras.swift
+      - path: Crisp/Models/NotchMore.swift
       - path: Crisp/Models/RecordingPlan.swift
       - path: Crisp/Models/ScrollStitch.swift
       - path: Crisp/Models/Backdrop.swift
