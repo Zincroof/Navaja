@@ -63,7 +63,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Notch extras: calendar, timers, downloads, accessory batteries, trackpad swipes
    - [ ] More for the notch: notifications, lyrics, up next, bars that follow the music, watch an area
    - [x] Screen recording, with trimming, smaller videos and GIFs
-   - [ ] Scrolling screenshots, screenshot backgrounds
+   - [x] Scrolling screenshots, screenshot backgrounds
    - [x] Floating notes
    - [x] Wallpaper picker
    - [x] Radial menu
@@ -236,7 +236,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 
 **Bigger tools**
 - [x] **Screen Recording** (area, window or display, with trimming and GIF export; uses our Click Rings and Keystroke Visualizer)
-- [ ] **Scrolling Screenshots** and screenshot backgrounds
+- [x] **Scrolling Screenshots** and screenshot backgrounds (in Screenshot & Annotate; you scroll, it puts the page together)
 - [x] **Video & GIF Compressor** (open any video in Screen Recording and save it smaller or as a GIF)
 - [x] **App Updates List** (checks only when asked, since it needs the internet)
 - [x] **Disk Image Installer** (installs the app inside, ejects, and moves the image to the Trash)

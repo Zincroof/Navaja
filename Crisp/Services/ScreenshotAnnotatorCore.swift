@@ -118,7 +118,8 @@ enum ScreenshotAnnotatorCore {
     /// Computes a consistent stroke scale factor relative to image dimensions
     /// so SwiftUI preview and full-resolution CoreGraphics export match proportionally.
     static func strokeScale(width: CGFloat, height: CGFloat) -> CGFloat {
-        max(max(width, height) / 900.0, 0.5)
+        // A long scrolling screenshot is measured by its width.
+        max(max(width, min(height, width * 2.5)) / 900.0, 0.5)
     }
 
     /// Renders `annotations` onto a copy of `image` at its full native pixel resolution.

@@ -143,6 +143,8 @@ targets:
       - path: Crisp/Models/NowPlaying.swift
       - path: Crisp/Models/NotchExtras.swift
       - path: Crisp/Models/RecordingPlan.swift
+      - path: Crisp/Models/ScrollStitch.swift
+      - path: Crisp/Models/Backdrop.swift
       - path: Crisp/Services/AudioRoute.swift
       - path: Crisp/Services/FormerName.swift
       - path: Crisp/Services/SettingsBackupCore.swift

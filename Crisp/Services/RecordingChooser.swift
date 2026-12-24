@@ -5,10 +5,12 @@ import AppKit
 final class RecordingChooser {
     private let source: RecordingOptions.Source
     private let done: (ScreenRecordingService.Target?) -> Void
+    private let hint: String?
     private var panels: [NSPanel] = []
 
-    init(_ source: RecordingOptions.Source, done: @escaping (ScreenRecordingService.Target?) -> Void) {
+    init(_ source: RecordingOptions.Source, hint: String? = nil, done: @escaping (ScreenRecordingService.Target?) -> Void) {
         self.source = source
+        self.hint = hint
         self.done = done
     }
 
@@ -23,7 +25,7 @@ final class RecordingChooser {
             panel.acceptsMouseMovedEvents = true
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
             panel.onCancel = { [weak self] in self?.finish(nil) }
-            panel.contentView = ChooserView(source, screen: screen, windows: windows) { [weak self] in self?.finish($0) }
+            panel.contentView = ChooserView(source, hint: hint, screen: screen, windows: windows) { [weak self] in self?.finish($0) }
             panels.append(panel)
         }
         let pointer = NSEvent.mouseLocation
@@ -64,6 +66,7 @@ private final class ChooserPanel: NSPanel {
 
 private final class ChooserView: NSView {
     private let source: RecordingOptions.Source
+    private let hint: String?
     private let screen: NSScreen
     private let windows: [(id: CGWindowID, frame: CGRect)]
     private let choose: (ScreenRecordingService.Target) -> Void
@@ -71,8 +74,9 @@ private final class ChooserView: NSView {
     /// What is lit, in this view.
     private var lit: CGRect? { didSet { if lit != oldValue { needsDisplay = true } } }
 
-    init(_ source: RecordingOptions.Source, screen: NSScreen, windows: [(id: CGWindowID, frame: CGRect)], choose: @escaping (ScreenRecordingService.Target) -> Void) {
+    init(_ source: RecordingOptions.Source, hint: String?, screen: NSScreen, windows: [(id: CGWindowID, frame: CGRect)], choose: @escaping (ScreenRecordingService.Target) -> Void) {
         self.source = source
+        self.hint = hint
         self.screen = screen
         self.windows = windows
         self.choose = choose
@@ -136,12 +140,12 @@ private final class ChooserView: NSView {
             if source == .area { label("\(Int(lit.width)) × \(Int(lit.height))", at: CGPoint(x: lit.midX, y: max(lit.minY - 28, 8))) }
         }
         guard start == nil else { return }
-        let hint = switch source {
+        let standard = switch source {
         case .area: String(localized: "Drag over the part to record. Press Esc to cancel.")
         case .window: String(localized: "Click the window to record. Press Esc to cancel.")
         case .display: String(localized: "Click the display to record. Press Esc to cancel.")
         }
-        label(hint, at: CGPoint(x: bounds.midX, y: bounds.maxY - 90))
+        label(hint ?? standard, at: CGPoint(x: bounds.midX, y: bounds.maxY - 90))
     }
 
     private func label(_ text: String, at point: CGPoint) {

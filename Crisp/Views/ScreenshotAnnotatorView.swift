@@ -29,7 +29,7 @@ struct ScreenshotAnnotatorView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Screenshot & Annotate")
                     .font(.headline)
-                Text("Take a screenshot, draw on it and cover private details.")
+                Text("Take a screenshot, draw on it, cover private details and add a background.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -50,19 +50,18 @@ struct ScreenshotAnnotatorView: View {
                 annotator.captureFullScreen()
             }
             .disabled(annotator.isCapturing)
+            Button("Scrolling", systemImage: "arrow.up.and.down.text.horizontal") {
+                ScrollingCaptureService.shared.begin()
+            }
+            .help("Take one long screenshot of a page while you scroll it")
+            .disabled(annotator.isCapturing)
             Button("From Clipboard", systemImage: "doc.on.clipboard") {
                 annotator.loadFromClipboard()
             }
             Button("Open…", systemImage: "folder") {
                 annotator.openImageFile()
             }
-            Spacer()
-            if let status = annotator.statusMessage {
-                Text(status)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
@@ -95,13 +94,17 @@ struct ScreenshotAnnotatorView: View {
                     }
             }
             Spacer()
+            backdropMenu
             Button("Undo", systemImage: "arrow.uturn.backward") {
                 annotator.undo()
             }
+            .labelStyle(.iconOnly)
+            .help("Undo")
             .disabled(annotator.annotations.isEmpty)
             Button("Clear") {
                 annotator.clearAnnotations()
             }
+            .fixedSize()
             .disabled(annotator.annotations.isEmpty)
         }
         .padding(.horizontal, 14)
@@ -125,60 +128,113 @@ struct ScreenshotAnnotatorView: View {
     private var canvasArea: some View {
         GeometryReader { geo in
             if let nsImage = annotator.sourceImage {
-                let frame = fittedFrame(for: nsImage.size, inside: geo.size)
-                ZStack {
-                    Image(nsImage: nsImage)
-                        .resizable()
-                        .frame(width: frame.width, height: frame.height)
-                    Canvas { context, size in
-                        let items = annotator.annotations + (draftAnnotation.map { [$0] } ?? [])
-                        for item in items {
-                            drawPreview(item, in: &context, size: size)
-                        }
-                    }
-                    .frame(width: frame.width, height: frame.height)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { value in
-                                let start = normalize(value.startLocation, in: frame)
-                                let current = normalize(value.location, in: frame)
-                                if draftAnnotation == nil {
-                                    draftAnnotation = ScreenshotAnnotatorCore.Annotation(
-                                        tool: annotator.selectedTool,
-                                        color: annotator.selectedColor,
-                                        lineWidth: annotator.lineWidth,
-                                        start: start,
-                                        end: current,
-                                        points: [start]
-                                    )
-                                } else {
-                                    draftAnnotation?.end = current
-                                    if annotator.selectedTool == .pen {
-                                        draftAnnotation?.points.append(current)
-                                    }
-                                }
-                            }
-                            .onEnded { _ in
-                                if let finished = draftAnnotation {
-                                    annotator.addAnnotation(finished)
-                                    draftAnnotation = nil
-                                }
-                            }
-                    )
+                let isLong = nsImage.size.height > nsImage.size.width * 2.5
+                // A long picture is as wide as fits, and scrolls.
+                let room = isLong ? CGSize(width: min(geo.size.width - 20, 520), height: .greatestFiniteMagnitude) : geo.size
+                let margin = annotator.backdrop.margin(nsImage.size)
+                let whole = fittedFrame(for: CGSize(width: nsImage.size.width + 2 * margin, height: nsImage.size.height + 2 * margin), inside: room)
+                let scale = whole.width / (nsImage.size.width + 2 * margin)
+                let frame = CGSize(width: nsImage.size.width * scale, height: nsImage.size.height * scale)
+                if isLong {
+                    ScrollView { page(nsImage, frame: frame, margin: margin * scale).frame(maxWidth: .infinity) }.background(Color.black.opacity(0.06))
+                } else {
+                    page(nsImage, frame: frame, margin: margin * scale).frame(width: geo.size.width, height: geo.size.height).background(Color.black.opacity(0.06))
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
-                .background(Color.black.opacity(0.06))
             }
         }
         .padding(12)
     }
 
+    private func page(_ nsImage: NSImage, frame: CGSize, margin: Double) -> some View {
+        let backdrop = annotator.backdrop, radius = backdrop.radius(frame), colors = backdrop.style.colors.map { Color(red: $0[0], green: $0[1], blue: $0[2]) }
+        return ZStack {
+            if !colors.isEmpty {
+                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                if backdrop.hasShadow {
+                    RoundedRectangle(cornerRadius: radius).fill(.black).frame(width: frame.width, height: frame.height).shadow(color: .black.opacity(0.35), radius: margin * 0.2, y: margin * 0.12)
+                }
+            }
+            ZStack {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .frame(width: frame.width, height: frame.height)
+                Canvas { context, size in
+                    let items = annotator.annotations + (draftAnnotation.map { [$0] } ?? [])
+                    for item in items {
+                        drawPreview(item, in: &context, size: size)
+                    }
+                }
+                .frame(width: frame.width, height: frame.height)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let start = normalize(value.startLocation, in: frame)
+                            let current = normalize(value.location, in: frame)
+                            if draftAnnotation == nil {
+                                draftAnnotation = ScreenshotAnnotatorCore.Annotation(
+                                    tool: annotator.selectedTool,
+                                    color: annotator.selectedColor,
+                                    lineWidth: annotator.lineWidth,
+                                    start: start,
+                                    end: current,
+                                    points: [start]
+                                )
+                            } else {
+                                draftAnnotation?.end = current
+                                if annotator.selectedTool == .pen {
+                                    draftAnnotation?.points.append(current)
+                                }
+                            }
+                        }
+                        .onEnded { _ in
+                            if let finished = draftAnnotation {
+                                annotator.addAnnotation(finished)
+                                draftAnnotation = nil
+                            }
+                        }
+                )
+            }
+            .clipShape(RoundedRectangle(cornerRadius: radius))
+        }
+        .frame(width: frame.width + 2 * margin, height: frame.height + 2 * margin)
+    }
+
+    private var backdropMenu: some View {
+        Menu {
+            Picker("Background", selection: $annotator.backdrop.style) {
+                Text("No Background").tag(Backdrop.Style.none)
+                Text("Blue").tag(Backdrop.Style.ocean)
+                Text("Sunset").tag(Backdrop.Style.sunset)
+                Text("Mint").tag(Backdrop.Style.mint)
+                Text("Purple").tag(Backdrop.Style.grape)
+                Text("Gray").tag(Backdrop.Style.gray)
+                Text("White").tag(Backdrop.Style.white)
+                Text("Black").tag(Backdrop.Style.black)
+            }
+            .pickerStyle(.inline)
+            if annotator.backdrop.style != .none {
+                Picker("Space Around It", selection: $annotator.backdrop.padding) {
+                    Text("Small").tag(0.05)
+                    Text("Medium").tag(0.1)
+                    Text("Large").tag(0.16)
+                }
+                Toggle("Round Corners", isOn: $annotator.backdrop.isRounded)
+                Toggle("Shadow", isOn: $annotator.backdrop.hasShadow)
+            }
+        } label: { Label("Background", systemImage: "photo.artframe") }
+        .fixedSize()
+        .help("Put the screenshot on a colored background when you save or copy it")
+    }
+
     private var footer: some View {
         HStack {
-            Text(annotator.pixelSizeDescription ?? "Ready")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                if let size = annotator.pixelSizeDescription { Text(size).monospacedDigit() }
+                if let status = annotator.statusMessage { Text(status).lineLimit(1) }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
             Spacer()
             Button("Save PNG…") {
                 annotator.saveRenderedImage()

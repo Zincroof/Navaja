@@ -534,7 +534,7 @@
         {
           "id": "screenshot-annotate",
           "name": "Screenshot & Annotate",
-          "summary": "Take a screenshot, draw on it and cover private details.",
+          "summary": "Take a screenshot, even of a page that scrolls. Draw on it, cover private details and add a background.",
           "tier": "free",
           "price": 0,
           "permission": "Screen Recording",

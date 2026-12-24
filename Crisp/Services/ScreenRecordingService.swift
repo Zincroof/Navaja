@@ -243,19 +243,25 @@ final class ScreenRecordingService: ObservableObject {
         case .window: (screen, area) = (NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }, nil)
         }
         guard let screen = screen ?? NSScreen.main else { return }
-        if let area {
-            let window = Self.panel(area.insetBy(dx: -3, dy: -3))
-            window.ignoresMouseEvents = true
-            window.contentView = NSHostingView(rootView: Rectangle().strokeBorder(.red, lineWidth: 2))
-            window.orderFrontRegardless()
-            outline = window
-        }
-        let size = CGSize(width: 220, height: 48), visible = screen.visibleFrame
-        let window = Self.panel(CGRect(x: visible.midX - size.width / 2, y: visible.minY + 24, width: size.width, height: size.height))
-        window.isMovableByWindowBackground = true
-        window.contentView = NSHostingView(rootView: RecordingPill())
+        outline = area.map(Self.outline)
+        pill = Self.pill(RecordingPill(), size: CGSize(width: 220, height: 48), on: screen)
+    }
+
+    static func outline(around area: CGRect) -> NSPanel {
+        let window = panel(area.insetBy(dx: -3, dy: -3))
+        window.ignoresMouseEvents = true
+        window.contentView = NSHostingView(rootView: Rectangle().strokeBorder(.red, lineWidth: 2))
         window.orderFrontRegardless()
-        pill = window
+        return window
+    }
+
+    static func pill(_ view: some View, size: CGSize, on screen: NSScreen) -> NSPanel {
+        let visible = screen.visibleFrame
+        let window = panel(CGRect(x: visible.midX - size.width / 2, y: visible.minY + 24, width: size.width, height: size.height))
+        window.isMovableByWindowBackground = true
+        window.contentView = NSHostingView(rootView: view)
+        window.orderFrontRegardless()
+        return window
     }
 
     private static func panel(_ frame: CGRect) -> NSPanel {

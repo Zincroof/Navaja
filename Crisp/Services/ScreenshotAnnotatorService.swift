@@ -17,7 +17,25 @@ final class ScreenshotAnnotatorService: ObservableObject {
     @Published private(set) var isCapturing = false
     @Published private(set) var statusMessage: String?
 
-    private init() {}
+    private static let backdropKey = "navaja.screenshotBackdrop"
+    @Published var backdrop: Backdrop { didSet { UserDefaults.standard.set(try? JSONEncoder().encode(backdrop), forKey: Self.backdropKey) } }
+
+    private init() {
+        backdrop = UserDefaults.standard.data(forKey: Self.backdropKey).flatMap { try? JSONDecoder().decode(Backdrop.self, from: $0) }?.checked ?? Backdrop()
+    }
+
+    /// A scrolling screenshot.
+    func use(_ picture: CGImage) { applyLoadedImage(picture, message: "Scrolling screenshot taken.") }
+
+    /// Small enough to draw while you mark it up.
+    private static func preview(_ picture: CGImage) -> CGImage {
+        let scale = min(1, 1500 / Double(picture.width), 16_000 / Double(picture.height)), width = Int(Double(picture.width) * scale), height = Int(Double(picture.height) * scale)
+        guard scale < 1, picture.height > 8000, width > 0, height > 0,
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return picture }
+        context.interpolationQuality = .high
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage() ?? picture
+    }
 
     var hasImage: Bool { sourceCGImage != nil }
 
@@ -145,14 +163,14 @@ final class ScreenshotAnnotatorService: ObservableObject {
 
     private func applyLoadedImage(_ cg: CGImage, message: String) {
         sourceCGImage = cg
-        sourceImage = NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+        sourceImage = NSImage(cgImage: Self.preview(cg), size: NSSize(width: cg.width, height: cg.height))
         annotations.removeAll()
         statusMessage = message
     }
 
     private func renderedPNGData() -> Data? {
         guard let cg = sourceCGImage,
-              let rendered = ScreenshotAnnotatorCore.render(image: cg, annotations: annotations) else {
+              let marked = ScreenshotAnnotatorCore.render(image: cg, annotations: annotations), let rendered = backdrop.draw(marked) else {
             return nil
         }
         let rep = NSBitmapImageRep(cgImage: rendered)
