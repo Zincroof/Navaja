@@ -157,6 +157,7 @@ struct ToolRow: View {
         case "window-drag": WindowDragService.shared.isEnabled
         case "disk-images": DiskImageService.shared.isEnabled
         case "floating-notes": FloatingNotesService.shared.isEnabled
+        case "radial-menu": RadialMenuService.shared.isEnabled
         case "app-usage": AppUsageService.shared.isEnabled
         case "text-snippets": SnippetService.shared.isEnabled
         case "dock-clicks": DockService.shared.clicksEnabled
@@ -277,6 +278,7 @@ private struct OpenToolRow: View {
                 Button("Open…") { ToolWindow.shared.open("wallpaper-picker") }
             }
         case "floating-notes": FloatingNotesRow()
+        case "radial-menu": RadialMenuRow()
         case "processes":
             CenteredRow(title: "Processes & Ports", detail: Text("See what's slowing your Mac down or using a port, and stop it")) {
                 Button("Open…") { ToolWindow.shared.open("processes") }
@@ -995,6 +997,7 @@ struct ToolSheet: View {
         case "homebrew": BrewView()
         case "wallpaper-picker": WallpaperView()
         case "floating-notes": FloatingNotesView()
+        case "radial-menu": RadialMenuEditor()
         case "processes": ProcessView()
         case "app-updates": AppUpdatesView()
         case "file-inspector": FileInspectorView()

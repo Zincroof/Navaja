@@ -173,6 +173,12 @@ final class HotkeyService {
         }
     }
 
+    /// Once, from a click and not from held keys.
+    func run(_ action: ShortcutAction) {
+        fire(action)
+        stopRepeat()
+    }
+
     private func fire(_ action: ShortcutAction) {
         switch action {
         case .keyboardLightUp, .keyboardLightDown:
@@ -216,6 +222,8 @@ final class HotkeyService {
             MenuBarHideService.shared.toggleByHand()
         case .newNote:
             FloatingNotesService.shared.new()
+        case .radialMenu:
+            RadialMenuService.shared.press()
         case .toggleNotes:
             FloatingNotesService.shared.toggleAll()
         case .mouseJump:
@@ -249,6 +257,7 @@ final class HotkeyService {
     private func releaseHeld(id: UInt32) {
         switch registrations[id]?.target {
         case .brightness, .volume, .action(.keyboardLightUp), .action(.keyboardLightDown), .action(.switchWindows): stopRepeat()
+        case .action(.radialMenu): RadialMenuService.shared.release()
         default: break
         }
     }

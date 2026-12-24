@@ -212,6 +212,7 @@ private extension MouseButtonAction {
         case .playPause: "Play/Pause"
         case .brighter: "Brightness Up"
         case .dimmer: "Brightness Down"
+        case .radialMenu: "Radial Menu"
         case .shortcut: "Keyboard Shortcut…"
         case .gestures: "Hold and Drag…"
         case .nothing: "Do Nothing"

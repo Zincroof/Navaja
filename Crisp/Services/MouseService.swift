@@ -409,6 +409,12 @@ final class MouseService: ObservableObject {
                 self.follow(event, isRelease: type == .otherMouseUp)
                 return false
             }
+            // Held down for the radial menu: letting go chooses.
+            if !isPress, RadialMenuService.shared.heldButton == button {
+                self.pressedIn[button] = nil
+                if type == .otherMouseUp { RadialMenuService.shared.release(button: button) } else { RadialMenuService.shared.dragged() }
+                return false
+            }
             let kind = MouseButton(rawValue: button)
             if isPress {
                 self.pressedIn[button] = self.apps.isEmpty ? nil : NSWorkspace.shared.frontmostApplication?.bundleIdentifier
@@ -430,6 +436,9 @@ final class MouseService: ObservableObject {
                 // A release whose press came before the tap goes on as it is.
                 guard isPress else { return true }
                 self.drag = (button, home, 0, 0, false)
+                return false
+            case .perform(.radialMenu):
+                RadialMenuService.shared.press(button: button)
                 return false
             case .perform(let action):
                 Task { @MainActor in self.perform(action, .click, of: MouseButton(rawValue: button), home) }
@@ -494,6 +503,7 @@ final class MouseService: ObservableObject {
         case .playPause: playPause()
         case .brighter: BrightnessKeyService.shared.adjustFromShortcut(up: true)
         case .dimmer: BrightnessKeyService.shared.adjustFromShortcut(up: false)
+        case .radialMenu: RadialMenuService.shared.press()
         case .shortcut:
             guard let keys = extra(for: button, of: home).shortcuts[slot] else { return }
             press(CGKeyCode(keys.keyCode), keys.eventFlags)

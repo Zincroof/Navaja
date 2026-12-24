@@ -129,6 +129,7 @@ targets:
       - path: Crisp/Models/FloatingNote.swift
       - path: Crisp/Models/Wallpaper.swift
       - path: Crisp/Models/OnlineWallpaper.swift
+      - path: Crisp/Models/RadialMenu.swift
       - path: Crisp/Models/DayNightSchedule.swift
       - path: Crisp/Models/WindowLayout.swift
       - path: Crisp/Models/SoundProfile.swift

@@ -908,6 +908,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "radial-menu",
+          "name": "Radial Menu",
+          "summary": "Open a ring of your apps and tools around the pointer.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },

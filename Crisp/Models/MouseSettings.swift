@@ -19,7 +19,7 @@ struct MousePointerSettings: Codable, Equatable {
 enum MouseButtonAction: String, CaseIterable, Codable {
     case standard, back, forward, middleClick
     case missionControl, appWindows, showDesktop, spaceLeft, spaceRight
-    case copy, paste, playPause, brighter, dimmer
+    case copy, paste, playPause, brighter, dimmer, radialMenu
     /// Keys the user recorded, in `MouseButtonExtra`.
     case shortcut
     /// Hold and drag, one action for each direction.

@@ -33,6 +33,7 @@ extension ShortcutAction {
         case .mouseJump: "Mouse Jump"
         case .newNote: "New Floating Note"
         case .toggleNotes: "Show or Hide Floating Notes"
+        case .radialMenu: "Radial Menu"
         case .toggleClickRings: "Click Rings"
         case .ejectDrives: "Eject All External Drives"
         case .nextOutput: "Switch Sound Output"
@@ -61,7 +62,7 @@ extension ShortcutAction {
         case .keyboardLightUp, .keyboardLightDown: .keyboard
         case .findPointer, .pointerToWindow, .pointerToNextDisplay, .mouseJump, .toggleClickRings: .pointer
         case .toggleFullScreenMenuBar, .toggleScreenShareSafe, .pickColor, .measurePixels, .pastePlainText, .extractText,
-             .ejectDrives, .showClipboardHistory, .toggleCameraMirror, .toggleHiddenIcons, .newNote, .toggleNotes: .tools
+             .ejectDrives, .showClipboardHistory, .toggleCameraMirror, .toggleHiddenIcons, .newNote, .toggleNotes, .radialMenu: .tools
         case .toggleFocusDim, .switchWindows, .windowLeftHalf, .windowRightHalf, .windowTopHalf, .windowBottomHalf, .windowLeftThird, .windowCenterThird,
              .windowRightThird, .windowLeftTwoThirds, .windowRightTwoThirds, .windowMaximize, .windowCenter, .windowNextDisplay, .windowRestore: .windows
         }
