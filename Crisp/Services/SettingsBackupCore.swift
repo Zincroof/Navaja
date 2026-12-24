@@ -23,7 +23,7 @@ enum SettingsBackupCore {
         "crisp.logitechMouse.original", "crisp.mouse.originals", "crisp.presetRules.before", "crisp.settingsPage",
         "crisp.advancedSettingsLastTab", "crisp.sound.imported", "crisp.volumeCapableDisplays",
         "navaja.batteryMode.active", "navaja.batteryMode.snapshot", "navaja.bluetoothSleep.isOff", "navaja.carriedOver",
-        "navaja.launchAgentWatchdog.baseline", "navaja.meetingMode.snapshot", "navaja.powerAlerts.usualWatts",
+        "navaja.launchAgentWatchdog.baseline", "navaja.meetingMode.snapshot", "navaja.notch.timers", "navaja.powerAlerts.usualWatts",
         "navaja.presetRules.startedBatteryMode", "navaja.screenShareSnapshot", "navaja.superKey.capsLockChanged"
     ]
     private static let statePrefixes = [

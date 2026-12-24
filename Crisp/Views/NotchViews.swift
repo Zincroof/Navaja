@@ -26,22 +26,47 @@ struct NotchShape: Shape {
     }
 }
 
-/// What is there all the time: nothing, or the picture of what plays beside the notch.
+/// What is there all the time: nothing, or what plays, counts down or downloads beside the notch.
 struct NotchSensorView: View {
     let screen: NotchScreen
     @ObservedObject private var media = NowPlayingService.shared
+    @ObservedObject private var timers = NotchTimerService.shared
+    @ObservedObject private var downloads = NotchDownloadsService.shared
+    @ObservedObject private var service = NotchService.shared
+
+    private var timer: NotchTimer? { service.showsTimers ? timers.next : nil }
+
+    @ViewBuilder private func left(_ size: Double) -> some View {
+        if service.showsMedia, service.showsBeside, media.item?.isPlaying == true {
+            ArtworkView(size: size, radius: 4)
+        } else {
+            Image(systemName: timer != nil ? "timer" : "arrow.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).frame(width: size)
+        }
+    }
+
+    @ViewBuilder private var right: some View {
+        if let timer {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(verbatim: timer.shortClock(at: context.date)).font(.system(size: 11, weight: .medium)).monospacedDigit().fixedSize()
+            }
+        } else if !downloads.active.isEmpty {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in DownloadRing(fraction: downloads.fraction) }.frame(width: 16, height: 16)
+        } else {
+            Image(systemName: "waveform").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+        }
+    }
 
     var body: some View {
         GeometryReader { geo in
             if geo.size.width > screen.geometry.notch.width + 1 {
                 ZStack {
                     NotchShape(top: 4, bottom: 10).fill(.black)
-                    HStack {
-                        ArtworkView(size: geo.size.height - 12, radius: 4)
-                        Spacer()
-                        Image(systemName: "waveform").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                    HStack(spacing: 0) {
+                        left(geo.size.height - 12).frame(width: NotchGeometry.sideWidth)
+                        Spacer(minLength: 0)
+                        right.frame(width: NotchGeometry.sideWidth)
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 2)
                 }
                 .accessibilityHidden(true)
             } else {
@@ -82,12 +107,18 @@ struct NotchPanelView: View {
         ZStack(alignment: .top) {
             NotchShape(top: isSpread ? 10 : 4, bottom: isSpread ? 22 : 10).fill(.black)
             VStack(spacing: 0) {
-                if service.showsMedia { NotchMediaView().frame(height: 92) }
-                if service.showsMedia && service.showsShelf { Divider().padding(.horizontal, 12) }
-                if service.showsShelf { NotchShelfView(isDropTarget: screen.isDropTarget).frame(height: 91) }
+                NotchTopBar(notchWidth: notch.width).frame(height: notch.height)
+                switch service.current {
+                case .calendar: NotchCalendarView()
+                case .timers: NotchTimersView()
+                case .downloads: NotchDownloadsView()
+                case .home, nil:
+                    if service.showsMedia { NotchMediaView().frame(height: 92) }
+                    if service.showsMedia && service.showsShelf { Divider().padding(.horizontal, 12) }
+                    if service.showsShelf { NotchShelfView(isDropTarget: screen.isDropTarget).frame(height: 91) }
+                }
             }
             .padding(.horizontal, 22)
-            .padding(.top, notch.height)
             .opacity(isSpread ? 1 : 0)
         }
         .frame(maxWidth: isSpread ? .infinity : notch.width, maxHeight: isSpread ? .infinity : notch.height, alignment: .top)
@@ -272,6 +303,7 @@ struct NotchLevelView: View {
 struct AdvancedNotchTab: View {
     @ObservedObject private var service = NotchService.shared
     @ObservedObject private var media = NowPlayingService.shared
+    @ObservedObject private var calendar = NotchCalendarService.shared
 
     private var hasNotch: Bool { NSScreen.screens.contains { $0.safeAreaInsets.top > 0 } }
 
@@ -294,12 +326,29 @@ struct AdvancedNotchTab: View {
                 }
                 CenteredToggle(title: "File Shelf", detail: Text("Drop files on the notch and drag them out later"),
                                isOn: $service.showsShelf)
+                CenteredToggle(title: "Timers", detail: Text("Start up to three timers. The time left shows beside the notch."), isOn: $service.showsTimers)
+                CenteredToggle(title: "Calendar", detail: Text("Shows today and tomorrow, with a button to join video calls"), isOn: Binding(get: { service.showsCalendar }, set: { on in
+                    service.showsCalendar = on
+                    if on { Task { await calendar.ask() } }
+                }))
+                if service.showsCalendar && !calendar.isAllowed {
+                    HStack {
+                        Text("Navaja cannot read your calendars yet.").foregroundStyle(.orange)
+                        Spacer()
+                        Button(calendar.canAsk ? "Allow…" : "Open System Settings…") {
+                            if calendar.canAsk { Task { await calendar.ask() } } else { NotchCalendarView.openSettings() }
+                        }
+                    }
+                }
+                CenteredToggle(title: "Downloads", detail: Text("Shows how far your browser's downloads are"), isOn: $service.showsDownloads)
+                CenteredToggle(title: "Device Batteries", detail: Text("Shows the two wireless devices with the lowest battery"), isOn: $service.showsBatteries)
                 CenteredToggle(title: "Volume and Brightness", detail: Text("Shows the level at the notch instead of a slider"),
                                isOn: $service.showsLevels)
+                CenteredToggle(title: "Trackpad Swipes", detail: Text("Swipe down to open, up to close, and sideways to change the track"), isOn: $service.takesSwipes)
                 CenteredToggle(title: "Displays Without a Notch", detail: Text("Rest the pointer at the middle of the top edge"),
                                isOn: $service.onEveryDisplay)
             } footer: {
-                Text("Files stay in their own folder. The volume and brightness keys need Accessibility.")
+                Text("Files stay in their own folder. The volume and brightness keys need Accessibility, and the calendar needs access to your calendars.")
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }

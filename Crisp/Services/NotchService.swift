@@ -11,6 +11,8 @@ final class NotchService: ObservableObject {
     private enum Keys {
         static let enabled = "crisp.notch", media = "crisp.notch.media", beside = "crisp.notch.beside"
         static let shelf = "crisp.notch.files", levels = "crisp.notch.levels", every = "crisp.notch.everyDisplay"
+        static let timers = "crisp.notch.timers", calendar = "crisp.notch.calendar", downloads = "crisp.notch.downloads"
+        static let batteries = "crisp.notch.batteries", swipes = "crisp.notch.swipes"
     }
 
     private static func saved(_ key: String, _ standard: Bool) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? standard }
@@ -27,21 +29,74 @@ final class NotchService: ObservableObject {
     @Published var showsLevels = saved(Keys.levels, true) { didSet { changed(Keys.levels, showsLevels) } }
     @Published var onEveryDisplay = saved(Keys.every, false) { didSet { changed(Keys.every, onEveryDisplay) } }
 
+    @Published var showsTimers = saved(Keys.timers, true) { didSet { changed(Keys.timers, showsTimers) } }
+    @Published var showsCalendar = saved(Keys.calendar, false) { didSet { changed(Keys.calendar, showsCalendar) } }
+    @Published var showsDownloads = saved(Keys.downloads, false) { didSet { changed(Keys.downloads, showsDownloads) } }
+    @Published var showsBatteries = saved(Keys.batteries, false) { didSet { changed(Keys.batteries, showsBatteries) } }
+    @Published var takesSwipes = saved(Keys.swipes, true) { didSet { changed(Keys.swipes, takesSwipes) } }
+
+    /// The page to show when the notch opens.
+    @Published var page = NotchPage.home
+    @Published private(set) var batteries: [DeviceBattery] = []
+
+    var pages: [NotchPage] {
+        NotchPage.allCases.filter { page in
+            switch page {
+            case .home: showsMedia || showsShelf
+            case .calendar: showsCalendar
+            case .timers: showsTimers
+            case .downloads: showsDownloads
+            }
+        }
+    }
+    var current: NotchPage? { pages.contains(page) ? page : pages.first }
+
     private var screens: [CGDirectDisplayID: NotchScreen] = [:]
     private var observers: [Any] = []
 
     private init() {}
 
-    func start() { if isEnabled { update() } }
+    func start() {
+        NotchTimerService.startIfNeeded()
+        if isEnabled { update() }
+    }
 
     func stop() {
         NowPlayingService.shared.run(false)
+        NotchDownloadsService.shared.run(false)
+        batteries = []
         observers = []
         screens.values.forEach { $0.remove() }
         screens = [:]
     }
 
-    var bodyHeight: Double { 14 + (showsMedia ? 92 : 0) + (showsShelf ? 92 : 0) }
+    /// The same for every page, so the notch does not jump under the pointer.
+    var bodyHeight: Double {
+        let home = (showsMedia ? 92.0 : 0) + (showsShelf ? 92 : 0)
+        return 14 + (pages == [.home] ? home : max(home, 150))
+    }
+
+    /// Read once, when the notch opens.
+    func readBatteries() {
+        guard showsBatteries else { batteries = []; return }
+        let logitech = LogitechMouseService.shared.battery.map { [String(localized: "Logitech mouse"): $0] } ?? [:]
+        Task {
+            let (devices, headphones) = await Task.detached { (PowerAlertsService.deviceLevels(), Self.headphones()) }.value
+            if showsBatteries { batteries = DeviceBattery.merge(devices, logitech, headphones) }
+        }
+    }
+
+    private nonisolated static func headphones() -> [String: Int] {
+        let process = Process(), output = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
+        process.arguments = ["-json", "-timeout", "5", "SPBluetoothDataType"]
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        guard (try? process.run()) != nil else { return [:] }
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        return DeviceBattery.headphones(data)
+    }
 
     private func update() {
         guard isEnabled else { return stop() }
@@ -52,7 +107,11 @@ final class NotchService: ObservableObject {
                 // A published value is set after this is sent, so look a moment later.
                 NowPlayingService.shared.$item.map { $0?.isPlaying ?? false }.removeDuplicates()
                     .receive(on: DispatchQueue.main)
-                    .sink { [weak self] _ in MainActor.assumeIsolated { self?.screens.values.forEach { $0.layOut() } } }
+                    .sink { [weak self] _ in MainActor.assumeIsolated { self?.layOut() } },
+                NotchTimerService.shared.$timers.map { $0.contains(where: \.isRunning) }.removeDuplicates()
+                    .receive(on: DispatchQueue.main).sink { [weak self] _ in MainActor.assumeIsolated { self?.layOut() } },
+                NotchDownloadsService.shared.$active.map(\.isEmpty).removeDuplicates()
+                    .receive(on: DispatchQueue.main).sink { [weak self] _ in MainActor.assumeIsolated { self?.layOut() } }
             ]
         }
         var found: [CGDirectDisplayID: NotchGeometry] = [:]
@@ -69,8 +128,11 @@ final class NotchService: ObservableObject {
         for (id, geometry) in found where screens[id] == nil { screens[id] = NotchScreen(geometry) }
         screens.values.forEach { $0.layOut() }
         NowPlayingService.shared.run(showsMedia && !screens.isEmpty)
+        NotchDownloadsService.shared.run(showsDownloads && !screens.isEmpty)
         if showsShelf { ShelfService.shared.load() }
     }
+
+    private func layOut() { screens.values.forEach { $0.layOut() } }
 
     // MARK: - Volume and brightness
 
@@ -137,7 +199,8 @@ final class NotchScreen: ObservableObject {
         self.geometry = geometry
         sensor = NotchWindow(geometry.sensor(showsSides: false))
         sensor.root.onHover = { [weak self] in self?.hover($0) }
-        sensor.root.onDrag = { [weak self] in if $0 { self?.open() } }
+        sensor.root.onDrag = { [weak self] in if $0 { NotchService.shared.page = .home; self?.open() } }
+        sensor.root.onSwipe = { [weak self] in self?.swipe($0) }
         sensor.root.onDrop = { ShelfService.shared.add($0) }
         sensor.root.show(NotchSensorView(screen: self))
         sensor.orderFrontRegardless()
@@ -145,7 +208,8 @@ final class NotchScreen: ObservableObject {
 
     private var showsSides: Bool {
         let service = NotchService.shared
-        return geometry.isReal && service.showsMedia && service.showsBeside && NowPlayingService.shared.item?.isPlaying == true
+        return geometry.isReal && (service.showsMedia && service.showsBeside && NowPlayingService.shared.item?.isPlaying == true
+            || service.showsTimers && NotchTimerService.shared.next != nil || !NotchDownloadsService.shared.active.isEmpty)
     }
 
     func layOut() {
@@ -178,13 +242,18 @@ final class NotchScreen: ObservableObject {
     }
 
     func open() {
-        guard !isOpen, NotchService.shared.showsMedia || NotchService.shared.showsShelf else { return }
+        guard !isOpen, !NotchService.shared.pages.isEmpty else { return }
         opening?.cancel()
+        NotchService.shared.readBatteries()
         hideLevel()
         let panel = self.panel ?? NotchWindow(geometry.open(bodyHeight: NotchService.shared.bodyHeight))
         self.panel = panel
         panel.root.acceptsFiles = NotchService.shared.showsShelf
-        panel.root.onDrag = { [weak self] in self?.isDropTarget = $0 }
+        panel.root.onDrag = { [weak self] in
+            if $0 { NotchService.shared.page = .home }
+            self?.isDropTarget = $0
+        }
+        panel.root.onSwipe = { [weak self] in self?.swipe($0) }
         panel.root.onDrop = { ShelfService.shared.add($0) }
         panel.root.show(NotchPanelView(screen: self))
         panel.orderFrontRegardless()
@@ -201,6 +270,19 @@ final class NotchScreen: ObservableObject {
                 away = isAway ? away + 1 : 0
                 if away >= 2 { return self.close() }
             }
+        }
+    }
+
+    /// Down opens and up closes. Sideways changes the track, as on the cover of a music app.
+    private func swipe(_ direction: NotchSwipe.Direction) {
+        let service = NotchService.shared
+        guard service.takesSwipes else { return }
+        switch direction {
+        case .down: open()
+        case .up: if isOpen { close() } else { opening?.cancel() }
+        case .left, .right:
+            guard service.showsMedia, !isOpen || service.current == .home, NowPlayingService.shared.item != nil else { return }
+            if direction == .left { NowPlayingService.shared.next() } else { NowPlayingService.shared.previous() }
         }
     }
 
@@ -275,6 +357,8 @@ final class NotchRootView: NSView {
     var onHover: (Bool) -> Void = { _ in }
     var onDrag: (Bool) -> Void = { _ in }
     var onDrop: ([URL]) -> Bool = { _ in false }
+    var onSwipe: (NotchSwipe.Direction) -> Void = { _ in }
+    private var swipe = NotchSwipe()
     var acceptsFiles = false {
         didSet {
             guard acceptsFiles != oldValue else { return }
@@ -299,6 +383,14 @@ final class NotchRootView: NSView {
 
     override func mouseEntered(with event: NSEvent) { onHover(true) }
     override func mouseExited(with event: NSEvent) { onHover(false) }
+
+    override func scrollWheel(with event: NSEvent) {
+        // Fingers on a trackpad only: no mouse wheel, and not what rolls on after they lift.
+        guard event.hasPreciseScrollingDeltas, event.momentumPhase.isEmpty, !event.phase.isEmpty else { return }
+        if event.phase.contains(.began) || event.phase.contains(.mayBegin) { swipe = NotchSwipe() }
+        let sign = event.isDirectionInvertedFromDevice ? 1.0 : -1.0
+        if let direction = swipe.move(event.scrollingDeltaX * sign, event.scrollingDeltaY * sign) { onSwipe(direction) }
+    }
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
         // Not for a file that is being dragged out of the shelf.

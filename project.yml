@@ -32,6 +32,7 @@ targets:
         INFOPLIST_KEY_NSHumanReadableCopyright: "Crisp - Free & Open Source"
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Used for sunrise and sunset times, only when you click Use My Location."
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Used only to turn Bluetooth off while your Mac sleeps, if you switch that on."
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Used only to show today and tomorrow in the notch, if you switch that on. Events are never changed or sent."
         INFOPLIST_KEY_NSCameraUsageDescription: "Used only while Camera Mirror is open, to show you yourself. Nothing is recorded or sent."
         INFOPLIST_KEY_NSCameraUseContinuityCameraDeviceType: true
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Navaja uses System Events to switch Dark Mode with the system's animated transition."
@@ -139,6 +140,7 @@ targets:
       - path: Crisp/Models/PresetRule.swift
       - path: Crisp/Models/DisplayLayout.swift
       - path: Crisp/Models/NowPlaying.swift
+      - path: Crisp/Models/NotchExtras.swift
       - path: Crisp/Services/AudioRoute.swift
       - path: Crisp/Services/FormerName.swift
       - path: Crisp/Services/SettingsBackupCore.swift

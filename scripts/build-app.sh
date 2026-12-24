@@ -88,6 +88,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>NSLocationUsageDescription</key><string>Used for sunrise and sunset times, only when you click Use My Location.</string>
 	<key>NSAudioCaptureUsageDescription</key><string>Used to change the volume and sound of apps. Nothing is recorded or sent.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key><string>Used only to turn Bluetooth off while your Mac sleeps, if you switch that on.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key><string>Used only to show today and tomorrow in the notch, if you switch that on. Events are never changed or sent.</string>
 	<key>NSCameraUsageDescription</key><string>Used only while Camera Mirror is open, to show you yourself. Nothing is recorded or sent.</string>
 	<key>NSCameraUseContinuityCameraDeviceType</key><true/>
 	<key>NSAppleEventsUsageDescription</key><string>Used to switch Dark Mode with the system's animated transition.</string>

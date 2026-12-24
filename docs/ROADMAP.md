@@ -60,7 +60,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Disk image installer
    - [x] Process and port manager
    - [x] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
-   - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
+   - [x] Notch extras: calendar, timers, downloads, accessory batteries, trackpad swipes
+   - [ ] More for the notch: notifications, lyrics, up next, bars that follow the music, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
    - [x] Floating notes
    - [x] Wallpaper picker
@@ -227,8 +228,9 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Move & Resize from Anywhere** (hold a key and drag any part of a window)
 
 **Notch**
-- [ ] **Calendar, Timers & Downloads**, **Notifications**, **Accessory Batteries**, **Lyrics & Up Next**
-- [ ] **Swipe Gestures** (open, close and change tracks) and **Bars That Follow the Music**
+- [x] **Calendar, Timers & Downloads**, **Accessory Batteries**
+- [x] **Swipe Gestures** (open, close and change tracks)
+- [ ] **Notifications**, **Lyrics & Up Next**, **Bars That Follow the Music**
 - [ ] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
 
 **Bigger tools**
