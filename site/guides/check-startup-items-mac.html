@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>See Everything That Starts Automatically on a Mac</title>
-  <meta name="description" content="Login Items show only part of what starts with a Mac. Where launch agents hide, how to judge an unknown one, and how to remove leftovers safely.">
+  <meta name="description" content="Login Items shows only part of what starts with a Mac. Find the launch agents it leaves out, check the ones you don’t know, and remove leftovers safely.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://navaja.ca/guides/check-startup-items-mac">
   <meta property="og:url" content="https://navaja.ca/guides/check-startup-items-mac">
   <meta property="og:site_name" content="Navaja">
   <meta property="og:title" content="See Everything That Starts Automatically on a Mac">
-  <meta property="og:description" content="Login Items show only part of what starts with a Mac. Where launch agents hide, how to judge an unknown one, and how to remove leftovers safely.">
+  <meta property="og:description" content="Login Items shows only part of what starts with a Mac. Find the launch agents it leaves out, check the ones you don’t know, and remove leftovers safely.">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://navaja.ca/assets/social.png">
   <meta property="og:image:width" content="1280">
@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css?v=8">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "See Everything That Starts Automatically on a Mac", "description": "Login Items show only part of what starts with a Mac. Where launch agents hide, how to judge an unknown one, and how to remove leftovers safely.", "url": "https://navaja.ca/guides/check-startup-items-mac", "mainEntityOfPage": "https://navaja.ca/guides/check-startup-items-mac", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "See everything that starts by itself", "item": "https://navaja.ca/guides/check-startup-items-mac"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "See Everything That Starts Automatically on a Mac", "description": "Login Items shows only part of what starts with a Mac. Find the launch agents it leaves out, check the ones you don’t know, and remove leftovers safely.", "url": "https://navaja.ca/guides/check-startup-items-mac", "mainEntityOfPage": "https://navaja.ca/guides/check-startup-items-mac", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-23", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "See everything that starts by itself", "item": "https://navaja.ca/guides/check-startup-items-mac"}]}]}</script>
 </head>
 <body>
   <header class="topbar">
@@ -45,10 +45,10 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
     <article>
       <h1>See Everything That Starts Automatically on a Mac</h1>
-      <p class="answer">Start with System Settings &gt; General &gt; Login Items &amp; Extensions, which lists apps that open at login and apps allowed to run in the background. Then look in the three folders where launch agents and daemons are kept, since leftovers from removed apps often stay there.</p>
-<h2>The settings page</h2>
-<p>Open <strong>System Settings &gt; General &gt; Login Items &amp; Extensions</strong>. The first list opens apps when you log in. The second lets apps work in the background, and you can switch each one off without removing it.</p>
-<h2>The three folders</h2>
+      <p class="answer">Open System Settings &gt; General &gt; Login Items &amp; Extensions to see the apps that open at login and the ones allowed to run in the background. Then check the three folders that hold launch agents and daemons, because apps you removed often leave files there.</p>
+<h2>Login Items &amp; Extensions</h2>
+<p>In <strong>System Settings &gt; General &gt; Login Items &amp; Extensions</strong>, the first list is apps that open when you log in. The second is apps that may work in the background. You can switch each of those off without removing the app.</p>
+<h2>The three startup folders</h2>
 <p>In Finder, press Shift + Command + G and paste each path:</p>
 <table>
 <thead><tr><th>Folder</th><th>Who it runs for</th></tr></thead>
@@ -58,20 +58,15 @@
 <tr><td><code>/Library/LaunchDaemons</code></td><td>The whole system, with full rights</td></tr>
 </tbody>
 </table>
-<h2>Judge an unknown item</h2>
-<ol>
-<li>The file name usually contains the maker, such as <code>com.google.keystone</code>.</li>
-<li>Press the space bar on the file to read it. <strong>ProgramArguments</strong> shows what it starts.</li>
-<li>If that program no longer exists, the item is a leftover and does nothing useful.</li>
-<li>Look twice at anything that runs a script from a hidden or temporary folder.</li>
-</ol>
-<p>Most items are normal. Updaters, VPNs and audio tools all use these folders.</p>
+<h2>Check an item you don’t know</h2>
+<p>Most items are normal. Updaters, VPNs and audio tools all use these folders, and the file name usually contains the maker, as in <code>com.google.keystone</code>.</p>
+<p>To see what an item starts, select the file, press the space bar and look for <strong>ProgramArguments</strong>. If that program is no longer on your Mac, the item is a leftover and does nothing useful. Be suspicious of anything that runs a script from a hidden or temporary folder.</p>
 <h2>Remove one safely</h2>
-<p>Use the app's own uninstaller if it has one. Otherwise move the file to the Desktop and restart. If everything works after a few days, delete it.</p>
-<h2>With Navaja</h2>
-<p>Security Check lists every startup item and who signed it. It marks scripts, unsigned programs and leftovers. It also shows which apps can watch your keyboard, and if the camera or microphone is on. It needs no permission and changes nothing.</p>
+<p>Use the app’s own uninstaller if it has one. If it doesn’t, move the file to the Desktop and restart. Delete it after a few days if everything still works.</p>
+<h2>Security Check in Navaja</h2>
+<p>Security Check lists every startup item with who signed it, and marks scripts, unsigned programs and leftovers. It also shows which apps can watch your keyboard and whether the camera or microphone is on. It needs no permission and changes nothing.</p>
       <aside class="about-app">
-        <p><strong>Navaja</strong> is an open source menu bar app for your Mac. It’s still in development, with no download yet. <a href="https://github.com/Zincroof/Navaja">Follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
+        <p><strong>Navaja</strong> is an open source menu bar app for the Mac. We’re still building it, so there’s no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
       </aside>
       <h2>Related guides</h2>
       <ul>
@@ -79,7 +74,7 @@
         <li><a href="/guides/mac-disk-not-ejected-in-use">Find what keeps a disk from ejecting</a></li>
         <li><a href="/guides/hide-menu-bar-icons-mac">Hide menu bar icons</a></li>
       </ul>
-      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated">Updated <time datetime="2026-12-23">2026-12-23</time></p>
     </article>
   </main>
 

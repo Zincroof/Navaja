@@ -15,8 +15,9 @@ CSS = "8"
 TOOLS = "2"  # tools.css and tools.js
 TOPICS = ["Choosing an app", "Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
 # The day each page last really changed. Search engines stop trusting dates that move by themselves.
-DATES = {"/": "2026-12-22", "/build": "2026-12-22", "/tools": "2026-12-22"}
+DATES = {"/": "2026-12-23", "/build": "2026-12-23", "/tools": "2026-12-23"}
 esc = lambda text: html.escape(text, quote=True)
+apostrophes = lambda text: re.sub(r"(?<=\w)'(?=\w)|(?<=\ws)'(?=\s)", "’", text)
 
 
 def catalog():
@@ -48,8 +49,9 @@ def guides():
     for path in sorted((SRC / "guides").glob("*.html")):
         head, body = path.read_text().split("\n---\n", 1)
         meta = dict(line.split(": ", 1) for line in head.splitlines())
+        meta = {key: apostrophes(value) for key, value in meta.items()}
         meta["related"] = meta["related"].split(", ")
-        found[path.stem] = {**meta, "slug": path.stem, "body": body.strip()}
+        found[path.stem] = {**meta, "slug": path.stem, "body": apostrophes(body.strip())}
     return found
 
 
@@ -134,7 +136,7 @@ def guide_page(guide, all_guides):
       <p class="answer">{esc(guide["answer"])}</p>
 {guide["body"]}
       <aside class="about-app">
-        <p><strong>Navaja</strong> is an open source menu bar app for your Mac. It’s still in development, with no download yet. <a href="{REPO}">Follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
+        <p><strong>Navaja</strong> is an open source menu bar app for the Mac. We’re still building it, so there’s no download yet. You can <a href="{REPO}">follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
       </aside>
       <h2>Related guides</h2>
       <ul>
@@ -145,7 +147,7 @@ def guide_page(guide, all_guides):
     publisher = {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}
     data = {"@graph": [
         {"@type": "TechArticle", "headline": guide["title"], "description": guide["desc"], "url": URL + path, "mainEntityOfPage": URL + path,
-         "image": f"{URL}/assets/social.png", "datePublished": day, "dateModified": day, "inLanguage": "en",
+         "image": f"{URL}/assets/social.png", "datePublished": guide.get("published", "2026-12-22"), "dateModified": day, "inLanguage": "en",
          "author": publisher, "publisher": publisher},
         crumbs(("Navaja", "/"), ("Guides", "/guides/"), (guide["short"], path))]}
     return page(path, guide["title"], guide["desc"], main, data, "article")
@@ -159,11 +161,11 @@ def guides_index(all_guides):
             rows = "\n".join(f'        <li><a href="/guides/{g["slug"]}">{esc(g["short"])}</a><p>{esc(g["desc"])}</p></li>' for g in items)
             parts.append(f'    <section>\n      <h2>{topic}</h2>\n      <ul class="guide-list">\n{rows}\n      </ul>\n    </section>')
     main = """    <h1>Mac guides</h1>
-    <p class="lead">Fix common Mac problems. Every guide starts with what macOS can already do.</p>
+    <p class="lead">How to fix common Mac problems, starting with what macOS can already do.</p>
 """ + "\n".join(parts)
     data = {"@graph": [{"@type": "CollectionPage", "name": "Mac guides", "url": URL + "/guides/"}, crumbs(("Navaja", "/"), ("Guides", "/guides/"))]}
     return page("/guides/", "Mac Guides: Displays, Sound, Power and Menu Bar | Navaja",
-                "Fix common Mac problems: external monitor brightness, blurry text, volume per app, keeping a Mac awake, hidden menu bar icons and more.", main, data)
+                "How to fix common Mac problems, such as blurry text on a monitor, a Mac that won’t stay awake, or menu bar icons that disappeared.", main, data)
 
 
 def tool_sections(tools):
@@ -177,7 +179,7 @@ def tool_sections(tools):
             sections.append(dict(zip(("id", "title", "color", "icon"), parts), tools=[]))
         else:
             row = dict(zip(("id", "text", "words", "guide", "icon"), parts))
-            sections[-1]["tools"].append({**left.pop(row["id"]), **row})
+            sections[-1]["tools"].append({**left.pop(row["id"]), **row, "text": apostrophes(row["text"])})
     if left:
         sys.exit(f"site-src/tools.txt has no line for: {', '.join(left)}")
     return sections
@@ -214,8 +216,8 @@ def tools_page(tools, all_guides):
         ("My monitor looks blurry", "blurry monitor"), ("My disk is full", "storage full"), ("Too many menu bar icons", "too many icons"),
         ("What drains my battery?", "battery drain"), ("One app is too loud", "app volume"), ("My mouse double-clicks", "double click")))
     main = f"""    <div class="tools-hero">
-      <h1>Every tool.</h1>
-      <p class="subtitle">{len(shown)} tools. One menu bar app. {free} need no permission.</p>
+      <h1>All tools</h1>
+      <p class="subtitle">{len(shown)} tools in one menu bar app. {free} of them don’t need any permission.</p>
       <div class="finder" hidden>
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20"/></svg>
@@ -253,7 +255,7 @@ def tools_page(tools, all_guides):
 
     <div class="tools-end">
       <h2>Choose your tools.</h2>
-      <p>Navaja is still in development. Pick your tools now and set them up when it’s ready.</p>
+      <p>You can pick them now and set them up when Navaja is ready to download.</p>
       <div class="actions"><a class="btn btn-primary" href="/build">Build your Navaja</a><a class="btn btn-secondary" href="{REPO}">Follow on GitHub</a></div>
     </div>"""
     return page("/tools", f"All {len(shown)} Navaja Tools for Mac: Displays, Sound, Power and More",
@@ -263,7 +265,7 @@ def tools_page(tools, all_guides):
 
 
 def missing_page():
-    return page("/404", "Page Not Found | Navaja", "This page does not exist.", """    <h1>This page does not exist</h1>
+    return page("/404", "Page Not Found | Navaja", "This page doesn’t exist.", """    <h1>This page doesn’t exist</h1>
     <p class="lead">It may have moved. Try the <a href="/guides/">guides</a>, the <a href="/tools">list of tools</a> or the <a href="/">home page</a>.</p>""", index=False)
 
 
@@ -278,7 +280,7 @@ def llms(all_guides):
     rows = "\n".join(f'- [{g["title"]}]({URL}/guides/{s}): {g["desc"]}' for s, g in all_guides.items())
     return f"""# Navaja
 
-> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It has display, sound, power, window and privacy tools and works offline. It is in development and has no download yet.
+> An open source (MIT) menu bar app for Macs with Apple silicon and macOS 14 or later. It has tools for displays, sound, power, windows and privacy, and it works offline. It is still in development, with no download yet.
 
 - [All tools]({URL}/tools)
 - [Source code]({REPO})

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>How to Control External Monitor Brightness on a Mac</title>
-  <meta name="description" content="Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do when the monitor or port does not support it.">
+  <meta name="description" content="Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do if your monitor or port doesn’t support it.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://navaja.ca/guides/external-monitor-brightness-mac">
   <meta property="og:url" content="https://navaja.ca/guides/external-monitor-brightness-mac">
   <meta property="og:site_name" content="Navaja">
   <meta property="og:title" content="How to Control External Monitor Brightness on a Mac">
-  <meta property="og:description" content="Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do when the monitor or port does not support it.">
+  <meta property="og:description" content="Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do if your monitor or port doesn’t support it.">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://navaja.ca/assets/social.png">
   <meta property="og:image:width" content="1280">
@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css?v=8">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "How to Control External Monitor Brightness on a Mac", "description": "Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do when the monitor or port does not support it.", "url": "https://navaja.ca/guides/external-monitor-brightness-mac", "mainEntityOfPage": "https://navaja.ca/guides/external-monitor-brightness-mac", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Control an external monitor's brightness", "item": "https://navaja.ca/guides/external-monitor-brightness-mac"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "How to Control External Monitor Brightness on a Mac", "description": "Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do if your monitor or port doesn’t support it.", "url": "https://navaja.ca/guides/external-monitor-brightness-mac", "mainEntityOfPage": "https://navaja.ca/guides/external-monitor-brightness-mac", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-23", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Control an external monitor’s brightness", "item": "https://navaja.ca/guides/external-monitor-brightness-mac"}]}]}</script>
 </head>
 <body>
   <header class="topbar">
@@ -45,27 +45,27 @@
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
     <article>
       <h1>How to Control External Monitor Brightness on a Mac</h1>
-      <p class="answer">Mac brightness keys only work on displays that Apple supports directly, such as the built-in screen and Studio Display. Most other monitors understand a standard called DDC/CI, and a small app can use it to change their real backlight from your keyboard.</p>
-<h2>Check the monitor first</h2>
+      <p class="answer">Mac brightness keys only work on displays that Apple supports directly, such as the built-in screen and Studio Display. Most other monitors understand a standard called DDC/CI, and a small app can use it to change their backlight from your keyboard.</p>
+<h2>Turn on DDC/CI in the monitor</h2>
 <ol>
-<li>Open the monitor's own menu with its buttons.</li>
+<li>Open the monitor’s own menu with its buttons.</li>
 <li>Look for a setting named <strong>DDC/CI</strong>, sometimes under System, Setup or Other.</li>
-<li>Turn it on. Many monitors ignore the Mac completely while it is off.</li>
-<li>Turn off dynamic contrast, eco and HDR modes for a test. Monitors often lock brightness while one of these is active.</li>
+<li>Turn it on. Many monitors ignore the Mac completely while it’s off.</li>
+<li>Turn off dynamic contrast, eco and HDR modes for a test. Monitors often lock brightness while one of these is on.</li>
 </ol>
-<h2>Check the connection</h2>
-<p>DDC travels over the video cable, so everything between the Mac and the monitor has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These often don't work:</p>
+<h2>Check the cable and port</h2>
+<p>DDC travels over the video cable, so every adapter and dock on the way has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These often don’t work:</p>
 <ul>
-<li>The built-in HDMI port on M1 Macs and the entry-level M2 Mac mini, where DDC apps report no control.</li>
-<li>DisplayLink docks, which send the picture over USB.</li>
-<li>Some cheap HDMI adapters and TVs, which drop the signal.</li>
+<li>The built-in HDMI port on M1 Macs and the entry-level M2 Mac mini, where DDC apps report no control</li>
+<li>DisplayLink docks, which send the picture over USB</li>
+<li>TVs and some cheap HDMI adapters, which drop the signal</li>
 </ul>
-<h2>When DDC is not possible</h2>
-<p>An app can still darken the picture in software. The backlight stays on, so blacks look gray and you save no power. Set a comfortable maximum with the monitor's buttons, then dim from there.</p>
-<h2>With Navaja</h2>
-<p>Navaja adds a brightness slider for each monitor. The brightness keys change the display your pointer is on. If a monitor doesn't support DDC, Navaja dims the picture instead. One slider can also change all displays together.</p>
+<h2>If your monitor doesn’t support DDC</h2>
+<p>An app can still darken the picture in software. The backlight stays on, so blacks look gray and you don’t save any power. Set a comfortable maximum with the monitor’s buttons, then dim from there.</p>
+<h2>Monitor brightness in Navaja</h2>
+<p>Navaja gives each monitor its own brightness slider, and the brightness keys change the display your pointer is on. You can also move all displays with one slider. If a monitor doesn’t support DDC, Navaja dims the picture instead.</p>
       <aside class="about-app">
-        <p><strong>Navaja</strong> is an open source menu bar app for your Mac. It’s still in development, with no download yet. <a href="https://github.com/Zincroof/Navaja">Follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
+        <p><strong>Navaja</strong> is an open source menu bar app for the Mac. We’re still building it, so there’s no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
       </aside>
       <h2>Related guides</h2>
       <ul>
@@ -73,7 +73,7 @@
         <li><a href="/guides/mac-external-monitor-blurry-text">Fix blurry text on an external monitor</a></li>
         <li><a href="/guides/dim-macbook-below-minimum">Dim a Mac below its minimum brightness</a></li>
       </ul>
-      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated">Updated <time datetime="2026-12-23">2026-12-23</time></p>
     </article>
   </main>
 

@@ -1,16 +1,16 @@
 title: Keep a Mac Awake: Settings, Terminal and Apps
 short: Keep a Mac awake
-desc: Stop a Mac from sleeping during downloads, presentations and long jobs with a system setting, the caffeinate command or a menu bar app.
-date: 2026-12-22
+desc: Stop a Mac from sleeping during a download, a presentation or a long job with a system setting, the caffeinate command or a menu bar app.
+date: 2026-12-23
 topic: Power
 related: turn-off-macbook-screen-external-monitor, check-mac-charger-wattage, mute-mac-microphone-shortcut
-answer: For a one-off, open Terminal and run "caffeinate -d -t 3600" to keep the Mac and its screen awake for an hour. For a permanent change, turn on "Prevent automatic sleeping on power adapter when the display is off" in System Settings > Battery > Options.
+answer: To do it once, open Terminal and run "caffeinate -d -t 3600", which keeps the Mac and its screen awake for an hour. To do it for good, turn on "Prevent automatic sleeping on power adapter when the display is off" in System Settings > Battery > Options.
 ---
-<h2>With a setting</h2>
+<h2>Change the setting</h2>
 <p>On a MacBook, open <strong>System Settings &gt; Battery</strong>, click <strong>Options</strong> and turn on <strong>Prevent automatic sleeping on power adapter when the display is off</strong>. On a desktop Mac, look under <strong>Energy</strong> for <strong>Prevent automatic sleeping when the display is off</strong>.</p>
 <p>The screen still turns off on its own timer, which you can change under <strong>Lock Screen</strong>.</p>
-<h2>With Terminal</h2>
-<p><code>caffeinate</code> comes with every Mac. It stops when you press Control + C or close the window.</p>
+<h2>Use the caffeinate command</h2>
+<p>Every Mac comes with <code>caffeinate</code>. It stops when you press Control + C or close the Terminal window.</p>
 <table>
 <thead><tr><th>Command</th><th>What it does</th></tr></thead>
 <tbody>
@@ -20,7 +20,7 @@ answer: For a one-off, open Terminal and run "caffeinate -d -t 3600" to keep the
 <tr><td><code>caffeinate -i make</code></td><td>Stays awake until that command is done</td></tr>
 </tbody>
 </table>
-<h2>What none of these do</h2>
-<p>They only prevent sleep from inactivity. Closing the lid of a MacBook still puts it to sleep unless it is on power with an external display, and so does an empty battery. Never leave a Mac awake inside a bag: it can get very hot.</p>
-<h2>With Navaja</h2>
-<p>Turn on Keep Awake and set a time limit. It can turn off on battery or at a battery level you choose. It can also run only while an app is open or a monitor is connected.</p>
+<h2>When the Mac still sleeps</h2>
+<p>These only prevent sleep from inactivity. A MacBook still sleeps when the battery is empty, or when you close the lid, unless it's plugged in and connected to an external display. Never leave a Mac awake inside a bag, because it can get very hot.</p>
+<h2>Keep Awake in Navaja</h2>
+<p>Turn on Keep Awake and set a time limit if you want one. It can switch off when you unplug the Mac or at a battery level you choose, and it can run only while an app is open or a monitor is connected.</p>

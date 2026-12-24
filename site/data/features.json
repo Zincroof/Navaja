@@ -25,7 +25,7 @@
     {
       "id": "digital-nomad",
       "name": "Digital Nomad",
-      "tagline": "For travel: save battery, hide your screen, stay private.",
+      "tagline": "Save battery and keep your screen private when you travel.",
       "features": [
         "displays",
         "cafe-mode",
@@ -43,7 +43,7 @@
     {
       "id": "gamer",
       "name": "Gamer",
-      "tagline": "For games: frame rate, system stats and sound.",
+      "tagline": "See your frame rate and system stats while you play.",
       "features": [
         "displays",
         "edr-boost",
@@ -60,7 +60,7 @@
     {
       "id": "developer",
       "name": "Developer",
-      "tagline": "For coding: windows, clipboard and old build folders.",
+      "tagline": "Snap windows, keep a clipboard history and clear old build folders.",
       "features": [
         "displays",
         "display-downscale",
@@ -83,7 +83,7 @@
     {
       "id": "vibe-coder",
       "name": "Vibe Coder",
-      "tagline": "For building with AI: quick commands, clipboard and cleanup.",
+      "tagline": "For building apps with AI, with quick commands and cleanup.",
       "features": [
         "displays",
         "window-snap",
@@ -102,7 +102,7 @@
     {
       "id": "writer",
       "name": "Writer & Focus",
-      "tagline": "For writing: fewer distractions and regular breaks.",
+      "tagline": "Fewer distractions, and reminders to take a break.",
       "features": [
         "focus-dim",
         "privacy-dim",
@@ -119,7 +119,7 @@
     {
       "id": "content-creator",
       "name": "Content Creator",
-      "tagline": "For recording: screenshots, screen sharing and microphone.",
+      "tagline": "For recording and sharing your screen.",
       "features": [
         "displays",
         "mic-mute",
@@ -139,7 +139,7 @@
     {
       "id": "digital-artist",
       "name": "Digital Artist",
-      "tagline": "For drawing: colors, rulers and a clear screen.",
+      "tagline": "Pick and compare colors, measure, and dim everything else.",
       "features": [
         "displays",
         "color-dropper",
@@ -155,7 +155,7 @@
     {
       "id": "designer",
       "name": "Designer",
-      "tagline": "For design: measure, pick colors and take screenshots.",
+      "tagline": "Measure, pick colors and mark up screenshots.",
       "features": [
         "displays",
         "pixel-ruler",
@@ -172,7 +172,7 @@
     {
       "id": "photographer",
       "name": "Photographer",
-      "tagline": "For photos: brightness, colors and disk space.",
+      "tagline": "For editing photos and freeing up disk space.",
       "features": [
         "displays",
         "extra-dim",
@@ -187,7 +187,7 @@
     {
       "id": "streamer",
       "name": "Streamer",
-      "tagline": "For streaming: microphone, system stats and a clean desktop.",
+      "tagline": "Mute your microphone, hide your desktop and watch system stats.",
       "features": [
         "displays",
         "mic-mute",
@@ -206,7 +206,7 @@
     {
       "id": "family",
       "name": "Family & Kid Mode",
-      "tagline": "For kids: safe sites, time limits and quiet volume.",
+      "tagline": "Safe sites, a time limit and a volume limit for kids.",
       "features": [
         "displays",
         "extra-dim",
@@ -318,7 +318,7 @@
         {
           "id": "wallpaper-picker",
           "name": "Wallpaper Picker",
-          "summary": "Use your own pictures or free 4K ones from NASA and Wikimedia, on one display or split across all.",
+          "summary": "Use your own pictures or free 4K ones from NASA and Wikimedia. One picture can stretch across all your displays.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -420,7 +420,7 @@
         {
           "id": "cafe-mode",
           "name": "Café / Flight Mode",
-          "summary": "Lower the brightness to save battery. Turn it off to go back.",
+          "summary": "Lower the brightness to save battery, and get it back when you turn this off.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -456,7 +456,7 @@
         {
           "id": "power-alerts",
           "name": "Battery & Charger Alerts",
-          "summary": "Get told when a wireless device is low, or a charger or cable is slow.",
+          "summary": "Get an alert when a wireless device needs charging, or a charger or cable is slow.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -543,7 +543,7 @@
         {
           "id": "private-translate",
           "name": "Private Translate",
-          "summary": "Translate text on your Mac. Nothing is sent anywhere.",
+          "summary": "Translate text without it leaving your Mac.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -615,7 +615,7 @@
         {
           "id": "bulk-renamer",
           "name": "Bulk File Renamer",
-          "summary": "Rename many files at once. See the new names first.",
+          "summary": "Rename many files at once, and see the new names before you do.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -963,7 +963,7 @@
         {
           "id": "launchagent-watchdog",
           "name": "Startup Item Alerts",
-          "summary": "Get told when an app adds something that starts by itself.",
+          "summary": "Get an alert when an app adds something that starts by itself.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -990,7 +990,7 @@
         {
           "id": "hosts-file",
           "name": "Hosts File",
-          "summary": "Block websites, or send a name to another address, for every app.",
+          "summary": "Block websites in every app, or point a web address to a different server.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -1077,7 +1077,7 @@
         {
           "id": "system-alerts",
           "name": "System Alerts",
-          "summary": "Get told when your Mac stays hot or busy, runs low on memory, or its disk is nearly full.",
+          "summary": "Get an alert when your Mac stays hot or busy, or is running out of memory or disk space.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -1113,7 +1113,7 @@
         {
           "id": "disk-images",
           "name": "Install from Disk Images",
-          "summary": "Open a .dmg and press Install. The app is copied, and the image ejected and moved to the Trash.",
+          "summary": "Open a .dmg and press Install. Navaja copies the app, ejects the image and moves it to the Trash.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -1164,7 +1164,7 @@
         {
           "id": "wireguard-vpn",
           "name": "WireGuard & AmneziaWG",
-          "summary": "Import your own .conf files for one-click private tunnels.",
+          "summary": "Connect to a VPN with your own .conf files.",
           "tier": "addon",
           "price": 6,
           "permission": "Network Extension",
@@ -1173,7 +1173,7 @@
         {
           "id": "outbound-firewall",
           "name": "Outbound Firewall",
-          "summary": "Popup alerts to approve or block apps accessing the internet.",
+          "summary": "Choose which apps can use the internet.",
           "tier": "addon",
           "price": 6,
           "permission": "Network Extension",

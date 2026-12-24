@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It</title>
-  <meta name="description" content="When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.">
+  <title>&quot;The Disk Wasn’t Ejected&quot;: Find the App That Is Using It</title>
+  <meta name="description" content="Your Mac says a disk wasn’t ejected because programs may be using it. Find out which app it is with one Terminal command, then eject the drive safely.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://navaja.ca/guides/mac-disk-not-ejected-in-use">
   <meta property="og:url" content="https://navaja.ca/guides/mac-disk-not-ejected-in-use">
   <meta property="og:site_name" content="Navaja">
-  <meta property="og:title" content="&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It">
-  <meta property="og:description" content="When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.">
+  <meta property="og:title" content="&quot;The Disk Wasn’t Ejected&quot;: Find the App That Is Using It">
+  <meta property="og:description" content="Your Mac says a disk wasn’t ejected because programs may be using it. Find out which app it is with one Terminal command, then eject the drive safely.">
   <meta property="og:type" content="article">
   <meta property="og:image" content="https://navaja.ca/assets/social.png">
   <meta property="og:image:width" content="1280">
@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css?v=8">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "\"The Disk Wasn't Ejected\": Find the App That Is Using It", "description": "When a Mac says a disk was not ejected because programs may be using it, here is how to find which app it is and eject the drive safely.", "url": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "mainEntityOfPage": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Find what keeps a disk from ejecting", "item": "https://navaja.ca/guides/mac-disk-not-ejected-in-use"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "\"The Disk Wasn’t Ejected\": Find the App That Is Using It", "description": "Your Mac says a disk wasn’t ejected because programs may be using it. Find out which app it is with one Terminal command, then eject the drive safely.", "url": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "mainEntityOfPage": "https://navaja.ca/guides/mac-disk-not-ejected-in-use", "image": "https://navaja.ca/assets/social.png", "datePublished": "2026-12-22", "dateModified": "2026-12-23", "inLanguage": "en", "author": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}, "publisher": {"@type": "Organization", "name": "Zincroof", "url": "https://zincroof.dev/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Navaja", "item": "https://navaja.ca/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://navaja.ca/guides/"}, {"@type": "ListItem", "position": 3, "name": "Find what keeps a disk from ejecting", "item": "https://navaja.ca/guides/mac-disk-not-ejected-in-use"}]}]}</script>
 </head>
 <body>
   <header class="topbar">
@@ -44,32 +44,27 @@
   <main class="wrap article">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Navaja</a> / <a href="/guides/">Guides</a></nav>
     <article>
-      <h1>&quot;The Disk Wasn&#x27;t Ejected&quot;: Find the App That Is Using It</h1>
+      <h1>&quot;The Disk Wasn’t Ejected&quot;: Find the App That Is Using It</h1>
       <p class="answer">Open Terminal, type &quot;lsof&quot; and a space, drag the disk into the window and press Return. The first column names every app of yours with a file open on that disk. Quit it, then eject again.</p>
-<h2>The quick checks</h2>
-<ol>
+<h2>Try these first</h2>
+<ul>
 <li>Close documents, photos and videos that are stored on the disk.</li>
 <li>Close Finder windows and Quick Look previews that show it.</li>
 <li>If a Terminal window is inside a folder on the disk, type <code>cd ~</code> there.</li>
-<li>Wait a minute after copying large files, and check that Time Machine is not running a backup to it.</li>
-</ol>
-<h2>Find the app</h2>
+<li>If you just copied large files, wait a minute. Also check that Time Machine isn’t backing up to the disk.</li>
+</ul>
+<h2>Find the app with lsof</h2>
 <p>For a disk named Backup, the command is:</p>
 <pre><code>lsof /Volumes/Backup</code></pre>
-<p>Put quotes around the path if the name has a space. If the list is empty, try <code>sudo lsof</code> instead, which also shows system processes and asks for your password.</p>
-<p>Names you may meet:</p>
-<ul>
-<li><strong>mds</strong> or <strong>mdworker</strong> is Spotlight indexing the disk. It finishes by itself.</li>
-<li><strong>photolibraryd</strong> belongs to Photos and its libraries.</li>
-<li><strong>backupd</strong> is Time Machine.</li>
-</ul>
-<p>Quit apps normally rather than ending processes by force. A process you do not recognize may be something macOS needs.</p>
-<h2>If nothing helps</h2>
-<p>Shut the Mac down and unplug the disk when it is off. That is always safe. Pulling the cable out while the disk is in use can damage files.</p>
-<h2>With Navaja</h2>
-<p>What's Using This? shows which apps are using a file, folder or drive, with a Quit button for each. Eject All External Drives ejects every drive and names any that are still in use.</p>
+<p>Put quotes around the path if the name has a space. If nothing is listed, try <code>sudo lsof</code>, which also shows system processes and asks for your password.</p>
+<p>Some of the names belong to macOS. <strong>mds</strong> and <strong>mdworker</strong> are Spotlight indexing the disk, and they finish by themselves. <strong>photolibraryd</strong> belongs to Photos, and <strong>backupd</strong> is Time Machine.</p>
+<p>Quit apps the normal way. Don’t force a process to quit if you don’t recognize it, because macOS may need it.</p>
+<h2>If it still won’t eject</h2>
+<p>Shut down the Mac and unplug the disk once it’s off, which is always safe. Pulling the cable while the disk is in use can damage files.</p>
+<h2>Finding the app with Navaja</h2>
+<p>What’s Using This? shows which apps are using a file, folder or drive, with a Quit button for each. Eject All External Drives ejects every drive and names any that are still in use.</p>
       <aside class="about-app">
-        <p><strong>Navaja</strong> is an open source menu bar app for your Mac. It’s still in development, with no download yet. <a href="https://github.com/Zincroof/Navaja">Follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
+        <p><strong>Navaja</strong> is an open source menu bar app for the Mac. We’re still building it, so there’s no download yet. You can <a href="https://github.com/Zincroof/Navaja">follow it on GitHub</a> or <a href="/tools">see every tool</a>.</p>
       </aside>
       <h2>Related guides</h2>
       <ul>
@@ -77,7 +72,7 @@
         <li><a href="/guides/check-mac-charger-wattage">See how many watts your Mac charges at</a></li>
         <li><a href="/guides/paste-without-formatting-mac">Paste without formatting</a></li>
       </ul>
-      <p class="updated">Updated <time datetime="2026-12-22">2026-12-22</time></p>
+      <p class="updated">Updated <time datetime="2026-12-23">2026-12-23</time></p>
     </article>
   </main>
 

@@ -1,26 +1,26 @@
 title: How to Control External Monitor Brightness on a Mac
 short: Control an external monitor's brightness
-desc: Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do when the monitor or port does not support it.
-date: 2026-12-22
+desc: Why the Mac brightness keys ignore most external monitors, how to fix it with DDC, and what to do if your monitor or port doesn't support it.
+date: 2026-12-23
 topic: Displays
 related: betterdisplay-alternatives, mac-external-monitor-blurry-text, dim-macbook-below-minimum
-answer: Mac brightness keys only work on displays that Apple supports directly, such as the built-in screen and Studio Display. Most other monitors understand a standard called DDC/CI, and a small app can use it to change their real backlight from your keyboard.
+answer: Mac brightness keys only work on displays that Apple supports directly, such as the built-in screen and Studio Display. Most other monitors understand a standard called DDC/CI, and a small app can use it to change their backlight from your keyboard.
 ---
-<h2>Check the monitor first</h2>
+<h2>Turn on DDC/CI in the monitor</h2>
 <ol>
 <li>Open the monitor's own menu with its buttons.</li>
 <li>Look for a setting named <strong>DDC/CI</strong>, sometimes under System, Setup or Other.</li>
-<li>Turn it on. Many monitors ignore the Mac completely while it is off.</li>
-<li>Turn off dynamic contrast, eco and HDR modes for a test. Monitors often lock brightness while one of these is active.</li>
+<li>Turn it on. Many monitors ignore the Mac completely while it's off.</li>
+<li>Turn off dynamic contrast, eco and HDR modes for a test. Monitors often lock brightness while one of these is on.</li>
 </ol>
-<h2>Check the connection</h2>
-<p>DDC travels over the video cable, so everything between the Mac and the monitor has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These often don't work:</p>
+<h2>Check the cable and port</h2>
+<p>DDC travels over the video cable, so every adapter and dock on the way has to pass it on. USB-C to DisplayPort and USB-C to USB-C are the safest choices. These often don't work:</p>
 <ul>
-<li>The built-in HDMI port on M1 Macs and the entry-level M2 Mac mini, where DDC apps report no control.</li>
-<li>DisplayLink docks, which send the picture over USB.</li>
-<li>Some cheap HDMI adapters and TVs, which drop the signal.</li>
+<li>The built-in HDMI port on M1 Macs and the entry-level M2 Mac mini, where DDC apps report no control</li>
+<li>DisplayLink docks, which send the picture over USB</li>
+<li>TVs and some cheap HDMI adapters, which drop the signal</li>
 </ul>
-<h2>When DDC is not possible</h2>
-<p>An app can still darken the picture in software. The backlight stays on, so blacks look gray and you save no power. Set a comfortable maximum with the monitor's buttons, then dim from there.</p>
-<h2>With Navaja</h2>
-<p>Navaja adds a brightness slider for each monitor. The brightness keys change the display your pointer is on. If a monitor doesn't support DDC, Navaja dims the picture instead. One slider can also change all displays together.</p>
+<h2>If your monitor doesn't support DDC</h2>
+<p>An app can still darken the picture in software. The backlight stays on, so blacks look gray and you don't save any power. Set a comfortable maximum with the monitor's buttons, then dim from there.</p>
+<h2>Monitor brightness in Navaja</h2>
+<p>Navaja gives each monitor its own brightness slider, and the brightness keys change the display your pointer is on. You can also move all displays with one slider. If a monitor doesn't support DDC, Navaja dims the picture instead.</p>

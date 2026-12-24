@@ -1,25 +1,22 @@
 title: Why Text Looks Blurry on a Mac External Monitor (and Fixes)
 short: Fix blurry text on an external monitor
-desc: Text looks soft on many 1080p and 1440p monitors because macOS does not offer HiDPI for them. How to check, what to change, and when it is the cable.
-date: 2026-12-22
+desc: Text looks soft on many 1080p and 1440p monitors because macOS doesn't offer HiDPI for them. How to check yours, what to change, and when it's the cable.
+date: 2026-12-23
 topic: Displays
 related: mac-external-monitor-stuck-at-60hz, external-monitor-brightness-mac, mac-full-screen-other-monitor-black
-answer: macOS draws its sharpest text in HiDPI, where every point uses four pixels. On Apple silicon it usually offers HiDPI only for 4K and denser monitors, so 1080p and 1440p screens get plain, softer text. An app that adds a HiDPI size is the usual fix.
+answer: macOS draws its sharpest text in HiDPI, which uses four pixels for every point. On Apple silicon it usually offers HiDPI only for 4K and denser monitors, so 1080p and 1440p screens get softer text. The usual fix is an app that adds a HiDPI size.
 ---
-<h2>Find out which problem you have</h2>
+<h2>Check if your monitor has HiDPI</h2>
 <ol>
 <li>Open <strong>System Settings &gt; Displays</strong> and select the monitor.</li>
 <li>Turn on <strong>Show all resolutions</strong> if you see it.</li>
 <li>Sizes marked <strong>low resolution</strong> are drawn without HiDPI. If yours is one of them, choose the same size without that label.</li>
-<li>If the size you use has no other version, macOS is not offering HiDPI for this monitor.</li>
+<li>If the size you use has no other version, macOS isn't offering HiDPI for this monitor.</li>
 </ol>
-<h2>The size matters too</h2>
-<p>A 4K monitor is 3840 pixels wide. At "looks like 1920 × 1080" everything lines up exactly. At "looks like 2560 × 1440" macOS draws a larger picture and shrinks it to fit, which is slightly softer and gives the graphics chip more work. That is why some sizes look sharper than others.</p>
-<h2>Rule out the signal</h2>
-<ul>
-<li>Colored edges around letters often mean the monitor receives a video signal meant for a TV. Try DisplayPort or USB-C instead of HDMI.</li>
-<li>Set the monitor's sharpness to its neutral value. Too much sharpening looks like blur around text.</li>
-<li>Make sure the monitor runs at its own full resolution.</li>
-</ul>
-<h2>With Navaja</h2>
-<p>Navaja shows every resolution macOS has for a monitor, including hidden HiDPI ones, and can add HiDPI where it's missing. Display Advice tells you if a sharper or faster version of your current size is available.</p>
+<h2>Why some sizes look sharper on a 4K monitor</h2>
+<p>A 4K monitor is 3840 pixels wide. At "looks like 1920 × 1080" everything lines up exactly. At "looks like 2560 × 1440" macOS draws a larger picture and shrinks it to fit, which looks slightly softer and gives the graphics chip more work.</p>
+<h2>Check the cable and monitor settings</h2>
+<p>Colored edges around letters often mean the monitor is getting a video signal meant for a TV. Try DisplayPort or USB-C instead of HDMI.</p>
+<p>Open the monitor's own menu too and set sharpness to its neutral value, because too much sharpening looks like blur around text. Make sure the monitor runs at its full resolution.</p>
+<h2>HiDPI in Navaja</h2>
+<p>Navaja shows every resolution macOS has for a monitor, including hidden HiDPI ones, and can add HiDPI where it's missing. Display Advice tells you if your current size has a sharper or faster version.</p>
