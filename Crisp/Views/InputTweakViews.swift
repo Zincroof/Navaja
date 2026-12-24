@@ -135,7 +135,7 @@ struct MouseButtonRows: View {
         if service.extra(for: button, of: home).drags[slot] == .shortcut { recorder("Keys to Press", slot).padding(.leading, 16) }
     }
 
-    private func recorder(_ label: String, _ slot: MouseButtonSlot) -> some View {
+    private func recorder(_ label: LocalizedStringKey, _ slot: MouseButtonSlot) -> some View {
         ShortcutRecorderRow(label: label, shortcut: Binding(
             get: { service.extra(for: button, of: home).shortcuts[slot] },
             set: { new in change { $0.shortcuts[slot] = new } }

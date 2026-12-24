@@ -51,7 +51,7 @@ struct RotationHeadBlock: View {
             ExpandableRow(
                 icon: "rotate.right",
                 iconActive: false,
-                label: "Rotation",
+                label: String(localized: "Rotation"),
                 subtitle: controller.current.label,
                 isExpanded: state.openBinding(\.rotationOpenIDs, controller.display.displayID)
             )

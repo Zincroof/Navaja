@@ -1,0 +1,430 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird verwendet, um den Dunkelmodus mit der animierten Systemüberblendung zu wechseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to switch Dark Mode with the system's animated transition."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para cambiar al modo oscuro con la transición animada del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert à basculer en mode sombre avec la transition animée du système."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムのアニメーションでダークモードに切り替えるために使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para alternar o Modo Escuro com a transição animada do sistema."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于以系统动画过渡切换深色模式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於以系統動畫過渡切換深色模式。"
+          }
+        }
+      }
+    },
+    "NSAudioCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird verwendet, um Lautstärke und Ton von Apps zu ändern und die Balken an der Notch zur Musik zu bewegen. Nichts wird aufgenommen oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to change the volume and sound of apps, and to move the bars at the notch to the music. Nothing is recorded or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para cambiar el volumen y el sonido de las apps y para mover las barras de la muesca con la música. No se graba ni se envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert à changer le volume et le son des apps, et à animer les barres de l’encoche avec la musique. Rien n’est enregistré ni envoyé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの音量や音の調整と、ノッチのバーを音楽に合わせて動かすために使います。録音も送信もしません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para mudar o volume e o som dos apps e mover as barras do notch com a música. Nada é gravado ou enviado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于更改应用的音量和声音，以及让刘海处的频谱条随音乐跳动。不会录制或发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於更改 App 的音量和聲音，以及讓劉海處的頻譜條隨音樂跳動。不會錄製或發送任何內容。"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur verwendet, um Bluetooth im Ruhezustand des Mac auszuschalten, wenn du das einschaltest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only to turn Bluetooth off while your Mac sleeps, if you switch that on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa solo para apagar el Bluetooth mientras el Mac está en reposo, si activas esa opción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert uniquement à désactiver le Bluetooth pendant la veille du Mac, si vous activez cette option."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この機能をオンにした場合に限り、Macのスリープ中にBluetoothをオフにするために使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado só para desligar o Bluetooth enquanto o Mac está em repouso, se você ativar essa opção."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你打开该功能时，用于在 Mac 睡眠期间关闭蓝牙。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你打開該功能時，用於在 Mac 睡眠期間關閉藍牙。"
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur verwendet, um heute und morgen in der Notch zu zeigen, wenn du das einschaltest. Ereignisse werden nie geändert oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only to show today and tomorrow in the notch, if you switch that on. Events are never changed or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa solo para mostrar hoy y mañana en la muesca, si activas esa opción. Los eventos nunca se cambian ni se envían."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert uniquement à afficher aujourd’hui et demain dans l’encoche, si vous activez cette option. Les événements ne sont jamais modifiés ni envoyés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この機能をオンにした場合に限り、今日と明日の予定をノッチに表示するために使います。予定を変更したり送信したりすることはありません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado só para mostrar hoje e amanhã no notch, se você ativar essa opção. Os eventos nunca são alterados nem enviados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你打开该功能时，用于在刘海中显示今明两天的日程。绝不会更改或发送日程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你打開該功能時，用於在劉海中顯示今明兩天的日程。絕不會更改或發送日程。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur verwendet, solange der Kameraspiegel geöffnet ist, um dich selbst zu zeigen. Nichts wird aufgenommen oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only while Camera Mirror is open, to show you yourself. Nothing is recorded or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa solo mientras el espejo con la cámara está abierto, para que te veas. No se graba ni se envía nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert uniquement quand le miroir caméra est ouvert, pour vous montrer votre image. Rien n’est enregistré ni envoyé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラミラーを開いている間だけ、自分の映りを表示するために使います。録画も送信もしません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado só enquanto o Espelho da câmera está aberto, para mostrar você. Nada é gravado ou enviado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在“摄像头镜子”打开时使用，用于显示你自己。不会录制或发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在「攝影機鏡子」打開時使用，用於顯示你自己。不會錄製或發送任何內容。"
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur für Sonnenauf- und -untergang verwendet, wenn du auf „Meinen Standort verwenden“ klickst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for sunrise and sunset times, only when you click Use My Location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para las horas de salida y puesta del sol, solo cuando haces clic en Usar mi ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert aux heures de lever et de coucher du soleil, uniquement quand vous cliquez sur Utiliser ma position."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「現在地を使う」をクリックしたときだけ、日の出と日の入りの時刻に使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para os horários do nascer e do pôr do sol, só quando você clica em Usar minha localização."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你点击“使用我的位置”时，用于计算日出和日落时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你點按「使用我的位置」時，用於計算日出和日落時間。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur für Sonnenauf- und -untergang verwendet, wenn du auf „Meinen Standort verwenden“ klickst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for sunrise and sunset times, only when you click Use My Location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para las horas de salida y puesta del sol, solo cuando haces clic en Usar mi ubicación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert aux heures de lever et de coucher du soleil, uniquement quand vous cliquez sur Utiliser ma position."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「現在地を使う」をクリックしたときだけ、日の出と日の入りの時刻に使います。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para os horários do nascer e do pôr do sol, só quando você clica em Usar minha localização."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你点击“使用我的位置”时，用于计算日出和日落时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你點按「使用我的位置」時，用於計算日出和日落時間。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur verwendet, während du den Bildschirm mit eingeschaltetem Mikrofon aufnimmst. Die Aufnahme bleibt auf diesem Mac."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only while you record the screen with the microphone switched on. The recording stays on this Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa solo mientras grabas la pantalla con el micrófono activado. La grabación se queda en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert uniquement pendant l’enregistrement de l’écran avec le micro activé. L’enregistrement reste sur ce Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクをオンにして画面を収録している間だけ使います。収録はこのMacに残ります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado só enquanto você grava a tela com o microfone ativado. A gravação fica neste Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在你打开麦克风录制屏幕时使用。录制内容保留在此 Mac 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在你打開麥克風錄製螢幕時使用。錄製內容保留在此 Mac 上。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

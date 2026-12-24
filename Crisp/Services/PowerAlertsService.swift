@@ -57,7 +57,7 @@ final class PowerAlertsService: ObservableObject {
             told = result.told
             guard watchesBatteries, !result.tell.isEmpty else { return }
             let names = result.tell.map { "\($0) \(levels[$0] ?? 0)%" }.joined(separator: ", ")
-            QuickToast.show("Low battery: \(names)", symbol: "battery.25percent")
+            QuickToast.show(String(localized: "Low battery: \(names)"), symbol: "battery.25percent")
         }
     }
 
@@ -113,9 +113,9 @@ final class PowerAlertsService: ObservableObject {
             if let watts, watts > usual { UserDefaults.standard.set(watts, forKey: Keys.usual) }
             switch AlertsCore.chargerNote(watts: watts, usual: usual, cable: cable) {
             case .limitingCable(let charger, let cable):
-                QuickToast.show("This cable carries \(cable) W. Your charger can give \(charger) W.", symbol: "cable.connector")
+                QuickToast.show(String(localized: "This cable carries \(cable) W. Your charger can give \(charger) W."), symbol: "cable.connector")
             case .slowCharger(let watts, let usual):
-                QuickToast.show("Slow charger: \(watts) W. You have used one with \(usual) W.", symbol: "bolt.trianglebadge.exclamationmark")
+                QuickToast.show(String(localized: "Slow charger: \(watts) W. You have used one with \(usual) W."), symbol: "bolt.trianglebadge.exclamationmark")
             case nil: break
             }
         }

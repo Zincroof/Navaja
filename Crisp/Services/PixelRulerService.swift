@@ -154,7 +154,7 @@ private final class RulerCanvasView: NSView {
         bounds.fill()
 
         guard let start = startPoint, let end = currentPoint else {
-            drawHint("Drag to measure · Esc or right-click to close")
+            drawHint(String(localized: "Drag to measure · Esc or right-click to close"))
             return
         }
 

@@ -152,7 +152,7 @@ struct SystemColorMenuEntry: View {
             ExpandableRow(
                 icon: "eyedropper.halffull",
                 iconActive: false,
-                label: "System Color",
+                label: String(localized: "System Color"),
                 isExpanded: $isExpanded
             )
 

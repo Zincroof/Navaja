@@ -81,7 +81,7 @@ struct AutoCalculatorView: View {
     private func label(for kind: AutoCalculatorService.Evaluation.Kind) -> String {
         switch kind {
         case .expression: "Result"
-        case .listSum(let count): "Sum of \(count) numbers"
+        case .listSum(let count): String(localized: "Sum of \(count) numbers")
         case .conversion(let detail): detail
         }
     }

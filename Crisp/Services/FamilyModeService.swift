@@ -117,19 +117,19 @@ final class FamilyModeService: ObservableObject {
 
     func setPIN(_ pin: String) -> Bool {
         guard let hash = FamilyModeCore.hashPIN(pin) else {
-            statusMessage = "Use at least 4 characters."
+            statusMessage = String(localized: "Use at least 4 characters.")
             return false
         }
         defaults.set(hash, forKey: Keys.pinHash)
         hasPIN = true
-        statusMessage = "Parent PIN saved."
+        statusMessage = String(localized: "Parent PIN saved.")
         return true
     }
 
     func verifyPIN(_ pin: String) -> Bool {
         guard let stored = defaults.string(forKey: Keys.pinHash) else { return true }
         if let pinLockedUntil, Date() < pinLockedUntil {
-            statusMessage = "Too many wrong PINs. Wait a few seconds."
+            statusMessage = String(localized: "Too many wrong PINs. Wait a few seconds.")
             return false
         }
         let ok = FamilyModeCore.verifyPIN(pin, against: stored)
@@ -148,12 +148,12 @@ final class FamilyModeService: ObservableObject {
 
     func removePIN(currentPIN: String) -> Bool {
         guard verifyPIN(currentPIN) else {
-            statusMessage = "Incorrect parent PIN."
+            statusMessage = String(localized: "Incorrect parent PIN.")
             return false
         }
         defaults.removeObject(forKey: Keys.pinHash)
         hasPIN = false
-        statusMessage = "Parent PIN removed."
+        statusMessage = String(localized: "Parent PIN removed.")
         return true
     }
 
@@ -191,15 +191,15 @@ final class FamilyModeService: ObservableObject {
         }
 
         statusMessage = timerEnabled
-            ? "Family Mode is on for \(durationMinutes) minutes."
-            : "Family Mode on."
+            ? String(localized: "Family Mode is on for \(durationMinutes) minutes.")
+            : String(localized: "Family Mode on.")
     }
 
     @discardableResult
     func stop(pin: String = "", displays: [DisplayInfo]) -> Bool {
         guard isActive else { return true }
         if hasPIN && !verifyPIN(pin) {
-            statusMessage = "Incorrect parent PIN."
+            statusMessage = String(localized: "Incorrect parent PIN.")
             return false
         }
 
@@ -225,7 +225,7 @@ final class FamilyModeService: ObservableObject {
             }
         }
 
-        statusMessage = "Family Mode is off. Your settings are back."
+        statusMessage = String(localized: "Family Mode is off. Your settings are back.")
         return true
     }
 
@@ -233,12 +233,12 @@ final class FamilyModeService: ObservableObject {
     func extendTimer(minutes: Int, pin: String = "") -> Bool {
         guard isActive, timerEnabled else { return false }
         if hasPIN && !verifyPIN(pin) {
-            statusMessage = "Incorrect parent PIN."
+            statusMessage = String(localized: "Incorrect parent PIN.")
             return false
         }
         secondsRemaining += max(minutes, 1) * 60
         warningBanner = nil
-        statusMessage = "Added \(minutes) minutes."
+        statusMessage = String(localized: "Added \(minutes) minutes.")
         return true
     }
 
@@ -250,22 +250,22 @@ final class FamilyModeService: ObservableObject {
         case .cloudflareFamily:
             if let provider = DNSPickerService.presets.first(where: { $0.id == "cloudflare-family" }) {
                 picker.apply(provider)
-                statusMessage = "Switching to Cloudflare Family."
+                statusMessage = String(localized: "Switching to Cloudflare Family.")
             }
         case .ciraFamily:
             if let provider = DNSPickerService.presets.first(where: { $0.id == "cira-family" }) {
                 picker.apply(provider)
-                statusMessage = "Switching to Canadian Shield Family."
+                statusMessage = String(localized: "Switching to Canadian Shield Family.")
             }
         case .nextDNS:
             guard let clean = FamilyModeCore.sanitizedNextDNSID(nextDNSID) else {
-                statusMessage = "Enter a NextDNS profile ID: 3 to 12 letters and numbers."
+                statusMessage = String(localized: "Enter a NextDNS profile ID: 3 to 12 letters and numbers.")
                 return
             }
             picker.nextDNSProfileID = clean
             if let provider = DNSPickerService.presets.first(where: { $0.isNextDNS }) {
                 picker.apply(provider)
-                statusMessage = "Opened the NextDNS profile \(clean)."
+                statusMessage = String(localized: "Opened the NextDNS profile \(clean).")
             }
         }
     }
@@ -279,15 +279,15 @@ final class FamilyModeService: ObservableObject {
                 disallowRemoval: disallowProfileRemoval
             )
         } catch FamilyModeCore.MobileConfigError.invalidNextDNSID {
-            statusMessage = "Enter a NextDNS profile ID: 3 to 12 letters and numbers."
+            statusMessage = String(localized: "Enter a NextDNS profile ID: 3 to 12 letters and numbers.")
             return
         } catch {
-            statusMessage = "Could not make the profile."
+            statusMessage = String(localized: "Could not make the profile.")
             return
         }
 
         let panel = NSSavePanel()
-        panel.title = "Save DNS Profile"
+        panel.title = String(localized: "Save DNS Profile")
         panel.nameFieldStringValue = "Navaja-\(dnsPreset.rawValue).mobileconfig"
         panel.allowedContentTypes = [UTType(filenameExtension: "mobileconfig") ?? .propertyList]
         panel.canCreateDirectories = true
@@ -295,9 +295,9 @@ final class FamilyModeService: ObservableObject {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try data.write(to: url, options: .atomic)
-            statusMessage = "Saved \(url.lastPathComponent). Double-click it, then install it in System Settings > Profiles from an administrator account."
+            statusMessage = String(localized: "Saved \(url.lastPathComponent). Double-click it, then install it in System Settings > Profiles from an administrator account.")
         } catch {
-            statusMessage = "Could not save the profile: \(error.localizedDescription)"
+            statusMessage = String(localized: "Could not save the profile: \(error.localizedDescription)")
         }
     }
 
@@ -325,8 +325,8 @@ final class FamilyModeService: ObservableObject {
 
     private func triggerExpiry() {
         let action = expiryAction
-        statusMessage = action == .lockScreen ? "Time's up. Locking the screen." : "Time's up. Logging out."
-        warningBanner = "Session ended."
+        statusMessage = action == .lockScreen ? String(localized: "Time's up. Locking the screen.") : String(localized: "Time's up. Logging out.")
+        warningBanner = String(localized: "Session ended.")
         Task.detached(priority: .userInitiated) {
             switch action {
             case .lockScreen:

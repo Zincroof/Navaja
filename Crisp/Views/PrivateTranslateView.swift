@@ -223,7 +223,7 @@ struct PrivateTranslateView: View {
     private var outputPane: some View {
         VStack(alignment: .leading, spacing: 4) {
             ScrollView {
-                Text(outputText.isEmpty ? "Translation appears here" : outputText)
+                Text(outputText.isEmpty ? String(localized: "Translation appears here") : outputText)
                     .font(.body)
                     .foregroundStyle(outputText.isEmpty ? .tertiary : .primary)
                     .textSelection(.enabled)
@@ -377,7 +377,7 @@ private struct TranslationRunnerModifier: ViewModifier {
         }
         #else
         content.onChange(of: triggerID) { _, _ in
-            onError("Translation is not available.")
+            onError(String(localized: "Translation is not available."))
         }
         #endif
     }

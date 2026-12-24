@@ -92,7 +92,7 @@ final class ClickguardService: ObservableObject {
     private func startTap() {
         stopTap()
         guard AXIsProcessTrusted() else {
-            statusMessage = "Allow Accessibility in System Settings."
+            statusMessage = String(localized: "Allow Accessibility in System Settings.")
             isEnabled = false
             return
         }
@@ -122,14 +122,14 @@ final class ClickguardService: ObservableObject {
             },
             userInfo: refcon
         ) else {
-            statusMessage = "Could not start. Check Accessibility in System Settings."
+            statusMessage = String(localized: "Could not start. Check Accessibility in System Settings.")
             isEnabled = false
             return
         }
 
         guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
             CGEvent.tapEnable(tap: tap, enable: false)
-            statusMessage = "Could not start. Try again."
+            statusMessage = String(localized: "Could not start. Try again.")
             isEnabled = false
             return
         }
@@ -138,7 +138,7 @@ final class ClickguardService: ObservableObject {
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
-        statusMessage = "Ignoring second clicks within \(debounceMs) ms."
+        statusMessage = String(localized: "Ignoring second clicks within \(debounceMs) ms.")
     }
 
     private func stopTap() {
@@ -150,9 +150,8 @@ final class ClickguardService: ObservableObject {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             runLoopSource = nil
         }
+        // A tap that never started leaves its reason on screen.
+        if eventTap != nil { statusMessage = nil }
         eventTap = nil
-        if statusMessage?.hasPrefix("Filtering") == true {
-            statusMessage = nil
-        }
     }
 }

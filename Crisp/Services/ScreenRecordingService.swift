@@ -171,7 +171,7 @@ final class ScreenRecordingService: ObservableObject {
             if options.showsClicks { ClickRingsService.shared.isEnabled = true }
             if options.showsKeys { KeystrokeVisualizerService.shared.isEnabled = true }
         }
-        awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Recording the screen")
+        awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: String(localized: "Recording the screen"))
         state = .recording(Date())
     }
 

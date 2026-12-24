@@ -12,7 +12,7 @@ private let recorderLog = Logger(subsystem: "com.crisp.app", category: "hotkey")
 /// semantics live in the binding: Settings commits immediately, the preset
 /// form holds the value in @State until Save.
 struct ShortcutRecorderRow: View {
-    let label: String
+    let label: LocalizedStringKey
     @Binding var shortcut: KeyboardShortcut?
     /// Extra leading inset so the row aligns under a section's icon chip.
     var leadingInset: CGFloat = 0
@@ -32,7 +32,7 @@ struct ShortcutRecorderRow: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(LocalizedStringKey(label))
+            Text(label)
                 .font(.body)
             Spacer()
             if isRecording {
@@ -110,12 +110,12 @@ struct ShortcutRecorderRow: View {
             }
             return nil
         }
-        recorderLog.info("recording started: \(label, privacy: .public)")
+        recorderLog.info("recording started")
     }
 
     private func stopRecording() {
         guard monitor != nil else { return }
-        recorderLog.info("recording stopped: \(label, privacy: .public)")
+        recorderLog.info("recording stopped")
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         isRecording = false

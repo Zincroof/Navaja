@@ -28,8 +28,8 @@ final class DNSPickerService: ObservableObject {
     static let presets: [Provider] = [
         Provider(
             id: "automatic",
-            name: "Automatic (DHCP)",
-            subtitle: "Use the DNS of your router or internet provider",
+            name: String(localized: "Automatic (DHCP)"),
+            subtitle: String(localized: "Use the DNS of your router or internet provider"),
             ipv4: [],
             dohURL: nil,
             isNextDNS: false
@@ -37,7 +37,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cloudflare",
             name: "Cloudflare",
-            subtitle: "Fast, privacy-first DNS",
+            subtitle: String(localized: "Fast, privacy-first DNS"),
             ipv4: ["1.1.1.1", "1.0.0.1"],
             dohURL: "https://cloudflare-dns.com/dns-query",
             isNextDNS: false
@@ -45,7 +45,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cloudflare-security",
             name: "Cloudflare Security",
-            subtitle: "Blocks malware and phishing",
+            subtitle: String(localized: "Blocks malware and phishing"),
             ipv4: ["1.1.1.2", "1.0.0.2"],
             dohURL: "https://security.cloudflare-dns.com/dns-query",
             isNextDNS: false
@@ -53,7 +53,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cloudflare-family",
             name: "Cloudflare Family",
-            subtitle: "Blocks malware and adult content",
+            subtitle: String(localized: "Blocks malware and adult content"),
             ipv4: ["1.1.1.3", "1.0.0.3"],
             dohURL: "https://family.cloudflare-dns.com/dns-query",
             isNextDNS: false
@@ -61,7 +61,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "quad9",
             name: "Quad9",
-            subtitle: "Swiss non-profit. Blocks malware.",
+            subtitle: String(localized: "Swiss non-profit. Blocks malware."),
             ipv4: ["9.9.9.9", "149.112.112.112"],
             dohURL: "https://dns.quad9.net/dns-query",
             isNextDNS: false
@@ -69,7 +69,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cira-private",
             name: "Canadian Shield Private",
-            subtitle: "Canadian. Blocks nothing.",
+            subtitle: String(localized: "Canadian. Blocks nothing."),
             ipv4: ["149.112.121.10", "149.112.122.10"],
             dohURL: "https://private.canadianshield.cira.ca/dns-query",
             isNextDNS: false
@@ -77,7 +77,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cira-protected",
             name: "Canadian Shield Protected",
-            subtitle: "Canadian. Blocks malware and phishing.",
+            subtitle: String(localized: "Canadian. Blocks malware and phishing."),
             ipv4: ["149.112.121.20", "149.112.122.20"],
             dohURL: "https://protected.canadianshield.cira.ca/dns-query",
             isNextDNS: false
@@ -85,7 +85,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "cira-family",
             name: "Canadian Shield Family",
-            subtitle: "Canadian. Blocks malware and adult content.",
+            subtitle: String(localized: "Canadian. Blocks malware and adult content."),
             ipv4: ["149.112.121.30", "149.112.122.30"],
             dohURL: "https://family.canadianshield.cira.ca/dns-query",
             isNextDNS: false
@@ -93,7 +93,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "adguard",
             name: "AdGuard DNS",
-            subtitle: "Blocks ads, trackers and phishing",
+            subtitle: String(localized: "Blocks ads, trackers and phishing"),
             ipv4: ["94.140.14.14", "94.140.15.15"],
             dohURL: "https://dns.adguard-dns.com/dns-query",
             isNextDNS: false
@@ -101,7 +101,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "mullvad-base",
             name: "Mullvad Base",
-            subtitle: "Keeps no logs. Blocks ads, trackers and malware.",
+            subtitle: String(localized: "Keeps no logs. Blocks ads, trackers and malware."),
             ipv4: ["194.242.2.3"],
             dohURL: "https://base.dns.mullvad.net/dns-query",
             isNextDNS: false
@@ -109,7 +109,7 @@ final class DNSPickerService: ObservableObject {
         Provider(
             id: "nextdns",
             name: "NextDNS (Custom Profile)",
-            subtitle: "Uses your own NextDNS settings. Paste your profile ID.",
+            subtitle: String(localized: "Uses your own NextDNS settings. Paste your profile ID."),
             ipv4: ["45.90.28.0", "45.90.30.0"],
             dohURL: nil,
             isNextDNS: true
@@ -192,18 +192,18 @@ final class DNSPickerService: ObservableObject {
         guard !isApplying else { return }
         if provider.isNextDNS {
             guard let url = nextDNSProfileURL else {
-                statusMessage = "Enter your NextDNS profile ID first, such as a1b2c3."
+                statusMessage = String(localized: "Enter your NextDNS profile ID first, such as a1b2c3.")
                 return
             }
             NSWorkspace.shared.open(url)
-            statusMessage = "Opened the NextDNS profile \(nextDNSProfileID)."
+            statusMessage = String(localized: "Opened the NextDNS profile \(nextDNSProfileID).")
             return
         }
 
         let service = selectedService
         let servers = provider.ipv4
         isApplying = true
-        statusMessage = "Switching \(service) to \(provider.name)…"
+        statusMessage = String(localized: "Switching \(service) to \(provider.name)…")
 
         Task.detached(priority: .userInitiated) {
             let args = ["-setdnsservers", service] + (servers.isEmpty ? ["Empty"] : servers)
@@ -224,14 +224,14 @@ final class DNSPickerService: ObservableObject {
         guard let urlString else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(urlString, forType: .string)
-        statusMessage = "Copied the encrypted DNS address of \(provider.name)."
+        statusMessage = String(localized: "Copied the encrypted DNS address of \(provider.name).")
     }
 
     func runSpeedTest() {
         guard !isTesting, OnlineNotice.dnsTest.accept() else { return }
         isTesting = true
         latencies = [:]
-        statusMessage = "Testing speed…"
+        statusMessage = String(localized: "Testing speed…")
 
         let targets = Self.presets.compactMap { preset -> (String, String)? in
             guard let host = preset.testHost else { return nil }
@@ -258,9 +258,9 @@ final class DNSPickerService: ObservableObject {
                 if let fastestID = self.fastestProviderID,
                    let fastest = Self.presets.first(where: { $0.id == fastestID }),
                    case .ms(let ms) = finalResults[fastestID] {
-                    self.statusMessage = "Fastest: \(fastest.name) (\(ms) ms)."
+                    self.statusMessage = String(localized: "Fastest: \(fastest.name) (\(ms) ms).")
                 } else {
-                    self.statusMessage = "No DNS service answered. Check your internet connection."
+                    self.statusMessage = String(localized: "No DNS service answered. Check your internet connection.")
                 }
             }
         }

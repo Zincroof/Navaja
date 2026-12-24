@@ -100,7 +100,7 @@ final class CleaningService: ObservableObject {
         let moved = await Task.detached(priority: .utility) {
             list.filter { item in CleaningPlan.mayMove(item.url, from: Self.folders(item.kind)) && (try? FileManager.default.trashItem(at: item.url, resultingItemURL: nil)) != nil }
         }.value
-        let gone = Set(moved.map(\.id)), size = moved.reduce(0) { $0 + $1.bytes }.formatted(.byteCount(style: .file))
+        let gone = Set(moved.map(\.id)), size = moved.reduce(0) { $0 + $1.bytes }.formatted(.byteCount(style: .file, spellsOutZero: false))
         items.removeAll { gone.contains($0.id) }
         let left = list.count - moved.count
         message = left == 0 ? String(localized: "Moved \(moved.count) items (\(size)) to the Trash.") : String(localized: "Moved \(moved.count) items (\(size)) to the Trash. \(left) could not be moved.")

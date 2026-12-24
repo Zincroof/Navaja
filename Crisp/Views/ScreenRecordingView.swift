@@ -195,7 +195,7 @@ private struct ClipView: View {
     private var facts: String {
         var parts = [NowPlaying.clock(model.shownSeconds)]
         if model.pixels != .zero { parts.append("\(Int(model.pixels.width)) × \(Int(model.pixels.height))") }
-        if let bytes = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize { parts.append(Int64(bytes).formatted(.byteCount(style: .file))) }
+        if let bytes = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize { parts.append(Int64(bytes).formatted(.byteCount(style: .file, spellsOutZero: false))) }
         return parts.joined(separator: ", ")
     }
 
@@ -216,7 +216,7 @@ private struct ClipView: View {
                 case .gif: try await exporter.gif(url, range: model.range, width: width, framesPerSecond: speed, to: target)
                 }
                 let bytes = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                message = String(localized: "Saved \(target.lastPathComponent) (\(Int64(bytes).formatted(.byteCount(style: .file)))).")
+                message = String(localized: "Saved \(target.lastPathComponent) (\(Int64(bytes).formatted(.byteCount(style: .file, spellsOutZero: false)))).")
             } catch { message = error.localizedDescription }
         }
     }

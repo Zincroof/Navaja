@@ -52,7 +52,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
         baseline = current
         UserDefaults.standard.set(Array(current).sorted(), forKey: baselineKey)
         alerts.removeAll()
-        statusMessage = "List accepted (\(current.count) item\(current.count == 1 ? "" : "s"))."
+        statusMessage = (current.count == 1 ? String(localized: "List accepted (1 item).") : String(localized: "List accepted (\(current.count) items)."))
     }
 
     func dismissAlert(_ alert: Alert) {
@@ -78,7 +78,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
 
         let fd = open(folder.path, O_EVTONLY)
         guard fd >= 0 else {
-            statusMessage = "Couldn't watch ~/Library/LaunchAgents."
+            statusMessage = String(localized: "Couldn't watch ~/Library/LaunchAgents.")
             return
         }
         fileDescriptor = fd
@@ -99,7 +99,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
         source = src
         src.resume()
         checkForNewAgents()
-        statusMessage = "Watching for new startup items (\(baseline.count) known)."
+        statusMessage = String(localized: "Watching for new startup items (\(baseline.count) known).")
     }
 
     private func stopWatching() {
@@ -124,7 +124,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
             alerts.insert(Alert(id: "\(name)-\(Date().timeIntervalSince1970)", name: name, url: url, detectedAt: Date()), at: 0)
         }
         if !newlyAdded.isEmpty {
-            statusMessage = "Found \(newlyAdded.count) new startup item\(newlyAdded.count == 1 ? "" : "s")."
+            statusMessage = (newlyAdded.count == 1 ? String(localized: "Found 1 new startup item.") : String(localized: "Found \(newlyAdded.count) new startup items."))
         }
     }
 

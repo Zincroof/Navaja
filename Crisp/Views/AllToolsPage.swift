@@ -89,7 +89,7 @@ private struct SetButton: View {
                     if isActive { Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint) }
                 }
                 Text(LocalizedStringKey(suite.tagline)).font(.caption).foregroundStyle(.secondary)
-                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading).minimumScaleFactor(0.8)
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)

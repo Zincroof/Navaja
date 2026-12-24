@@ -25,8 +25,8 @@ final class PrivacyHardeningService: ObservableObject {
     static let items: [ToggleItem] = [
         ToggleItem(
             id: "apple-ads",
-            title: "Turn Off Personalized Apple Ads",
-            detail: "For the App Store, News and Stocks",
+            title: String(localized: "Turn Off Personalized Apple Ads"),
+            detail: String(localized: "For the App Store, News and Stocks"),
             domain: "com.apple.AdLib",
             key: "allowApplePersonalizedAdvertising",
             privateValue: "0",
@@ -35,8 +35,8 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "lookup-suggestions",
-            title: "Turn Off Look Up Web Suggestions",
-            detail: "Look Up stops sending the words you select to Apple",
+            title: String(localized: "Turn Off Look Up Web Suggestions"),
+            detail: String(localized: "Look Up stops sending the words you select to Apple"),
             domain: "com.apple.lookup.shared",
             key: "LookupSuggestionsDisabled",
             privateValue: "1",
@@ -45,8 +45,8 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "siri-analytics",
-            title: "Turn Off Siri Data Sharing",
-            detail: "Stops sharing Siri and Dictation recordings with Apple",
+            title: String(localized: "Turn Off Siri Data Sharing"),
+            detail: String(localized: "Stops sharing Siri and Dictation recordings with Apple"),
             domain: "com.apple.assistant.support",
             key: "Siri Data Sharing Opt-In Status",
             privateValue: "2",
@@ -55,7 +55,7 @@ final class PrivacyHardeningService: ObservableObject {
         ),
         ToggleItem(
             id: "crash-dialog",
-            title: "Hide Crash Messages",
+            title: String(localized: "Hide Crash Messages"),
             detail: "macOS stops asking to send a report when an app crashes",
             domain: "com.apple.CrashReporter",
             key: "DialogType",
@@ -74,17 +74,17 @@ final class PrivacyHardeningService: ObservableObject {
     static let settingsLinks: [SettingsLink] = [
         SettingsLink(
             id: "analytics",
-            title: "Analytics & Improvements…",
+            title: String(localized: "Analytics & Improvements…"),
             urlString: "x-apple.systempreferences:com.apple.preference.security?Privacy_Analytics"
         ),
         SettingsLink(
             id: "advertising",
-            title: "Apple Advertising…",
+            title: String(localized: "Apple Advertising…"),
             urlString: "x-apple.systempreferences:com.apple.preference.security?Privacy_Advertising"
         ),
         SettingsLink(
             id: "siri",
-            title: "Siri & Dictation…",
+            title: String(localized: "Siri & Dictation…"),
             urlString: "x-apple.systempreferences:com.apple.Siri-Settings.extension"
         )
     ]

@@ -118,12 +118,12 @@ struct FileUsageView: View {
             }
             .overlay {
                 if service.users.isEmpty, !service.isChecking {
-                    Text(service.status ?? "Choose something to check.")
+                    Text(service.status ?? String(localized: "Choose something to check."))
                         .foregroundStyle(.secondary).multilineTextAlignment(.center).padding(40)
                 }
             }
             if !service.users.isEmpty {
-                Text(service.status ?? "Quit closes the app normally. It can still ask to save.")
+                Text(service.status ?? String(localized: "Quit closes the app normally. It can still ask to save."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

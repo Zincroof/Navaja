@@ -42,18 +42,18 @@ final class DiskCleanerService: ObservableObject {
         let allowedRoots = Self.allowedRoots(for: category.id)
         let safeItems = category.items.filter { Self.isSafeDirectChild($0, ofAny: allowedRoots) }
         guard !safeItems.isEmpty else {
-            lastStatus = "No \(category.title.lowercased()) left to clean."
+            lastStatus = String(localized: "No \(category.title.lowercased()) left to clean.")
             return
         }
         NSWorkspace.shared.recycle(safeItems) { [weak self] recycled, error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if let error {
-                    self.lastStatus = "Could not clean \(category.title): \(error.localizedDescription)"
+                    self.lastStatus = String(localized: "Could not clean \(category.title): \(error.localizedDescription)")
                     return
                 }
                 self.categories.removeAll { $0.id == category.id }
-                self.lastStatus = "Moved \(recycled.count) \(category.title.lowercased()) items (~\(AppUninstallerService.formatBytes(category.bytes))) to Trash."
+                self.lastStatus = String(localized: "Moved \(recycled.count) \(category.title.lowercased()) items (~\(AppUninstallerService.formatBytes(category.bytes))) to Trash.")
             }
         }
     }
@@ -80,10 +80,10 @@ final class DiskCleanerService: ObservableObject {
     nonisolated private static func scanCategories() -> [Category] {
         let home = FileManager.default.homeDirectoryForCurrentUser
         let candidates: [(String, String, String, [URL], Set<String>)] = [
-            ("caches", "User App Caches", "Temporary files. Apps make new ones when needed.", [home.appendingPathComponent("Library/Caches")], ["Homebrew"]),
-            ("logs", "App Logs", "Old log files from your apps", [home.appendingPathComponent("Library/Logs")], []),
-            ("xcode", "Xcode DerivedData", "Old build files. Xcode makes new ones when needed.", [home.appendingPathComponent("Library/Developer/Xcode/DerivedData")], []),
-            ("homebrew", "Homebrew Downloads", "Cached installer archives", [home.appendingPathComponent("Library/Caches/Homebrew")], [])
+            ("caches", String(localized: "User App Caches"), String(localized: "Temporary files. Apps make new ones when needed."), [home.appendingPathComponent("Library/Caches")], ["Homebrew"]),
+            ("logs", String(localized: "App Logs"), String(localized: "Old log files from your apps"), [home.appendingPathComponent("Library/Logs")], []),
+            ("xcode", String(localized: "Xcode DerivedData"), String(localized: "Old build files. Xcode makes new ones when needed."), [home.appendingPathComponent("Library/Developer/Xcode/DerivedData")], []),
+            ("homebrew", String(localized: "Homebrew Downloads"), String(localized: "Cached installer archives"), [home.appendingPathComponent("Library/Caches/Homebrew")], [])
         ]
         var results: [Category] = []
         for (id, title, detail, dirs, excluded) in candidates {

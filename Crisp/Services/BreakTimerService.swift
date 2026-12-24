@@ -16,17 +16,17 @@ final class BreakTimerService: ObservableObject {
 
         var title: String {
             switch self {
-            case .eyeBreak: "20 min (Eyes)"
-            case .pomodoro: "25 min (Focus)"
-            case .deepWork: "50 min (Focus)"
+            case .eyeBreak: String(localized: "20 min (Eyes)")
+            case .pomodoro: String(localized: "25 min (Focus)")
+            case .deepWork: String(localized: "50 min (Focus)")
             }
         }
 
         var message: String {
             switch self {
-            case .eyeBreak: "Look at something 20 feet (6 m) away for 20 seconds."
-            case .pomodoro: "Stand up and stretch for a few minutes."
-            case .deepWork: "Take a 10-minute break."
+            case .eyeBreak: String(localized: "Look at something 20 feet (6 m) away for 20 seconds.")
+            case .pomodoro: String(localized: "Stand up and stretch for a few minutes.")
+            case .deepWork: String(localized: "Take a 10-minute break.")
             }
         }
     }

@@ -36,7 +36,7 @@ struct AllShortcutsView: View {
                     ForEach(ShortcutGroup.allCases, id: \.self) { group in
                         let rows = shown.filter { $0.group == group }
                         if !rows.isEmpty {
-                            Section(LocalizedStringKey(group.rawValue)) { ForEach(rows) { row($0, all) } }
+                            Section(group.title) { ForEach(rows) { row($0, all) } }
                         }
                     }
                 }
@@ -52,7 +52,7 @@ struct AllShortcutsView: View {
 
     private func row(_ entry: Entry, _ all: [Entry]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            ShortcutRecorderRow(label: entry.title, shortcut: Binding(get: { entry.shortcut }, set: { change(entry, to: $0, all) }), stopsOnPanelClose: false)
+            ShortcutRecorderRow(label: "\(entry.title)", shortcut: Binding(get: { entry.shortcut }, set: { change(entry, to: $0, all) }), stopsOnPanelClose: false)
                 .padding(.horizontal, -12)  // the row's own inset is for the panel
             if let shortcut = entry.shortcut,
                let clash = ShortcutClash.find(for: shortcut, others: all.filter { $0.id != entry.id }.map { ($0.title, $0.shortcut) }, system: system) {
@@ -78,7 +78,7 @@ struct AllShortcutsView: View {
     }
 
     private func matches(_ entry: Entry) -> Bool {
-        [entry.title, entry.group.rawValue, entry.shortcut?.display ?? ""].contains { $0.localizedStandardContains(search) }
+        [entry.title, entry.group.title, entry.shortcut?.display ?? ""].contains { $0.localizedStandardContains(search) }
     }
 
     private var entries: [Entry] {
@@ -88,9 +88,9 @@ struct AllShortcutsView: View {
             }
         }
         var list = [
-            fixed("Brightness Up", .displays, \.brightnessUpShortcut), fixed("Brightness Down", .displays, \.brightnessDownShortcut),
-            fixed("Toggle HiDPI", .displays, \.hidpiShortcut),
-            fixed("Volume Up", .sound, \.volumeUpShortcut), fixed("Volume Down", .sound, \.volumeDownShortcut), fixed("Mute", .sound, \.muteShortcut)
+            fixed(String(localized: "Brightness Up"), .displays, \.brightnessUpShortcut), fixed(String(localized: "Brightness Down"), .displays, \.brightnessDownShortcut),
+            fixed(String(localized: "Toggle HiDPI"), .displays, \.hidpiShortcut),
+            fixed(String(localized: "Volume Up"), .sound, \.volumeUpShortcut), fixed(String(localized: "Volume Down"), .sound, \.volumeDownShortcut), fixed(String(localized: "Mute"), .sound, \.muteShortcut)
         ]
         list += presets.presets.map { preset in
             Entry(id: preset.id.uuidString, title: preset.name, group: .presets, shortcut: preset.shortcut) {

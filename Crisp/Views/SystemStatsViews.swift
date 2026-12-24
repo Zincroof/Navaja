@@ -33,8 +33,8 @@ final class SystemStatsModel: ObservableObject {
         ports = await Task.detached { PowerReader.ports() }.value.filter(\.isConnected)
     }
 
-    static func bytes(_ count: some BinaryInteger) -> String { Int64(count).formatted(.byteCount(style: .memory)) }
-    static func fileBytes(_ count: some BinaryInteger) -> String { Int64(count).formatted(.byteCount(style: .file)) }
+    static func bytes(_ count: some BinaryInteger) -> String { Int64(count).formatted(.byteCount(style: .memory, spellsOutZero: false)) }
+    static func fileBytes(_ count: some BinaryInteger) -> String { Int64(count).formatted(.byteCount(style: .file, spellsOutZero: false)) }
     /// Whole gigabytes, for disks.
     static func gigabytes(_ count: Int64) -> String { "\(Int((Double(count) / 1e9).rounded())) GB" }
     static func percent(_ value: Double) -> String { value.formatted(.percent.precision(.fractionLength(0))) }

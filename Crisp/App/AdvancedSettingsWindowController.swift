@@ -19,31 +19,31 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         (nil, [.about])
     ] }
 
-    /// The key in the string catalog.
+    /// The name in the user's language.
     var name: String {
         switch self {
-        case .general: "General"
-        case .tools: "All Tools"
-        case .displays: "Displays"
-        case .presets: "Presets & Layout"
-        case .dayNight: "Day & Night"
-        case .virtualDisplays: "Virtual Displays"
-        case .spaces: "Spaces"
-        case .windows: "Windows"
-        case .menuBar: "Menu Bar"
-        case .notch: "Notch"
-        case .sound: "Sound"
-        case .keyboard: "Keyboard"
-        case .mouse: "Mouse"
-        case .clipboard: "Clipboard & Text"
-        case .capture: "Screenshots & Color"
-        case .files: "Files"
-        case .everyday: "Everyday"
-        case .power: "Power & Cables"
-        case .system: "System"
-        case .cleanup: "Cleanup & Repair"
-        case .privacy: "Privacy & Security"
-        case .about: "About"
+        case .general: String(localized: "General")
+        case .tools: String(localized: "All Tools")
+        case .displays: String(localized: "Displays")
+        case .presets: String(localized: "Presets & Layout")
+        case .dayNight: String(localized: "Day & Night")
+        case .virtualDisplays: String(localized: "Virtual Displays")
+        case .spaces: String(localized: "Spaces")
+        case .windows: String(localized: "Windows")
+        case .menuBar: String(localized: "Menu Bar")
+        case .notch: String(localized: "Notch")
+        case .sound: String(localized: "Sound")
+        case .keyboard: String(localized: "Keyboard")
+        case .mouse: String(localized: "Mouse")
+        case .clipboard: String(localized: "Clipboard & Text")
+        case .capture: String(localized: "Screenshots & Color")
+        case .files: String(localized: "Files")
+        case .everyday: String(localized: "Everyday")
+        case .power: String(localized: "Power & Cables")
+        case .system: String(localized: "System")
+        case .cleanup: String(localized: "Cleanup & Repair")
+        case .privacy: String(localized: "Privacy & Security")
+        case .about: String(localized: "About")
         }
     }
 

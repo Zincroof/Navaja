@@ -14,6 +14,15 @@ final class AppUninstallerService: ObservableObject {
         case name = "Name"
 
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .size: String(localized: "Size")
+            case .lastUsed: String(localized: "Last Used")
+            case .installed: String(localized: "Date Installed")
+            case .name: String(localized: "Name")
+            }
+        }
     }
 
     struct InstalledApp: Identifiable, Sendable {
@@ -78,19 +87,19 @@ final class AppUninstallerService: ObservableObject {
             urls.append(rem)
         }
         guard !urls.isEmpty else {
-            lastStatus = "Skipped \(app.name): path is no longer in an expected location."
+            lastStatus = String(localized: "Skipped \(app.name): path is no longer in an expected location.")
             return
         }
         NSWorkspace.shared.recycle(urls) { [weak self] recycled, error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 if let error {
-                    self.lastStatus = "Could not remove \(app.name): \(error.localizedDescription)"
+                    self.lastStatus = String(localized: "Could not remove \(app.name): \(error.localizedDescription)")
                     return
                 }
                 self.apps.removeAll { $0.id == app.id }
                 let freed = Self.formatBytes(app.totalSize)
-                self.lastStatus = "Moved \(app.name) (\(recycled.count) items, ~\(freed)) to Trash."
+                self.lastStatus = String(localized: "Moved \(app.name) (\(recycled.count) items, ~\(freed)) to Trash.")
             }
         }
     }

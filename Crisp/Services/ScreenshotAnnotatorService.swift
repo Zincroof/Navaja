@@ -25,7 +25,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
     }
 
     /// A scrolling screenshot.
-    func use(_ picture: CGImage) { applyLoadedImage(picture, message: "Scrolling screenshot taken.") }
+    func use(_ picture: CGImage) { applyLoadedImage(picture, message: String(localized: "Scrolling screenshot taken.")) }
 
     /// Small enough to draw while you mark it up.
     private static func preview(_ picture: CGImage) -> CGImage {
@@ -56,24 +56,24 @@ final class ScreenshotAnnotatorService: ObservableObject {
         let pasteboard = NSPasteboard.general
         guard let image = NSImage(pasteboard: pasteboard),
               let cg = Self.cgImage(from: image) else {
-            statusMessage = "No image found on the clipboard."
+            statusMessage = String(localized: "No image found on the clipboard.")
             return
         }
-        applyLoadedImage(cg, message: "Opened the image from the clipboard.")
+        applyLoadedImage(cg, message: String(localized: "Opened the image from the clipboard."))
     }
 
     func openImageFile() {
         let panel = NSOpenPanel()
-        panel.title = "Open Image to Annotate"
+        panel.title = String(localized: "Open Image to Annotate")
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard let image = NSImage(contentsOf: url),
               let cg = Self.cgImage(from: image) else {
-            statusMessage = "Could not open \(url.lastPathComponent)."
+            statusMessage = String(localized: "Could not open \(url.lastPathComponent).")
             return
         }
-        applyLoadedImage(cg, message: "Opened \(url.lastPathComponent).")
+        applyLoadedImage(cg, message: String(localized: "Opened \(url.lastPathComponent)."))
     }
 
     func addAnnotation(_ annotation: ScreenshotAnnotatorCore.Annotation) {
@@ -92,38 +92,38 @@ final class ScreenshotAnnotatorService: ObservableObject {
     func copyRenderedImage() {
         guard let png = renderedPNGData(),
               let image = NSImage(data: png) else {
-            statusMessage = "Nothing to copy."
+            statusMessage = String(localized: "Nothing to copy.")
             return
         }
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.writeObjects([image])
-        statusMessage = "Copied."
+        statusMessage = String(localized: "Copied.")
     }
 
     func saveRenderedImage() {
         guard let png = renderedPNGData() else {
-            statusMessage = "Nothing to save."
+            statusMessage = String(localized: "Nothing to save.")
             return
         }
         let panel = NSSavePanel()
-        panel.title = "Save Annotated Screenshot"
+        panel.title = String(localized: "Save Annotated Screenshot")
         panel.nameFieldStringValue = ScreenshotAnnotatorCore.exportFilename()
         panel.allowedContentTypes = [.png]
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try png.write(to: url, options: .atomic)
-            statusMessage = "Saved \(url.lastPathComponent)."
+            statusMessage = String(localized: "Saved \(url.lastPathComponent).")
         } catch {
-            statusMessage = "Save failed: \(error.localizedDescription)"
+            statusMessage = String(localized: "Save failed: \(error.localizedDescription)")
         }
     }
 
     private func capture(arguments: [String]) {
         guard !isCapturing else { return }
         isCapturing = true
-        statusMessage = "Waiting for capture…"
+        statusMessage = String(localized: "Waiting for capture…")
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("navaja-capture-\(UUID().uuidString).png")
 
@@ -138,7 +138,7 @@ final class ScreenshotAnnotatorService: ObservableObject {
             } catch {
                 await MainActor.run {
                     self.isCapturing = false
-                    self.statusMessage = "Could not take a screenshot."
+                    self.statusMessage = String(localized: "Could not take a screenshot.")
                 }
                 return
             }
@@ -149,14 +149,14 @@ final class ScreenshotAnnotatorService: ObservableObject {
                   let cg = Self.cgImage(from: image) else {
                 await MainActor.run {
                     self.isCapturing = false
-                    self.statusMessage = "Capture cancelled."
+                    self.statusMessage = String(localized: "Capture cancelled.")
                 }
                 return
             }
 
             await MainActor.run {
                 self.isCapturing = false
-                self.applyLoadedImage(cg, message: "Screenshot: \(cg.width) × \(cg.height) pixels.")
+                self.applyLoadedImage(cg, message: String(localized: "Screenshot: \(String(cg.width)) × \(String(cg.height)) pixels."))
             }
         }
     }

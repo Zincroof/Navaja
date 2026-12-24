@@ -79,7 +79,7 @@ struct CommandPaletteView: View {
                 Spacer()
                 Picker("Mode", selection: $mode) {
                     ForEach(Mode.allCases) { item in
-                        Text(item.rawValue).tag(item)
+                        Text(item == .search ? "Command" : item == .snippets ? "Snippets" : "Scratchpad").tag(item)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -178,7 +178,7 @@ struct CommandPaletteView: View {
                     newTrigger = ""
                     newTitle = ""
                     newBody = ""
-                    feedback = "Snippet saved locally."
+                    feedback = String(localized: "Snippet saved locally.")
                 }
                 .controlSize(.small)
                 .disabled(newTitle.trimmingCharacters(in: .whitespaces).isEmpty ||
@@ -206,7 +206,7 @@ struct CommandPaletteView: View {
                                         .lineLimit(1)
                                 }
                                 Spacer()
-                                Button("Copy") { copy(SnippetService.fill(snippet.body).text, label: "Copied snippet “\(snippet.title)”.") }
+                                Button("Copy") { copy(SnippetService.fill(snippet.body).text, label: String(localized: "Copied snippet “\(snippet.title)”.")) }
                                     .controlSize(.mini)
                                 Button("Delete") { store.removeSnippet(id: snippet.id) }
                                     .controlSize(.mini)
@@ -233,7 +233,7 @@ struct CommandPaletteView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Copy All") { copy(store.scratchpad, label: "Copied scratchpad.") }
+                Button("Copy All") { copy(store.scratchpad, label: String(localized: "Copied scratchpad.")) }
                     .controlSize(.small)
                     .disabled(store.scratchpad.isEmpty)
                 Button("Clear") { store.scratchpad = "" }
@@ -246,11 +246,11 @@ struct CommandPaletteView: View {
     private func activate(_ result: CommandPaletteEngine.SearchResult) {
         switch result.kind {
         case .calculation(let formatted, _):
-            copy(formatted, label: "Copied \(formatted).")
+            copy(formatted, label: String(localized: "Copied \(formatted)."))
         case .snippet(let snippet):
-            copy(SnippetService.fill(snippet.body).text, label: "Copied snippet “\(snippet.title)”.")
+            copy(SnippetService.fill(snippet.body).text, label: String(localized: "Copied snippet “\(snippet.title)”."))
         case .emoji(let entry):
-            copy(entry.symbol, label: "Copied \(entry.symbol).")
+            copy(entry.symbol, label: String(localized: "Copied \(entry.symbol)."))
         case .openURL(let url):
             NSWorkspace.shared.open(url)
             dismiss()

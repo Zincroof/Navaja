@@ -70,7 +70,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Radial menu
    - [x] Free online wallpapers, and one picture across all displays
    - [x] Scheduled cleaning, cleanup of files saved by chat apps
-   - [ ] More languages
+   - [x] More languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [ ] Adjustable voice isolation, voice changer
@@ -80,6 +80,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Phone remote, then one keyboard and mouse across Mac, Windows and Linux
    - [ ] Research: Always on Top
 7. **Just for fun**
+   - [ ] Spotify in the notch: like a song, pick a playlist, search and see the real queue (needs a Spotify sign-in and goes online, only when turned on). Playing, skipping and lyrics already come through macOS.
+   - [ ] YouTube in the notch: subscriptions, playlists and search (needs a Google sign-in and goes online, only when turned on). Videos playing in a browser already come through macOS.
    - [ ] Notch pet
 
 ## Shipped on `origin/main`
@@ -222,7 +224,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Quit Several Apps** (`QuitAppsService`: pick from a list and close them together)
 - [x] **All Shortcuts in One List** (`AllShortcutsView`: change any of them and see clashes)
 - [x] **Scheduled Cleaning** and **Chat App Files** (old installers, caches and logs, and what chat apps left in Downloads; always to the Trash)
-- [ ] **More Languages**
+- [x] **More Languages**
 
 **Windows and Dock**
 - [x] **Dock Previews & Dock Clicks** (see an app's windows, click its icon to minimize or switch them)

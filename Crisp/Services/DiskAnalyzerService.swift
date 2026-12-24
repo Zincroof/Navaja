@@ -37,7 +37,7 @@ final class DiskAnalyzerService: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Analyze"
+        panel.prompt = String(localized: "Analyze")
         panel.directoryURL = currentURL
         if panel.runModal() == .OK, let url = panel.url {
             scan(url: url)
@@ -49,7 +49,7 @@ final class DiskAnalyzerService: ObservableObject {
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
-        statusMessage = "Scan cancelled."
+        statusMessage = String(localized: "Scan cancelled.")
     }
 
     func scan(url: URL) {
@@ -60,7 +60,7 @@ final class DiskAnalyzerService: ObservableObject {
         entries = []
         totalBytes = 0
         isScanning = true
-        statusMessage = "Scanning \(url.lastPathComponent)…"
+        statusMessage = String(localized: "Scanning \(url.lastPathComponent)…")
 
         scanTask = Task.detached(priority: .utility) {
             let result = Self.measureImmediateChildren(of: url)
@@ -71,7 +71,7 @@ final class DiskAnalyzerService: ObservableObject {
                 self.totalBytes = result.total
                 self.isScanning = false
                 self.statusMessage = result.entries.isEmpty
-                    ? "This folder is empty or can't be opened."
+                    ? String(localized: "This folder is empty or can't be opened.")
                     : "\(result.entries.count) items · \(AppUninstallerService.formatBytes(result.total)) total"
             }
         }

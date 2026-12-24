@@ -662,7 +662,7 @@ private struct ClickguardRow: View {
             Stepper("Debounce: \(clickguard.debounceMs) ms", value: $clickguard.debounceMs, in: 20...150, step: 5)
                 .font(.caption.monospacedDigit())
             if clickguard.blockedCount > 0 {
-                Text("Stopped \(clickguard.blockedCount) extra click\(clickguard.blockedCount == 1 ? "" : "s").")
+                Text(clickguard.blockedCount == 1 ? "Stopped 1 extra click." : "Stopped \(clickguard.blockedCount) extra clicks.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

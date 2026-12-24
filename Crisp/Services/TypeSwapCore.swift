@@ -146,13 +146,13 @@ enum TypeSwapCore {
 
     static func statusSummary(isEnabled: Bool, slotCount: Int, shortcutTitle: String) -> String {
         guard isEnabled else {
-            return "Jump between the text boxes you are typing in"
+            return String(localized: "Jump between the text boxes you are typing in")
         }
         if slotCount == 0 {
-            return "On (\(shortcutTitle)). Click in a text box to add it."
+            return String(localized: "On (\(shortcutTitle)). Click in a text box to add it.")
         }
-        let noun = slotCount == 1 ? "text box" : "text boxes"
-        return "On (\(shortcutTitle)). \(slotCount) \(noun) ready."
+        return slotCount == 1 ? String(localized: "On (\(shortcutTitle)). 1 text box ready.")
+            : String(localized: "On (\(shortcutTitle)). \(slotCount) text boxes ready.")
     }
 
     struct MRUTracker: Equatable, Sendable {

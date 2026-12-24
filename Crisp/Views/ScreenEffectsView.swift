@@ -11,7 +11,7 @@ struct ScreenEffectsView: View {
             if effects.darkModeAvailable {
                 EffectCircleButton(
                     glyph: .darkMode,
-                    label: "Dark Mode",
+                    label: String(localized: "Dark Mode"),
                     isOn: effects.darkModeEnabled
                 ) {
                     effects.setDarkMode(!effects.darkModeEnabled)
@@ -21,7 +21,7 @@ struct ScreenEffectsView: View {
             if effects.nightShiftAvailable {
                 EffectCircleButton(
                     glyph: .nightShift,
-                    label: "Night Shift",
+                    label: String(localized: "Night Shift"),
                     isOn: effects.nightShiftEnabled,
                     onFill: .orange,
                     onIcon: .white
@@ -33,7 +33,7 @@ struct ScreenEffectsView: View {
             if effects.trueToneAvailable {
                 EffectCircleButton(
                     glyph: .trueTone,
-                    label: "True Tone",
+                    label: String(localized: "True Tone"),
                     isOn: effects.trueToneEnabled,
                     onFill: .blue,
                     onIcon: .white
@@ -42,7 +42,7 @@ struct ScreenEffectsView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            EffectCircleButton(glyph: .warmth, label: "Warmth", isOn: dayNight.settings.warmthOn,
+            EffectCircleButton(glyph: .warmth, label: String(localized: "Warmth"), isOn: dayNight.settings.warmthOn,
                                onFill: .orange, onIcon: .white) {
                 dayNight.settings.warmthOn.toggle()
             }
@@ -75,12 +75,6 @@ private struct EffectCircleButton: View {
     var onIcon: Color = .black
     let action: () -> Void
 
-    /// Resolve the label key through NSLocalizedString; Text(String) does not
-    /// auto-localize unlike Text(LocalizedStringKey).
-    private var localizedLabel: String {
-        NSLocalizedString(label, comment: "")
-    }
-
     var body: some View {
         Button {
             action()
@@ -93,18 +87,20 @@ private struct EffectCircleButton: View {
                     EffectGlyphView(glyph: glyph, color: isOn ? onIcon : .primary.opacity(0.85))
                 }
                 VStack(spacing: 1) {
-                    Text(localizedLabel)
+                    Text(label)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundColor(.primary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                     Text(isOn ? "On" : "Off")
                         .font(.system(size: 11))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundColor(.secondaryReadable)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(InstantPressStyle())
-        .accessibilityLabel(isOn ? "\(localizedLabel), on" : "\(localizedLabel), off")
+        .accessibilityLabel(isOn ? "\(label), on" : "\(label), off")
         .accessibilityAddTraits(.isButton)
     }
 }

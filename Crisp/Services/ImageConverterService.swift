@@ -44,12 +44,12 @@ final class ImageConverterService: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.message = "Choose where to save the new images."
-        panel.prompt = "Save Here"
+        panel.message = String(localized: "Choose where to save the new images.")
+        panel.prompt = String(localized: "Save Here")
         panel.directoryURL = files.first?.deletingLastPathComponent()
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         isWorking = true
-        status = "Converting…"
+        status = String(localized: "Converting…")
         let files = files, options = options
         Task {
             let done = await Task.detached(priority: .userInitiated) {
@@ -58,7 +58,8 @@ final class ImageConverterService: ObservableObject {
             isWorking = false
             written = done
             let failed = files.count - done.count
-            status = "Saved \(done.count) image\(done.count == 1 ? "" : "s")." + (failed > 0 ? " \(failed) could not be read or saved." : "")
+            status = (done.count == 1 ? String(localized: "Saved 1 image.") : String(localized: "Saved \(done.count) images."))
+                + (failed > 0 ? " " + String(localized: "\(failed) could not be read or saved.") : "")
         }
     }
 

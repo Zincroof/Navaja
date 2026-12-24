@@ -202,9 +202,9 @@ extension Color {
 /// "Energy Mode" captions in the Wi-Fi and Battery menus): a small semibold
 /// secondary caption sitting above a group of rows.
 struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringKey
     var body: some View {
-        Text(LocalizedStringKey(title))
+        Text(title)
             .font(.callout)
             .fontWeight(.semibold)
             .foregroundStyle(Color.groupHeader)
@@ -225,17 +225,10 @@ struct ExpandableRow: View {
     @Binding var isExpanded: Bool
     @State private var isHovered = false
 
-    /// Resolve the label key through NSLocalizedString so Text(String) displays
-    /// the localized value (Text(_ content: String) does NOT auto-localize,
-    /// unlike Text(_ key: LocalizedStringKey)).
-    private var localizedLabel: String {
-        NSLocalizedString(label, comment: "")
-    }
-
     var body: some View {
         HStack {
             MenuItemIcon(systemName: icon, color: iconColor, active: iconActive)
-            Text(localizedLabel).font(.body)
+            Text(label).font(.body)
             Spacer()
             if let sub = subtitle, !sub.isEmpty {
                 Text(sub)
@@ -265,7 +258,7 @@ struct ExpandableRow: View {
             }
         }
         .onHover { isHovered = $0 }
-        .accessibilityLabel(isExpanded ? "\(localizedLabel), expanded" : "\(localizedLabel), collapsed")
+        .accessibilityLabel(isExpanded ? "\(label), expanded" : "\(label), collapsed")
         .accessibilityHint("Click to expand or collapse this section")
         .accessibilityAddTraits(.isButton)
     }
@@ -632,7 +625,7 @@ struct DisplayRowView: View {
                 Label("Copy Display Name", systemImage: "doc.on.doc")
             }
         }
-        .accessibilityLabel(Text(verbatim: String(localized: "Display: \(display.name)") + "\(display.isMain ? NSLocalizedString(", main display", comment: "") : "")\(isExpanded ? NSLocalizedString(", expanded", comment: "") : NSLocalizedString(", collapsed", comment: ""))"))
+        .accessibilityLabel(Text(verbatim: String(localized: "Display: \(display.name)") + "\(display.isMain ? String(localized: ", main display") : "")\(isExpanded ? String(localized: ", expanded") : String(localized: ", collapsed"))"))
         .accessibilityHint("Click to expand the control panel")
         .accessibilityAddTraits(.isButton)
         // Laid over the row so the row's tap and VoiceOver label do not reach the switch.

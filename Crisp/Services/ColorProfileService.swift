@@ -148,10 +148,10 @@ final class ColorProfileService: @unchecked Sendable {
         switch sig {
         case "RGB":  return "RGB"
         case "CMYK": return "CMYK"
-        case "GRAY": return "Gray"
+        case "GRAY": return String(localized: "Gray")
         case "Lab":  return "Lab"
         case "XYZ":  return "XYZ"
-        default:     return sig.isEmpty ? "Unknown" : sig
+        default:     return sig.isEmpty ? String(localized: "Unknown") : sig
         }
     }
 
@@ -170,17 +170,17 @@ final class ColorProfileService: @unchecked Sendable {
             }
         }
         let colorSpace = CGDisplayCopyColorSpace(displayID)
-        guard let cfName = colorSpace.name else { return "Unknown" }
+        guard let cfName = colorSpace.name else { return String(localized: "Unknown") }
         return humanReadable(cfName as String)
     }
 
     /// Returns a description like "Internal (8-bit)" for the display's current color mode.
     func colorModeDescription(for displayID: CGDirectDisplayID) -> String {
-        guard let mode = CGDisplayCopyDisplayMode(displayID) else { return "Unknown" }
+        guard let mode = CGDisplayCopyDisplayMode(displayID) else { return String(localized: "Unknown") }
         let encoding: String
         if let cfEnc = (mode as DisplayModePixelEncoding).pixelEncoding { encoding = cfEnc as String } else { encoding = "" }
         let bpc = bitsPerChannel(from: encoding)
-        let source = CGDisplayIsBuiltin(displayID) != 0 ? "Internal" : "External"
+        let source = CGDisplayIsBuiltin(displayID) != 0 ? String(localized: "Internal") : String(localized: "External")
         return "\(source) (\(bpc)-bit)"
     }
 

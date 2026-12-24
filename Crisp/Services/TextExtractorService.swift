@@ -22,12 +22,12 @@ final class TextExtractorService: ObservableObject {
             isBusy = false
             guard let result else { return }  // Escape was pressed
             guard !result.isEmpty else {
-                QuickToast.show("No text found", symbol: "text.viewfinder")
+                QuickToast.show(String(localized: "No text found"), symbol: "text.viewfinder")
                 return
             }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(result, forType: .string)
-            QuickToast.show("Text copied", symbol: "text.viewfinder")
+            QuickToast.show(String(localized: "Text copied"), symbol: "text.viewfinder")
         }
     }
 

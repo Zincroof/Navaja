@@ -33,7 +33,7 @@ final class KeystrokeVisualizerService: ObservableObject {
     func start() {
         guard eventTap == nil else { return }
         guard AXIsProcessTrusted() else {
-            statusMessage = "Allow Accessibility and Input Monitoring in System Settings to show keystrokes."
+            statusMessage = String(localized: "Allow Accessibility and Input Monitoring in System Settings to show keystrokes.")
             isEnabled = false
             return
         }
@@ -47,14 +47,14 @@ final class KeystrokeVisualizerService: ObservableObject {
             callback: keystrokeTapCallback,
             userInfo: nil
         ) else {
-            statusMessage = "Could not start. Check Accessibility and Input Monitoring in System Settings."
+            statusMessage = String(localized: "Could not start. Check Accessibility and Input Monitoring in System Settings.")
             isEnabled = false
             return
         }
 
         guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
             CFMachPortInvalidate(tap)
-            statusMessage = "Could not start. Try again."
+            statusMessage = String(localized: "Could not start. Try again.")
             isEnabled = false
             return
         }
@@ -63,7 +63,7 @@ final class KeystrokeVisualizerService: ObservableObject {
         runLoopSource = source
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
-        statusMessage = "Showing keystrokes. Nothing is saved. Pauses in password fields."
+        statusMessage = String(localized: "Showing keystrokes. Nothing is saved. Pauses in password fields.")
     }
 
     func stop() {

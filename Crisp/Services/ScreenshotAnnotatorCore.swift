@@ -17,12 +17,12 @@ enum ScreenshotAnnotatorCore {
 
         var title: String {
             switch self {
-            case .arrow: "Arrow"
-            case .rectangle: "Rectangle"
-            case .ellipse: "Ellipse"
-            case .highlight: "Highlight"
-            case .pen: "Pen"
-            case .redact: "Redact"
+            case .arrow: String(localized: "Arrow")
+            case .rectangle: String(localized: "Rectangle")
+            case .ellipse: String(localized: "Ellipse")
+            case .highlight: String(localized: "Highlight")
+            case .pen: String(localized: "Pen")
+            case .redact: String(localized: "Redact")
             }
         }
 

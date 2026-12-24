@@ -21,7 +21,7 @@ struct MoleToolsView: View {
             HStack {
                 Picker("", selection: $selectedTab) {
                     ForEach(ToolTab.allCases) { tab in
-                        Text(tab.rawValue).tag(tab)
+                        Text(tab == .uninstaller ? "Apps" : "Clean").tag(tab)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -66,7 +66,7 @@ struct MoleToolsView: View {
                 .disabled(uninstaller.isScanning)
                 Picker("Sort", selection: $uninstaller.sortOrder) {
                     ForEach(AppUninstallerService.SortOrder.allCases) { order in
-                        Text(order.rawValue).tag(order)
+                        Text(order.title).tag(order)
                     }
                 }
                 .frame(width: 170)
@@ -174,10 +174,10 @@ struct MoleToolsView: View {
         var parts: [String] = []
         if let version = app.version { parts.append("v\(version)") }
         if let installed = app.dateInstalled {
-            parts.append("Installed \(installed.formatted(date: .abbreviated, time: .omitted))")
+            parts.append(String(localized: "Installed \(installed.formatted(date: .abbreviated, time: .omitted))"))
         }
         if let lastUsed = app.lastUsed {
-            parts.append("Used \(lastUsed.formatted(date: .abbreviated, time: .omitted))")
+            parts.append(String(localized: "Used \(lastUsed.formatted(date: .abbreviated, time: .omitted))"))
         }
         if !app.remnants.isEmpty {
             parts.append("\(app.remnants.count) leftovers (\(AppUninstallerService.formatBytes(app.remnantsSize)))")

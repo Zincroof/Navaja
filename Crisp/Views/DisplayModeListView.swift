@@ -176,11 +176,9 @@ final class DisplayModeController: ObservableObject {
             // Full range like System Settings ("Variable (48-180Hz)") when the registry
             // exposes the adaptive-sync floor; "up to" wording otherwise.
             if let minRate = vrrMinimumRate {
-                return String(format: NSLocalizedString("Variable (%@-%@)", comment: "External VRR refresh-rate row, full range"),
-                              String(minRate), mode.refreshRateString)
+                return String(localized: "Variable (\(String(minRate))-\(mode.refreshRateString))", comment: "External VRR refresh-rate row, full range")
             }
-            return String(format: NSLocalizedString("Variable (up to %@)", comment: "External VRR refresh-rate row"),
-                          mode.refreshRateString)
+            return String(localized: "Variable (up to \(mode.refreshRateString))", comment: "External VRR refresh-rate row")
         }
         return mode.refreshRateString
     }
@@ -498,7 +496,7 @@ struct ResolutionHeadBlock: View {
         ExpandableRow(
             icon: "rectangle.on.rectangle",
             iconActive: false,
-            label: "Resolution",
+            label: String(localized: "Resolution"),
             subtitle: controller.currentGroup?.menuLabel,
             isExpanded: state.openBinding(\.resolutionOpenIDs, display.displayID)
         )
@@ -745,7 +743,7 @@ struct RefreshHeadBlock: View {
             ExpandableRow(
                 icon: "waveform",
                 iconActive: false,
-                label: "Refresh Rate",
+                label: String(localized: "Refresh Rate"),
                 subtitle: controller.currentMode.map(controller.refreshLabel),
                 isExpanded: state.openBinding(\.refreshOpenIDs, display.displayID)
             )
@@ -880,8 +878,8 @@ struct CheckmarkRow: View {
         .onHover { isHovered = $0 }
         .accessibilityLabel(
             isSelected
-                ? "\(NSLocalizedString(label, comment: ""))\(NSLocalizedString(", selected", comment: ""))"
-                : NSLocalizedString(label, comment: "")
+                ? label + String(localized: ", selected")
+                : label
         )
         .accessibilityAddTraits(.isButton)
     }

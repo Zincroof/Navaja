@@ -58,10 +58,13 @@ iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
 # (.github/workflows/icon.yml) because that needs Xcode. Older systems use the icns.
 cp Crisp/Resources/Assets.car "$APP/Contents/Resources/"
 
+python3 scripts/check-languages.py
 LOC=""
 for l in $(python3 scripts/xcstrings-compile.py Crisp/Resources/Localizable.xcstrings "$APP/Contents/Resources"); do
     LOC="$LOC<string>$l</string>"
 done
+# The texts macOS shows when it asks for a permission.
+python3 scripts/xcstrings-compile.py Crisp/Resources/InfoPlist.xcstrings "$APP/Contents/Resources" >/dev/null
 cp LICENSE ACKNOWLEDGMENTS.md Crisp/Resources/HeadphoneProfiles.bin "$APP/Contents/Resources/"
 
 printf 'APPL????' > "$APP/Contents/PkgInfo"

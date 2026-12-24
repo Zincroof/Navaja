@@ -13,7 +13,7 @@ struct DisplayColorMode: Identifiable, Equatable, Sendable {
     var isVRR = false
 
     var bitDepthLabel: String {
-        String(format: NSLocalizedString("%d-bit", comment: "Display color mode bit depth"), bitDepth)
+        String(localized: "\(bitDepth)-bit", comment: "Display color mode bit depth")
     }
 
     /// The format names the row: on one timing the rows differ mostly by encoding and range.

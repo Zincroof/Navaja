@@ -39,7 +39,7 @@ struct InstallerSweeperView: View {
                 ContentUnavailableView(
                     "All clean",
                     systemImage: "tray",
-                    description: Text(sweeper.statusMessage ?? "No old installers found.")
+                    description: Text(sweeper.statusMessage ?? String(localized: "No old installers found."))
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

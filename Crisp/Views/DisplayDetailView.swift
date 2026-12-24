@@ -51,7 +51,7 @@ struct ProfileHeadBlock: View {
                 ExpandableRow(
                     icon: "camera.filters",
                     iconActive: false,
-                    label: "Preset",
+                    label: String(localized: "Preset"),
                     subtitle: controller.presetName,
                     isExpanded: state.openBinding(\.profileOpenIDs, controller.display.displayID)
                 )
@@ -59,7 +59,7 @@ struct ProfileHeadBlock: View {
                 ExpandableRow(
                     icon: "paintpalette.fill",
                     iconActive: false,
-                    label: "Color Profile",
+                    label: String(localized: "Color Profile"),
                     subtitle: controller.activeProfileName,
                     isExpanded: state.openBinding(\.profileOpenIDs, controller.display.displayID)
                 )
@@ -102,7 +102,7 @@ struct ImageHeadBlock: View {
         ExpandableRow(
             icon: "slider.horizontal.3",
             iconActive: false,
-            label: "Image Adjustment",
+            label: String(localized: "Image Adjustment"),
             isExpanded: state.openBinding(\.imageOpenIDs, display.displayID)
         )
     }
@@ -122,7 +122,7 @@ struct ImageBodyBlock: View {
 /// The detail rows come in groups, each opened by a divider and a header, the way the
 /// Battery and Wi-Fi menus group theirs: Picture, Color, Brightness, Connection.
 struct GroupHeaderBlock: View {
-    let title: String
+    let title: LocalizedStringKey
     var divider = false
 
     var body: some View {

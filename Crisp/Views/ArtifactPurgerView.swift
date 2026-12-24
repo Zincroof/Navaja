@@ -37,7 +37,7 @@ struct ArtifactPurgerView: View {
                 ContentUnavailableView(
                     "No artifacts found",
                     systemImage: "shippingbox",
-                    description: Text(purger.statusMessage ?? "Click Rescan or choose a project folder.")
+                    description: Text(purger.statusMessage ?? String(localized: "Click Rescan or choose a project folder."))
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

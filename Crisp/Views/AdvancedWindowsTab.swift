@@ -103,7 +103,7 @@ struct AdvancedWindowsTab: View {
 }
 
 struct ActionShortcutRow: View {
-    let label: String
+    let label: LocalizedStringKey
     let action: ShortcutAction
     @ObservedObject private var settings = SettingsService.shared
 

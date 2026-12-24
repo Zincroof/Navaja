@@ -17,7 +17,7 @@ final class FileUsageService: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.treatsFilePackagesAsDirectories = false
-        panel.prompt = "Check"
+        panel.prompt = String(localized: "Check")
         if panel.runModal() == .OK, let url = panel.url { check(url) }
     }
 
@@ -34,9 +34,9 @@ final class FileUsageService: ObservableObject {
             isChecking = false
             users = result.users
             if result.timedOut {
-                status = "This folder is too large to check fully. Try a smaller folder inside it."
+                status = String(localized: "This folder is too large to check fully. Try a smaller folder inside it.")
             } else if result.users.isEmpty {
-                status = "None of your apps has it open. macOS itself or another user still could."
+                status = String(localized: "None of your apps has it open. macOS itself or another user still could.")
             }
         }
     }

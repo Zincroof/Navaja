@@ -55,7 +55,7 @@ struct ColorContrastView: View {
         .frame(width: 500)
     }
 
-    private func colorField(title: String, text: Binding<String>, onPick: @escaping () -> Void) -> some View {
+    private func colorField(title: LocalizedStringKey, text: Binding<String>, onPick: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title)
                 .font(.caption.weight(.medium))
@@ -93,7 +93,7 @@ struct ColorContrastView: View {
     }
 
     private func badge(_ label: String, pass: Bool) -> some View {
-        Text("\(label) \(pass ? "Pass" : "Fail")")
+        Text(pass ? "\(label): Pass" : "\(label): Fail")
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)

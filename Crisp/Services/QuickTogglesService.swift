@@ -51,7 +51,7 @@ final class QuickTogglesService: ObservableObject {
             guard let values = try? $0.resourceValues(forKeys: keys), values.volumeIsInternal != true else { return false }
             return values.volumeIsEjectable == true || values.volumeIsRemovable == true
         }
-        guard !drives.isEmpty else { QuickToast.show("No external drives to eject", symbol: "eject"); return }
+        guard !drives.isEmpty else { QuickToast.show(String(localized: "No external drives to eject"), symbol: "eject"); return }
         Task {
             var busy: [String] = []
             for drive in drives {
@@ -61,7 +61,7 @@ final class QuickTogglesService: ObservableObject {
                     if FileManager.default.fileExists(atPath: drive.path) { busy.append(name) }
                 }
             }
-            if busy.isEmpty { QuickToast.show("Safe to unplug", symbol: "eject.fill") } else { QuickToast.show("Still in use: \(busy.joined(separator: ", "))", symbol: "exclamationmark.triangle") }
+            if busy.isEmpty { QuickToast.show(String(localized: "Safe to unplug"), symbol: "eject.fill") } else { QuickToast.show(String(localized: "Still in use: \(busy.joined(separator: ", "))"), symbol: "exclamationmark.triangle") }
         }
     }
 

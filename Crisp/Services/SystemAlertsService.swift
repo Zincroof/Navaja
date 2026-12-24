@@ -107,10 +107,10 @@ final class SystemAlertsService: ObservableObject {
         }
         let busy = app.map { " Busiest: \($0)" } ?? ""
         return switch problem {
-        case .heat: "Your Mac is hot and may slow down." + busy
-        case .processor: "The processor has been busy for 5 minutes." + busy
-        case .memory: "Memory is running low." + (await largestApp().map { " Using the most: \($0)" } ?? "")
-        case .disk: "Your disk is nearly full. \((diskFree ?? 0).formatted(.byteCount(style: .file))) left."
+        case .heat: String(localized: "Your Mac is hot and may slow down.") + busy
+        case .processor: String(localized: "The processor has been busy for 5 minutes.") + busy
+        case .memory: String(localized: "Memory is running low.") + (await largestApp().map { " Using the most: \($0)" } ?? "")
+        case .disk: String(localized: "Your disk is nearly full. \((diskFree ?? 0).formatted(.byteCount(style: .file, spellsOutZero: false))) left.")
         }
     }
 

@@ -33,7 +33,7 @@ final class FileInspectorService: ObservableObject {
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = false
         panel.treatsFilePackagesAsDirectories = false
-        panel.prompt = "Inspect"
+        panel.prompt = String(localized: "Inspect")
         if panel.runModal() == .OK, let url = panel.url {
             inspect(url: url)
         }
@@ -44,7 +44,7 @@ final class FileInspectorService: ObservableObject {
         let generation = inspectGeneration
         isInspecting = true
         report = nil
-        statusMessage = "Inspecting \(url.lastPathComponent)…"
+        statusMessage = String(localized: "Inspecting \(url.lastPathComponent)…")
 
         Task.detached(priority: .userInitiated) {
             let result = Self.buildReport(for: url)
@@ -61,7 +61,7 @@ final class FileInspectorService: ObservableObject {
         guard let hash = report?.sha256 else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(hash, forType: .string)
-        statusMessage = "Copied SHA-256 checksum."
+        statusMessage = String(localized: "Copied SHA-256 checksum.")
     }
 
     private nonisolated static func buildReport(for url: URL) -> Report {
@@ -75,18 +75,18 @@ final class FileInspectorService: ObservableObject {
         let teamID = parseField("TeamIdentifier=", from: csText)
         let signatureSummary: String
         if cs.status != 0 {
-            signatureSummary = "Not signed, or changed since it was signed"
+            signatureSummary = String(localized: "Not signed, or changed since it was signed")
         } else if let authority = parseField("Authority=", from: csText) {
             signatureSummary = authority
         } else {
-            signatureSummary = "Signed, but not by a known developer"
+            signatureSummary = String(localized: "Signed, but not by a known developer")
         }
 
         let spctl = run("/usr/sbin/spctl", ["-a", "-vv", "--type", url.pathExtension.lowercased() == "pkg" ? "install" : "exec", url.path])
         let spctlText = spctl.output.trimmingCharacters(in: .whitespacesAndNewlines)
         let gatekeeperSummary = spctl.status == 0
-            ? (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? "Accepted")
-            : (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? "Not checked by Apple")
+            ? (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? String(localized: "Accepted"))
+            : (spctlText.components(separatedBy: "\n").first(where: { !$0.isEmpty }) ?? String(localized: "Not checked by Apple"))
 
         let xattr = run("/usr/bin/xattr", ["-p", "com.apple.quarantine", url.path])
         let quarantined = xattr.status == 0 && !xattr.output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

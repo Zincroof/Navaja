@@ -65,18 +65,20 @@ enum AudioRouterCore {
         return routedBTUIDs.count >= 2
     }
 
+    private static func apps(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 app using another output") : String(localized: "\(count) apps using other outputs")
+    }
+
     static func statusSummary(routeCount: Int, alertsToBuiltIn: Bool) -> String {
         switch (routeCount, alertsToBuiltIn) {
         case (0, false):
-            return "Send each app to its own speakers or headphones"
+            return String(localized: "Send each app to its own speakers or headphones")
         case (0, true):
-            return "Alerts → MacBook speakers"
+            return String(localized: "Alerts → MacBook speakers")
         case (let count, false):
-            let noun = count == 1 ? "app" : "apps"
-            return "\(count) \(noun) using other outputs"
+            return Self.apps(count)
         case (let count, true):
-            let noun = count == 1 ? "app" : "apps"
-            return "\(count) \(noun) using other outputs · Alerts → MacBook speakers"
+            return Self.apps(count) + " · " + String(localized: "Alerts → MacBook speakers")
         }
     }
 }

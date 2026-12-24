@@ -137,7 +137,7 @@ final class MouseService: ObservableObject {
         for (id, service) in services() {
             if let registry = IOHIDServiceClientGetRegistryID(service) as? NSNumber { senders[registry.uint64Value] = id }
             if !found.contains(where: { $0.id == id }) {
-                found.append(Mouse(id: id, name: Self.property(service, kIOHIDProductKey) as? String ?? "Mouse"))
+                found.append(Mouse(id: id, name: Self.property(service, kIOHIDProductKey) as? String ?? String(localized: "Mouse")))
             }
             if let settings = pointer[id] { write(settings, id, service) }
         }

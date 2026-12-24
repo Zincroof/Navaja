@@ -62,7 +62,7 @@ final class ModuleStore: ObservableObject {
     func resetToDefaults() {
         enabledIDs = FeatureCatalog.defaultEnabledIDs
         activeSuiteID = nil
-        lastConfigureSummary = "Reset (\(enabledIDs.count) tools on)."
+        lastConfigureSummary = String(localized: "Reset (\(enabledIDs.count) tools on).")
         persist()
     }
 
@@ -73,7 +73,7 @@ final class ModuleStore: ObservableObject {
         guard let request = FeatureCatalog.parseConfigureURL(url) else { return nil }
         let applied = Set(request.enabledIDs)
         guard !applied.isEmpty else {
-            let summary = "This setup link has no tools Navaja knows."
+            let summary = String(localized: "This setup link has no tools Navaja knows.")
             lastConfigureSummary = summary
             return summary
         }
@@ -84,16 +84,16 @@ final class ModuleStore: ObservableObject {
 
         var summary: String
         if let suiteID = request.suiteID, let suite = FeatureCatalog.suite(id: suiteID) {
-            summary = "\(suite.name) is set up: \(applied.count) tool\(applied.count == 1 ? "" : "s") enabled."
+            summary = String(localized: "\(suite.name) is set up. Tools on: \(applied.count).")
         } else {
-            summary = "Navaja is set up: \(applied.count) tool\(applied.count == 1 ? "" : "s") enabled."
+            summary = String(localized: "Navaja is set up. Tools on: \(applied.count).")
         }
         if !request.ignoredIDs.isEmpty {
-            summary += " Ignored \(request.ignoredIDs.count) unknown ID\(request.ignoredIDs.count == 1 ? "" : "s")."
+            summary += " " + String(localized: "Unknown tools skipped: \(request.ignoredIDs.count).")
         }
         let comingSoon = applied.compactMap { FeatureCatalog.featuresByID[$0] }.filter { !$0.shipped }.map(\.name)
         if !comingSoon.isEmpty {
-            summary += " Not ready yet: \(comingSoon.joined(separator: ", "))."
+            summary += " " + String(localized: "Not ready yet: \(comingSoon.joined(separator: ", ")).")
         }
         lastConfigureSummary = summary
         return summary

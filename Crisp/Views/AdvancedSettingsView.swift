@@ -103,8 +103,7 @@ struct AdvancedGeneralTab: View {
                         )
                         .accessibilityLabel("Brightness match")
                         .accessibilityValue("\(ratioPercent)%")
-                        Text("HDR monitors often claim to be brighter than they are, "
-                             + "so lower this if the built-in display is too bright")
+                        Text("HDR monitors often claim to be brighter than they are, so lower this if the built-in display is too bright")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -379,7 +378,7 @@ struct AdvancedKeyboardTab: View {
 
     /// Commits at once (no form to save): store, take the combo off whatever else held
     /// it, re-register.
-    private func recorder(_ label: String, _ path: KeyPath<SettingsService, KeyboardShortcut?>,
+    private func recorder(_ label: LocalizedStringKey, _ path: KeyPath<SettingsService, KeyboardShortcut?>,
                           assign: @escaping (KeyboardShortcut?) -> Void) -> some View {
         ShortcutRecorderRow(
             label: label,
@@ -392,7 +391,7 @@ struct AdvancedKeyboardTab: View {
         .padding(.horizontal, -12)  // the row's own inset is for the panel
     }
 
-    private func actionRecorder(_ label: String, _ action: ShortcutAction) -> some View {
+    private func actionRecorder(_ label: LocalizedStringKey, _ action: ShortcutAction) -> some View {
         ActionShortcutRow(label: label, action: action)
     }
 

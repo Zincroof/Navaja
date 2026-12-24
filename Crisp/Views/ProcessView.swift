@@ -107,7 +107,7 @@ struct ProcessRows: View {
                             }
                         }
                         Spacer(minLength: 8)
-                        Text(verbatim: showsMemory ? Int64(item.memory).formatted(.byteCount(style: .memory)) : (item.cpu / 100).formatted(.percent.precision(.fractionLength(item.cpu < 10 ? 1 : 0))))
+                        Text(verbatim: showsMemory ? Int64(item.memory).formatted(.byteCount(style: .memory, spellsOutZero: false)) : (item.cpu / 100).formatted(.percent.precision(.fractionLength(item.cpu < 10 ? 1 : 0))))
                             .monospacedDigit().foregroundStyle(.secondary)
                         Group {
                             if item.isProtected { ProtectedLabel(path: item.path, isOwn: item.pids.contains(getpid())) } else if item.isApp { Button("Quit") { quit(item) } } else {

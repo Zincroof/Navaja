@@ -48,14 +48,14 @@ final class MenuBarStatsService: ObservableObject {
 
     nonisolated static let worldClockZones: [(id: String, code: String, name: String)] = [
         ("UTC", "UTC", "UTC"),
-        ("America/Los_Angeles", "LAX", "Los Angeles"),
-        ("America/New_York", "NYC", "New York"),
-        ("Europe/London", "LDN", "London"),
-        ("Europe/Berlin", "BER", "Berlin"),
-        ("Asia/Dubai", "DXB", "Dubai"),
-        ("Asia/Singapore", "SGP", "Singapore"),
-        ("Asia/Tokyo", "TYO", "Tokyo"),
-        ("Australia/Sydney", "SYD", "Sydney")
+        ("America/Los_Angeles", "LAX", String(localized: "Los Angeles")),
+        ("America/New_York", "NYC", String(localized: "New York")),
+        ("Europe/London", "LDN", String(localized: "London")),
+        ("Europe/Berlin", "BER", String(localized: "Berlin")),
+        ("Asia/Dubai", "DXB", String(localized: "Dubai")),
+        ("Asia/Singapore", "SGP", String(localized: "Singapore")),
+        ("Asia/Tokyo", "TYO", String(localized: "Tokyo")),
+        ("Australia/Sydney", "SYD", String(localized: "Sydney"))
     ]
 
     nonisolated static func worldClockLabel(for id: String) -> String {

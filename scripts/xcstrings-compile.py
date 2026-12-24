@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Compile a String Catalog (.xcstrings) into per-language Localizable.strings.
+"""Compile a String Catalog (.xcstrings) into per-language .strings files.
 
 The Command Line Tools ship no `xcstringstool`, so the raw-swiftc build path has
 no way to bundle the catalog. macOS reads plain-text `.strings` from `<lang>.lproj`
 at runtime, so we generate those directly from the catalog JSON.
 
-Usage: xcstrings-compile.py <Localizable.xcstrings> <output Resources dir>
+The .strings file gets the name of the catalog.
+
+Usage: xcstrings-compile.py <Name.xcstrings> <output Resources dir>
 Prints the space-separated list of compiled language codes on stdout (for the
 caller to feed into CFBundleLocalizations).
 """
@@ -20,6 +22,7 @@ def esc(s: str) -> str:
 def main() -> None:
     catalog, outdir = sys.argv[1], sys.argv[2]
     doc = json.load(open(catalog))
+    table = os.path.splitext(os.path.basename(catalog))[0] + ".strings"
     source = doc.get("sourceLanguage", "en")
     strings = doc["strings"]
 
@@ -47,9 +50,9 @@ def main() -> None:
             lines.append(f'"{esc(key)}" = "{esc(value)}";')
         lproj = os.path.join(outdir, f"{lang}.lproj")
         os.makedirs(lproj, exist_ok=True)
-        with open(os.path.join(lproj, "Localizable.strings"), "w", encoding="utf-8") as f:
+        with open(os.path.join(lproj, table), "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
-        print(f"  {lang}.lproj/Localizable.strings ({len(lines) - 1} entries)",
+        print(f"  {lang}.lproj/{table} ({len(lines) - 1} entries)",
               file=sys.stderr)
 
     if warnings:

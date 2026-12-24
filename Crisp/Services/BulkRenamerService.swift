@@ -94,12 +94,12 @@ final class BulkRenamerService: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Select"
+        panel.prompt = String(localized: "Select")
         if panel.runModal() == .OK {
             selectedURLs = panel.urls.sorted {
                 $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
             }
-            statusMessage = "\(selectedURLs.count) file\(selectedURLs.count == 1 ? "" : "s") loaded."
+            statusMessage = (selectedURLs.count == 1 ? String(localized: "1 file loaded.") : String(localized: "\(selectedURLs.count) files loaded."))
         }
     }
 
@@ -111,7 +111,7 @@ final class BulkRenamerService: ObservableObject {
     func applyRename() {
         let rows = previewRows
         guard canApply else {
-            statusMessage = "Two files would get the same name. Change the rules first."
+            statusMessage = String(localized: "Two files would get the same name. Change the rules first.")
             return
         }
 
@@ -139,14 +139,14 @@ final class BulkRenamerService: ObservableObject {
                     throw NSError(
                         domain: "Navaja.BulkRenamer",
                         code: 1,
-                        userInfo: [NSLocalizedDescriptionKey: "A file named \(item.final.lastPathComponent) already exists."]
+                        userInfo: [NSLocalizedDescriptionKey: String(localized: "A file named \(item.final.lastPathComponent) already exists.")]
                     )
                 }
                 try fm.moveItem(at: item.temp, to: item.final)
                 completedPhase2.append((temp: item.temp, final: item.final))
             }
             selectedURLs = updatedURLs
-            statusMessage = "Renamed \(changes.count) file\(changes.count == 1 ? "" : "s")."
+            statusMessage = (changes.count == 1 ? String(localized: "Renamed 1 file.") : String(localized: "Renamed \(changes.count) files."))
         } catch {
             // Roll back phase 2 then phase 1 so files are never left under temp names.
             for done in completedPhase2.reversed() {
@@ -157,7 +157,7 @@ final class BulkRenamerService: ObservableObject {
                     try? fm.moveItem(at: item.temp, to: item.original)
                 }
             }
-            statusMessage = "Nothing was renamed: \(error.localizedDescription)"
+            statusMessage = String(localized: "Nothing was renamed: \(error.localizedDescription)")
         }
     }
 }

@@ -23,9 +23,9 @@ apostrophes = lambda text: re.sub(r"(?<=\w)'(?=\w)|(?<=\ws)'(?=\s)", "’", text
 def catalog():
     """The app's own list of tools, so the site never drifts from it."""
     source = (ROOT / "Crisp/Models/FeatureCatalog.swift").read_text()
-    pattern = (r'Feature\(id: "([^"]+)", name: "([^"]+)", summary: "([^"]+)", group: "([^"]+)", tier: \.(\w+), '
-               r'priceUSD: (\d+), permission: (nil|"[^"]+"), defaultOn: (\w+), shipped: (\w+)\)')
-    return [dict(id=i, name=n, summary=s, group=g, tier=t, price=int(p), permission="None" if perm == "nil" else perm.strip('"'),
+    pattern = (r'Feature\(id: "([^"]+)", name: String\(localized: "([^"]+)"\), summary: String\(localized: "([^"]+)"\), group: "([^"]+)", tier: \.(\w+), '
+               r'priceUSD: (\d+), permission: (nil|String\(localized: "[^"]+"\)), defaultOn: (\w+), shipped: (\w+)\)')
+    return [dict(id=i, name=n, summary=s, group=g, tier=t, price=int(p), permission="None" if perm == "nil" else perm.split('"')[1],
                  defaultOn=d == "true", shipped=sh == "true") for i, n, s, g, t, p, perm, d, sh in re.findall(pattern, source)]
 
 

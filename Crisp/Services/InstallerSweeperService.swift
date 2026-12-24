@@ -38,7 +38,7 @@ final class InstallerSweeperService: ObservableObject {
         let generation = scanGeneration
         isScanning = true
         items = []
-        statusMessage = "Scanning Downloads and Desktop…"
+        statusMessage = String(localized: "Scanning Downloads and Desktop…")
 
         scanTask = Task.detached(priority: .utility) {
             let found = Self.findInstallers()
@@ -49,8 +49,8 @@ final class InstallerSweeperService: ObservableObject {
                 self.items = found
                 self.isScanning = false
                 self.statusMessage = found.isEmpty
-                    ? "No old installers found."
-                    : "Found \(found.count) installer\(found.count == 1 ? "" : "s") · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"
+                    ? String(localized: "No old installers found.")
+                    : (found.count == 1 ? String(localized: "Found 1 installer · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))") : String(localized: "Found \(found.count) installers · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"))
             }
         }
     }
@@ -58,15 +58,15 @@ final class InstallerSweeperService: ObservableObject {
     func moveToTrash(_ item: InstallerItem) {
         guard Self.isValidInstaller(item.url) else {
             items.removeAll { $0.id == item.id }
-            statusMessage = "Skipped \(item.name) because it changed since the last scan."
+            statusMessage = String(localized: "Skipped \(item.name) because it changed since the last scan.")
             return
         }
         do {
             try FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
             items.removeAll { $0.id == item.id }
-            statusMessage = "Moved \(item.name) to Trash."
+            statusMessage = String(localized: "Moved \(item.name) to Trash.")
         } catch {
-            statusMessage = "Couldn't move \(item.name) to Trash: \(error.localizedDescription)"
+            statusMessage = String(localized: "Couldn't move \(item.name) to Trash: \(error.localizedDescription)")
         }
     }
 
@@ -87,8 +87,8 @@ final class InstallerSweeperService: ObservableObject {
         }
         items = remaining
         statusMessage = remaining.isEmpty
-            ? "Moved \(moved) installer\(moved == 1 ? "" : "s") to Trash."
-            : "Moved \(moved) to Trash; \(remaining.count) couldn't be moved."
+            ? (moved == 1 ? String(localized: "Moved 1 installer to Trash.") : String(localized: "Moved \(moved) installers to Trash."))
+            : String(localized: "Moved \(moved) to Trash; \(remaining.count) couldn't be moved.")
     }
 
     private nonisolated static func isValidInstaller(_ url: URL) -> Bool {

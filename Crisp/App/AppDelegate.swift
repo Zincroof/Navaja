@@ -333,10 +333,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         for url in urls {
             guard let summary = ModuleStore.shared.applyConfigureURL(url) else { continue }
             let alert = NSAlert()
-            alert.messageText = "Navaja Setup Applied"
+            alert.messageText = String(localized: "Navaja Setup Applied")
             alert.informativeText = summary
             alert.alertStyle = .informational
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: String(localized: "OK"))
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
@@ -828,7 +828,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 VStack(alignment: .leading, spacing: 0) {
                     SectionDivider()
                     ExpandableRowStateful(icon: "speaker.wave.3.fill", iconActive: false,
-                                          label: "App Volumes", state: state, key: \.showSound)
+                                          label: String(localized: "App Volumes"), state: state, key: \.showSound)
                 }
             }
             soundHead.liveInFlight = true
@@ -844,7 +844,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             VStack(alignment: .leading, spacing: 0) {
                 SectionDivider()
                 ExpandableRowStateful(icon: "gauge.with.dots.needle.50percent", iconActive: false,
-                                      label: "System", state: state, key: \.showSystem)
+                                      label: String(localized: "System"), state: state, key: \.showSystem)
             }
         }
         systemHead.liveInFlight = true
@@ -859,7 +859,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             VStack(alignment: .leading, spacing: 0) {
                 SectionDivider()
                 ExpandableRowStateful(icon: "wrench.and.screwdriver.fill", iconActive: false,
-                                      label: "Tools", state: state, key: \.showTools)
+                                      label: String(localized: "Tools"), state: state, key: \.showTools)
             }
         }
         toolshead.liveInFlight = true
@@ -869,7 +869,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             VStack(alignment: .leading, spacing: 0) {
                 EdgeCrossingRow()
                 ExpandableRowStateful(icon: "display.2", iconActive: false,
-                                      label: "Virtual Displays", state: state, key: \.showVirtualDisplays)
+                                      label: String(localized: "Virtual Displays"), state: state, key: \.showVirtualDisplays)
             }
             .padding(.leading, 8)
         }
@@ -886,7 +886,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             state.showTools && (dm?.displays.count ?? 0) > 1
         }) {
             ExpandableRowStateful(icon: "rectangle.3.offgrid", iconActive: false,
-                                  label: "Arrange Displays", state: state, key: \.showArrangement)
+                                  label: String(localized: "Arrange Displays"), state: state, key: \.showArrangement)
                 .padding(.leading, 8)
         }
         toolsB.liveInFlight = true
@@ -899,7 +899,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         })
         let settingshead = block("settingshead") {
             ExpandableRowStateful(icon: "gearshape.fill", iconActive: false,
-                                  label: "Settings", state: state, key: \.showSettings)
+                                  label: String(localized: "Settings"), state: state, key: \.showSettings)
         }
         settingshead.liveInFlight = true
         blocks.append(settingshead)

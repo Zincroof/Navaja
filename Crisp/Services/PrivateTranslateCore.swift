@@ -40,32 +40,32 @@ enum PrivateTranslateCore {
     static let maxHistoryItems = 20
 
     static let supportedLanguages: [LanguageOption] = [
-        .init(code: "en", name: "English"),
-        .init(code: "es", name: "Spanish"),
-        .init(code: "fr", name: "French"),
-        .init(code: "de", name: "German"),
-        .init(code: "it", name: "Italian"),
-        .init(code: "pt", name: "Portuguese"),
-        .init(code: "ja", name: "Japanese"),
-        .init(code: "ko", name: "Korean"),
-        .init(code: "zh-Hans", name: "Chinese (Simplified)"),
-        .init(code: "zh-Hant", name: "Chinese (Traditional)"),
-        .init(code: "nl", name: "Dutch"),
-        .init(code: "pl", name: "Polish"),
-        .init(code: "ru", name: "Russian"),
-        .init(code: "uk", name: "Ukrainian"),
-        .init(code: "ar", name: "Arabic"),
-        .init(code: "tr", name: "Turkish"),
-        .init(code: "vi", name: "Vietnamese"),
-        .init(code: "id", name: "Indonesian"),
-        .init(code: "hi", name: "Hindi"),
-        .init(code: "th", name: "Thai")
+        .init(code: "en", name: String(localized: "English")),
+        .init(code: "es", name: String(localized: "Spanish")),
+        .init(code: "fr", name: String(localized: "French")),
+        .init(code: "de", name: String(localized: "German")),
+        .init(code: "it", name: String(localized: "Italian")),
+        .init(code: "pt", name: String(localized: "Portuguese")),
+        .init(code: "ja", name: String(localized: "Japanese")),
+        .init(code: "ko", name: String(localized: "Korean")),
+        .init(code: "zh-Hans", name: String(localized: "Chinese (Simplified)")),
+        .init(code: "zh-Hant", name: String(localized: "Chinese (Traditional)")),
+        .init(code: "nl", name: String(localized: "Dutch")),
+        .init(code: "pl", name: String(localized: "Polish")),
+        .init(code: "ru", name: String(localized: "Russian")),
+        .init(code: "uk", name: String(localized: "Ukrainian")),
+        .init(code: "ar", name: String(localized: "Arabic")),
+        .init(code: "tr", name: String(localized: "Turkish")),
+        .init(code: "vi", name: String(localized: "Vietnamese")),
+        .init(code: "id", name: String(localized: "Indonesian")),
+        .init(code: "hi", name: String(localized: "Hindi")),
+        .init(code: "th", name: String(localized: "Thai"))
     ]
 
     static let supportedCodes: Set<String> = Set(supportedLanguages.map(\.code))
 
     static func displayName(for code: String) -> String {
-        if code == autoCode { return "Auto-detect" }
+        if code == autoCode { return String(localized: "Auto-detect") }
         return supportedLanguages.first(where: { $0.code == code })?.name ?? code
     }
 

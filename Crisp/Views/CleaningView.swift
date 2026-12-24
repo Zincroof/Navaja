@@ -134,7 +134,7 @@ private struct CleaningTrashButton: View {
         HStack {
             if service.isBusy { ProgressView().controlSize(.small) }
             if let message = service.message { Text(verbatim: message).font(.caption).foregroundStyle(.secondary) }
-            Button(items.isEmpty ? "Move All to Trash" : "Move All to Trash (\(items.reduce(0) { $0 + $1.bytes }.formatted(.byteCount(style: .file))))") { asks = true }
+            Button(items.isEmpty ? "Move All to Trash" : "Move All to Trash (\(items.reduce(0) { $0 + $1.bytes }.formatted(.byteCount(style: .file, spellsOutZero: false))))") { asks = true }
                 .disabled(items.isEmpty || service.isBusy)
         }
         .confirmationDialog("Move \(items.count) items to the Trash?", isPresented: $asks) {
@@ -171,7 +171,7 @@ private struct CleaningList: View {
                 Text(verbatim: [item.app, item.date.formatted(date: .abbreviated, time: .omitted)].compactMap { $0 }.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            Text(verbatim: item.bytes.formatted(.byteCount(style: .file))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            Text(verbatim: item.bytes.formatted(.byteCount(style: .file, spellsOutZero: false))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             Button { NSWorkspace.shared.activateFileViewerSelecting([item.url]) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(.borderless).help("Show in Finder")
             Button { Task { await CleaningService.shared.moveToTrash([item]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).help("Move to Trash")
         }

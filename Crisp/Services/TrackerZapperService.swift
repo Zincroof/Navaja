@@ -58,24 +58,24 @@ final class TrackerZapperService: ObservableObject {
         let pasteboard = NSPasteboard.general
         guard let current = pasteboard.string(forType: .string) else {
             lastRemovedCount = 0
-            lastStatus = "There is no text on the clipboard."
+            lastStatus = String(localized: "There is no text on the clipboard.")
             return
         }
 
         guard let result = Self.cleanURL(current) else {
             lastRemovedCount = 0
-            lastStatus = "There is no link on the clipboard."
+            lastStatus = String(localized: "There is no link on the clipboard.")
             return
         }
 
         lastRemovedCount = result.removedCount
         if result.removedCount == 0 {
-            lastStatus = "This link has no tracking codes."
+            lastStatus = String(localized: "This link has no tracking codes.")
             return
         }
 
         pasteboard.clearContents()
         pasteboard.setString(result.cleaned, forType: .string)
-        lastStatus = "Removed \(result.removedCount) tracking code\(result.removedCount == 1 ? "" : "s")."
+        lastStatus = (result.removedCount == 1 ? String(localized: "Removed 1 tracking code.") : String(localized: "Removed \(result.removedCount) tracking codes."))
     }
 }

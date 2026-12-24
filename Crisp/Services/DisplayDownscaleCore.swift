@@ -27,12 +27,12 @@ enum DisplayDownscaleCore {
 
         var detailLabel: String {
             switch percent {
-            case 100: "Native 1:1 pixels"
-            case 90: "Subtle extra room"
-            case 85: "Best for 1080p"
-            case 75: "More workspace"
-            case 67: "Very compact"
-            default: "Scaled workspace"
+            case 100: String(localized: "Native 1:1 pixels")
+            case 90: String(localized: "Subtle extra room")
+            case 85: String(localized: "Best for 1080p")
+            case 75: String(localized: "More workspace")
+            case 67: String(localized: "Very compact")
+            default: String(localized: "Scaled workspace")
             }
         }
     }
@@ -90,12 +90,11 @@ enum DisplayDownscaleCore {
 
     static func statusSummary(externalCount: Int, activeCount: Int) -> String {
         guard externalCount > 0 else {
-            return "Connect an external monitor to use this"
+            return String(localized: "Connect an external monitor to use this")
         }
         if activeCount == 0 {
-            return "Make everything smaller so more fits on an external monitor"
+            return String(localized: "Make everything smaller so more fits on an external monitor")
         }
-        let noun = activeCount == 1 ? "display" : "displays"
-        return "On for \(activeCount) external \(noun)"
+        return activeCount == 1 ? String(localized: "On for 1 external display") : String(localized: "On for \(activeCount) external displays")
     }
 }

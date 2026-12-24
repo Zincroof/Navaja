@@ -115,13 +115,13 @@ enum PresetCapture: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .resolution: "Resolution"
-        case .brightness: "Brightness"
-        case .arrangement: "Arrangement"
-        case .imageAdjustment: "Image Adjustment"
-        case .hdr: "HDR"
-        case .connection: "Connection"
-        case .color: "Color Profile"
+        case .resolution: String(localized: "Resolution")
+        case .brightness: String(localized: "Brightness")
+        case .arrangement: String(localized: "Arrangement")
+        case .imageAdjustment: String(localized: "Image Adjustment")
+        case .hdr: String(localized: "HDR")
+        case .connection: String(localized: "Connection")
+        case .color: String(localized: "Color Profile")
         }
     }
 }

@@ -64,16 +64,16 @@ final class GameFPSOverlayService: ObservableObject {
                 self.isEnabled = defaultsEnabled
                 if enabled {
                     if failedCommands == 0 && defaultsEnabled {
-                        self.statusMessage = "On. Open or restart your game to see the frame rate."
+                        self.statusMessage = String(localized: "On. Open or restart your game to see the frame rate.")
                     } else if defaultsEnabled {
-                        self.statusMessage = "On, but \(failedCommands) setting failed. Some games may not show it."
+                        self.statusMessage = String(localized: "On, but \(failedCommands) setting failed. Some games may not show it.")
                     } else {
-                        self.statusMessage = "Could not turn it on."
+                        self.statusMessage = String(localized: "Could not turn it on.")
                     }
                 } else {
                     self.statusMessage = (failedCommands == 0 && !defaultsEnabled)
-                        ? "Off. Restart open games to hide it."
-                        : "Could not turn it off completely."
+                        ? String(localized: "Off. Restart open games to hide it.")
+                        : String(localized: "Could not turn it off completely.")
                 }
             }
         }
@@ -83,7 +83,7 @@ final class GameFPSOverlayService: ObservableObject {
         let appName = url.deletingPathExtension().lastPathComponent
         if let bundleID = Bundle(url: url)?.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains(where: { !$0.isTerminated }) {
-            statusMessage = "Quit \(appName) first, then try again."
+            statusMessage = String(localized: "Quit \(appName) first, then try again.")
             return
         }
         let command = GameFPSOverlayCore.launchGameCommand(appPath: url.path, config: config)
@@ -92,8 +92,8 @@ final class GameFPSOverlayService: ObservableObject {
             let ok = Self.run(command)
             DispatchQueue.main.async {
                 self.statusMessage = ok
-                    ? "Opened \(appName) with the frame rate at \(cornerLabel)."
-                    : "Could not open \(appName)."
+                    ? String(localized: "Opened \(appName) with the frame rate at \(cornerLabel).")
+                    : String(localized: "Could not open \(appName).")
             }
         }
     }
@@ -120,8 +120,8 @@ final class GameFPSOverlayService: ObservableObject {
             }
             DispatchQueue.main.async {
                 self.statusMessage = ok
-                    ? "Moved to \(cornerLabel). Restart open games to see it."
-                    : "Could not move it."
+                    ? String(localized: "Moved to \(cornerLabel). Restart open games to see it.")
+                    : String(localized: "Could not move it.")
             }
         }
     }

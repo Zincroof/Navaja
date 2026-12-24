@@ -48,7 +48,7 @@ final class ArtifactPurgerService: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.prompt = "Scan"
+        panel.prompt = String(localized: "Scan")
         if panel.runModal() == .OK, let url = panel.url {
             rootURLs = [url]
             scan()
@@ -60,7 +60,7 @@ final class ArtifactPurgerService: ObservableObject {
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
-        statusMessage = "Scan cancelled."
+        statusMessage = String(localized: "Scan cancelled.")
     }
 
     func scan() {
@@ -70,7 +70,7 @@ final class ArtifactPurgerService: ObservableObject {
         scanTask?.cancel()
         artifacts = []
         isScanning = true
-        statusMessage = "Looking for build folders…"
+        statusMessage = String(localized: "Looking for build folders…")
 
         scanTask = Task.detached(priority: .utility) {
             let found = Self.findArtifacts(in: roots)
@@ -81,8 +81,8 @@ final class ArtifactPurgerService: ObservableObject {
                 self.artifacts = found
                 self.isScanning = false
                 self.statusMessage = found.isEmpty
-                    ? "No build folders found."
-                    : "Found \(found.count) build folder\(found.count == 1 ? "" : "s") · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"
+                    ? String(localized: "No build folders found.")
+                    : (found.count == 1 ? String(localized: "Found 1 build folder · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))") : String(localized: "Found \(found.count) build folders · \(AppUninstallerService.formatBytes(found.reduce(0) { $0 + $1.bytes }))"))
             }
         }
     }
@@ -94,15 +94,15 @@ final class ArtifactPurgerService: ObservableObject {
               values.isDirectory == true,
               values.isSymbolicLink != true else {
             artifacts.removeAll { $0.id == artifact.id }
-            statusMessage = "Skipped \(artifact.name) because it changed since the last scan."
+            statusMessage = String(localized: "Skipped \(artifact.name) because it changed since the last scan.")
             return
         }
         do {
             try FileManager.default.trashItem(at: artifact.url, resultingItemURL: nil)
             artifacts.removeAll { $0.id == artifact.id }
-            statusMessage = "Moved \(artifact.projectName)/\(artifact.name) to Trash."
+            statusMessage = String(localized: "Moved \(artifact.projectName)/\(artifact.name) to Trash.")
         } catch {
-            statusMessage = "Couldn't move \(artifact.name) to Trash: \(error.localizedDescription)"
+            statusMessage = String(localized: "Couldn't move \(artifact.name) to Trash: \(error.localizedDescription)")
         }
     }
 

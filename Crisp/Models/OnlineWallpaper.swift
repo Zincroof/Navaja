@@ -26,7 +26,10 @@ struct OnlineWallpaper: Identifiable, Equatable {
     // MARK: Asking
 
     struct Topic: Identifiable, Equatable {
+        /// The English word, because that is what the sites search for.
         let name: String
+        /// The word in the user's language.
+        let title: String
         /// What Wikimedia Commons calls its best pictures of it. NASA searches for the name.
         var category: String?
         var id: String { name }
@@ -34,10 +37,10 @@ struct OnlineWallpaper: Identifiable, Equatable {
 
     static func topics(_ source: Source) -> [Topic] {
         switch source {
-        case .nasa: ["Nebula", "Galaxy", "Earth", "Moon", "Mars", "Saturn", "Aurora"].map { Topic(name: $0) }
-        case .commons: [("Landscapes", "landscapes"), ("Mountains", "mountains"), ("Cities", "cityscapes"), ("Skylines", "skylines"), ("Twilight", "twilights"), ("Sunrises", "sunrises"), ("Sunsets", "sunsets"),
-                        ("Lakes", "lakes"), ("Beaches", "beaches"), ("Waterfalls", "waterfalls"), ("Forests", "forests"), ("Clouds", "clouds"), ("Fog", "fog"), ("Reflections", "reflections"), ("Flowers", "flowers"),
-                        ("Nebulae", "nebulae in the Milky Way")].map { Topic(name: $0.0, category: "Category:Featured pictures of " + $0.1) }
+        case .nasa: [("Nebula", String(localized: "Nebula")), ("Galaxy", String(localized: "Galaxy")), ("Earth", String(localized: "Earth")), ("Moon", String(localized: "Moon")), ("Mars", String(localized: "Mars")), ("Saturn", String(localized: "Saturn")), ("Aurora", String(localized: "Aurora"))].map { Topic(name: $0.0, title: $0.1) }
+        case .commons: [("Landscapes", String(localized: "Landscapes"), "landscapes"), ("Mountains", String(localized: "Mountains"), "mountains"), ("Cities", String(localized: "Cities"), "cityscapes"), ("Skylines", String(localized: "Skylines"), "skylines"), ("Twilight", String(localized: "Twilight"), "twilights"), ("Sunrises", String(localized: "Sunrises"), "sunrises"), ("Sunsets", String(localized: "Sunsets"), "sunsets"),
+                        ("Lakes", String(localized: "Lakes"), "lakes"), ("Beaches", String(localized: "Beaches"), "beaches"), ("Waterfalls", String(localized: "Waterfalls"), "waterfalls"), ("Forests", String(localized: "Forests"), "forests"), ("Clouds", String(localized: "Clouds"), "clouds"), ("Fog", String(localized: "Fog"), "fog"), ("Reflections", String(localized: "Reflections"), "reflections"), ("Flowers", String(localized: "Flowers"), "flowers"),
+                        ("Nebulae", String(localized: "Nebulae"), "nebulae in the Milky Way")].map { Topic(name: $0.0, title: $0.1, category: "Category:Featured pictures of " + $0.2) }
         }
     }
 

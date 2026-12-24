@@ -103,7 +103,7 @@ final class TypeSwapService: ObservableObject {
     func start() {
         refreshAccessibility()
         guard hasAccessibility else {
-            statusMessage = "Allow Accessibility in System Settings to use this."
+            statusMessage = String(localized: "Allow Accessibility in System Settings to use this.")
             return
         }
         statusMessage = nil
@@ -153,7 +153,7 @@ final class TypeSwapService: ObservableObject {
         guard isEnabled else { return }
         refreshAccessibility()
         guard hasAccessibility else {
-            statusMessage = "Accessibility permission required."
+            statusMessage = String(localized: "Accessibility permission required.")
             return
         }
 
@@ -167,7 +167,7 @@ final class TypeSwapService: ObservableObject {
 
         guard !cycleSnapshot.isEmpty else {
             NSSound.beep()
-            statusMessage = "No text boxes yet. Click in one first."
+            statusMessage = String(localized: "No text boxes yet. Click in one first.")
             return
         }
 
@@ -205,7 +205,7 @@ final class TypeSwapService: ObservableObject {
             hotKeyRef = ref
             statusMessage = nil
         } else {
-            statusMessage = "Another app already uses \(config.activeShortcutTitle)."
+            statusMessage = String(localized: "Another app already uses \(config.activeShortcutTitle).")
         }
     }
 
@@ -234,7 +234,7 @@ final class TypeSwapService: ObservableObject {
             return noErr
         }, 1, &spec, nil, &handlerRef)
         if status != noErr {
-            statusMessage = "Could not set the shortcut. Try again."
+            statusMessage = String(localized: "Could not set the shortcut. Try again.")
         }
     }
 

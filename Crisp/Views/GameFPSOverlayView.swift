@@ -110,7 +110,7 @@ struct GameFPSOverlayView: View {
 
     private func chooseAndLaunchGame() {
         let panel = NSOpenPanel()
-        panel.title = "Choose a game"
+        panel.title = String(localized: "Choose a game")
         panel.allowedContentTypes = [.applicationBundle]
         panel.canChooseDirectories = false
         panel.canChooseFiles = true

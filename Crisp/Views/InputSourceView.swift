@@ -19,7 +19,7 @@ struct InputHeadBlock: View {
                 ExpandableRow(
                     icon: "cable.connector",
                     iconActive: false,
-                    label: "Input",
+                    label: String(localized: "Input"),
                     subtitle: service.macInput[display.displayUUID].map(inputLabel),
                     isExpanded: state.openBinding(\.inputOpenIDs, display.displayID)
                 )

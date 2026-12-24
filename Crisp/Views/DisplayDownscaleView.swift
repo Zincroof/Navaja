@@ -154,14 +154,14 @@ struct DisplayDownscaleView: View {
             if let preset {
                 let ok = await mirroredMode.apply(display: display, width: preset.width, height: preset.height)
                 if !ok {
-                    errorMessage = "Could not apply \(preset.percent)% (\(preset.resolutionLabel)) on \(display.name)."
+                    errorMessage = String(localized: "Could not apply \(preset.percent)% (\(preset.resolutionLabel)) on \(display.name).")
                 }
             } else {
                 let ok = await mirroredMode.restore(display: display)
                 if ok {
                     mirroredMode.forgetSaved(for: display)
                 } else {
-                    errorMessage = "Could not bring \(display.name) back to normal."
+                    errorMessage = String(localized: "Could not bring \(display.name) back to normal.")
                 }
             }
         }

@@ -39,7 +39,7 @@ struct FileInspectorView: View {
                         if let size = report.fileSizeBytes {
                             LabeledContent("Size", value: AppUninstallerService.formatBytes(size))
                         }
-                        LabeledContent("Quarantine", value: report.isQuarantined ? "Downloaded (quarantined)" : "Not quarantined")
+                        LabeledContent("Quarantine", value: report.isQuarantined ? String(localized: "Downloaded (quarantined)") : String(localized: "Not quarantined"))
                     }
                     Section("Who Made It") {
                         LabeledContent("Signature", value: report.codeSignatureSummary)

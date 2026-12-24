@@ -4,56 +4,69 @@ import Foundation
 enum ShortcutGroup: String, CaseIterable {
     case displays = "Displays", presets = "Presets", sound = "Sound and Mic", keyboard = "Keyboard Light"
     case windows = "Windows", workspaces = "Workspaces", pointer = "Pointer", tools = "Tools"
+
+    var title: String {
+        switch self {
+        case .displays: String(localized: "Displays")
+        case .presets: String(localized: "Presets")
+        case .sound: String(localized: "Sound and Mic")
+        case .keyboard: String(localized: "Keyboard Light")
+        case .windows: String(localized: "Windows")
+        case .workspaces: String(localized: "Workspaces")
+        case .pointer: String(localized: "Pointer")
+        case .tools: String(localized: "Tools")
+        }
+    }
 }
 
 extension ShortcutAction {
     var title: String {
         switch self {
-        case .keyboardLightUp: "Keyboard Light Up"
-        case .keyboardLightDown: "Keyboard Light Down"
-        case .toggleExtraDim: "Extra Dim"
-        case .toggleExtraBrightness: "Extra Brightness"
-        case .toggleFullScreenMenuBar: "Menu Bar in Full Screen"
-        case .disconnectDisplay: "Disconnect Display Under Pointer"
-        case .reconnectDisplays: "Reconnect All Displays"
-        case .toggleFocusDim: "Focus"
-        case .nextFavoriteResolution: "Next Favorite Resolution"
-        case .toggleMicMute: "Mute Microphone"
-        case .toggleScreenShareSafe: "Hide Private Things While Sharing"
-        case .togglePrivacyDim: "Privacy Dim"
-        case .pickColor: "Color Dropper"
-        case .measurePixels: "Pixel Ruler"
-        case .pastePlainText: "Paste as Plain Text"
-        case .extractText: "Text Extractor"
-        case .recordScreen: "Record Screen"
-        case .scrollingScreenshot: "Scrolling Screenshot"
-        case .findPointer: "Find My Mouse"
-        case .pointerToWindow: "Pointer to Active Window"
-        case .pointerToNextDisplay: "Pointer to Next Display"
-        case .switchWindows: "Window Switcher"
-        case .toggleHiddenIcons: "Show or Hide Menu Bar Icons"
-        case .mouseJump: "Mouse Jump"
-        case .newNote: "New Floating Note"
-        case .toggleNotes: "Show or Hide Floating Notes"
-        case .radialMenu: "Radial Menu"
-        case .toggleClickRings: "Click Rings"
-        case .ejectDrives: "Eject All External Drives"
-        case .nextOutput: "Switch Sound Output"
-        case .showClipboardHistory: "Clipboard History"
-        case .toggleCameraMirror: "Camera Mirror"
-        case .windowLeftHalf: "Left Half"
-        case .windowRightHalf: "Right Half"
-        case .windowTopHalf: "Top Half"
-        case .windowBottomHalf: "Bottom Half"
-        case .windowLeftThird: "Left Third"
-        case .windowCenterThird: "Center Third"
-        case .windowRightThird: "Right Third"
-        case .windowLeftTwoThirds: "Left Two Thirds"
-        case .windowRightTwoThirds: "Right Two Thirds"
-        case .windowMaximize: "Fill Screen"
-        case .windowCenter: "Center"
-        case .windowNextDisplay: "Move to Next Display"
-        case .windowRestore: "Put Back"
+        case .keyboardLightUp: String(localized: "Keyboard Light Up")
+        case .keyboardLightDown: String(localized: "Keyboard Light Down")
+        case .toggleExtraDim: String(localized: "Extra Dim")
+        case .toggleExtraBrightness: String(localized: "Extra Brightness")
+        case .toggleFullScreenMenuBar: String(localized: "Menu Bar in Full Screen")
+        case .disconnectDisplay: String(localized: "Disconnect Display Under Pointer")
+        case .reconnectDisplays: String(localized: "Reconnect All Displays")
+        case .toggleFocusDim: String(localized: "Focus")
+        case .nextFavoriteResolution: String(localized: "Next Favorite Resolution")
+        case .toggleMicMute: String(localized: "Mute Microphone")
+        case .toggleScreenShareSafe: String(localized: "Hide Private Things While Sharing")
+        case .togglePrivacyDim: String(localized: "Privacy Dim")
+        case .pickColor: String(localized: "Color Dropper")
+        case .measurePixels: String(localized: "Pixel Ruler")
+        case .pastePlainText: String(localized: "Paste as Plain Text")
+        case .extractText: String(localized: "Text Extractor")
+        case .recordScreen: String(localized: "Record Screen")
+        case .scrollingScreenshot: String(localized: "Scrolling Screenshot")
+        case .findPointer: String(localized: "Find My Mouse")
+        case .pointerToWindow: String(localized: "Pointer to Active Window")
+        case .pointerToNextDisplay: String(localized: "Pointer to Next Display")
+        case .switchWindows: String(localized: "Window Switcher")
+        case .toggleHiddenIcons: String(localized: "Show or Hide Menu Bar Icons")
+        case .mouseJump: String(localized: "Mouse Jump")
+        case .newNote: String(localized: "New Floating Note")
+        case .toggleNotes: String(localized: "Show or Hide Floating Notes")
+        case .radialMenu: String(localized: "Radial Menu")
+        case .toggleClickRings: String(localized: "Click Rings")
+        case .ejectDrives: String(localized: "Eject All External Drives")
+        case .nextOutput: String(localized: "Switch Sound Output")
+        case .showClipboardHistory: String(localized: "Clipboard History")
+        case .toggleCameraMirror: String(localized: "Camera Mirror")
+        case .windowLeftHalf: String(localized: "Left Half")
+        case .windowRightHalf: String(localized: "Right Half")
+        case .windowTopHalf: String(localized: "Top Half")
+        case .windowBottomHalf: String(localized: "Bottom Half")
+        case .windowLeftThird: String(localized: "Left Third")
+        case .windowCenterThird: String(localized: "Center Third")
+        case .windowRightThird: String(localized: "Right Third")
+        case .windowLeftTwoThirds: String(localized: "Left Two Thirds")
+        case .windowRightTwoThirds: String(localized: "Right Two Thirds")
+        case .windowMaximize: String(localized: "Fill Screen")
+        case .windowCenter: String(localized: "Center")
+        case .windowNextDisplay: String(localized: "Move to Next Display")
+        case .windowRestore: String(localized: "Put Back")
         }
     }
 

@@ -63,22 +63,22 @@ enum MeetingModeCore {
 
     static func summaryTags(for options: Options) -> [String] {
         var tags: [String] = []
-        if options.keepAwake { tags.append("Keep awake") }
-        if options.disableGrayscale { tags.append("Normal color") }
-        if options.muteMicOnStart { tags.append("Mute mic") }
-        if options.hideDesktopIcons { tags.append("Hide desktop") }
+        if options.keepAwake { tags.append(String(localized: "Keep awake")) }
+        if options.disableGrayscale { tags.append(String(localized: "Normal color")) }
+        if options.muteMicOnStart { tags.append(String(localized: "Mute mic")) }
+        if options.hideDesktopIcons { tags.append(String(localized: "Hide desktop")) }
         if options.autoEndMinutes > 0 { tags.append("\(options.autoEndMinutes)m timer") }
         return tags
     }
 
     static func activeRestoreItems(for snapshot: Snapshot) -> [String] {
         var items: [String] = []
-        if restoreKeepAwakeValue(snapshot: snapshot) != nil { items.append("Sleep policy") }
-        if restoreGrayscaleValue(snapshot: snapshot) != nil { items.append("Grayscale filter") }
+        if restoreKeepAwakeValue(snapshot: snapshot) != nil { items.append(String(localized: "Sleep policy")) }
+        if restoreGrayscaleValue(snapshot: snapshot) != nil { items.append(String(localized: "Grayscale filter")) }
         if let wasMuted = restoreMicMuteValue(snapshot: snapshot) {
-            items.append(wasMuted ? "Mic mute" : "Mic unmute")
+            items.append(wasMuted ? String(localized: "Mic mute") : String(localized: "Mic unmute"))
         }
-        if restoreDesktopIconsValue(snapshot: snapshot) != nil { items.append("Desktop icons") }
+        if restoreDesktopIconsValue(snapshot: snapshot) != nil { items.append(String(localized: "Desktop icons")) }
         return items
     }
 }

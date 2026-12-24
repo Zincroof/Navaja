@@ -144,7 +144,7 @@ final class AudioRouterService: ObservableObject {
         if config.alertsToBuiltIn {
             setAlertsToBuiltIn(false)
         }
-        lastStatus = "All apps use the Mac's output again."
+        lastStatus = String(localized: "All apps use the Mac's output again.")
     }
 
     func restoreOnQuit() {
@@ -163,21 +163,21 @@ final class AudioRouterService: ObservableObject {
     private func applyAlertsToBuiltIn(_ enabled: Bool) {
         if enabled {
             guard let builtIn = outputDevices.first(where: \.isBuiltIn) else {
-                lastStatus = "This Mac has no built-in speakers."
+                lastStatus = String(localized: "This Mac has no built-in speakers.")
                 return
             }
             if savedAlertsDeviceID == nil {
                 savedAlertsDeviceID = Self.getDefaultSystemOutputDevice()
             }
             if Self.setDefaultSystemOutputDevice(AudioDeviceID(builtIn.id)) {
-                lastStatus = "Alerts now play on \(builtIn.name)."
+                lastStatus = String(localized: "Alerts now play on \(builtIn.name).")
             } else {
-                lastStatus = "Could not play alerts on \(builtIn.name)."
+                lastStatus = String(localized: "Could not play alerts on \(builtIn.name).")
             }
         } else if let saved = savedAlertsDeviceID {
             _ = Self.setDefaultSystemOutputDevice(saved)
             savedAlertsDeviceID = nil
-            lastStatus = "Alerts are back on their earlier output."
+            lastStatus = String(localized: "Alerts are back on their earlier output.")
         }
     }
 
@@ -197,14 +197,14 @@ final class AudioRouterService: ObservableObject {
 
     private func attachOrUpdateTap(for route: AudioRouterCore.AppRoute, pid: pid_t) {
         guard #available(macOS 14.2, *) else {
-            lastStatus = "Needs macOS 14.2 or later."
+            lastStatus = String(localized: "Needs macOS 14.2 or later.")
             return
         }
 
         let targetDevice = outputDevices.first { $0.uid == route.targetDeviceUID }
         guard let targetDevice else {
             teardownTap(for: route.bundleID)
-            lastStatus = "The output for \(route.appName) is not connected."
+            lastStatus = String(localized: "The output for \(route.appName) is not connected.")
             return
         }
 
@@ -229,7 +229,7 @@ final class AudioRouterService: ObservableObject {
         var tapID: AudioObjectID = kAudioObjectUnknown
         let tapStatus = AudioHardwareCreateProcessTap(description, &tapID)
         guard tapStatus == noErr, tapID != kAudioObjectUnknown else {
-            lastStatus = "Could not get the sound of \(route.appName). Allow System Audio Recording if macOS asks. (Error \(tapStatus))"
+            lastStatus = String(localized: "Could not get the sound of \(route.appName). Allow System Audio Recording if macOS asks. (Error \(String(tapStatus)))")
             return
         }
 
@@ -256,7 +256,7 @@ final class AudioRouterService: ObservableObject {
         let aggStatus = AudioHardwareCreateAggregateDevice(aggregateDict as CFDictionary, &aggregateID)
         guard aggStatus == noErr, aggregateID != kAudioObjectUnknown else {
             AudioHardwareDestroyProcessTap(tapID)
-            lastStatus = "Could not send \(route.appName) to \(targetDevice.name). (Error \(aggStatus))"
+            lastStatus = String(localized: "Could not send \(route.appName) to \(targetDevice.name). (Error \(String(aggStatus)))")
             return
         }
 
@@ -296,7 +296,7 @@ final class AudioRouterService: ObservableObject {
         guard ioStatus == noErr, let ioProcID = procID else {
             AudioHardwareDestroyAggregateDevice(aggregateID)
             AudioHardwareDestroyProcessTap(tapID)
-            lastStatus = "Could not play the sound of \(route.appName). (Error \(ioStatus))"
+            lastStatus = String(localized: "Could not play the sound of \(route.appName). (Error \(String(ioStatus)))")
             return
         }
 
@@ -305,7 +305,7 @@ final class AudioRouterService: ObservableObject {
             AudioDeviceDestroyIOProcID(aggregateID, ioProcID)
             AudioHardwareDestroyAggregateDevice(aggregateID)
             AudioHardwareDestroyProcessTap(tapID)
-            lastStatus = "Could not play on \(targetDevice.name). (Error \(startStatus))"
+            lastStatus = String(localized: "Could not play on \(targetDevice.name). (Error \(String(startStatus)))")
             return
         }
 

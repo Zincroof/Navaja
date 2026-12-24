@@ -20,7 +20,7 @@ struct SpeedTestRow: View {
         case .failed: return Text("The test didn't finish. Check your internet connection.")
         case .done(let result):
             let down = SpeedTestResult.speed(result.download), up = SpeedTestResult.speed(result.upload)
-            let used = result.used.formatted(.byteCount(style: .decimal))
+            let used = result.used.formatted(.byteCount(style: .decimal, spellsOutZero: false))
             guard let delay = result.delay else { return Text("Download \(down), upload \(up). Used \(used).") }
             return Text("Download \(down), upload \(up), delay \(Int(delay.rounded())) ms. Used \(used).")
         }

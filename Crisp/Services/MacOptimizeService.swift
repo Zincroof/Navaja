@@ -15,15 +15,15 @@ final class MacOptimizeService: ObservableObject {
 
         var title: String {
             switch self {
-            case .rebuildLaunchServices: "Open With Menu"
-            case .flushDNSCache: "DNS Cache"
+            case .rebuildLaunchServices: String(localized: "Open With Menu")
+            case .flushDNSCache: String(localized: "DNS Cache")
             }
         }
 
         var detail: String {
             switch self {
-            case .rebuildLaunchServices: "Fixes duplicate Open With entries and wrong app icons"
-            case .flushDNSCache: "Can fix sites that don't load after a DNS change"
+            case .rebuildLaunchServices: String(localized: "Fixes duplicate Open With entries and wrong app icons")
+            case .flushDNSCache: String(localized: "Can fix sites that don't load after a DNS change")
             }
         }
 
@@ -45,8 +45,8 @@ final class MacOptimizeService: ObservableObject {
 
         nonisolated var doneMessage: String {
             switch self {
-            case .rebuildLaunchServices: "Rebuilt the Open With menu."
-            case .flushDNSCache: "Cleared the DNS cache."
+            case .rebuildLaunchServices: String(localized: "Rebuilt the Open With menu.")
+            case .flushDNSCache: String(localized: "Cleared the DNS cache.")
             }
         }
     }
@@ -69,7 +69,7 @@ final class MacOptimizeService: ObservableObject {
     func run(_ action: Action) {
         guard runningAction == nil else { return }
         runningAction = action
-        statusMessage = "Running \(action.title)…"
+        statusMessage = String(localized: "Running \(action.title)…")
 
         Task.detached(priority: .utility) {
             let ok = Self.execute(executable: action.executable, arguments: action.arguments)
@@ -92,8 +92,8 @@ final class MacOptimizeService: ObservableObject {
                 self.hasScannedAgents = true
                 self.isScanningAgents = false
                 self.statusMessage = entries.isEmpty
-                    ? "No startup items found."
-                    : "Found \(entries.count) startup item\(entries.count == 1 ? "" : "s")."
+                    ? String(localized: "No startup items found.")
+                    : (entries.count == 1 ? String(localized: "Found 1 startup item.") : String(localized: "Found \(entries.count) startup items."))
             }
         }
     }

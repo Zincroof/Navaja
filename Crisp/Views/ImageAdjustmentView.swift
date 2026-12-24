@@ -92,7 +92,7 @@ struct ImageAdjustmentView: View {
             // MARK: Action buttons
             HStack(spacing: 8) {
                 actionButton(
-                    title: "Invert Colors",
+                    title: "Invert", help: "Invert Colors",
                     systemImage: "circle.lefthalf.filled",
                     isActive: isInverted
                 ) {
@@ -101,7 +101,7 @@ struct ImageAdjustmentView: View {
                 }
 
                 actionButton(
-                    title: isPaused ? "Resume Adjustments" : "Pause Adjustments",
+                    title: isPaused ? "Resume" : "Pause", help: isPaused ? "Resume Adjustments" : "Pause Adjustments",
                     systemImage: isPaused ? "play.circle" : "pause.circle",
                     isActive: isPaused
                 ) {
@@ -110,7 +110,7 @@ struct ImageAdjustmentView: View {
                 }
 
                 actionButton(
-                    title: "Reset All",
+                    title: "Reset", help: "Reset All",
                     systemImage: "arrow.counterclockwise",
                     isActive: false
                 ) {
@@ -177,6 +177,7 @@ struct ImageAdjustmentView: View {
 
     private func actionButton(
         title: LocalizedStringKey,
+        help: LocalizedStringKey,
         systemImage: String,
         isActive: Bool,
         action: @escaping () -> Void
@@ -187,6 +188,7 @@ struct ImageAdjustmentView: View {
                     .font(.caption)
                 Text(title)
                     .font(.caption)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -195,6 +197,8 @@ struct ImageAdjustmentView: View {
             .cornerRadius(5)
         }
         .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(help)
     }
 
     // MARK: - Helpers

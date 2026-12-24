@@ -20,7 +20,7 @@ struct ExternalKeyboardBlock: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionDivider()
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: service.name ?? "Logitech Keyboard")
+                    Text(verbatim: service.name ?? String(localized: "Logitech Keyboard"))
                         .fontWeight(.semibold)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -94,7 +94,7 @@ struct ExternalKeyboardBlock: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                    Text(verbatim: service.name ?? "Logitech keyboard")
+                    Text(verbatim: service.name ?? String(localized: "Logitech keyboard"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -253,7 +253,7 @@ struct ExternalKeyboardSettingsSection: View {
                         Button("Open System Settings") { ExternalKeyboardLightService.openSettings() }
                     }
                 }
-            } header: { Text(verbatim: service.name ?? "Logitech Keyboard") }
+            } header: { Text(verbatim: service.name ?? String(localized: "Logitech Keyboard")) }
         }
     }
 }

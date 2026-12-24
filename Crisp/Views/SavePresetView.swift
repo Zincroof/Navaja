@@ -152,14 +152,14 @@ struct SavePresetForm: View {
     }
 
     private let iconOptions: [(symbol: String, label: String)] = [
-        ("display", "Display"),
-        ("sparkles.rectangle.stack", "HiDPI"),
-        ("rectangle.on.rectangle", "Mirror"),
-        ("moon.fill", "Night"),
-        ("sun.max.fill", "Day"),
-        ("gamecontroller.fill", "Gaming"),
-        ("person.fill", "Personal"),
-        ("briefcase.fill", "Work")
+        ("display", String(localized: "Display")),
+        ("sparkles.rectangle.stack", String(localized: "HiDPI")),
+        ("rectangle.on.rectangle", String(localized: "Mirror")),
+        ("moon.fill", String(localized: "Night")),
+        ("sun.max.fill", String(localized: "Day")),
+        ("gamecontroller.fill", String(localized: "Gaming")),
+        ("person.fill", String(localized: "Personal")),
+        ("briefcase.fill", String(localized: "Work"))
     ]
 
     var body: some View {
@@ -441,7 +441,7 @@ struct PresetIconButton: View {
 struct CaptureToggleRow: View {
     let icon: String
     let color: Color
-    let label: String
+    let label: LocalizedStringKey
     /// Stored value for this capture when editing (e.g. "1512x982 HiDPI", "72%").
     /// Hidden when the capture is toggled off or when creating a new preset.
     var detail: String? = nil
@@ -453,7 +453,7 @@ struct CaptureToggleRow: View {
                 MenuItemIcon(systemName: icon, color: color, active: isOn)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(LocalizedStringKey(label))
+                    Text(label)
                         .font(.body)
                     if isOn, let detail, !detail.isEmpty {
                         Text(detail)

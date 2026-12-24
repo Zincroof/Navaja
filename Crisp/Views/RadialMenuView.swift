@@ -187,9 +187,9 @@ struct RadialMenuEditor: View {
             ForEach(ShortcutGroup.allCases, id: \.self) { group in
                 let actions = RadialItem.actions.filter { $0.group == group }
                 if !actions.isEmpty {
-                    Menu(LocalizedStringKey(group.rawValue)) {
+                    Menu(group.title) {
                         ForEach(actions, id: \.self) { one in
-                            Button { service.items.append(RadialItem(kind: .action, value: one.rawValue)) } label: { Label(LocalizedStringKey(one.title), systemImage: one.symbol) }
+                            Button { service.items.append(RadialItem(kind: .action, value: one.rawValue)) } label: { Label(one.title, systemImage: one.symbol) }
                         }
                     }
                 }

@@ -15,12 +15,12 @@ enum GameFPSOverlayCore {
 
         var label: String {
             switch self {
-            case .topLeft: return "Top Left"
-            case .topCenter: return "Top Center"
-            case .topRight: return "Top Right"
-            case .bottomLeft: return "Bottom Left"
-            case .bottomCenter: return "Bottom Center"
-            case .bottomRight: return "Bottom Right"
+            case .topLeft: return String(localized: "Top Left")
+            case .topCenter: return String(localized: "Top Center")
+            case .topRight: return String(localized: "Top Right")
+            case .bottomLeft: return String(localized: "Bottom Left")
+            case .bottomCenter: return String(localized: "Bottom Center")
+            case .bottomRight: return String(localized: "Bottom Right")
             }
         }
 
@@ -104,9 +104,9 @@ enum GameFPSOverlayCore {
 
     static func statusSummary(isEnabled: Bool, corner: Corner, minimalFPSOnly: Bool) -> String {
         guard isEnabled else {
-            return "Off"
+            return String(localized: "Off")
         }
-        let style = minimalFPSOnly ? "FPS only" : "Full HUD"
-        return "On · \(corner.label) · \(style)"
+        let style = minimalFPSOnly ? String(localized: "FPS only") : String(localized: "Full HUD")
+        return String(localized: "On · \(corner.label) · \(style)")
     }
 }

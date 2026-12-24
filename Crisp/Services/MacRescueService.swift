@@ -17,21 +17,21 @@ final class MacRescueService: ObservableObject {
 
         var title: String {
             switch self {
-            case .restartMenuBar: "Menu Bar"
-            case .restartDock: "Dock & Spaces"
-            case .restartFinder: "Finder"
-            case .restartNotifications: "Notifications"
-            case .resetQuickLook: "Quick Look"
+            case .restartMenuBar: String(localized: "Menu Bar")
+            case .restartDock: String(localized: "Dock & Spaces")
+            case .restartFinder: String(localized: "Finder")
+            case .restartNotifications: String(localized: "Notifications")
+            case .resetQuickLook: String(localized: "Quick Look")
             }
         }
 
         var detail: String {
             switch self {
-            case .restartMenuBar: "Fixes stuck menu bar icons"
-            case .restartDock: "Fixes stuck Mission Control, Spaces or hot corners"
-            case .restartFinder: "Fixes stuck desktop icons or Finder windows"
-            case .restartNotifications: "Fixes stuck notifications"
-            case .resetQuickLook: "Fixes broken file previews"
+            case .restartMenuBar: String(localized: "Fixes stuck menu bar icons")
+            case .restartDock: String(localized: "Fixes stuck Mission Control, Spaces or hot corners")
+            case .restartFinder: String(localized: "Fixes stuck desktop icons or Finder windows")
+            case .restartNotifications: String(localized: "Fixes stuck notifications")
+            case .resetQuickLook: String(localized: "Fixes broken file previews")
             }
         }
 
@@ -54,11 +54,11 @@ final class MacRescueService: ObservableObject {
 
         nonisolated var doneMessage: String {
             switch self {
-            case .restartMenuBar: "Restarted the menu bar."
-            case .restartDock: "Restarted the Dock."
-            case .restartFinder: "Restarted Finder."
-            case .restartNotifications: "Restarted Notification Center."
-            case .resetQuickLook: "Cleared old file previews."
+            case .restartMenuBar: String(localized: "Restarted the menu bar.")
+            case .restartDock: String(localized: "Restarted the Dock.")
+            case .restartFinder: String(localized: "Restarted Finder.")
+            case .restartNotifications: String(localized: "Restarted Notification Center.")
+            case .resetQuickLook: String(localized: "Cleared old file previews.")
             }
         }
     }
@@ -71,7 +71,7 @@ final class MacRescueService: ObservableObject {
     func run(_ action: Action) {
         guard runningAction == nil else { return }
         runningAction = action
-        statusMessage = "Running \(action.title)…"
+        statusMessage = String(localized: "Running \(action.title)…")
 
         Task.detached(priority: .userInitiated) {
             let result = Self.execute(executable: action.executable, arguments: action.arguments)

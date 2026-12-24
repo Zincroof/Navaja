@@ -45,10 +45,10 @@ final class HardwareLogService: ObservableObject {
             wasPluggedIn = PowerReader.battery()?.isPluggedIn
             let workspace = NSWorkspace.shared.notificationCenter
             watch(NotificationCenter.default, NSApplication.didChangeScreenParametersNotification) { $0.checkScreens() }
-            watch(workspace, NSWorkspace.willSleepNotification) { $0.add("Mac going to sleep") }
-            watch(workspace, NSWorkspace.didWakeNotification) { $0.add("Mac woke up") }
-            watch(workspace, NSWorkspace.screensDidSleepNotification) { $0.add("Displays went to sleep") }
-            watch(workspace, NSWorkspace.screensDidWakeNotification) { $0.add("Displays woke up") }
+            watch(workspace, NSWorkspace.willSleepNotification) { $0.add(String(localized: "Mac going to sleep")) }
+            watch(workspace, NSWorkspace.didWakeNotification) { $0.add(String(localized: "Mac woke up")) }
+            watch(workspace, NSWorkspace.screensDidSleepNotification) { $0.add(String(localized: "Displays went to sleep")) }
+            watch(workspace, NSWorkspace.screensDidWakeNotification) { $0.add(String(localized: "Displays woke up")) }
             source = IOPSNotificationCreateRunLoopSource({ _ in MainActor.assumeIsolated { HardwareLogService.shared.checkPower() } }, nil)?.takeRetainedValue()
             if let source { CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode) }
         } else if !isEnabled {
@@ -74,7 +74,7 @@ final class HardwareLogService: ObservableObject {
     private func checkPower() {
         guard let isPluggedIn = PowerReader.battery()?.isPluggedIn, isPluggedIn != wasPluggedIn else { return }
         wasPluggedIn = isPluggedIn
-        add(isPluggedIn ? "Charger plugged in" : "Charger unplugged")
+        add(isPluggedIn ? String(localized: "Charger plugged in") : String(localized: "Charger unplugged"))
     }
 
     private static func currentScreens() -> [String: SystemWatchCore.Screen] {

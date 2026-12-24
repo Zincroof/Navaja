@@ -16,17 +16,17 @@ final class PlainPasteService {
     func stripClipboard() {
         let board = NSPasteboard.general
         guard let text = board.string(forType: .string) else {
-            QuickToast.show("There is no text on the clipboard", symbol: "clipboard")
+            QuickToast.show(String(localized: "There is no text on the clipboard"), symbol: "clipboard")
             return
         }
         write(text, to: board, isSecret: board.types?.contains(Self.concealed) == true, isTransient: false)
-        QuickToast.show("Formatting removed", symbol: "textformat")
+        QuickToast.show(String(localized: "Formatting removed"), symbol: "textformat")
     }
 
     func paste() {
         guard AXIsProcessTrusted() else {
             stripClipboard()
-            QuickToast.show("Formatting removed. Allow Accessibility to paste directly.", symbol: "hand.raised")
+            QuickToast.show(String(localized: "Formatting removed. Allow Accessibility to paste directly."), symbol: "hand.raised")
             return
         }
         let board = NSPasteboard.general

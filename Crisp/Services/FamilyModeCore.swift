@@ -24,9 +24,9 @@ enum FamilyModeCore {
 
         var subtitle: String {
             switch self {
-            case .cloudflareFamily: "Blocks malware and adult content"
-            case .ciraFamily: "Canadian. Blocks malware and adult content."
-            case .nextDNS: "Uses your own block list and schedules"
+            case .cloudflareFamily: String(localized: "Blocks malware and adult content")
+            case .ciraFamily: String(localized: "Canadian. Blocks malware and adult content.")
+            case .nextDNS: String(localized: "Uses your own block list and schedules")
             }
         }
 
@@ -59,8 +59,8 @@ enum FamilyModeCore {
 
         var title: String {
             switch self {
-            case .lockScreen: "Lock Screen (Safe)"
-            case .logOut: "Log Out User"
+            case .lockScreen: String(localized: "Lock Screen (Safe)")
+            case .logOut: String(localized: "Log Out User")
             }
         }
     }
@@ -101,10 +101,10 @@ enum FamilyModeCore {
     /// Returns a warning message when crossing the 5-minute or 1-minute mark.
     static func warningMilestone(previousSeconds: Int, currentSeconds: Int) -> String? {
         if previousSeconds > 300 && currentSeconds <= 300 && currentSeconds > 60 {
-            return "5 minutes left in this session."
+            return String(localized: "5 minutes left in this session.")
         }
         if previousSeconds > 60 && currentSeconds <= 60 && currentSeconds > 0 {
-            return "1 minute left. Save your work."
+            return String(localized: "1 minute left. Save your work.")
         }
         return nil
     }

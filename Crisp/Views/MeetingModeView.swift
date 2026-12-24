@@ -101,7 +101,7 @@ struct MeetingModeView: View {
 
             HStack {
                 let tags = MeetingModeCore.summaryTags(for: service.options)
-                Text(tags.isEmpty ? "Choose at least one" : tags.joined(separator: " · "))
+                Text(tags.isEmpty ? String(localized: "Choose at least one") : tags.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

@@ -65,7 +65,7 @@ struct WallpaperView: View {
                 if dayNight.settings.switchesWallpaper { Text("Day and Night Wallpapers is on, and will change it again.").font(.caption).foregroundStyle(.orange) }
                 if let one = online.downloading {
                     ProgressView().controlSize(.small)
-                    Text("Downloading \(Int64(one.bytes ?? 0).formatted(.byteCount(style: .file)))…").foregroundStyle(.secondary)
+                    Text("Downloading \(Int64(one.bytes ?? 0).formatted(.byteCount(style: .file, spellsOutZero: false)))…").foregroundStyle(.secondary)
                     Button("Stop") { online.stop() }
                 } else if service.isSplitting {
                     ProgressView().controlSize(.small)
@@ -101,7 +101,7 @@ struct WallpaperView: View {
         HStack(spacing: 10) {
             TextField("Search", text: $search).textFieldStyle(.roundedBorder).onSubmit { online.search(source, for: search) }
             Menu("Topics") {
-                ForEach(OnlineWallpaper.topics(source)) { topic in Button(topic.name) { search = topic.name; online.search(source, for: topic.name) } }
+                ForEach(OnlineWallpaper.topics(source)) { topic in Button(topic.title) { search = topic.name; online.search(source, for: topic.name) } }
             }
             .fixedSize()
             Toggle("Extra Wide", isOn: $online.isWide).toggleStyle(.checkbox).fixedSize().help("Twice as wide as high or more, for one picture across your displays")

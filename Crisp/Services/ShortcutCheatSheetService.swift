@@ -28,7 +28,7 @@ final class ShortcutCheatSheetService: ObservableObject {
 
         guard AXIsProcessTrusted() else {
             appName = ""
-            statusMessage = "Allow Accessibility in System Settings to read shortcuts."
+            statusMessage = String(localized: "Allow Accessibility in System Settings to read shortcuts.")
             return
         }
 
@@ -46,7 +46,7 @@ final class ShortcutCheatSheetService: ObservableObject {
 
         guard let app = candidate else {
             appName = ""
-            statusMessage = "No other app is open."
+            statusMessage = String(localized: "No other app is open.")
             return
         }
 
@@ -57,7 +57,7 @@ final class ShortcutCheatSheetService: ObservableObject {
         guard AXUIElementCopyAttributeValue(appElement, kAXMenuBarAttribute as CFString, &menuBarRef) == .success,
               let menuBar = menuBarRef,
               CFGetTypeID(menuBar) == AXUIElementGetTypeID() else {
-            statusMessage = "Could not read the menus of \(appName)."
+            statusMessage = String(localized: "Could not read the menus of \(appName).")
             return
         }
 
