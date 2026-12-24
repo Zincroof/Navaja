@@ -85,6 +85,8 @@ image-converter | Resize or convert many images at once and remove their locatio
 disk-analyzer | See which folders use the most space. | storage full space big large | - | M12 3a9 9 0 1 0 9 9h-9zM15.500 3.500a9 9 0 0 1 5 5h-5z
 disk-cleaner | Remove apps and their leftover files, and clear old caches. Everything goes to the Trash. | uninstall delete storage full space cleanmymac | - | M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5
 installer-sweeper | Find old installers in Downloads and on the desktop. | dmg pkg storage full space iso | - | M12 4v10M8 10.500l4 4 4-4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3
+scheduled-cleaning | Find old installers, caches and logs every day, week or month, and move them to the Trash. | automatic clean cache junk weekly storage full | - | M5 6h14v14H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4
+chat-files | Find files that WhatsApp, Telegram, Slack and other chat apps left in Downloads. | whatsapp telegram discord signal storage full clean | - | M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5
 artifact-purger | Find old build folders like node_modules and DerivedData, and move them to the Trash. | node_modules deriveddata developer storage full space xcode | - | M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9
 file-usage | See which app is using a file or drive. | eject disk not ejected in use usb locked | mac-disk-not-ejected-in-use | M12 4l7 9H5zM5 18h14
 bulk-renamer | Rename many files at once, and see the new names before you do. | batch number find replace photos | - | M4 7h9M4 12h6M4 17h5M12.500 19.500l1-3.500 6-6 2.500 2.500-6 6z
@@ -103,7 +105,7 @@ family-dns | Block unsafe sites, set a time limit and limit the volume. | child 
 mac-rescue | Restart the menu bar, Dock or Finder when it gets stuck. | frozen broken repair stuck glitch slow | - | M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5
 disk-images | Open a .dmg and press Install. Navaja copies the app, ejects the image and moves it to the Trash. | install dmg automatically mac eject delete | - | M5 4h14v16H5zM12 7v7M9 11l3 3 3-3M9 17h6
 app-updates | Find newer versions of your apps, wherever you got them. | update all mac apps checker latest version | - | M12 4v11M8 11l4 4 4-4M5 20h14
-homebrew | See, update, install and remove Homebrew packages without Terminal. | homebrew gui brew cask manager update packages | - | M6 8h10v12H6zM16 11h3v6h-3M8 4v2M11 4v2M14 4v2
+homebrew | Install, update and remove Homebrew apps without Terminal. Save your app list for a new Mac. | homebrew gui brew cask manager update packages | - | M6 8h10v12H6zM16 11h3v6h-3M8 4v2M11 4v2M14 4v2
 mac-optimize | Fix duplicate Open With entries, clear the DNS cache and see what starts by itself. | launchservices duplicate slow startup cleanup | - | M4 18a8.500 8.500 0 1 1 16 0M12 15.500L8 10.500M12 15.500v.01
 system-alerts | Get an alert when your Mac stays hot or busy, or is running out of memory or disk space. | hot overheating temperature cpu ram memory storage full slow warning | - | M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4M12 8v3.500M12 14v.01
 processes | See what's slowing your Mac down or using a port, and stop it. | task manager mac kill process port in use force quit cpu | - | M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4

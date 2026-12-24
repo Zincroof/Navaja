@@ -33,6 +33,15 @@ final class SettingsBackupTests: XCTestCase {
         XCTAssertEqual(Array(backup.settings.keys), ["crisp.notch"])
     }
 
+    func testAFileCannotMoveFilesWithoutAsking() throws {
+        var plan = CleaningPlan(); plan.isOn = true; plan.asksFirst = false; plan.days = 60
+        let backup = try Core.read(Core.data(settings: [CleaningPlan.key: try JSONEncoder().encode(plan)], presets: nil))
+        let loaded = try JSONDecoder().decode(CleaningPlan.self, from: XCTUnwrap(backup.settings[CleaningPlan.key] as? Data))
+        XCTAssertTrue(loaded.asksFirst && loaded.isOn)
+        XCTAssertEqual(loaded.days, 60)
+        XCTAssertNil(try Core.read(Core.data(settings: [CleaningPlan.key: "x"], presets: nil)).settings[CleaningPlan.key])
+    }
+
     func testExtraBrightnessAndVolumeCanBeLeftOut() throws {
         let loud = Data(#"{"a":{"level":2,"isMuted":false},"b":{"level":0.5}}"#.utf8), fine = Data(#"{"a":{"boost":1}}"#.utf8)
         let settings: [String: Any] = ["crisp.BoostEnabled.A": true, "crisp.sound.apps": loud, "crisp.sound.outputs": fine, "crisp.notch": true]

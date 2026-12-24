@@ -109,10 +109,11 @@ enum BrewList {
         return Array(names.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element).prefix(most))
     }
 
-    /// A name that is safe to hand to Homebrew: never an option.
+    /// A name that is safe to hand to Homebrew: never an option, and never a file on this Mac.
     static func isToken(_ text: String) -> Bool {
         guard let first = text.first, first.isASCII, first.isLetter || first.isNumber, text.count <= 200 else { return false }
-        return text.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "@+._-/".contains($0)) } && !text.contains("..")
+        return text.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "@+._-/".contains($0)) } && !text.contains("..") && !text.contains("//")
+            && text.count(where: { $0 == "/" }) < 3 && !text.lowercased().hasSuffix(".rb")
     }
 
     /// Some installers ask for the Mac's password, which only works in Terminal.

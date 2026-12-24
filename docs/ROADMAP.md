@@ -59,14 +59,15 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] App updates list
    - [x] Disk image installer
    - [x] Process and port manager
-   - [ ] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
+   - [x] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
    - [ ] Notch extras: calendar, timers, downloads, notifications, accessory batteries, lyrics, up next, watch an area
    - [ ] Screen recording, scrolling screenshots, video and GIF tools
    - [x] Floating notes
    - [x] Wallpaper picker
    - [x] Radial menu
    - [x] Free online wallpapers, and one picture across all displays
-   - [ ] Scheduled cleaning, cleanup of files saved by chat apps, more languages
+   - [x] Scheduled cleaning, cleanup of files saved by chat apps
+   - [ ] More languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [ ] Adjustable voice isolation, voice changer
@@ -217,7 +218,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Unit Conversion** (`UnitConverter`: in the command palette and the calculator)
 - [x] **Quit Several Apps** (`QuitAppsService`: pick from a list and close them together)
 - [x] **All Shortcuts in One List** (`AllShortcutsView`: change any of them and see clashes)
-- [ ] **Scheduled Cleaning** and **Chat App Cleanup** (files saved by messaging apps; always to the Trash, with a preview first)
+- [x] **Scheduled Cleaning** and **Chat App Files** (old installers, caches and logs, and what chat apps left in Downloads; always to the Trash)
 - [ ] **More Languages**
 
 **Windows and Dock**

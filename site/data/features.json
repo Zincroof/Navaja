@@ -1095,7 +1095,7 @@
         {
           "id": "homebrew",
           "name": "Homebrew Manager",
-          "summary": "See, update, install and remove Homebrew packages without Terminal.",
+          "summary": "Install, update and remove Homebrew apps without Terminal. Save your app list for a new Mac.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -1123,6 +1123,24 @@
           "id": "processes",
           "name": "Processes & Ports",
           "summary": "See what's slowing your Mac down or using a port, and stop it.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "scheduled-cleaning",
+          "name": "Scheduled Cleaning",
+          "summary": "Find old installers, caches and logs every day, week or month, and move them to the Trash.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "chat-files",
+          "name": "Chat App Files",
+          "summary": "Find files that WhatsApp, Telegram, Slack and other chat apps left in Downloads.",
           "tier": "free",
           "price": 0,
           "permission": "None",

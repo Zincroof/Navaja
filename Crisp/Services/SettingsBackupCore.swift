@@ -52,8 +52,18 @@ enum SettingsBackupCore {
               file["format"] as? String == format, let number = file["version"] as? Int,
               let settings = file["settings"] as? [String: Any] else { throw Problem.notSettings }
         guard number <= version else { throw Problem.tooNew }
-        return Backup(settings: settings.filter { isSetting($0.key) }, presets: file["presets"] as? Data,
+        return Backup(settings: withCleaningThatAsks(settings.filter { isSetting($0.key) }), presets: file["presets"] as? Data,
                       date: file["date"] as? Date ?? Date())
+    }
+
+    /// A file, which anyone can make, never leads to files being moved without asking.
+    private static func withCleaningThatAsks(_ settings: [String: Any]) -> [String: Any] {
+        var settings = settings
+        guard let saved = settings.removeValue(forKey: CleaningPlan.key) else { return settings }
+        guard var plan = (saved as? Data).flatMap({ try? JSONDecoder().decode(CleaningPlan.self, from: $0) }) else { return settings }
+        plan.asksFirst = true
+        settings[CleaningPlan.key] = try? JSONEncoder().encode(plan)
+        return settings
     }
 
     // MARK: Loading

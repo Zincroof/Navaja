@@ -72,6 +72,8 @@ enum CommandPaletteEngine {
         ToolItem(id: "bulk-renamer", title: "Bulk File Renamer", subtitle: "Rename many files at once", symbol: "pencil.line", keywords: ["rename", "batch", "files"]),
         ToolItem(id: "screen-cleaner", title: "Screen Cleaner", subtitle: "Turn every screen black so you can wipe it", symbol: "sparkles", keywords: ["wipe", "clean", "black", "display"]),
         ToolItem(id: "artifact-purger", title: "Build Folder Cleaner", subtitle: "Find old build folders, such as node_modules", symbol: "trash", keywords: ["dev", "clean", "build", "cache"]),
+        ToolItem(id: "scheduled-cleaning", title: "Scheduled Cleaning", subtitle: "Move old files to the Trash on a schedule", symbol: "calendar.badge.clock", keywords: ["clean", "cache", "logs", "weekly"]),
+        ToolItem(id: "chat-files", title: "Chat App Files", subtitle: "Find files chat apps left in Downloads", symbol: "bubble.left.and.bubble.right", keywords: ["whatsapp", "telegram", "slack", "discord", "downloads"]),
         ToolItem(id: "installer-sweeper", title: "Old Installers", subtitle: "Find old installers", symbol: "shippingbox", keywords: ["dmg", "pkg", "downloads"]),
         ToolItem(id: "mole-tools", title: "Apps & Cleanup", subtitle: "Remove apps and clear old caches", symbol: "wrench.and.screwdriver", keywords: ["uninstall", "cleanup", "cache", "mole"]),
         ToolItem(id: "plain-paste", title: "Paste as Plain Text", subtitle: "Remove formatting from the clipboard", symbol: "textformat", keywords: ["paste", "plain", "format", "clipboard", "text"]),

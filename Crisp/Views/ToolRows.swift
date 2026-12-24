@@ -177,6 +177,7 @@ struct ToolRow: View {
         case "camera-mirror": CameraMirrorService.shared.isOpen
         case "hardware-log": HardwareLogService.shared.isEnabled
         case "system-alerts": SystemAlertsService.shared.isOn
+        case "scheduled-cleaning": CleaningService.shared.plan.isOn
         default: false
         }
     }
@@ -287,8 +288,16 @@ private struct OpenToolRow: View {
             CenteredRow(title: "App Updates", detail: Text("Find newer versions of your apps, wherever you got them")) {
                 Button("Open…") { ToolWindow.shared.open("app-updates") }
             }
+        case "scheduled-cleaning":
+            CenteredRow(title: "Scheduled Cleaning", detail: Text("Move old installers, caches and logs to the Trash on a schedule")) {
+                Button("Open…") { ToolWindow.shared.open("scheduled-cleaning") }
+            }
+        case "chat-files":
+            CenteredRow(title: "Chat App Files", detail: Text("Find files that chat apps left in Downloads")) {
+                Button("Open…") { ToolWindow.shared.open("chat-files") }
+            }
         case "homebrew":
-            CenteredRow(title: "Homebrew", detail: Text("See, update, install and remove Homebrew packages")) {
+            CenteredRow(title: "Homebrew", detail: Text("Install, update and remove Homebrew apps")) {
                 Button("Open…") { ToolWindow.shared.open("homebrew") }
             }
         case "hosts-file":
@@ -1006,6 +1015,8 @@ struct ToolSheet: View {
         case "bulk-renamer": BulkRenamerView()
         case "artifact-purger": ArtifactPurgerView()
         case "installer-sweeper": InstallerSweeperView()
+        case "scheduled-cleaning": ScheduledCleaningView()
+        case "chat-files": ChatFilesView()
         default: EmptyView()
         }
     }
