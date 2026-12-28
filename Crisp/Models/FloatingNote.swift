@@ -12,6 +12,8 @@ struct FloatingNote: Codable, Identifiable, Equatable {
     /// On the screen, and not only in the list.
     var isOpen = true
     var staysOnTop = true
+    var isLocked = false
+    var encryptedText: Data?
     var edited = Date()
 
     init(text: String = "", tint: Tint = .yellow, frame: CGRect) {
@@ -30,13 +32,19 @@ struct FloatingNote: Codable, Identifiable, Equatable {
         frame = (try? values.decode(CGRect.self, forKey: .frame)) ?? CGRect(x: 0, y: 0, width: 260, height: 220)
         isOpen = (try? values.decode(Bool.self, forKey: .isOpen)) ?? true
         staysOnTop = (try? values.decode(Bool.self, forKey: .staysOnTop)) ?? true
+        isLocked = (try? values.decode(Bool.self, forKey: .isLocked)) ?? false
+        encryptedText = try? values.decodeIfPresent(Data.self, forKey: .encryptedText)
         edited = (try? values.decode(Date.self, forKey: .edited)) ?? .distantPast
     }
 
-    var isEmpty: Bool { text.allSatisfy(\.isWhitespace) }
+    var isEmpty: Bool {
+        if isLocked { return (encryptedText?.isEmpty ?? true) && text.allSatisfy(\.isWhitespace) }
+        return text.allSatisfy(\.isWhitespace)
+    }
 
     /// The first line with something in it.
     var title: String {
+        if isLocked { return "Locked Note" }
         let line = text.split(whereSeparator: \.isNewline).lazy.map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty } ?? ""
         return line.count > 80 ? line.prefix(80) + "…" : line
     }

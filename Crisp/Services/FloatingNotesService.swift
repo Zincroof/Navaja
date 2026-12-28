@@ -21,6 +21,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
         }
     }
     @Published private(set) var notes: [FloatingNote] = []
+    @Published private(set) var unlockedTexts: [UUID: String] = [:]
     @Published private(set) var message: String?
 
     private let file: URL
@@ -35,7 +36,16 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
         super.init()
         load()
         NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.save() }
+            MainActor.assumeIsolated {
+                self?.relockAll()
+                self?.save()
+            }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.relockAll() }
+        }
+        DistributedNotificationCenter.default().addObserver(forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.relockAll() }
         }
     }
 
@@ -91,15 +101,98 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
     /// Off the screen, and still in the list. An empty one goes away.
     func close(_ id: UUID) {
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
+        unlockedTexts.removeValue(forKey: id)
         panels.removeValue(forKey: id)?.orderOut(nil)
         if notes[index].isEmpty { notes.remove(at: index) } else { notes[index].isOpen = false }
         saveSoon()
     }
 
     func delete(_ id: UUID) {
+        unlockedTexts.removeValue(forKey: id)
         panels.removeValue(forKey: id)?.orderOut(nil)
         notes.removeAll { $0.id == id }
         saveSoon()
+    }
+
+    // MARK: Secure Sticky Notes
+
+    func isUnlocked(_ id: UUID) -> Bool { unlockedTexts[id] != nil }
+
+    func displayedText(for note: FloatingNote) -> String {
+        note.isLocked ? (unlockedTexts[note.id] ?? "") : note.text
+    }
+
+    func lockNote(_ id: UUID) {
+        guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
+        let plain = notes[index].isLocked ? (unlockedTexts[id] ?? "") : notes[index].text
+        guard let key = LocalVaultService.shared.notesLockKey(createIfMissing: true),
+              let sealed = try? VaultCrypto.seal(Data(plain.utf8), using: key, authenticating: Data(id.uuidString.utf8)) else {
+            message = String(localized: "Could not encrypt note with Keychain.")
+            return
+        }
+        notes[index].isLocked = true
+        notes[index].text = ""
+        notes[index].encryptedText = sealed
+        unlockedTexts.removeValue(forKey: id)
+        save()
+    }
+
+    func unlockNote(_ id: UUID) async {
+        guard let initialIndex = notes.firstIndex(where: { $0.id == id }), notes[initialIndex].isLocked else { return }
+        let ok = await LocalVaultService.shared.authenticateDeviceOwner(reason: "Unlock Secure Sticky Note")
+        guard ok else { return }
+        guard let currentIndex = notes.firstIndex(where: { $0.id == id }),
+              notes[currentIndex].isLocked,
+              let sealed = notes[currentIndex].encryptedText,
+              let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
+              let plainData = try? VaultCrypto.open(sealed, using: key, authenticating: Data(id.uuidString.utf8)),
+              let plain = String(data: plainData, encoding: .utf8) else {
+            message = String(localized: "Could not decrypt this note.")
+            return
+        }
+        unlockedTexts[id] = plain
+    }
+
+    func relockNote(_ id: UUID) {
+        if let plain = unlockedTexts[id], let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked,
+           let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
+           let sealed = try? VaultCrypto.seal(Data(plain.utf8), using: key, authenticating: Data(id.uuidString.utf8)) {
+            notes[index].encryptedText = sealed
+            notes[index].text = ""
+        }
+        unlockedTexts.removeValue(forKey: id)
+        save()
+    }
+
+    func relockAll() {
+        for id in Array(unlockedTexts.keys) {
+            relockNote(id)
+        }
+    }
+
+    func removeLock(_ id: UUID) async {
+        guard let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked else { return }
+        if unlockedTexts[id] == nil {
+            await unlockNote(id)
+        }
+        guard let plain = unlockedTexts[id], let currentIndex = notes.firstIndex(where: { $0.id == id }) else { return }
+        notes[currentIndex].text = plain
+        notes[currentIndex].isLocked = false
+        notes[currentIndex].encryptedText = nil
+        unlockedTexts.removeValue(forKey: id)
+        save()
+    }
+
+    func updateUnlockedText(_ id: UUID, text: String) {
+        guard let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked else { return }
+        unlockedTexts[id] = text
+        if let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
+           let sealed = try? VaultCrypto.seal(Data(text.utf8), using: key, authenticating: Data(id.uuidString.utf8)) {
+            notes[index].encryptedText = sealed
+            notes[index].text = ""
+            notes[index].edited = Date()
+            saveSoon()
+        }
     }
 
     func change(_ id: UUID, _ edit: (inout FloatingNote) -> Void) {
@@ -165,7 +258,13 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
         guard !isUnreadable, !notes.isEmpty || FileManager.default.fileExists(atPath: file.path) else { return }
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(notes.filter { !$0.isEmpty }).write(to: file, options: .atomic)
+            let sanitized = notes.filter { !$0.isEmpty }.map { note -> FloatingNote in
+                guard note.isLocked else { return note }
+                var copy = note
+                copy.text = ""
+                return copy
+            }
+            try JSONEncoder().encode(sanitized).write(to: file, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         } catch {
             message = String(localized: "Your notes could not be saved: \(error.localizedDescription)")

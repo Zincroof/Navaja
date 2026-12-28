@@ -188,6 +188,7 @@ targets:
       - path: Crisp/Services/NotchPetCore.swift
       - path: Crisp/Services/GamerPackCore.swift
       - path: Crisp/Services/VoiceStudioCore.swift
+      - path: Crisp/Services/VaultCryptoCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

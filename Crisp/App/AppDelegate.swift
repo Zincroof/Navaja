@@ -379,6 +379,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         AudioRouterService.shared.restoreOnQuit()
         PodcastService.shared.stopOnQuit()
         VoiceStudioService.shared.stopOnQuit()
+        LocalVaultService.shared.lock()
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()

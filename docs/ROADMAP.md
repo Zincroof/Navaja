@@ -54,7 +54,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Hosts file editor
    - [x] App usage stats
 4. **Apps within the app**
-   - [ ] Secure sticky notes, 2FA codes, password vault (each needs a security review)
+   - [x] Secure sticky notes, 2FA codes, password vault (AES-256-GCM + PBKDF2-SHA256 + Keychain/Touch ID, auto-clearing concealed clipboard)
    - [x] Homebrew manager: see, update, search, install and remove packages
    - [x] App updates list
    - [x] Disk image installer
@@ -263,9 +263,9 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Customizable Voice Isolation** (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView` — adjustable noise gate with smooth knee, isolation strength, 3-band vocal EQ, Apple Voice Processing IO)
 - [x] **Real-Time On-Device Voice Changer** (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView` — 7 zero-download `AVAudioEngine` DSP presets: Natural, Deep, Chipmunk, Robot, Walkie-Talkie Radio, Echo Cave, Airy Whisper + pitch/reverb/grit sliders & BlackHole/headphone routing; optional RVC/ONNX AI voice packs deferred to v1.1+)
 - [ ] **Looping Virtual Camera Extension** (`CMIOExtension` — requires Developer ID signing + notarization + System Extension approval)
-- [ ] **Local Password Vault** (encrypted on-device Keychain/AES-256-GCM vault, zero cloud, auto-clear clipboard)
-- [ ] **Local 2FA / TOTP Authenticator** (100% offline RFC 6238 codes stored in macOS Keychain, zero cloud)
-- [ ] **Secure Sticky Notes** (local-only floating notes with optional password/Touch ID lock, zero cloud)
+- [x] **Local Password Vault** (`VaultCryptoCore` + `LocalVaultService` + `LocalVaultView` — AES-256-GCM + PBKDF2-HMAC-SHA256 300k rounds, optional Touch ID / Keychain unlock, CSPRNG password generator, zero cloud, 30s concealed auto-clear clipboard)
+- [x] **Local 2FA / TOTP Authenticator** (`VaultCryptoCore` + `LocalVaultView` — 100% offline RFC 6238 SHA1/SHA256/SHA512 codes, `otpauth://` URI import, live countdown, 1-click concealed copy, zero cloud)
+- [x] **Secure Sticky Notes** (`FloatingNote` + `FloatingNotesService` + `FloatingNoteView` — optional AES-256-GCM encrypted lock per note with Touch ID / Mac password unlock and auto-lock on screen sleep/lock)
 - [ ] **LuLu-Style Outbound Firewall** (real-time approve/deny popup alerts when apps hit the internet: Allow/Block Once, Session, or Forever; per-app/domain rules & local log; `NetworkExtension` System Extension — requires Developer ID signing + notarization)
 - [ ] **WireGuard & AmneziaWG VPN Client** (import your own `.conf` files, one-click connect/disconnect, kill-switch option; requires `NetworkExtension` `PacketTunnelProvider` + Developer ID signing + notarization)
 - [ ] **Remote Input (Mobile Companion — iOS & Android)** (100% local LAN server with Bonjour discovery, QR/PIN pairing, trackpad/keyboard/media/couch controls & Navaja toggles — zero cloud, zero paygates; evaluate forking MIT-licensed [`omsingh02/beckon`](https://github.com/omsingh02/beckon) for its Kotlin/Compose Android app, Bluetooth HID fallback, Noise-encrypted UDP binary protocol, and Rust macOS/Linux/Windows companion, keeping MIT attribution; add SwiftUI iOS client or Phase 1 browser-based QR remote speaking the same protocol; clean-room additions inspired by CmdPalm's UX — **no AGPL code**: live **Screen Mirroring** via `ScreenCaptureKit` with pinch-to-zoom/pan, customizable **Shortcut Deck**, and **Voice Typing** dictation, all strictly opt-in/local)

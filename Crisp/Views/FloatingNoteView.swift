@@ -33,14 +33,34 @@ struct FloatingNoteWindow: View {
 
     var body: some View {
         if let note = service.notes.first(where: { $0.id == id }) {
-            FloatingNoteCard(note: note, change: { service.change(id, $0) }, close: { service.close(id) }, delete: { service.delete(id) }, new: service.new)
+            FloatingNoteCard(
+                note: note,
+                isUnlocked: service.isUnlocked(id),
+                displayedText: service.displayedText(for: note),
+                change: { service.change(id, $0) },
+                updateLockedText: { service.updateUnlockedText(id, text: $0) },
+                lockNote: { service.lockNote(id) },
+                unlockNote: { Task { await service.unlockNote(id) } },
+                relockNote: { service.relockNote(id) },
+                removeLock: { Task { await service.removeLock(id) } },
+                close: { service.close(id) },
+                delete: { service.delete(id) },
+                new: service.new
+            )
         }
     }
 }
 
 struct FloatingNoteCard: View {
     let note: FloatingNote
+    let isUnlocked: Bool
+    let displayedText: String
     let change: ((inout FloatingNote) -> Void) -> Void
+    let updateLockedText: (String) -> Void
+    let lockNote: () -> Void
+    let unlockNote: () -> Void
+    let relockNote: () -> Void
+    let removeLock: () -> Void
     let close: () -> Void
     let delete: () -> Void
     let new: () -> Void
@@ -52,6 +72,15 @@ struct FloatingNoteCard: View {
             HStack(spacing: 10) {
                 Button(action: close) { Image(systemName: "xmark") }.help("Close. The note stays in your list.").accessibilityLabel("Close")
                 Spacer()
+                if note.isLocked {
+                    Button {
+                        if isUnlocked { relockNote() } else { unlockNote() }
+                    } label: {
+                        Image(systemName: isUnlocked ? "lock.open.fill" : "lock.fill")
+                    }
+                    .help(isUnlocked ? "Lock Note" : "Unlock Note with Touch ID")
+                    .accessibilityLabel(isUnlocked ? "Lock Note" : "Unlock Note")
+                }
                 Button { change { $0.staysOnTop.toggle() } } label: { Image(systemName: note.staysOnTop ? "pin.fill" : "pin") }
                     .help(note.staysOnTop ? "Stays on top of other windows" : "Goes behind other windows").accessibilityLabel("Stay on Top")
                 Button(action: new) { Image(systemName: "plus") }.help("New Note").accessibilityLabel("New Note")
@@ -66,10 +95,27 @@ struct FloatingNoteCard: View {
                         Text("Extra Large").tag(FloatingNote.Size.huge)
                     }
                     Divider()
-                    Button("Copy Note") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(note.text, forType: .string)
+                    if note.isLocked {
+                        if isUnlocked {
+                            Button("Lock Now", action: relockNote)
+                        } else {
+                            Button("Unlock with Touch ID", action: unlockNote)
+                        }
+                        Button("Remove Lock", action: removeLock)
+                    } else {
+                        Button("Lock with Touch ID", action: lockNote)
                     }
+                    Divider()
+                    Button("Copy Note") {
+                        if note.isLocked {
+                            guard isUnlocked else { return }
+                            LocalVaultService.shared.copySecret(displayedText, label: "Locked note")
+                        } else {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(note.text, forType: .string)
+                        }
+                    }
+                    .disabled(note.isLocked && !isUnlocked)
                     Button("Delete Note…", role: .destructive) { if note.isEmpty { delete() } else { isDeleting = true } }
                 } label: { Image(systemName: "ellipsis") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More")
@@ -77,13 +123,37 @@ struct FloatingNoteCard: View {
             .buttonStyle(.plain).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
             .padding(.horizontal, 12).frame(height: 28)
             .background(note.tint.color.opacity(0.18))
-            TextEditor(text: Binding(get: { note.text }, set: { new in change { $0.text = new } }))
+
+            if note.isLocked && !isUnlocked {
+                VStack(spacing: 10) {
+                    Image(systemName: "lock.fill")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                    Text("Locked Note")
+                        .font(.subheadline.weight(.medium))
+                    Button("Unlock with Touch ID", action: unlockNote)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                TextEditor(text: Binding(
+                    get: { displayedText },
+                    set: { newValue in
+                        if note.isLocked {
+                            updateLockedText(newValue)
+                        } else {
+                            change { $0.text = newValue }
+                        }
+                    }
+                ))
                 .font(.system(size: note.size.rawValue)).scrollContentBackground(.hidden).focused($isTyping)
                 .padding(.horizontal, 8).padding(.vertical, 8)
+            }
         }
         .background(note.tint.color.opacity(0.22))
         .background(.regularMaterial)
-        .onAppear { if note.isEmpty { isTyping = true } }
+        .onAppear { if !note.isLocked && note.isEmpty { isTyping = true } }
         .alert("Delete this note?", isPresented: $isDeleting) {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
@@ -135,7 +205,12 @@ struct FloatingNoteRows: View {
                         HStack(spacing: 10) {
                             RoundedRectangle(cornerRadius: 3).fill(note.tint.color.opacity(0.6)).frame(width: 12, height: 12)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: note.title).lineLimit(1)
+                                HStack(spacing: 4) {
+                                    if note.isLocked {
+                                        Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
+                                    }
+                                    Text(verbatim: note.title).lineLimit(1)
+                                }
                                 Text(note.edited, format: .dateTime.month().day().hour().minute()).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 8)

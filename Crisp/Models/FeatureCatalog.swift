@@ -139,6 +139,7 @@ enum FeatureCatalog {
         Feature(id: "launchagent-watchdog", name: String(localized: "Startup Item Alerts"), summary: String(localized: "Get an alert when an app adds something that starts by itself."), group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "mic-monitor", name: String(localized: "Mic Activity Monitor"), summary: String(localized: "See when your microphone was turned on."), group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "security-check", name: String(localized: "Security Check"), summary: String(localized: "See what starts by itself, uses the network or can watch your keyboard, and when your lid was opened."), group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "local-vault", name: String(localized: "Password Vault & 2FA"), summary: String(localized: "Store passwords and 2FA codes encrypted on your Mac with zero cloud and an auto-clearing clipboard."), group: "privacy", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Rescue & Cleanup
         Feature(id: "mac-rescue", name: String(localized: "Fix My Mac"), summary: String(localized: "Restart the menu bar, Dock or Finder when it gets stuck."), group: "maintenance", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),

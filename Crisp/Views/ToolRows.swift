@@ -169,6 +169,7 @@ struct ToolRow: View {
         case "space-scenarios": SpaceScenarioService.shared.config.isActive
         case "gamer-pack": GamerPackService.shared.config.isEnabled
         case "voice-studio": VoiceStudioService.shared.isRunning
+        case "local-vault": LocalVaultService.shared.isUnlocked
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -237,6 +238,7 @@ struct ToolRow: View {
         case "space-scenarios": SpaceScenarioRow()
         case "gamer-pack": GamerPackRow()
         case "voice-studio": VoiceStudioRow()
+        case "local-vault": LocalVaultRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -561,6 +563,16 @@ private struct VoiceStudioRow: View {
     var body: some View {
         CenteredRow(title: "Voice Isolation & Voice Changer", detail: Text(VoiceStudioCore.statusSummary(isRunning: service.isRunning, config: service.config))) {
             Button(service.isRunning ? "Live…" : "Open…") { ToolWindow.shared.open("voice-studio") }
+        }
+    }
+}
+
+private struct LocalVaultRow: View {
+    @ObservedObject private var service = LocalVaultService.shared
+
+    var body: some View {
+        CenteredRow(title: "Password Vault & 2FA", detail: Text(service.statusSummary)) {
+            Button(service.isUnlocked ? "Open…" : "Unlock…") { ToolWindow.shared.open("local-vault") }
         }
     }
 }
@@ -1133,6 +1145,7 @@ struct ToolSheet: View {
         case "space-scenarios": SpaceScenarioView()
         case "gamer-pack": GamerPackView()
         case "voice-studio": VoiceStudioView()
+        case "local-vault": LocalVaultView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()
