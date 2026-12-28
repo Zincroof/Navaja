@@ -168,6 +168,7 @@ struct ToolRow: View {
         case "skylight": SkylightService.shared.config.isEnabled
         case "space-scenarios": SpaceScenarioService.shared.config.isActive
         case "gamer-pack": GamerPackService.shared.config.isEnabled
+        case "voice-studio": VoiceStudioService.shared.isRunning
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -235,6 +236,7 @@ struct ToolRow: View {
         case "workspaces": WorkspacesRow()
         case "space-scenarios": SpaceScenarioRow()
         case "gamer-pack": GamerPackRow()
+        case "voice-studio": VoiceStudioRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -549,6 +551,16 @@ private struct GamerPackRow: View {
     var body: some View {
         CenteredRow(title: "Gamer & Controller Pack", detail: Text(GamerPackCore.statusSummary(config: service.config, connectedCount: service.controllers.count))) {
             Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("gamer-pack") }
+        }
+    }
+}
+
+private struct VoiceStudioRow: View {
+    @ObservedObject private var service = VoiceStudioService.shared
+
+    var body: some View {
+        CenteredRow(title: "Voice Isolation & Voice Changer", detail: Text(VoiceStudioCore.statusSummary(isRunning: service.isRunning, config: service.config))) {
+            Button(service.isRunning ? "Live…" : "Open…") { ToolWindow.shared.open("voice-studio") }
         }
     }
 }
@@ -1120,6 +1132,7 @@ struct ToolSheet: View {
         case "workspaces": WorkspacesView()
         case "space-scenarios": SpaceScenarioView()
         case "gamer-pack": GamerPackView()
+        case "voice-studio": VoiceStudioView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()

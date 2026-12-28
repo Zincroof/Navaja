@@ -73,7 +73,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] More languages
    - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
-   - [ ] Adjustable voice isolation, voice changer
+   - [x] Adjustable voice isolation, voice changer (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView`)
 5. **Need a paid Apple developer account**
    - [ ] Fan control, battery charge limit, virtual camera, outbound firewall, VPN
 6. **Projects of their own**
@@ -260,8 +260,8 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - Single notarized `Navaja.dmg` + instant signed `navaja://activate?...` feature token email
   - First 10 free features / starter packs, tiered add-on pricing, flat discounted Full Suite
   - Live counter for **first 100 lifetime Full Suite** founders
-- [ ] **Customizable Voice Isolation** (adjustable noise gate, EQ, and isolation strength beyond macOS's built-in toggle)
-- [ ] **Real-Time On-Device Voice Changer** (DSP presets via Apple `AVAudioEngine` / MIT-licensed Signalsmith Stretch — pitch/formant, robot, radio, deep/chipmunk, reverb — zero download, <5 ms latency; optional user-downloaded RVC/ONNX AI voice packs so base app stays tiny; route into BlackHole or future signed `AudioServerPlugIn` virtual mic)
+- [x] **Customizable Voice Isolation** (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView` — adjustable noise gate with smooth knee, isolation strength, 3-band vocal EQ, Apple Voice Processing IO)
+- [x] **Real-Time On-Device Voice Changer** (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView` — 7 zero-download `AVAudioEngine` DSP presets: Natural, Deep, Chipmunk, Robot, Walkie-Talkie Radio, Echo Cave, Airy Whisper + pitch/reverb/grit sliders & BlackHole/headphone routing; optional RVC/ONNX AI voice packs deferred to v1.1+)
 - [ ] **Looping Virtual Camera Extension** (`CMIOExtension` — requires Developer ID signing + notarization + System Extension approval)
 - [ ] **Local Password Vault** (encrypted on-device Keychain/AES-256-GCM vault, zero cloud, auto-clear clipboard)
 - [ ] **Local 2FA / TOTP Authenticator** (100% offline RFC 6238 codes stored in macOS Keychain, zero cloud)
