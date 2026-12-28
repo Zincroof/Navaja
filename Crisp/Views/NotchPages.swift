@@ -48,6 +48,7 @@ extension NotchPage {
         case .downloads: "Downloads"
         case .notifications: "Notifications"
         case .watch: "Watch an Area"
+        case .pet: "Notch Pet"
         }
     }
     func symbol(showsMedia: Bool) -> String {
@@ -59,6 +60,7 @@ extension NotchPage {
         case .downloads: "arrow.down.circle"
         case .notifications: "bell"
         case .watch: "eye"
+        case .pet: "pawprint.fill"
         }
     }
 }

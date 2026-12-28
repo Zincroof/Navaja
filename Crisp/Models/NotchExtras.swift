@@ -1,7 +1,7 @@
 import Foundation
 
 enum NotchPage: String, CaseIterable, Identifiable {
-    case home, music, calendar, timers, downloads, notifications, watch
+    case home, music, calendar, timers, downloads, notifications, watch, pet
     var id: String { rawValue }
 }
 

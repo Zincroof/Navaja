@@ -185,6 +185,7 @@ targets:
       - path: Crisp/Services/SkylightCore.swift
       - path: Crisp/Services/SecondaryMenuBarCore.swift
       - path: Crisp/Services/SpaceScenarioCore.swift
+      - path: Crisp/Services/NotchPetCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

@@ -82,7 +82,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 7. **Just for fun**
    - [ ] Spotify in the notch: like a song, pick a playlist, search and see the real queue (needs a Spotify sign-in and goes online, only when turned on). Playing, skipping and lyrics already come through macOS.
    - [ ] YouTube in the notch: subscriptions, playlists and search (needs a Google sign-in and goes online, only when turned on). Videos playing in a browser already come through macOS.
-   - [ ] Notch pet
+   - [x] Notch pet (`NotchPetCore` + `NotchPetService` + `NotchPetView` — zero-background-CPU 8×8 pixel virtual pet living in the notch with 4 species, growth stages, feed/play/pat/nap)
 
 ## Shipped on `origin/main`
 

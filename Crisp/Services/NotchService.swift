@@ -16,6 +16,7 @@ final class NotchService: ObservableObject {
         static let bars = "crisp.notch.bars", lyrics = "crisp.notch.lyrics", queue = "crisp.notch.queue"
         static let notifications = "crisp.notch.notifications", watch = "crisp.notch.watch"
         static let hidesSystemBanner = "navaja.notch.hidesSystemBanner"
+        static let pet = "navaja.notch.pet"
     }
 
     private static func saved(_ key: String, _ standard: Bool) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? standard }
@@ -44,6 +45,7 @@ final class NotchService: ObservableObject {
     @Published var showsNotifications = saved(Keys.notifications, false) { didSet { changed(Keys.notifications, showsNotifications) } }
     @Published var hidesSystemBanner = saved(Keys.hidesSystemBanner, false) { didSet { changed(Keys.hidesSystemBanner, hidesSystemBanner) } }
     @Published var showsWatch = saved(Keys.watch, false) { didSet { changed(Keys.watch, showsWatch) } }
+    @Published var showsPet = saved(Keys.pet, false) { didSet { changed(Keys.pet, showsPet) } }
 
     /// The page to show when the notch opens.
     @Published var page = NotchPage.home
@@ -59,6 +61,7 @@ final class NotchService: ObservableObject {
             case .downloads: showsDownloads
             case .notifications: showsNotifications
             case .watch: showsWatch
+            case .pet: showsPet
             }
         }
     }

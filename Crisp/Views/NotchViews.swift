@@ -115,6 +115,7 @@ struct NotchPanelView: View {
                 case .music: NotchMusicPage()
                 case .notifications: NotchNotificationsPage()
                 case .watch: NotchWatchPage()
+                case .pet: NotchPetView()
                 case .calendar: NotchCalendarView()
                 case .timers: NotchTimersView()
                 case .downloads: NotchDownloadsView()
@@ -362,6 +363,7 @@ struct AdvancedNotchTab: View {
                 }
                 AccessNote(isNeeded: service.showsNotifications && !AXIsProcessTrusted())
                 CenteredToggle(title: "Watch an Area", detail: Text("Shows a part of the screen in the notch, and can tell you when it changes. Needs Screen Recording."), isOn: $service.showsWatch)
+                CenteredToggle(title: "Notch Pet", detail: Text("A pocket virtual pet living in your notch. Feed, play, nap, and watch it grow."), isOn: $service.showsPet)
                 CenteredToggle(title: "Device Batteries", detail: Text("Shows the two wireless devices with the lowest battery"), isOn: $service.showsBatteries)
                 CenteredToggle(title: "Volume and Brightness", detail: Text("Shows the level at the notch instead of a slider"),
                                isOn: $service.showsLevels)
