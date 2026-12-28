@@ -212,7 +212,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 
 **Everyday tools**
 - [x] **Tools Sorted by Page** (every tool on the page where you would look for it, a search box in Settings, and All Tools to turn each one on or off)
-- [ ] **Permissions Page** (what each permission is for, which tools use it, and which ones nothing needs any more)
+- [x] **Permissions Page** (what each permission is for, which tools use it, and which ones nothing needs any more)
 - [x] **Settings Backup** (export and import everything in one file)
 - [x] **Clipboard Images, Files & Pins** (a shortcut opens the history over any app and pastes what you choose; still only in memory, with automatic clearing)
 - [x] **Text Snippets in Every App** (short triggers expand as you type; never in password fields)

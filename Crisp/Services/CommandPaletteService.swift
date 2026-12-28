@@ -100,6 +100,7 @@ enum CommandPaletteEngine {
         ToolItem(id: "workspaces", title: String(localized: "Workspaces"), subtitle: String(localized: "Save your open apps and windows, and bring them back"), symbol: "macwindow.on.rectangle", keywords: ["layout", "windows", "restore", "session"]),
         ToolItem(id: "quit-apps", title: String(localized: "Quit Several Apps"), subtitle: String(localized: "Choose open apps and quit them together"), symbol: "xmark.app", keywords: ["quit", "close", "apps", "all"]),
         ToolItem(id: "eject-drives", title: String(localized: "Eject All External Drives"), subtitle: String(localized: "Safely eject drives and disk images"), symbol: "eject", keywords: ["eject", "drive", "usb", "unmount"]),
+        ToolItem(id: "permissions", title: String(localized: "Permissions"), subtitle: String(localized: "See what each macOS permission is for and which tools use it"), symbol: "checkmark.shield", keywords: ["privacy", "access", "accessibility", "screen recording", "revoke"]),
         ToolItem(id: "toggle-low-power", title: String(localized: "Toggle Low Power Mode"), subtitle: String(localized: "Save battery with macOS Low Power Mode"), symbol: "battery.25", keywords: ["battery", "low power", "save", "power"]),
         ToolItem(id: "empty-trash", title: String(localized: "Empty Trash"), subtitle: String(localized: "Permanently delete items in the Trash"), symbol: "trash", keywords: ["trash", "empty", "delete", "clean"]),
     ]

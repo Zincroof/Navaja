@@ -5,7 +5,7 @@ import SwiftUI
 /// One page of the settings window. Raw values are saved and used as links.
 enum SettingsPage: String, CaseIterable, Identifiable {
     case general, tools, displays, presets, dayNight, virtualDisplays, windows, spaces, menuBar, notch, sound, keyboard, mouse
-    case clipboard, capture, files, everyday, power, system, cleanup, privacy, about
+    case clipboard, capture, files, everyday, power, system, cleanup, privacy, permissions, about
 
     var id: String { rawValue }
 
@@ -15,7 +15,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         ("Windows & Menu Bar", [.windows, .spaces, .menuBar, .notch]),
         ("Sound & Input", [.sound, .keyboard, .mouse]),
         ("Tools", [.clipboard, .capture, .files, .everyday]),
-        ("This Mac", [.power, .system, .cleanup, .privacy]),
+        ("This Mac", [.power, .system, .cleanup, .privacy, .permissions]),
         (nil, [.about])
     ] }
 
@@ -43,6 +43,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .system: String(localized: "System")
         case .cleanup: String(localized: "Cleanup & Repair")
         case .privacy: String(localized: "Privacy & Security")
+        case .permissions: String(localized: "Permissions")
         case .about: String(localized: "About")
         }
     }
@@ -59,6 +60,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
         case .everyday: "wrench.and.screwdriver.fill"
         case .cleanup: "sparkles"
         case .privacy: "hand.raised.fill"
+        case .permissions: "checkmark.shield.fill"
         case .displays: "display"
         case .presets: "slider.horizontal.3"
         case .dayNight: "moon.stars.fill"
@@ -79,7 +81,7 @@ enum SettingsPage: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .general, .about, .keyboard, .mouse, .menuBar, .notch: .gray
-        case .displays, .presets, .windows, .privacy, .files: .blue
+        case .displays, .presets, .windows, .privacy, .permissions, .files: .blue
         case .tools: .indigo
         case .clipboard, .cleanup: .teal
         case .capture: .pink
@@ -295,6 +297,7 @@ struct SettingsWindowView: View {
         case "click-rings": ClickRingsService.shared.isEnabled.toggle()
         case "camera-mirror": CameraMirrorService.shared.toggle()
         case "eject-drives": QuickTogglesService.shared.ejectDrives()
+        case "permissions": navigation.page = .permissions
         case "toggle-low-power": QuickTogglesService.shared.setLowPowerMode(!QuickTogglesService.shared.lowPowerModeEnabled)
         case "empty-trash": confirmEmptyTrash()
         default:
@@ -345,6 +348,7 @@ struct SettingsWindowView: View {
         case .mouse: AdvancedMouseTab()
         case .power: AdvancedPowerTab()
         case .system: AdvancedSystemTab()
+        case .permissions: PermissionsView()
         case .about: AdvancedAboutTab()
         }
     }
