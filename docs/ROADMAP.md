@@ -78,7 +78,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Fan control, battery charge limit, virtual camera, outbound firewall, VPN
 6. **Projects of their own**
    - [ ] Phone remote, then one keyboard and mouse across Mac, Windows and Linux
-   - [ ] Research: Always on Top
+   - [x] Always on Top (live ScreenCaptureKit floating window PIP with opacity/border/click-through + Accessibility focus-raise fallback, zero private APIs)
 7. **Just for fun**
    - [ ] Spotify in the notch: like a song, pick a playlist, search and see the real queue (needs a Spotify sign-in and goes online, only when turned on). Playing, skipping and lyrics already come through macOS.
    - [ ] YouTube in the notch: subscriptions, playlists and search (needs a Google sign-in and goes online, only when turned on). Videos playing in a browser already come through macOS.
@@ -280,7 +280,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - [x] **Mouse Jump** (hotkey mini-map of all monitors to teleport cursor across multi-display/ultrawide setups)
   - [x] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [x] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
-  - [ ] **Always on Top** (research item — macOS restricts floating arbitrary third-party windows without private APIs; explore PIP/focus fallback)
+  - [x] **Always on Top** (`AlwaysOnTopCore` + `AlwaysOnTopService` + `AlwaysOnTopView` — zero-private-API ScreenCaptureKit live floating window PIP with opacity, accent border, all-spaces, click-through, double-click to focus, plus Accessibility raise fallback)
 - [ ] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story**
   - Inspired by Windows PowerToys — born out of frustration with a cluttered menu bar, installing a dozen single-purpose apps, paying separate fees/subscriptions for each, and running background features you never asked for. One fast, offline, privacy-first app where you only turn on what you use.
 

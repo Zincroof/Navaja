@@ -170,6 +170,7 @@ struct ToolRow: View {
         case "gamer-pack": GamerPackService.shared.config.isEnabled
         case "voice-studio": VoiceStudioService.shared.isRunning
         case "local-vault": LocalVaultService.shared.isUnlocked
+        case "always-on-top": AlwaysOnTopService.shared.isActive
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -239,6 +240,7 @@ struct ToolRow: View {
         case "gamer-pack": GamerPackRow()
         case "voice-studio": VoiceStudioRow()
         case "local-vault": LocalVaultRow()
+        case "always-on-top": AlwaysOnTopRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -573,6 +575,19 @@ private struct LocalVaultRow: View {
     var body: some View {
         CenteredRow(title: "Password Vault & 2FA", detail: Text(service.statusSummary)) {
             Button(service.isUnlocked ? "Open…" : "Unlock…") { ToolWindow.shared.open("local-vault") }
+        }
+    }
+}
+
+private struct AlwaysOnTopRow: View {
+    @ObservedObject private var service = AlwaysOnTopService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Always on Top",
+            detail: Text(AlwaysOnTopCore.statusSummary(pinnedCount: service.pinned.count, mode: service.config.mode))
+        ) {
+            Button(service.isActive ? "Manage…" : "Pin Window…") { ToolWindow.shared.open("always-on-top") }
         }
     }
 }
@@ -1146,6 +1161,7 @@ struct ToolSheet: View {
         case "gamer-pack": GamerPackView()
         case "voice-studio": VoiceStudioView()
         case "local-vault": LocalVaultView()
+        case "always-on-top": AlwaysOnTopView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()

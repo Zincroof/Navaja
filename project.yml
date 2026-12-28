@@ -189,6 +189,7 @@ targets:
       - path: Crisp/Services/GamerPackCore.swift
       - path: Crisp/Services/VoiceStudioCore.swift
       - path: Crisp/Services/VaultCryptoCore.swift
+      - path: Crisp/Services/AlwaysOnTopCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests
