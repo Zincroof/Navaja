@@ -10,6 +10,15 @@ final class NotchNotificationsService: ObservableObject {
     private static let center = "com.apple.notificationcenterui"
 
     @Published private(set) var notices: [NotchNotice] = []
+    /// Opt-in: dismisses macOS's own notification banner via Accessibility right after capturing it.
+    var hidesSystemBanner = false {
+        didSet {
+            if !hidesSystemBanner {
+                dismissTask?.cancel()
+                dismissTask = nil
+            }
+        }
+    }
 
     fileprivate struct Element: @unchecked Sendable { let element: AXUIElement }
     private var banners: [UUID: Element] = [:]
@@ -21,6 +30,7 @@ final class NotchNotificationsService: ObservableObject {
     private var watching: [AnyCancellable] = []
     private var ended: AnyCancellable?
     private var reading: Task<Void, Never>?
+    private var dismissTask: Task<Void, Never>?
 
     private init() {}
 
@@ -104,6 +114,8 @@ final class NotchNotificationsService: ObservableObject {
     private func detach() {
         reading?.cancel()
         reading = nil
+        dismissTask?.cancel()
+        dismissTask = nil
         if let observer { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes) }
         (observer, ended, seen) = (nil, nil, [])
     }
@@ -126,6 +138,16 @@ final class NotchNotificationsService: ObservableObject {
             notices = NotchNotice.add(new.map(\.notice), to: notices)
             banners = banners.filter { entry in notices.contains { $0.id == entry.key } }
             if let last = new.last { NotchService.shared.show(last.notice) }
+            if hidesSystemBanner {
+                let toDismiss = new.map(\.element)
+                dismissTask?.cancel()
+                dismissTask = Task.detached(priority: .utility) {
+                    for banner in toDismiss {
+                        guard !Task.isCancelled else { return }
+                        Self.dismissBanner(banner.element)
+                    }
+                }
+            }
         }
     }
 
@@ -165,5 +187,34 @@ final class NotchNotificationsService: ObservableObject {
     private nonisolated static func value(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
+    }
+
+    private nonisolated static func dismissBanner(_ element: AXUIElement) {
+        var namesRef: CFArray?
+        if AXUIElementCopyActionNames(element, &namesRef) == .success,
+           let actions = namesRef as? [String],
+           let dismiss = NotchNotice.dismissAction(from: actions),
+           AXUIElementPerformAction(element, dismiss as CFString) == .success {
+            return
+        }
+        // Fallback: look for a close button child inside the banner.
+        var budget = 40
+        func findClose(_ node: AXUIElement, _ depth: Int) -> AXUIElement? {
+            guard depth < 5, budget > 0 else { return nil }
+            budget -= 1
+            let role = value(node, kAXRoleAttribute) as? String ?? ""
+            let subrole = value(node, kAXSubroleAttribute) as? String ?? ""
+            let desc = (value(node, kAXDescriptionAttribute) as? String ?? "").lowercased()
+            if role == kAXButtonRole && (subrole == kAXCloseButtonSubrole || desc == "close" || desc == "clear") {
+                return node
+            }
+            for child in value(node, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
+                if let match = findClose(child, depth + 1) { return match }
+            }
+            return nil
+        }
+        if let closeButton = findClose(element, 0) {
+            _ = AXUIElementPerformAction(closeButton, kAXPressAction as CFString)
+        }
     }
 }

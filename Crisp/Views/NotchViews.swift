@@ -356,7 +356,10 @@ struct AdvancedNotchTab: View {
                     }
                 }
                 CenteredToggle(title: "Downloads", detail: Text("Shows how far your browser's downloads are"), isOn: $service.showsDownloads)
-                CenteredToggle(title: "Notifications", detail: Text("Shows new ones at the notch and keeps the last \(NotchNotice.most) until you lock your Mac. The banner of macOS still appears."), isOn: $service.showsNotifications)
+                CenteredToggle(title: "Notifications", detail: Text("Shows new ones at the notch and keeps the last \(NotchNotice.most) until you lock your Mac."), isOn: $service.showsNotifications)
+                if service.showsNotifications {
+                    CenteredToggle(title: "Hide macOS Notification Banner", detail: Text("Dismisses the macOS banner right after showing it at the notch."), isOn: $service.hidesSystemBanner)
+                }
                 AccessNote(isNeeded: service.showsNotifications && !AXIsProcessTrusted())
                 CenteredToggle(title: "Watch an Area", detail: Text("Shows a part of the screen in the notch, and can tell you when it changes. Needs Screen Recording."), isOn: $service.showsWatch)
                 CenteredToggle(title: "Device Batteries", detail: Text("Shows the two wireless devices with the lowest battery"), isOn: $service.showsBatteries)

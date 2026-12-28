@@ -52,22 +52,50 @@ struct NotchMusicPage: View {
 
 private struct NotchQueueView: View {
     @ObservedObject private var media = NowPlayingService.shared
+    @State private var hoveredIndex: Int?
 
     var body: some View {
         Group {
             if let songs = media.upNext, !songs.isEmpty {
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 6) {
+                    VStack(spacing: 4) {
                         ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
-                            HStack(spacing: 10) {
-                                Text(verbatim: "\(index + 1)").font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary).frame(width: 18, alignment: .trailing)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(verbatim: song.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                                    if !song.artist.isEmpty { Text(verbatim: song.artist).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1) }
+                            let isJumping = media.jumpingToIndex == index
+                            let isHovered = hoveredIndex == index
+                            Button {
+                                media.playUpNext(at: index)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Group {
+                                        if isJumping || isHovered {
+                                            Image(systemName: "play.fill")
+                                                .font(.system(size: 10, weight: .semibold))
+                                                .foregroundStyle(.white)
+                                        } else {
+                                            Text(verbatim: "\(index + 1)")
+                                                .font(.system(size: 11))
+                                                .monospacedDigit()
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    .frame(width: 18, alignment: .trailing)
+
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(verbatim: song.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                                        if !song.artist.isEmpty { Text(verbatim: song.artist).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1) }
+                                    }
+                                    Spacer(minLength: 0)
                                 }
-                                Spacer(minLength: 0)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 4)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .fill(.white.opacity(isJumping ? 0.18 : (isHovered ? 0.10 : 0)))
+                                )
                             }
-                            .accessibilityElement(children: .combine)
+                            .buttonStyle(.plain)
+                            .onHover { inside in hoveredIndex = inside ? index : (hoveredIndex == index ? nil : hoveredIndex) }
+                            .accessibilityLabel(Text("Play \(song.title)"))
                         }
                     }
                     .padding(.vertical, 10)

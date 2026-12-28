@@ -143,4 +143,11 @@ final class NotchMoreTests: XCTestCase {
         XCTAssertEqual(all.midX, notch.notch.midX)
         XCTAssertEqual(notch.banner.maxY, screen.maxY)
     }
+
+    func testDismissActionSelection() {
+        XCTAssertEqual(NotchNotice.dismissAction(from: ["AXPress", "AXCancel", "Name:Close"]), "AXCancel")
+        XCTAssertEqual(NotchNotice.dismissAction(from: ["AXPress", "Name:Reply", "Name:Close"]), "Name:Close")
+        XCTAssertEqual(NotchNotice.dismissAction(from: ["Name:Show", "Name:Clear All"]), "Name:Clear All")
+        XCTAssertNil(NotchNotice.dismissAction(from: ["AXPress", "Name:Reply", "Name:Open", "Name:Mute"]))
+    }
 }

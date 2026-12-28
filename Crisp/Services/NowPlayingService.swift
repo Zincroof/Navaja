@@ -10,11 +10,18 @@ final class NowPlayingService: ObservableObject {
     @Published private(set) var artwork: NSImage?
     /// The songs after this one. nil until the player has told.
     @Published private(set) var upNext: [NowPlaying.Song]?
+    /// Non-nil while stepping forward through Up Next to reach a chosen song.
+    @Published private(set) var jumpingToIndex: Int?
     /// Asked for only while the list is on screen.
     var wantsQueue = false {
         didSet {
             guard wantsQueue != oldValue else { return }
-            if !wantsQueue { upNext = nil }
+            if !wantsQueue {
+                jumpTask?.cancel()
+                jumpTask = nil
+                jumpingToIndex = nil
+                upNext = nil
+            }
             send("queue \(wantsQueue ? 1 : 0)")
         }
     }
@@ -25,6 +32,7 @@ final class NowPlayingService: ObservableObject {
     private var input: FileHandle?
     private var isWanted = false
     private var failures = 0
+    private var jumpTask: Task<Void, Never>?
 
     private init() {}
 
@@ -39,6 +47,43 @@ final class NowPlayingService: ObservableObject {
     func toggle() { send("toggle") }
     func next() { send("next") }
     func previous() { send("previous") }
+
+    /// Jumps to a song in `upNext` by stepping forward, waiting for each track change before
+    /// sending the next skip so slower players do not overshoot the chosen song.
+    func playUpNext(at index: Int) {
+        guard let songs = upNext, songs.indices.contains(index) else { return }
+        let target = songs[index]
+        let steps = index + 1
+        jumpTask?.cancel()
+        jumpingToIndex = index
+        jumpTask = Task { [weak self] in
+            defer {
+                if let self, self.jumpingToIndex == index {
+                    self.jumpingToIndex = nil
+                }
+            }
+            for step in 0..<steps {
+                guard !Task.isCancelled, let self else { return }
+                let beforeTitle = self.item?.title
+                let beforeArtist = self.item?.artist
+                self.next()
+                guard step < steps - 1 else { return }
+                // Wait for the player to acknowledge the track change (up to 1.2s).
+                for _ in 0..<30 {
+                    try? await Task.sleep(for: .milliseconds(40))
+                    guard !Task.isCancelled else { return }
+                    if self.item?.title != beforeTitle || self.item?.artist != beforeArtist {
+                        break
+                    }
+                }
+                if let current = self.item,
+                   current.title == target.title,
+                   target.artist.isEmpty || current.artist == target.artist {
+                    return
+                }
+            }
+        }
+    }
 
     func seek(to seconds: Double) {
         item?.position = seconds
@@ -94,6 +139,9 @@ final class NowPlayingService: ObservableObject {
     }
 
     private func end() {
+        jumpTask?.cancel()
+        jumpTask = nil
+        jumpingToIndex = nil
         try? input?.close()  // the helper ends with its input
         process?.terminate()
         (process, input, item, artwork, upNext) = (nil, nil, nil, nil, nil)

@@ -62,7 +62,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Homebrew extras: take over apps you installed yourself, save your app list for a new Mac, popular apps, third-party lists
    - [x] Notch extras: calendar, timers, downloads, accessory batteries, trackpad swipes
    - [x] More for the notch: notifications, lyrics, up next, bars that follow the music, watch an area
-   - [ ] Notch notifications: hide macOS's own banner (needs live testing), play a song from Up Next
+   - [x] Notch notifications: opt-in hide macOS's own banner via Accessibility (`hidesSystemBanner`), and click-to-play songs directly from Up Next (`NowPlayingService.playUpNext`)
    - [x] Screen recording, with trimming, smaller videos and GIFs
    - [x] Scrolling screenshots, screenshot backgrounds
    - [x] Floating notes

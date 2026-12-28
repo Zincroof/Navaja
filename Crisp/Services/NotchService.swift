@@ -15,6 +15,7 @@ final class NotchService: ObservableObject {
         static let batteries = "crisp.notch.batteries", swipes = "crisp.notch.swipes"
         static let bars = "crisp.notch.bars", lyrics = "crisp.notch.lyrics", queue = "crisp.notch.queue"
         static let notifications = "crisp.notch.notifications", watch = "crisp.notch.watch"
+        static let hidesSystemBanner = "navaja.notch.hidesSystemBanner"
     }
 
     private static func saved(_ key: String, _ standard: Bool) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? standard }
@@ -41,6 +42,7 @@ final class NotchService: ObservableObject {
     @Published var showsLyrics = saved(Keys.lyrics, false) { didSet { changed(Keys.lyrics, showsLyrics) } }
     @Published var showsQueue = saved(Keys.queue, false) { didSet { changed(Keys.queue, showsQueue) } }
     @Published var showsNotifications = saved(Keys.notifications, false) { didSet { changed(Keys.notifications, showsNotifications) } }
+    @Published var hidesSystemBanner = saved(Keys.hidesSystemBanner, false) { didSet { changed(Keys.hidesSystemBanner, hidesSystemBanner) } }
     @Published var showsWatch = saved(Keys.watch, false) { didSet { changed(Keys.watch, showsWatch) } }
 
     /// The page to show when the notch opens.
@@ -148,6 +150,7 @@ final class NotchService: ObservableObject {
         screens.values.forEach { $0.layOut() }
         NowPlayingService.shared.run(showsMedia && !screens.isEmpty)
         NotchDownloadsService.shared.run(showsDownloads && !screens.isEmpty)
+        NotchNotificationsService.shared.hidesSystemBanner = hidesSystemBanner
         NotchNotificationsService.shared.run(showsNotifications && !screens.isEmpty)
         if !showsWatch { NotchWatchService.shared.stop() }
         if showsShelf { ShelfService.shared.load() }

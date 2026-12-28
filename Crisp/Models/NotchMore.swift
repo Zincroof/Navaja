@@ -216,6 +216,20 @@ struct NotchNotice: Equatable, Identifiable {
     }
 
     static func add(_ new: [NotchNotice], to old: [NotchNotice]) -> [NotchNotice] { Array((new.reversed() + old).prefix(most)) }
+
+    /// Picks the Accessibility action that dismisses a macOS Notification Center banner without
+    /// activating its source app.
+    static func dismissAction(from actions: [String]) -> String? {
+        if let cancel = actions.first(where: { $0 == "AXCancel" }) {
+            return cancel
+        }
+        let blocked = ["reply", "open", "show", "mute", "settings", "options"]
+        let wanted = ["close", "dismiss", "clear"]
+        return actions.first { action in
+            let lowered = action.lowercased()
+            return wanted.contains(where: lowered.contains) && !blocked.contains(where: lowered.contains)
+        }
+    }
 }
 
 // MARK: - Watching
