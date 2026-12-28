@@ -168,7 +168,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
   - 100% local listening stats (total time listened, time saved via speed + silence skip, streak, completed episodes, top shows)
   - Native macOS new-episode notifications (`UNUserNotificationCenter`)
   - Plugs directly into the existing **Notch Player** (`NotchService` / `NowPlayingService`), Control Center, and media keys via `MPNowPlayingInfoCenter` + `MPRemoteCommandCenter`
-- [ ] **Gamer Pack & Controller Tools** (`GameController` + `CoreHaptics`, strictly opt-in)
+- [x] **Gamer Pack & Controller Tools** (`GamerPackCore` + `GamerPackService` + `GamerPackView`, strictly opt-in `GameController` + `CoreHaptics`)
   - Rumble/vibration intensity slider, global disable, and haptic test button
   - DualSense lightbar color / battery indicator & adaptive trigger presets (via HID)
   - Stick deadzone & response curve tuning per controller (drift fix)
