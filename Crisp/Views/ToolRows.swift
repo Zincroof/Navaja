@@ -166,6 +166,7 @@ struct ToolRow: View {
         case "on-air-light": OnAirLightService.shared.config.isEnabled
         case "typing-flow-shield": TypingFlowShieldService.shared.config.isEnabled
         case "skylight": SkylightService.shared.config.isEnabled
+        case "space-scenarios": SpaceScenarioService.shared.config.isActive
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -231,6 +232,7 @@ struct ToolRow: View {
         case "three-finger-click": ThreeFingerClickRow()
         case "corner-dial": CornerDialRow()
         case "workspaces": WorkspacesRow()
+        case "space-scenarios": SpaceScenarioRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -525,6 +527,16 @@ private struct AudioRouterRow: View {
     var body: some View {
         CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(config: audioRouter.config))) {
             Button(audioRouter.config.isActive ? "Configure…" : "Open…") { ToolWindow.shared.open("audio-router") }
+        }
+    }
+}
+
+private struct SpaceScenarioRow: View {
+    @ObservedObject private var service = SpaceScenarioService.shared
+
+    var body: some View {
+        CenteredRow(title: "Named Spaces & Scenarios", detail: Text(SpaceScenarioCore.statusSummary(config: service.config))) {
+            Button(service.config.isActive ? "Manage…" : "Open…") { ToolWindow.shared.open("space-scenarios") }
         }
     }
 }
@@ -1094,6 +1106,7 @@ struct ToolSheet: View {
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()
+        case "space-scenarios": SpaceScenarioView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()

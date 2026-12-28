@@ -127,7 +127,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
 - [x] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
 - [x] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
-- [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
+- [x] **Named Spaces + Multi-Monitor Scenarios** (`SpaceScenarioCore` + `SpaceScenarioService` + `SpaceScenarioView` — zero SIP disabled: name Spaces and capture/restore display resolution & arrangement, audio output, wallpapers, apps, and window layouts in one click or automatically when a matching monitor set connects)
 - [x] **"Fix My Mac" One-Click Rescue Buttons** (`MacRescueService` — restart Menu Bar, Dock & Spaces, Finder, Notifications, QuickLook cache; zero sudo)
 - [x] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)
 - [x] **USB-C Hub ↔ Bluetooth Interference Hint** (correlates BT audio stutter right after dock connect)

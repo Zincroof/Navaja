@@ -170,6 +170,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         PresetRuleService.shared.start()
         TypeSwapService.shared.startIfEnabled()
         AudioRouterService.shared.startIfNeeded()
+        SpaceScenarioService.shared.startIfNeeded()
         MusicBlockerService.shared.start()
         InputTweaksService.shared.update()
         KeyTweaksService.shared.update()
