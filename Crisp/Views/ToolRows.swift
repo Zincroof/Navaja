@@ -164,6 +164,7 @@ struct ToolRow: View {
         case "audio-router": AudioRouterService.shared.config.alertsToBuiltIn || !AudioRouterService.shared.config.routes.isEmpty
         case "podcasts": PodcastService.shared.isPlaying || !PodcastService.shared.library.shows.isEmpty
         case "on-air-light": OnAirLightService.shared.config.isEnabled
+        case "typing-flow-shield": TypingFlowShieldService.shared.config.isEnabled
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -216,6 +217,7 @@ struct ToolRow: View {
         case "audio-router": AudioRouterRow()
         case "podcasts": PodcastRow()
         case "on-air-light": OnAirLightRow()
+        case "typing-flow-shield": TypingFlowShieldRow()
         case "keystroke-visualizer": KeystrokeVisualizerRow()
         case "family-dns": FamilyDNSRow()
         case "tracker-zapper": TrackerZapperRow()
@@ -555,6 +557,23 @@ private struct OnAirLightRow: View {
             ))
         ) {
             Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("on-air-light") }
+        }
+    }
+}
+
+private struct TypingFlowShieldRow: View {
+    @ObservedObject private var service = TypingFlowShieldService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Typing Flow Shield",
+            detail: Text(TypingFlowTracker.statusSummary(
+                isEnabled: service.config.isEnabled,
+                isActive: service.isShieldActive,
+                hasPermission: service.hasPermission
+            ))
+        ) {
+            Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("typing-flow-shield") }
         }
     }
 }
@@ -1055,6 +1074,7 @@ struct ToolSheet: View {
         case "audio-router": AudioRouterView()
         case "podcasts": PodcastView()
         case "on-air-light": OnAirLightView()
+        case "typing-flow-shield": TypingFlowShieldView()
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()

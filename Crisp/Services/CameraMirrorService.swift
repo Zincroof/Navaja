@@ -10,6 +10,7 @@ final class CameraMirrorService: ObservableObject {
 
     @Published private(set) var isOpen = false
     private var window: CameraMirrorWindow?
+    private var flowShieldAlpha: CGFloat = 1.0
     private var isAsking = false
     private var observer: NSObjectProtocol?
 
@@ -72,6 +73,7 @@ final class CameraMirrorService: ObservableObject {
         }
         let new = CameraMirrorWindow(isFlipped: isFlipped) { [weak self] in self?.closed() }
         new.makeMenu = { [weak self] in self?.menu() ?? NSMenu() }
+        new.alphaValue = flowShieldAlpha
         window = new
         isOpen = true
         observer = NotificationCenter.default.addObserver(forName: AVCaptureDevice.wasDisconnectedNotification, object: nil, queue: .main) { [weak self] note in
@@ -115,6 +117,16 @@ final class CameraMirrorService: ObservableObject {
         menu.addItem(flip)
         menu.addItem(ClosureItem(String(localized: "Close")) { [weak self] in self?.window?.close() })
         return menu
+    }
+
+    func setFlowShieldAlpha(_ alpha: CGFloat) {
+        guard alpha != flowShieldAlpha else { return }
+        flowShieldAlpha = alpha
+        guard let window else { return }
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = alpha < 0.99 ? 0.18 : 0.3
+            window.animator().alphaValue = alpha
+        }
     }
 }
 

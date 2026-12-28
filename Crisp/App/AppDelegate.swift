@@ -151,6 +151,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         KeyboardLightService.shared.start()
         ExternalKeyboardLightService.shared.start()
         _ = OnAirLightService.shared
+        _ = TypingFlowShieldService.shared
         MouseService.shared.start()
         LogitechMouseService.shared.start()
         DayNightService.shared.start()
@@ -369,6 +370,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MeetingModeService.shared.restoreOnQuit()
         GameFPSOverlayService.shared.restoreOnQuit()
         TypeSwapService.shared.stop()
+        TypingFlowShieldService.shared.stopOnQuit()
         AudioRouterService.shared.restoreOnQuit()
         PodcastService.shared.stopOnQuit()
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }

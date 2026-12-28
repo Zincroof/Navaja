@@ -41,7 +41,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] 3-finger middle click
    - [x] Corner dial
    - [x] Shortcut trainer
-   - [ ] Typing flow shield
+   - [x] Typing flow shield
    - [x] Mouse Jump map
    - [x] Workspaces
    - [x] Window switcher
@@ -116,7 +116,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
 - [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
 - [x] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
-- [ ] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
+- [x] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
 - [x] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
 - [ ] **Silent Slow Charger & Downgraded Hub Watchdog** (alerts only on lower wattage, 120→60 Hz drop, or lost HiDPI)
 - [x] **Meeting Mode (Auto-Reversible)** (detects mic use: pause media, slight key-light boost, keep awake, headset switch, auto-revert)

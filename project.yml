@@ -181,6 +181,7 @@ targets:
       - path: Crisp/Services/PermissionsCore.swift
       - path: Crisp/Services/PodcastCore.swift
       - path: Crisp/Services/OnAirLightCore.swift
+      - path: Crisp/Services/TypingFlowShieldCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

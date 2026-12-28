@@ -63,6 +63,7 @@ final class NotchService: ObservableObject {
     var current: NotchPage? { pages.contains(page) ? page : pages.first }
 
     private var screens: [CGDirectDisplayID: NotchScreen] = [:]
+    private var flowShieldAlpha: CGFloat = 1.0
     private var observers: [Any] = []
 
     private init() {}
@@ -139,7 +140,11 @@ final class NotchService: ObservableObject {
             screen.remove()
             screens[id] = nil
         }
-        for (id, geometry) in found where screens[id] == nil { screens[id] = NotchScreen(geometry) }
+        for (id, geometry) in found where screens[id] == nil {
+            let screen = NotchScreen(geometry)
+            if flowShieldAlpha < 0.99 { screen.setFlowShieldAlpha(flowShieldAlpha) }
+            screens[id] = screen
+        }
         screens.values.forEach { $0.layOut() }
         NowPlayingService.shared.run(showsMedia && !screens.isEmpty)
         NotchDownloadsService.shared.run(showsDownloads && !screens.isEmpty)
@@ -200,6 +205,14 @@ final class NotchService: ObservableObject {
         sound.showVolume(new, isMuted: new <= 0, on: screen)
         return true
     }
+
+    func setFlowShieldAlpha(_ alpha: CGFloat) {
+        guard alpha != flowShieldAlpha else { return }
+        flowShieldAlpha = alpha
+        for screen in screens.values {
+            screen.setFlowShieldAlpha(alpha)
+        }
+    }
 }
 
 struct NotchLevel: Equatable {
@@ -222,6 +235,7 @@ final class NotchScreen: ObservableObject {
 
     private let sensor: NotchWindow
     private var panel: NotchWindow?
+    private var flowShieldAlpha: CGFloat = 1.0
     private var levelWindow: NotchWindow?
     private var banner: NotchWindow?
     private var bannerHiding: Task<Void, Never>?
@@ -285,6 +299,7 @@ final class NotchScreen: ObservableObject {
         hideBanner()
         let panel = self.panel ?? NotchWindow(openFrame)
         self.panel = panel
+        panel.alphaValue = flowShieldAlpha
         panel.root.acceptsFiles = NotchService.shared.showsShelf
         panel.root.onDrag = { [weak self] in
             if $0 { NotchService.shared.page = .home }
@@ -364,6 +379,7 @@ final class NotchScreen: ObservableObject {
     func show(_ notice: NotchNotice) {
         let window = banner ?? NotchWindow(geometry.banner)
         banner = window
+        window.alphaValue = flowShieldAlpha
         window.root.onHover = { [weak self] in if $0 { self?.bannerHiding?.cancel() } else { self?.hideBanner(after: 1.5) } }
         window.root.show(NotchBannerView(notice: notice, notchHeight: geometry.notch.height).onTapGesture { [weak self] in
             self?.hideBanner()
@@ -391,6 +407,16 @@ final class NotchScreen: ObservableObject {
         hiding?.cancel()
         levelWindow?.close()
         levelWindow = nil
+    }
+
+    func setFlowShieldAlpha(_ alpha: CGFloat) {
+        guard alpha != flowShieldAlpha else { return }
+        flowShieldAlpha = alpha
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = alpha < 0.99 ? 0.18 : 0.3
+            panel?.animator().alphaValue = alpha
+            banner?.animator().alphaValue = alpha
+        }
     }
 }
 

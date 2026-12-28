@@ -102,7 +102,7 @@ final class BreakTimerService: ObservableObject {
                     self.timer = nil
                     if !self.isGentle {
                         self.showReminder()
-                    } else if WarmPulse.isFullScreenAppInFront || MicCameraMonitorService.isMicrophoneRunning() {
+                    } else if WarmPulse.isFullScreenAppInFront || MicCameraMonitorService.isMicrophoneRunning() || TypingFlowShieldService.shared.shouldSuppressInterruptions {
                         self.snooze(minutes: 1)  // a film, a game or a call: wait until it is over
                     } else {
                         WarmPulse.show()

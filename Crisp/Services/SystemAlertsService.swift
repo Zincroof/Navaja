@@ -98,6 +98,7 @@ final class SystemAlertsService: ObservableObject {
         guard let anyInput = CGEventType(rawValue: ~0) else { return false }
         return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput) < 120
             && !WarmPulse.isFullScreenAppInFront && !MicCameraMonitorService.isMicrophoneRunning()
+            && !TypingFlowShieldService.shared.shouldSuppressInterruptions
     }
 
     private func text(for problem: AlertsCore.SystemProblem, busiest: SystemSample.Process?) async -> String {

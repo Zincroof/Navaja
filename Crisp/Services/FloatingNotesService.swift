@@ -25,6 +25,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
 
     private let file: URL
     private var panels: [UUID: NotePanel] = [:]
+    private var flowShieldAlpha: CGFloat = 1.0
     private var pending: Task<Void, Never>?
     /// The file is there but can't be read. Never write over it.
     private var isUnreadable = false
@@ -120,6 +121,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
             panel.level = note.staysOnTop ? .floating : .normal
             setSpaces(panel)
             panel.delegate = self
+            panel.alphaValue = flowShieldAlpha
         }
         panel.orderFrontRegardless()
         if isTyping { panel.makeKey() }
@@ -167,6 +169,18 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         } catch {
             message = String(localized: "Your notes could not be saved: \(error.localizedDescription)")
+        }
+    }
+
+    func setFlowShieldAlpha(_ alpha: CGFloat) {
+        guard alpha != flowShieldAlpha else { return }
+        flowShieldAlpha = alpha
+        guard !panels.isEmpty else { return }
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = alpha < 0.99 ? 0.18 : 0.3
+            for panel in panels.values {
+                panel.animator().alphaValue = alpha
+            }
         }
     }
 }
