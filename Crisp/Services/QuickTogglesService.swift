@@ -1,6 +1,13 @@
 import Foundation
+import IOBluetooth
 
-/// On-demand macOS quick toggles that run only when clicked and need zero extra permissions.
+struct BluetoothAudioDevice: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
+    let isConnected: Bool
+}
+
+/// On-demand macOS quick toggles that run only when clicked and ask for permission only then.
 /// Subprocess work runs off the main actor so the UI never freezes.
 @MainActor
 final class QuickTogglesService: ObservableObject {
@@ -9,6 +16,8 @@ final class QuickTogglesService: ObservableObject {
     @Published private(set) var desktopIconsVisible: Bool = true
     @Published private(set) var hiddenFilesVisible: Bool = false
     @Published private(set) var screenShareSafe: Bool = false
+    @Published private(set) var lowPowerModeEnabled: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @Published private(set) var bluetoothDevices: [BluetoothAudioDevice] = []
 
     private struct ScreenShareSnapshot: Codable {
         let desktopIconsVisible: Bool
@@ -30,6 +39,7 @@ final class QuickTogglesService: ObservableObject {
     func refresh() {
         desktopIconsVisible = readFinderBool("CreateDesktop", defaultValue: true)
         hiddenFilesVisible = readFinderBool("AppleShowAllFiles", defaultValue: false)
+        lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
     }
 
     func setDesktopIcons(visible: Bool) {
@@ -69,6 +79,85 @@ final class QuickTogglesService: ObservableObject {
         Task.detached(priority: .userInitiated) {
             Self.run("/usr/bin/pmset", ["displaysleepnow"])
         }
+    }
+
+    /// Permanently deletes what is in the user's Trash. Callers confirm first.
+    func emptyTrash() {
+        Task.detached(priority: .userInitiated) {
+            let (message, symbol) = Self.deleteTrashContents()
+            await MainActor.run { QuickToast.show(message, symbol: symbol) }
+        }
+    }
+
+    /// Returns the toast text and symbol.
+    nonisolated private static func deleteTrashContents() -> (String, String) {
+        let files = FileManager.default
+        let items: [URL]
+        do {
+            let trash = try files.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+            items = try files.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil)
+                .filter { $0.lastPathComponent != ".DS_Store" }
+        } catch {
+            // macOS can refuse to list the Trash; that must not read as "empty".
+            return (String(localized: "Couldn't open the Trash"), "exclamationmark.triangle")
+        }
+        guard !items.isEmpty else { return (String(localized: "Trash is already empty"), "trash") }
+        var failed = 0
+        for item in items {
+            do { try files.removeItem(at: item) } catch { failed += 1 }
+        }
+        if failed > 0 { return (String(localized: "Couldn't delete \(failed) items"), "exclamationmark.triangle") }
+        return (String(localized: "Deleted \(items.count) items"), "trash")
+    }
+
+    /// macOS asks for an administrator password. Cancelling leaves everything as it was.
+    func setLowPowerMode(_ enabled: Bool) {
+        Task.detached(priority: .userInitiated) {
+            let script = "do shell script \"/usr/bin/pmset -a lowpowermode \(enabled ? 1 : 0)\" with administrator privileges"
+            let ok = Self.run("/usr/bin/osascript", ["-e", script])
+            await MainActor.run { [weak self] in
+                self?.lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
+                guard ok else { return }
+                QuickToast.show(enabled ? String(localized: "Low Power Mode On") : String(localized: "Low Power Mode Off"), symbol: "battery.25")
+            }
+        }
+    }
+
+    /// Only call from a user action: the first use makes macOS ask for Bluetooth access.
+    func refreshBluetoothDevices() {
+        guard Bundle.main.object(forInfoDictionaryKey: "NSBluetoothAlwaysUsageDescription") != nil else { return }
+        let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
+        bluetoothDevices = paired
+            .filter { $0.deviceClassMajor == BluetoothDeviceClassMajor(kBluetoothDeviceClassMajorAudio) }
+            .compactMap { device in
+                guard let address = device.addressString else { return nil }
+                return BluetoothAudioDevice(id: address, name: device.name ?? address, isConnected: device.isConnected())
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func toggleBluetoothDevice(id: String) {
+        Task.detached(priority: .userInitiated) {
+            let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
+            guard let device = paired.first(where: { $0.addressString == id }) else { return }
+            let name = device.name ?? id
+            let disconnecting = device.isConnected()
+            let ok = (disconnecting ? device.closeConnection() : device.openConnection()) == kIOReturnSuccess
+            await MainActor.run { [weak self] in
+                self?.refreshBluetoothDevices()
+                Self.reportBluetooth(name: name, disconnecting: disconnecting, ok: ok)
+            }
+        }
+    }
+
+    private static func reportBluetooth(name: String, disconnecting: Bool, ok: Bool) {
+        let message = switch (disconnecting, ok) {
+        case (true, true): String(localized: "Disconnected \(name)")
+        case (false, true): String(localized: "Connected \(name)")
+        case (true, false): String(localized: "Couldn't disconnect \(name)")
+        case (false, false): String(localized: "Couldn't connect \(name)")
+        }
+        QuickToast.show(message, symbol: ok ? "headphones" : "exclamationmark.triangle")
     }
 
     /// One-click call prep: saves current desktop, mic, and Focus Dim state, then hides

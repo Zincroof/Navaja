@@ -7,6 +7,7 @@ struct AdvancedMenuBarTab: View {
     @ObservedObject private var spacing = MenuBarSpacingService.shared
     @ObservedObject private var quickToggles = QuickTogglesService.shared
     @ObservedObject private var appearance = CoreBrightnessService.shared
+    @State private var confirmingEmptyTrash = false
 
     var body: some View {
         Form {
@@ -74,6 +75,36 @@ struct AdvancedMenuBarTab: View {
             }
             Button("Eject All External Drives") {
                 quickToggles.ejectDrives()
+            }
+            Toggle("Low Power Mode", isOn: Binding(
+                get: { quickToggles.lowPowerModeEnabled },
+                set: { quickToggles.setLowPowerMode($0) }
+            ))
+            Button("Empty Trash...", role: .destructive) {
+                confirmingEmptyTrash = true
+            }
+            .confirmationDialog("Permanently delete the items in the Trash?", isPresented: $confirmingEmptyTrash) {
+                Button("Empty Trash", role: .destructive) { quickToggles.emptyTrash() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This can't be undone.")
+            }
+            Button("Show Paired Headphones") {
+                quickToggles.refreshBluetoothDevices()
+            }
+            ForEach(quickToggles.bluetoothDevices) { device in
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(verbatim: device.name)
+                        Text(device.isConnected ? "Connected" : "Not Connected")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button(device.isConnected ? "Disconnect" : "Connect") {
+                        quickToggles.toggleBluetoothDevice(id: device.id)
+                    }
+                }
             }
         } header: {
             Text("Quick Toggles")

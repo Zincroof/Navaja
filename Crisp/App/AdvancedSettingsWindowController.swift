@@ -295,6 +295,8 @@ struct SettingsWindowView: View {
         case "click-rings": ClickRingsService.shared.isEnabled.toggle()
         case "camera-mirror": CameraMirrorService.shared.toggle()
         case "eject-drives": QuickTogglesService.shared.ejectDrives()
+        case "toggle-low-power": QuickTogglesService.shared.setLowPowerMode(!QuickTogglesService.shared.lowPowerModeEnabled)
+        case "empty-trash": confirmEmptyTrash()
         default:
             Task {
                 // The palette's own window has to close first.
@@ -302,6 +304,16 @@ struct SettingsWindowView: View {
                 tools.open(id == "mole-tools" ? "disk-cleaner" : id)
             }
         }
+    }
+
+    private func confirmEmptyTrash() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Permanently delete the items in the Trash?")
+        alert.informativeText = String(localized: "This can't be undone.")
+        alert.addButton(withTitle: String(localized: "Empty Trash")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        if alert.runModal() == .alertFirstButtonReturn { QuickTogglesService.shared.emptyTrash() }
     }
 
     private func listen() {
