@@ -180,6 +180,7 @@ targets:
       - path: Crisp/Services/AudioRouterCore.swift
       - path: Crisp/Services/PermissionsCore.swift
       - path: Crisp/Services/PodcastCore.swift
+      - path: Crisp/Services/OnAirLightCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

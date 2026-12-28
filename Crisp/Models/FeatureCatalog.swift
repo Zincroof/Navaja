@@ -48,6 +48,7 @@ enum FeatureCatalog {
 
         // Audio & Mic
         Feature(id: "mic-mute", name: String(localized: "Mute Microphone"), summary: String(localized: "Mute the microphone in every app with a shortcut."), group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
+        Feature(id: "on-air-light", name: String(localized: "Keyboard \"ON AIR\" Light"), summary: String(localized: "Light up your Logitech RGB keyboard whenever the microphone is live."), group: "audio", tier: .free, priceUSD: 0, permission: String(localized: "Input Monitoring"), defaultOn: false, shipped: true),
         Feature(id: "headphone-guard", name: String(localized: "Mute When Headphones Disconnect"), summary: String(localized: "Mute the speakers when your headphones disconnect."), group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
         Feature(id: "screen-share-safe", name: String(localized: "Screen-Share Safe"), summary: String(localized: "Hide desktop icons and mute the microphone before you share your screen."), group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "audio-router", name: String(localized: "Output per App"), summary: String(localized: "Send each app to its own speakers or headphones."), group: "audio", tier: .free, priceUSD: 0, permission: String(localized: "System Audio Recording"), defaultOn: false, shipped: true),

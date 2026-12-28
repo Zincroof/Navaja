@@ -15,7 +15,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Low battery alerts, output volume limiter, fade between outputs, slow charger and cable alerts
    - [x] Dark Mode and Eject All quick toggles, click rings
    - [x] 20-20-20 warmth pulse, battery time estimator
-   - [ ] "ON AIR" keyboard light
+   - [x] "ON AIR" keyboard light
    - [x] Small tweaks: stop Music opening by itself, quit protection, quit on last window, fixed Space order, green button fills the screen, Bluetooth off during sleep, Finder cut and paste, rename shortcut
    - [x] Sound tweaks: preferred speakers and microphone, shortcut to switch output
    - [x] Mouse and keyboard tweaks: even scrolling, sideways scroll key, key repeat filter, Super key, shortcuts on mouse buttons, focus follows mouse
@@ -105,7 +105,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Break / Focus / Pomodoro Timer** (`BreakTimerService` — 20-20-20 eye break, 25m Pomodoro, 50m deep work, floating reminder)
 - [x] **Pixel Ruler** (`PixelRulerService` — on-demand drag-to-measure overlay, pt & Retina px, copies W×H, zero Screen Recording permission)
 - [x] **Café / Flight Battery Mode** (`BatteryModeService` — one-click preset: cap brightness, disable Boost, persist/restore across relaunch)
-- [ ] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
+- [x] **Keyboard "ON AIR" Light** (use Logitech RGB / external keyboard light as live mic-open indicator)
 - [x] **Dock / Monitor-Triggered Automation** (auto-apply Home Desk / Café / Flight presets on connect/disconnect)
 - [x] **Per-App Mouse & Scroll Rules** (scrolling and buttons for each app)
 - [x] **Clickguard — Logitech Double-Click / Bounce Fix** (`ClickguardService` — opt-in debounce `CGEventTap` in Settings, `20–150 ms`, off by default; `https://github.com/Officenotfound/Clickguard`)

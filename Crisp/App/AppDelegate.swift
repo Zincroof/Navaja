@@ -150,6 +150,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         KeyboardLightService.shared.start()
         ExternalKeyboardLightService.shared.start()
+        _ = OnAirLightService.shared
         MouseService.shared.start()
         LogitechMouseService.shared.start()
         DayNightService.shared.start()
@@ -361,6 +362,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         BrightnessKeyService.shared.stop()
         KeyboardLightService.shared.restore()
         ExternalKeyboardLightService.shared.restore()
+        OnAirLightService.shared.stopOnQuit()
         MouseService.shared.restore()
         KeyTweaksService.shared.restore()
         LogitechMouseService.shared.restore()

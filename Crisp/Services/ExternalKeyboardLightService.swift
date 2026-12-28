@@ -28,8 +28,12 @@ final class ExternalKeyboardLightService: ObservableObject {
                 apply()
                 lookSoon()
             } else {
-                // What it had before cannot be read, so back to how it powers on.
-                if let target { send(LogitechLighting.handBack(target.layout)) }
+                // Keep ON AIR active if the mic is live; otherwise hand back to the keyboard.
+                if onAirOverride != nil {
+                    apply()
+                } else if let target {
+                    send(LogitechLighting.handBack(target.layout))
+                }
             }
         }
     }
@@ -80,6 +84,34 @@ final class ExternalKeyboardLightService: ObservableObject {
     }
 
     var isActive: Bool { isEnabled && !effects.isEmpty }
+    private var onAirEnabled = false
+    private var onAirOverride: OnAirLightOverride?
+    private var wantsControl: Bool { isEnabled || onAirEnabled }
+
+    func setOnAirEnabled(_ enabled: Bool) {
+        guard enabled != onAirEnabled else { return }
+        onAirEnabled = enabled
+        if enabled {
+            requestAccess()
+            apply()
+            lookSoon()
+        } else if !isEnabled, let target {
+            send(LogitechLighting.handBack(target.layout))
+        }
+    }
+
+    func setOnAirOverride(_ override: OnAirLightOverride?) {
+        guard override != onAirOverride else { return }
+        onAirOverride = override
+        if override != nil {
+            apply()
+            lookSoon()
+        } else if isEnabled {
+            apply()
+        } else if let target {
+            send(LogitechLighting.handBack(target.layout))
+        }
+    }
 
     private enum Keys {
         static let enabled = "crisp.g213.enabled"
@@ -125,7 +157,13 @@ final class ExternalKeyboardLightService: ObservableObject {
         self.manager = manager
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
-        ) { [weak self] _ in MainActor.assumeIsolated { self?.apply(); self?.lookSoon() } }
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                OnAirLightService.shared.refreshOnWake()
+                self?.apply()
+                self?.lookSoon()
+            }
+        }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.refreshAccess() } }
@@ -184,11 +222,12 @@ final class ExternalKeyboardLightService: ObservableObject {
         target = (device, layout)
         self.name = name.flatMap { $0.isEmpty ? nil : $0 }
         apply()
+        OnAirLightService.shared.reapplyIfNeeded()
     }
 
     /// A device needs a moment after it is plugged in or wakes.
     private func lookSoon() {
-        guard isEnabled, hasAccess, target == nil, !candidates.isEmpty else { return }
+        guard wantsControl, hasAccess, target == nil, !candidates.isEmpty else { return }
         let previous = looking
         previous?.cancel()
         looking = Task { [weak self] in
@@ -210,7 +249,7 @@ final class ExternalKeyboardLightService: ObservableObject {
                 guard await link.isKeyboard(index), let layout = await Self.layout(link, index) else { continue }
                 let name = await link.name(index)
                 // It may have been unplugged, or the feature turned off, in the meantime.
-                guard isEnabled, candidates.contains(where: { CFEqual($0, device) }) else { break }
+                guard wantsControl, candidates.contains(where: { CFEqual($0, device) }) else { break }
                 if isReceiver { self.link = link }
                 found(device, layout, name)
                 break
@@ -245,13 +284,19 @@ final class ExternalKeyboardLightService: ObservableObject {
     }
 
     private func apply() {
-        guard isEnabled, let target else { return }
-        send(LogitechLighting.commands(effect, color: color, level: level, speed: speed, direction: waveDirection, on: target.layout))
+        guard let target else { return }
+        if let override = onAirOverride {
+            send(LogitechLighting.commands(override.effect, color: override.color, level: override.level, speed: override.speed, direction: waveDirection, on: target.layout))
+        } else if isEnabled {
+            send(LogitechLighting.commands(effect, color: color, level: level, speed: speed, direction: waveDirection, on: target.layout))
+        } else if onAirEnabled {
+            send(LogitechLighting.handBack(target.layout))
+        }
     }
 
     /// Hands the keyboard back to its own lighting before the app quits.
     func restore() {
-        guard isEnabled, hasAccess, let target else { return }
+        guard (isEnabled || onAirOverride != nil || onAirEnabled), hasAccess, let target else { return }
         pending = nil
         nonisolated(unsafe) let device = target.device
         let isOpen = link != nil

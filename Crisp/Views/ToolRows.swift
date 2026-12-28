@@ -163,6 +163,7 @@ struct ToolRow: View {
         case "display-downscale": !MirroredModeService.shared.activePhysicalIDs.isEmpty
         case "audio-router": AudioRouterService.shared.config.alertsToBuiltIn || !AudioRouterService.shared.config.routes.isEmpty
         case "podcasts": PodcastService.shared.isPlaying || !PodcastService.shared.library.shows.isEmpty
+        case "on-air-light": OnAirLightService.shared.config.isEnabled
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -214,6 +215,7 @@ struct ToolRow: View {
         case "display-downscale": DisplayDownscaleRow()
         case "audio-router": AudioRouterRow()
         case "podcasts": PodcastRow()
+        case "on-air-light": OnAirLightRow()
         case "keystroke-visualizer": KeystrokeVisualizerRow()
         case "family-dns": FamilyDNSRow()
         case "tracker-zapper": TrackerZapperRow()
@@ -534,6 +536,25 @@ private struct PodcastRow: View {
                 : (podcasts.library.shows.isEmpty ? "Import OPML or add an RSS feed" : "\(podcasts.library.shows.count) shows"))
         ) {
             Button(podcasts.library.shows.isEmpty ? "Open…" : "Manage…") { ToolWindow.shared.open("podcasts") }
+        }
+    }
+}
+
+private struct OnAirLightRow: View {
+    @ObservedObject private var service = OnAirLightService.shared
+    @ObservedObject private var keyboard = ExternalKeyboardLightService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Keyboard \"ON AIR\" Light",
+            detail: Text(OnAirLightCore.statusSummary(
+                isEnabled: service.config.isEnabled,
+                isOnAir: service.isOnAir,
+                isKeyboardConnected: keyboard.isConnected,
+                hasInputMonitoring: keyboard.hasAccess
+            ))
+        ) {
+            Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("on-air-light") }
         }
     }
 }
@@ -1033,6 +1054,7 @@ struct ToolSheet: View {
         case "display-downscale": DisplayDownscaleView()
         case "audio-router": AudioRouterView()
         case "podcasts": PodcastView()
+        case "on-air-light": OnAirLightView()
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()
