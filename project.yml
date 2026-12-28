@@ -182,6 +182,7 @@ targets:
       - path: Crisp/Services/PodcastCore.swift
       - path: Crisp/Services/OnAirLightCore.swift
       - path: Crisp/Services/TypingFlowShieldCore.swift
+      - path: Crisp/Services/SkylightCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

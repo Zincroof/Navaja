@@ -126,7 +126,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Quiet Low-Battery Whisper** (single alert when BT/Logitech keyboard/mouse/headset drops below 15%)
 - [x] **Subtle 20-20-20 Warmth Pulse** (gentle 3s warm tint nudge every 20m, pauses in fullscreen video/calls/games)
 - [x] **Thermal Pre-Empt** (dials back Extra Brightness/HDR/polling before fans spin, restores when cool)
-- [ ] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
+- [x] **Windowless-Room Skylight** (subtle brightness/warmth curve calibrated across the day)
 - [ ] **Named Spaces + Multi-Monitor Scenarios** (no SIP disabled: restores resolution, arrangement, audio, wallpaper, apps, windows per Space)
 - [x] **"Fix My Mac" One-Click Rescue Buttons** (`MacRescueService` — restart Menu Bar, Dock & Spaces, Finder, Notifications, QuickLook cache; zero sudo)
 - [x] **DSC / HDR / Scaling Handshake Advisor** (one-line explanation when blurry/non-1:1 scaling drops HDR/120 Hz)

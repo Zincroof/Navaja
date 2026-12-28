@@ -165,6 +165,7 @@ struct ToolRow: View {
         case "podcasts": PodcastService.shared.isPlaying || !PodcastService.shared.library.shows.isEmpty
         case "on-air-light": OnAirLightService.shared.config.isEnabled
         case "typing-flow-shield": TypingFlowShieldService.shared.config.isEnabled
+        case "skylight": SkylightService.shared.config.isEnabled
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -218,6 +219,7 @@ struct ToolRow: View {
         case "podcasts": PodcastRow()
         case "on-air-light": OnAirLightRow()
         case "typing-flow-shield": TypingFlowShieldRow()
+        case "skylight": SkylightRow()
         case "keystroke-visualizer": KeystrokeVisualizerRow()
         case "family-dns": FamilyDNSRow()
         case "tracker-zapper": TrackerZapperRow()
@@ -574,6 +576,19 @@ private struct TypingFlowShieldRow: View {
             ))
         ) {
             Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("typing-flow-shield") }
+        }
+    }
+}
+
+private struct SkylightRow: View {
+    @ObservedObject private var service = SkylightService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Windowless-Room Skylight",
+            detail: Text(SkylightCore.statusSummary(isEnabled: service.config.isEnabled, sample: service.currentSample))
+        ) {
+            Button(service.config.isEnabled ? "Configure…" : "Open…") { ToolWindow.shared.open("skylight") }
         }
     }
 }
@@ -1075,6 +1090,7 @@ struct ToolSheet: View {
         case "podcasts": PodcastView()
         case "on-air-light": OnAirLightView()
         case "typing-flow-shield": TypingFlowShieldView()
+        case "skylight": SkylightView()
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()

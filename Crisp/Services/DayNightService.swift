@@ -83,6 +83,12 @@ final class DayNightService: NSObject, ObservableObject {
         update()
     }
 
+    /// Re-applies Day/Night warmth (or neutral 6500 K if off). Called when Skylight releases warmth control.
+    func reapplyWarmth() {
+        let warmth = settings.warmth(at: Date())
+        GammaService.shared.setWarmth(WarmthFactors(kelvin: preview ?? warmth.kelvin))
+    }
+
     private func updateAfterSettling() {
         guard isActive else { return }
         settleTask?.cancel()
@@ -106,7 +112,9 @@ final class DayNightService: NSObject, ObservableObject {
         let current = settings.phase(at: now)
         if current != phase { phase = current }
         let warmth = settings.warmth(at: now)
-        GammaService.shared.setWarmth(WarmthFactors(kelvin: preview ?? warmth.kelvin))
+        if preview != nil || !SkylightService.shared.isControllingWarmth {
+            GammaService.shared.setWarmth(WarmthFactors(kelvin: preview ?? warmth.kelvin))
+        }
         guard isActive, let since = current.since else { return }
 
         let day = Calendar.current.dateComponents([.year, .month, .day], from: since)

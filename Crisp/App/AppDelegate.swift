@@ -155,6 +155,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         MouseService.shared.start()
         LogitechMouseService.shared.start()
         DayNightService.shared.start()
+        _ = SkylightService.shared
         FocusDimService.shared.start()
         WindowService.shared.start()
         SoundService.shared.start()
@@ -371,6 +372,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         GameFPSOverlayService.shared.restoreOnQuit()
         TypeSwapService.shared.stop()
         TypingFlowShieldService.shared.stopOnQuit()
+        SkylightService.shared.stopOnQuit()
         AudioRouterService.shared.restoreOnQuit()
         PodcastService.shared.stopOnQuit()
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }

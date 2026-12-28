@@ -45,6 +45,7 @@ enum FeatureCatalog {
         Feature(id: "screen-cleaner", name: String(localized: "Screen Cleaner"), summary: String(localized: "Turn every screen black so you can see dust and wipe it off."), group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "game-fps-overlay", name: String(localized: "Game FPS Overlay"), summary: String(localized: "Show the frame rate in games."), group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
         Feature(id: "display-downscale", name: String(localized: "More Screen Space"), summary: String(localized: "Scale an external display below 100% to fit more on it."), group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
+        Feature(id: "skylight", name: String(localized: "Windowless-Room Skylight"), summary: String(localized: "Follow a gentle daylight brightness and warmth arc across the day."), group: "displays", tier: .free, priceUSD: 0, permission: nil, defaultOn: false, shipped: true),
 
         // Audio & Mic
         Feature(id: "mic-mute", name: String(localized: "Mute Microphone"), summary: String(localized: "Mute the microphone in every app with a shortcut."), group: "audio", tier: .free, priceUSD: 0, permission: nil, defaultOn: true, shipped: true),
