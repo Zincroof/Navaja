@@ -161,7 +161,7 @@ struct ToolRow: View {
         case "game-fps-overlay": GameFPSOverlayService.shared.isEnabled
         case "type-swap": TypeSwapService.shared.isEnabled
         case "display-downscale": !MirroredModeService.shared.activePhysicalIDs.isEmpty
-        case "audio-router": AudioRouterService.shared.config.alertsToBuiltIn || !AudioRouterService.shared.config.routes.isEmpty
+        case "audio-router": AudioRouterService.shared.config.isActive
         case "podcasts": PodcastService.shared.isPlaying || !PodcastService.shared.library.shows.isEmpty
         case "on-air-light": OnAirLightService.shared.config.isEnabled
         case "typing-flow-shield": TypingFlowShieldService.shared.config.isEnabled
@@ -523,8 +523,8 @@ private struct AudioRouterRow: View {
     @ObservedObject private var audioRouter = AudioRouterService.shared
 
     var body: some View {
-        CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
-            Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { ToolWindow.shared.open("audio-router") }
+        CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(config: audioRouter.config))) {
+            Button(audioRouter.config.isActive ? "Configure…" : "Open…") { ToolWindow.shared.open("audio-router") }
         }
     }
 }

@@ -32,6 +32,20 @@ struct AudioRouterView: View {
                         set: { service.setAlertsToBuiltIn($0) }
                     )
                 )
+                Toggle(
+                    "Switch Output When a Headset Connects",
+                    isOn: Binding(
+                        get: { service.config.autoSwitchOnHeadsetConnect },
+                        set: { service.setAutoSwitchOnHeadsetConnect($0) }
+                    )
+                )
+                Toggle(
+                    "Switch Output When Monitor Speakers Connect",
+                    isOn: Binding(
+                        get: { service.config.autoSwitchOnMonitorConnect },
+                        set: { service.setAutoSwitchOnMonitorConnect($0) }
+                    )
+                )
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
@@ -125,6 +139,15 @@ struct AudioRouterView: View {
             }
 
             if let route {
+                let targetConnected = service.outputDevices.contains { $0.uid == route.targetDeviceUID }
+                if !targetConnected {
+                    Text("Selected output is not connected — waiting to reconnect.")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, 28)
+                }
+
                 HStack(spacing: 8) {
                     Button {
                         service.toggleMute(bundleID: app.bundleID)
@@ -145,6 +168,41 @@ struct AudioRouterView: View {
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .frame(width: 34, alignment: .trailing)
+
+                    Toggle(
+                        "Mono",
+                        isOn: Binding(
+                            get: { route.isMono },
+                            set: { _ in service.toggleMono(bundleID: app.bundleID) }
+                        )
+                    )
+                    .toggleStyle(.button)
+                    .controlSize(.mini)
+                }
+                .padding(.leading, 28)
+
+                HStack(spacing: 6) {
+                    Text("L")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Slider(
+                        value: Binding(
+                            get: { Double(route.balance) },
+                            set: { service.updateBalance(bundleID: app.bundleID, balance: Float($0)) }
+                        ),
+                        in: -1...1
+                    )
+                    .controlSize(.mini)
+                    Text("R")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    if abs(route.balance) > 0.02 {
+                        Button("Center") {
+                            service.updateBalance(bundleID: app.bundleID, balance: 0)
+                        }
+                        .font(.caption2)
+                        .buttonStyle(.borderless)
+                    }
                 }
                 .padding(.leading, 28)
             }

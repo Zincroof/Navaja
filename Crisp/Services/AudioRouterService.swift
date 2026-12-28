@@ -34,25 +34,31 @@ final class AudioRouterService: ObservableObject {
         let icon: NSImage?
     }
 
-    /// Lock-free gain holder read directly on CoreAudio's real-time IOProc thread.
-    private final class GainState: @unchecked Sendable {
-        private let gainPtr = UnsafeMutablePointer<Float>.allocate(capacity: 1)
+    /// Thread-safe, wait-free-read mix parameters shared with CoreAudio's real-time IOProc thread.
+    private struct MixParams: Sendable {
+        var leftGain: Float
+        var rightGain: Float
+        var isMono: Bool
+    }
 
-        init(volume: Float, isMuted: Bool) {
-            gainPtr.initialize(to: isMuted ? 0.0 : AudioRouterCore.clampedVolume(volume))
+    private final class GainState: Sendable {
+        private let lock: OSAllocatedUnfairLock<MixParams>
+
+        init(volume: Float, isMuted: Bool, balance: Float, isMono: Bool) {
+            let gains = AudioRouterCore.channelGains(volume: volume, isMuted: isMuted, balance: balance)
+            lock = OSAllocatedUnfairLock(initialState: MixParams(leftGain: gains.left, rightGain: gains.right, isMono: isMono))
         }
 
-        deinit {
-            gainPtr.deinitialize(count: 1)
-            gainPtr.deallocate()
+        func update(volume: Float, isMuted: Bool, balance: Float, isMono: Bool) {
+            let gains = AudioRouterCore.channelGains(volume: volume, isMuted: isMuted, balance: balance)
+            lock.withLock {
+                $0 = MixParams(leftGain: gains.left, rightGain: gains.right, isMono: isMono)
+            }
         }
 
-        func update(volume: Float, isMuted: Bool) {
-            gainPtr.pointee = isMuted ? 0.0 : AudioRouterCore.clampedVolume(volume)
-        }
-
-        func currentGain() -> Float {
-            gainPtr.pointee
+        /// Non-blocking read for the real-time audio thread; falls back to `fallback` if contended.
+        func readIfAvailable(fallback: MixParams) -> MixParams {
+            lock.withLockIfAvailable { $0 } ?? fallback
         }
     }
 
@@ -77,10 +83,12 @@ final class AudioRouterService: ObservableObject {
         } else {
             self.config = AudioRouterCore.Config()
         }
-        refresh()
+        outputDevices = Self.fetchOutputDevices()
+        runningApps = Self.fetchRunningApps()
     }
 
     func startIfNeeded() {
+        guard config.isActive else { return }
         installObserversIfNeeded()
         if config.alertsToBuiltIn {
             applyAlertsToBuiltIn(true)
@@ -93,18 +101,42 @@ final class AudioRouterService: ObservableObject {
     func refresh() {
         outputDevices = Self.fetchOutputDevices()
         runningApps = Self.fetchRunningApps()
-        installObserversIfNeeded()
+        if config.isActive {
+            installObserversIfNeeded()
+        }
     }
 
     func setAlertsToBuiltIn(_ enabled: Bool) {
         config.alertsToBuiltIn = enabled
+        if config.isActive { installObserversIfNeeded() } else { removeObservers() }
         applyAlertsToBuiltIn(enabled)
+    }
+
+    func setAutoSwitchOnHeadsetConnect(_ enabled: Bool) {
+        config.autoSwitchOnHeadsetConnect = enabled
+        if config.isActive {
+            outputDevices = Self.fetchOutputDevices()
+            installObserversIfNeeded()
+        } else {
+            removeObservers()
+        }
+    }
+
+    func setAutoSwitchOnMonitorConnect(_ enabled: Bool) {
+        config.autoSwitchOnMonitorConnect = enabled
+        if config.isActive {
+            outputDevices = Self.fetchOutputDevices()
+            installObserversIfNeeded()
+        } else {
+            removeObservers()
+        }
     }
 
     func setRoute(for app: RunningAppItem, targetDeviceUID: String?) {
         guard let targetDeviceUID, !targetDeviceUID.isEmpty else {
             config.routes = AudioRouterCore.removeRoute(bundleID: app.bundleID, from: config.routes)
             teardownTap(for: app.bundleID)
+            if !config.isActive { removeObservers() }
             lastStatus = "\(app.name) uses the Mac's output again."
             return
         }
@@ -115,7 +147,9 @@ final class AudioRouterService: ObservableObject {
             appName: app.name,
             targetDeviceUID: targetDeviceUID,
             volume: existing?.volume ?? 1.0,
-            isMuted: existing?.isMuted ?? false
+            isMuted: existing?.isMuted ?? false,
+            balance: existing?.balance ?? 0.0,
+            isMono: existing?.isMono ?? false
         )
         config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
         installObserversIfNeeded()
@@ -126,14 +160,28 @@ final class AudioRouterService: ObservableObject {
         guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
         route.volume = AudioRouterCore.clampedVolume(volume)
         config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
-        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
     }
 
     func toggleMute(bundleID: String) {
         guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
         route.isMuted.toggle()
         config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
-        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
+    }
+
+    func updateBalance(bundleID: String, balance: Float) {
+        guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
+        route.balance = AudioRouterCore.clampedBalance(balance)
+        config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
+    }
+
+    func toggleMono(bundleID: String) {
+        guard var route = config.routes.first(where: { $0.bundleID == bundleID }) else { return }
+        route.isMono.toggle()
+        config.routes = AudioRouterCore.upsertRoute(route, in: config.routes)
+        activeTaps[bundleID]?.gain.update(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
     }
 
     func resetAll() {
@@ -144,6 +192,7 @@ final class AudioRouterService: ObservableObject {
         if config.alertsToBuiltIn {
             setAlertsToBuiltIn(false)
         }
+        if !config.isActive { removeObservers() }
         lastStatus = String(localized: "All apps use the Mac's output again.")
     }
 
@@ -209,7 +258,7 @@ final class AudioRouterService: ObservableObject {
         }
 
         if let existing = activeTaps[route.bundleID], existing.targetUID == route.targetDeviceUID {
-            existing.gain.update(volume: route.volume, isMuted: route.isMuted)
+            existing.gain.update(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
             return
         }
 
@@ -260,35 +309,105 @@ final class AudioRouterService: ObservableObject {
             return
         }
 
-        let gain = GainState(volume: route.volume, isMuted: route.isMuted)
+        let gain = GainState(volume: route.volume, isMuted: route.isMuted, balance: route.balance, isMono: route.isMono)
+        let initialGains = AudioRouterCore.channelGains(volume: route.volume, isMuted: route.isMuted, balance: route.balance)
+        let fallbackMix = MixParams(leftGain: initialGains.left, rightGain: initialGains.right, isMono: route.isMono)
         var procID: AudioDeviceIOProcID?
         let ioStatus = AudioDeviceCreateIOProcIDWithBlock(
             &procID,
             aggregateID,
             nil
         ) { @Sendable _, inInputData, _, outOutputData, _ in
-            let factor = gain.currentGain()
+            let mix = gain.readIfAvailable(fallback: fallbackMix)
+            let silent = mix.leftGain <= 0 && mix.rightGain <= 0
             let inBuffers = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inInputData))
             let outBuffers = UnsafeMutableAudioBufferListPointer(outOutputData)
+
+            // Non-interleaved stereo (2 mono buffers)
+            if outBuffers.count >= 2,
+               inBuffers.count >= 2,
+               outBuffers[0].mNumberChannels == 1,
+               outBuffers[1].mNumberChannels == 1,
+               inBuffers[0].mNumberChannels == 1,
+               inBuffers[1].mNumberChannels == 1,
+               let outLData = outBuffers[0].mData,
+               let outRData = outBuffers[1].mData {
+                let outLBytes = Int(outBuffers[0].mDataByteSize)
+                let outRBytes = Int(outBuffers[1].mDataByteSize)
+                if silent || inBuffers[0].mData == nil || inBuffers[1].mData == nil {
+                    memset(outLData, 0, outLBytes)
+                    memset(outRData, 0, outRBytes)
+                    return
+                }
+                let srcL = inBuffers[0].mData!.assumingMemoryBound(to: Float.self)
+                let srcR = inBuffers[1].mData!.assumingMemoryBound(to: Float.self)
+                let dstL = outLData.assumingMemoryBound(to: Float.self)
+                let dstR = outRData.assumingMemoryBound(to: Float.self)
+                let outLCount = outLBytes / MemoryLayout<Float>.size
+                let outRCount = outRBytes / MemoryLayout<Float>.size
+                let inLCount = Int(inBuffers[0].mDataByteSize) / MemoryLayout<Float>.size
+                let inRCount = Int(inBuffers[1].mDataByteSize) / MemoryLayout<Float>.size
+                let frames = min(min(inLCount, inRCount), min(outLCount, outRCount))
+                for f in 0..<frames {
+                    var l = srcL[f]
+                    var r = srcR[f]
+                    if mix.isMono {
+                        let m = (l + r) * 0.5
+                        l = m
+                        r = m
+                    }
+                    dstL[f] = l * mix.leftGain
+                    dstR[f] = r * mix.rightGain
+                }
+                if frames < outLCount {
+                    memset(dstL.advanced(by: frames), 0, (outLCount - frames) * MemoryLayout<Float>.size)
+                }
+                if frames < outRCount {
+                    memset(dstR.advanced(by: frames), 0, (outRCount - frames) * MemoryLayout<Float>.size)
+                }
+                return
+            }
+
+            // Interleaved stereo or fallback
             for idx in 0..<outBuffers.count {
                 let outBuf = outBuffers[idx]
                 guard let outData = outBuf.mData else { continue }
                 let outBytes = Int(outBuf.mDataByteSize)
                 let outSamples = outBytes / MemoryLayout<Float>.size
                 let dst = outData.assumingMemoryBound(to: Float.self)
-                guard factor > 0, idx < inBuffers.count, let inData = inBuffers[idx].mData else {
+                guard !silent, idx < inBuffers.count, let inData = inBuffers[idx].mData else {
                     memset(outData, 0, outBytes)
                     continue
                 }
                 let inSamples = Int(inBuffers[idx].mDataByteSize) / MemoryLayout<Float>.size
                 let copySamples = min(inSamples, outSamples)
                 let src = inData.assumingMemoryBound(to: Float.self)
-                for s in 0..<copySamples {
-                    dst[s] = src[s] * factor
-                }
-                if copySamples < outSamples {
-                    let remBytes = (outSamples - copySamples) * MemoryLayout<Float>.size
-                    memset(dst.advanced(by: copySamples), 0, remBytes)
+                if outBuf.mNumberChannels == 2 && inBuffers[idx].mNumberChannels == 2 {
+                    let frames = copySamples / 2
+                    for f in 0..<frames {
+                        let i = f * 2
+                        var l = src[i]
+                        var r = src[i + 1]
+                        if mix.isMono {
+                            let m = (l + r) * 0.5
+                            l = m
+                            r = m
+                        }
+                        dst[i] = l * mix.leftGain
+                        dst[i + 1] = r * mix.rightGain
+                    }
+                    let written = frames * 2
+                    if written < outSamples {
+                        memset(dst.advanced(by: written), 0, (outSamples - written) * MemoryLayout<Float>.size)
+                    }
+                } else {
+                    let monoGain = max(mix.leftGain, mix.rightGain)
+                    for s in 0..<copySamples {
+                        dst[s] = src[s] * monoGain
+                    }
+                    if copySamples < outSamples {
+                        memset(dst.advanced(by: copySamples), 0, (outSamples - copySamples) * MemoryLayout<Float>.size)
+                    }
                 }
             }
         }
@@ -360,9 +479,24 @@ final class AudioRouterService: ObservableObject {
                 mElement: kAudioObjectPropertyElementMain
             )
             let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-                Task { @MainActor in
+                MainActor.assumeIsolated {
                     guard let self else { return }
-                    self.outputDevices = Self.fetchOutputDevices()
+                    let previous = self.outputDevices
+                    let current = Self.fetchOutputDevices()
+                    self.outputDevices = current
+                    if let target = AudioRouterCore.autoSwitchTarget(
+                        previous: previous,
+                        current: current,
+                        autoSwitchHeadset: self.config.autoSwitchOnHeadsetConnect,
+                        autoSwitchMonitor: self.config.autoSwitchOnMonitorConnect
+                    ) {
+                        if AudioPriorityService.current(.output) != target.uid,
+                           Self.setDefaultOutputDevice(AudioDeviceID(target.id)) {
+                            AudioPriorityService.shared.ruleChoseOutput()
+                            self.lastStatus = String(localized: "Switched output to \(target.name).")
+                            QuickToast.show(String(localized: "Audio → \(target.name)"), symbol: target.kind.symbol)
+                        }
+                    }
                     if self.config.alertsToBuiltIn {
                         self.applyAlertsToBuiltIn(true)
                     }
@@ -453,6 +587,18 @@ final class AudioRouterService: ObservableObject {
     }
 
     @discardableResult
+    private static func setDefaultOutputDevice(_ deviceID: AudioDeviceID) -> Bool {
+        var addr = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var id = deviceID
+        let size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        return AudioObjectSetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, size, &id) == noErr
+    }
+
+    @discardableResult
     private static func setDefaultSystemOutputDevice(_ deviceID: AudioDeviceID) -> Bool {
         var addr = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyDefaultSystemOutputDevice,
@@ -490,7 +636,8 @@ final class AudioRouterService: ObservableObject {
                 uid: uid,
                 name: name,
                 isBuiltIn: AudioRouterCore.isBuiltInTransport(transport),
-                isBluetooth: AudioRouterCore.isBluetoothTransport(transport)
+                isBluetooth: AudioRouterCore.isBluetoothTransport(transport),
+                kind: AudioRouterCore.classifyOutput(transportType: transport, name: name)
             )
         }
     }
