@@ -50,7 +50,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Dock previews and Dock clicks
    - [x] Text snippets in every app
    - [x] Menu bar spacing, rules for showing hidden icons
-   - [ ] Second menu bar for hidden icons
+   - [x] Second menu bar for hidden icons
    - [x] Hosts file editor
    - [x] App usage stats
 4. **Apps within the app**
@@ -135,7 +135,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Smarter Keep Awake Triggers** (while app runs, on power only, timer, battery floor)
 - [ ] **Per-App Audio Polish** (mono and balance are done, per output; auto-switch output when headset/monitor connects)
 - [x] **Quick Toggles Extras** (`QuickTogglesService` + `AdvancedMenuBarTab` + Command Palette — Empty Trash with confirmation, Low Power Mode toggle, and on-demand paired Bluetooth audio connect/disconnect)
-- [ ] **Menu Bar Power Features** (spacing and rules for showing are done; collapsible secondary bar)
+- [x] **Menu Bar Power Features** (spacing and rules for showing are done; collapsible secondary bar)
 - [x] **Window Switcher with Thumbnails** (`Cmd+Tab` previews filtered by monitor/Space — Screen Recording requested only when on)
 - [x] **Mole-Style App Uninstaller & Remnants Cleaner** (visual list sorted by size, date installed, last used; scans `~/Library` leftovers; safe Move to Trash)
 - [x] **Mole-Style "Clean" & Cache Reclaimer** (preview-before-clean for user caches, logs, dev caches, Trash)

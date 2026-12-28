@@ -143,6 +143,19 @@ struct AdvancedMenuBarTab: View {
 
     private var rulesSection: some View {
         Section {
+            Toggle(isOn: $hiding.usesSecondaryBar) {
+                Text("Show Hidden Icons in a Second Bar")
+                Text("Drops a collapsible bar below the menu bar instead of expanding the top bar")
+            }
+            if hiding.usesSecondaryBar && !hiding.hidden.isEmpty {
+                Button(hiding.isSecondaryBarOpen ? "Hide Second Bar" : "Show Second Bar") {
+                    if hiding.isSecondaryBarOpen {
+                        hiding.hideSecondaryBar()
+                    } else {
+                        hiding.showSecondaryBar(byHand: true)
+                    }
+                }
+            }
             Toggle("While the Pointer Is in the Menu Bar", isOn: $hiding.showsOnHover)
             Toggle("While a Monitor Is Connected", isOn: $hiding.rules.withExternalDisplay)
             if hiding.hidden["system:0"] != nil {

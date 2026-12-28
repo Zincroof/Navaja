@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import IOKit.ps
 import os.log
+import SwiftUI
 
 /// Asks macOS 27 to leave chosen icons out of the menu bar.
 ///
@@ -99,6 +100,7 @@ final class MenuBarHideService: ObservableObject {
         static let hidden = "crisp.menuBar.hiddenIcons"
         static let hover = "crisp.menuBar.showsHiddenOnHover"
         static let rules = "navaja.menuBar.rules"
+        static let secondaryBar = "navaja.menuBar.secondaryBar"
     }
 
     /// Identifier to name, so that one whose app is closed can still be listed.
@@ -109,9 +111,22 @@ final class MenuBarHideService: ObservableObject {
     @Published var showsOnHover = UserDefaults.standard.object(forKey: Keys.hover) as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(showsOnHover, forKey: Keys.hover)
+            if !showsOnHover, isSecondaryBarOpen, !secondaryBarOpenedByHand {
+                hideSecondaryBar()
+            }
             pointerMoved()
         }
     }
+    /// Show hidden icons in a collapsible floating pill bar below the menu bar instead of expanding the top bar.
+    @Published var usesSecondaryBar = UserDefaults.standard.bool(forKey: Keys.secondaryBar) {
+        didSet {
+            guard usesSecondaryBar != oldValue else { return }
+            UserDefaults.standard.set(usesSecondaryBar, forKey: Keys.secondaryBar)
+            if !usesSecondaryBar { hideSecondaryBar() }
+        }
+    }
+    @Published private(set) var isSecondaryBarOpen = false
+    @Published private(set) var secondaryBarItems: [SecondaryMenuBarItem] = []
     @Published var rules = UserDefaults.standard.data(forKey: Keys.rules).flatMap { try? JSONDecoder().decode(MenuBarRules.self, from: $0) } ?? MenuBarRules() {
         didSet {
             UserDefaults.standard.set(try? JSONEncoder().encode(rules), forKey: Keys.rules)
@@ -133,6 +148,10 @@ final class MenuBarHideService: ObservableObject {
     private var ruleObservers: [(NotificationCenter, NSObjectProtocol)] = []
     private var powerSource: CFRunLoopSource?
     private var pending: Task<Void, Never>?
+    private var secondaryPanel: NSPanel?
+    private var secondaryBarDismissTask: Task<Void, Never>?
+    private var isPointerInSecondaryBar = false
+    private var secondaryBarOpenedByHand = false
 
     var isSupported: Bool { if #available(macOS 27, *) { restriction.isAvailable } else { false } }
 
@@ -145,6 +164,7 @@ final class MenuBarHideService: ObservableObject {
 
     func stop() {
         pending?.cancel()
+        hideSecondaryBar()
         listen(false)
         restriction.end()
     }
@@ -230,8 +250,138 @@ final class MenuBarHideService: ObservableObject {
             QuickToast.show(String(localized: "No menu bar icons are hidden"), symbol: "menubar.rectangle")
             return
         }
-        isShownByHand.toggle()
+        if isShownByHand {
+            isShownByHand = false
+            lift()
+            return
+        }
+        if usesSecondaryBar {
+            if isSecondaryBarOpen {
+                hideSecondaryBar()
+            } else {
+                showSecondaryBar(on: nil, byHand: true)
+            }
+            return
+        }
+        isShownByHand = true
         lift()
+    }
+
+    /// Opens or closes the collapsible second menu bar directly below the menu bar.
+    func showSecondaryBar(on targetScreen: NSScreen? = nil, byHand: Bool = false) {
+        guard !hidden.isEmpty else { return }
+        secondaryBarDismissTask?.cancel()
+        secondaryBarDismissTask = nil
+        if byHand { secondaryBarOpenedByHand = true }
+        refreshSecondaryBarItems()
+
+        let pointer = NSEvent.mouseLocation
+        let screen = targetScreen
+            ?? NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) }
+            ?? NSScreen.main
+        guard let screen else { return }
+
+        let frame = SecondaryMenuBarCore.panelFrame(
+            itemCount: secondaryBarItems.count,
+            screenFrame: screen.frame,
+            visibleFrame: screen.visibleFrame
+        )
+        let panel = secondaryPanel ?? {
+            let p = NSPanel(
+                contentRect: frame,
+                styleMask: [.borderless, .nonactivatingPanel],
+                backing: .buffered,
+                defer: false
+            )
+            p.isOpaque = false
+            p.backgroundColor = .clear
+            p.hasShadow = true
+            p.level = .statusBar
+            p.isReleasedWhenClosed = false
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+            p.contentView = NSHostingView(rootView: SecondaryMenuBarView())
+            self.secondaryPanel = p
+            return p
+        }()
+        panel.setFrame(frame, display: true)
+        panel.orderFrontRegardless()
+        isSecondaryBarOpen = true
+    }
+
+    func hideSecondaryBar() {
+        secondaryBarDismissTask?.cancel()
+        secondaryBarDismissTask = nil
+        isPointerInSecondaryBar = false
+        secondaryBarOpenedByHand = false
+        guard let panel = secondaryPanel else {
+            isSecondaryBarOpen = false
+            return
+        }
+        secondaryPanel = nil
+        panel.orderOut(nil)
+        isSecondaryBarOpen = false
+    }
+
+    func secondaryBarHoverChanged(_ hovering: Bool) {
+        isPointerInSecondaryBar = hovering
+        if hovering {
+            secondaryBarDismissTask?.cancel()
+            secondaryBarDismissTask = nil
+        } else if !secondaryBarOpenedByHand {
+            scheduleSecondaryBarDismiss()
+        }
+    }
+
+    func activateSecondaryBarItem(_ item: SecondaryMenuBarItem) {
+        hideSecondaryBar()
+        if item.isSystem {
+            if let urlString = item.systemSettingsURL, let url = URL(string: urlString) {
+                NSWorkspace.shared.open(url)
+            }
+        } else if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == item.id }) {
+            app.unhide()
+            app.activate(options: [.activateAllWindows])
+        }
+    }
+
+    func revealInTopBarTemporarily() {
+        hideSecondaryBar()
+        guard isSupported, !hidden.isEmpty else { return }
+        isShownByHand = true
+        lift()
+    }
+
+    func unhide(id: String) {
+        guard hidden[id] != nil else { return }
+        hidden[id] = nil
+        UserDefaults.standard.set(hidden, forKey: Keys.hidden)
+        wasRefused = false
+        if hidden.isEmpty {
+            stop()
+        } else {
+            refreshSecondaryBarItems()
+            apply()
+        }
+    }
+
+    func secondaryBarAppIcon(bundleID: String) -> NSImage? {
+        NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == bundleID })?.icon
+    }
+
+    private func refreshSecondaryBarItems() {
+        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        secondaryBarItems = SecondaryMenuBarCore.items(from: hidden, runningBundleIDs: running)
+    }
+
+    private func scheduleSecondaryBarDismiss() {
+        secondaryBarDismissTask?.cancel()
+        secondaryBarDismissTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            guard !Task.isCancelled, let self else { return }
+            if !self.isPointerInSecondaryBar && !self.secondaryBarOpenedByHand {
+                self.hideSecondaryBar()
+            }
+        }
     }
 
     private func applySoon() {
@@ -247,10 +397,28 @@ final class MenuBarHideService: ObservableObject {
     private func pointerMoved() {
         guard !hidden.isEmpty, !monitors.isEmpty else { return }
         let point = NSEvent.mouseLocation
-        isPointerThere = NSScreen.screens.contains { screen in
+        var atClock = false
+        var hoverScreen: NSScreen?
+        for screen in NSScreen.screens {
             let height = max(24, screen.frame.maxY - screen.visibleFrame.maxY)
-            guard screen.frame.insetBy(dx: 0, dy: -1).contains(point), point.y > screen.frame.maxY - height else { return false }
-            return showsOnHover || point.x > screen.frame.maxX - 190
+            guard screen.frame.insetBy(dx: 0, dy: -1).contains(point), point.y > screen.frame.maxY - height else { continue }
+            if point.x > screen.frame.maxX - 190 {
+                atClock = true
+            }
+            if showsOnHover {
+                hoverScreen = screen
+            }
+        }
+
+        if usesSecondaryBar {
+            isPointerThere = atClock
+            if let hoverScreen, !atClock {
+                showSecondaryBar(on: hoverScreen, byHand: false)
+            } else if isSecondaryBarOpen, !isPointerInSecondaryBar, !secondaryBarOpenedByHand {
+                scheduleSecondaryBarDismiss()
+            }
+        } else {
+            isPointerThere = atClock || hoverScreen != nil
         }
         lift()
     }
