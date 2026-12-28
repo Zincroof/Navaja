@@ -26,4 +26,33 @@ final class WindowListTests: XCTestCase {
         XCTAssertEqual(WindowList.step(0, by: -1, count: 3), 2)
         XCTAssertEqual(WindowList.step(0, by: 1, count: 0), 0)
     }
+
+    func testScopeFiltering() {
+        let list = [
+            WindowList.Entry(id: 0, pid: 1, app: "A", title: "Main", state: .open, depth: 0, displayID: 10),
+            WindowList.Entry(id: 1, pid: 2, app: "B", title: "Side", state: .open, depth: 1, displayID: 20),
+            WindowList.Entry(id: 2, pid: 3, app: "C", title: "Min", state: .minimized, depth: nil, displayID: 10),
+            WindowList.Entry(id: 3, pid: 4, app: "D", title: "", state: .otherDesktop, depth: nil, displayID: nil)
+        ]
+
+        XCTAssertEqual(WindowList.filtered(list, scope: .all, currentDisplayID: 10).map(\.id), [0, 1, 2, 3])
+        XCTAssertEqual(WindowList.filtered(list, scope: .currentSpace, currentDisplayID: 10).map(\.id), [0, 1, 2])
+        XCTAssertEqual(WindowList.filtered(list, scope: .currentDisplay, currentDisplayID: 10).map(\.id), [0, 2])
+        XCTAssertEqual(WindowList.filtered(list, scope: .currentDisplay, currentDisplayID: 20).map(\.id), [1])
+        XCTAssertEqual(WindowList.filtered(list, scope: .currentDisplay, currentDisplayID: nil).map(\.id), [0, 1, 2])
+    }
+
+    func testGridLayoutCapsColumnsAndHeight() {
+        let single = WindowList.gridLayout(count: 1, maxWidth: 940, maxHeight: 600)
+        XCTAssertEqual(single.columns, 1)
+
+        let six = WindowList.gridLayout(count: 6, maxWidth: 940, maxHeight: 600)
+        XCTAssertEqual(six.columns, 4)
+        XCTAssertLessThanOrEqual(six.size.width, 940)
+        XCTAssertLessThanOrEqual(six.size.height, 600)
+
+        let narrow = WindowList.gridLayout(count: 6, maxWidth: 480, maxHeight: 300)
+        XCTAssertEqual(narrow.columns, 2)
+        XCTAssertLessThanOrEqual(narrow.size.height, 300)
+    }
 }

@@ -6,21 +6,50 @@ import SwiftUI
 @MainActor
 final class WindowSwitcherService: ObservableObject {
     static let shared = WindowSwitcherService()
-    private init() {}
+
+    private enum Keys {
+        static let thumbnails = "navaja.windowSwitcher.thumbnails"
+        static let scope = "navaja.windowSwitcher.scope"
+    }
+
+    @Published var showsThumbnails: Bool {
+        didSet {
+            guard showsThumbnails != oldValue else { return }
+            UserDefaults.standard.set(showsThumbnails, forKey: Keys.thumbnails)
+        }
+    }
+
+    @Published var scope: WindowList.Scope {
+        didSet {
+            guard scope != oldValue else { return }
+            UserDefaults.standard.set(scope.rawValue, forKey: Keys.scope)
+        }
+    }
 
     @Published private(set) var entries: [WindowList.Entry] = []
     @Published private(set) var selected = 0
+    @Published private(set) var thumbnails: [Int: CGImage] = [:]
+    @Published private(set) var gridColumns = 1
 
     private var windows: [Int: AXWindow] = [:]
     private var icons: [pid_t: NSImage] = [:]
     private var panel: SwitcherPanel?
     private var timer: Timer?
+    private var pictureTask: Task<Void, Never>?
+    private var openGeneration: UInt64 = 0
     private var wasActive = false
     private var pointerAtStart = NSPoint.zero
     /// What is held down. Empty when opened with a button: then Return or a click chooses.
     private var held: NSEvent.ModifierFlags = []
 
     var isOpen: Bool { panel != nil }
+    var usesThumbnails: Bool { showsThumbnails && WindowPictures.isAllowed }
+
+    private init() {
+        self.showsThumbnails = UserDefaults.standard.bool(forKey: Keys.thumbnails)
+        self.scope = UserDefaults.standard.string(forKey: Keys.scope)
+            .flatMap(WindowList.Scope.init(rawValue:)) ?? .all
+    }
 
     /// From the shortcut: opens, or goes on to the next.
     func press() {
@@ -40,21 +69,38 @@ final class WindowSwitcherService: ObservableObject {
             QuickToast.show(String(localized: "The Window Switcher needs Accessibility"), symbol: "macwindow.on.rectangle", seconds: 3)
             return
         }
-        load()
+        pointerAtStart = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(pointerAtStart, $0.frame, false) } ?? NSScreen.main
+        let currentDisplayID = screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+        load(currentDisplayID: currentDisplayID)
         guard !entries.isEmpty else {
             QuickToast.show(String(localized: "No open windows"), symbol: "macwindow")
             return
         }
         selected = WindowList.start(entries, front: NSWorkspace.shared.frontmostApplication?.processIdentifier)
         self.held = held
-        pointerAtStart = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(pointerAtStart, $0.frame, false) } ?? NSScreen.main
         guard let area = screen?.visibleFrame else { return }
-        let size = CGSize(width: 560, height: min(WindowSwitcherView.height(entries.count), area.height * 0.8))
+        let headerHeight: CGFloat = scope == .all ? 0 : 28
+        let size: CGSize
+        if usesThumbnails {
+            let layout = WindowList.gridLayout(
+                count: entries.count,
+                maxWidth: min(940, area.width * 0.88),
+                maxHeight: area.height * 0.82,
+                headerHeight: headerHeight
+            )
+            gridColumns = layout.columns
+            size = layout.size
+        } else {
+            gridColumns = 1
+            size = CGSize(width: 560, height: min(WindowSwitcherView.height(entries.count) + headerHeight, area.height * 0.8))
+        }
         let new = SwitcherPanel(contentRect: CGRect(x: area.midX - size.width / 2, y: area.midY - size.height / 2, width: size.width, height: size.height))
         new.contentView = NSHostingView(rootView: WindowSwitcherView().frame(width: size.width, height: size.height))
         panel = new
+        openGeneration &+= 1
         wasActive = NSApp.isActive
+        takeThumbnailsIfNeeded()
         guard !held.isEmpty else { return new.makeKeyAndOrderFront(nil) }
         // A quick press switches without showing the list.
         new.alphaValue = 0
@@ -73,14 +119,17 @@ final class WindowSwitcherService: ObservableObject {
     }
 
     func close() {
+        openGeneration &+= 1
         timer?.invalidate()
         timer = nil
+        pictureTask?.cancel()
+        pictureTask = nil
         guard let panel else { return }
         self.panel = nil  // first: closing makes it lose the keyboard, which closes it too
         // Before it goes, or another open window of Navaja gets the keyboard and not the app in front.
         if !wasActive { NSApp.deactivate() }
         panel.orderOut(nil)
-        entries = []; windows = [:]; icons = [:]
+        entries = []; windows = [:]; icons = [:]; thumbnails = [:]
     }
 
     func move(by offset: Int) { selected = WindowList.step(selected, by: offset, count: entries.count) }
@@ -103,16 +152,48 @@ final class WindowSwitcherService: ObservableObject {
 
     func icon(_ pid: pid_t) -> NSImage? { icons[pid] }
 
+    private func takeThumbnailsIfNeeded() {
+        pictureTask?.cancel()
+        thumbnails = [:]
+        guard usesThumbnails else { return }
+        var cgToEntry: [CGWindowID: Int] = [:]
+        var wanted: [CGWindowID] = []
+        for entry in entries where entry.state == .open {
+            if let cgID = windows[entry.id]?.id, cgToEntry[cgID] == nil {
+                cgToEntry[cgID] = entry.id
+                wanted.append(cgID)
+            }
+        }
+        guard !wanted.isEmpty else { return }
+        let mapping = cgToEntry
+        let generation = openGeneration
+        pictureTask = Task { [weak self] in
+            await WindowPictures.take(wanted, size: CGSize(width: 200, height: 120)) { cgID, image in
+                guard let self, self.isOpen, self.openGeneration == generation, let entryID = mapping[cgID] else { return }
+                self.thumbnails[entryID] = image
+            }
+        }
+    }
+
     // MARK: - The windows
 
-    func load() {
-        entries = []; windows = [:]; icons = [:]
+    func load(currentDisplayID: CGDirectDisplayID? = nil) {
+        entries = []; windows = [:]; icons = [:]; thumbnails = [:]
         let all = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-        var owners: Set<pid_t> = [], depth: [CGWindowID: Int] = [:]
+        let displayBounds: [(id: CGDirectDisplayID, bounds: CGRect)] = NSScreen.screens.compactMap { screen in
+            guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else { return nil }
+            return (id, CGDisplayBounds(id))
+        }
+        var owners: Set<pid_t> = [], depth: [CGWindowID: Int] = [:], displayByWindow: [CGWindowID: CGDirectDisplayID] = [:]
         for info in all where info[kCGWindowLayer as String] as? Int == 0 {
             guard let pid = info[kCGWindowOwnerPID as String] as? pid_t, let id = info[kCGWindowNumber as String] as? CGWindowID else { continue }
             owners.insert(pid)
             if info[kCGWindowIsOnscreen as String] as? Bool == true { depth[id] = depth.count }
+            if let boundsDict = info[kCGWindowBounds as String] as? NSDictionary,
+               let rect = CGRect(dictionaryRepresentation: boundsDict),
+               let matched = Self.displayID(for: rect, in: displayBounds) {
+                displayByWindow[id] = matched
+            }
         }
         var found: [WindowList.Entry] = []
         for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular && !app.isTerminated && owners.contains(app.processIdentifier) {
@@ -123,7 +204,16 @@ final class WindowSwitcherService: ObservableObject {
                 let id = found.count
                 windows[id] = window
                 let state: WindowList.State = app.isHidden ? .hidden : window.isMinimized ? .minimized : .open
-                found.append(.init(id: id, pid: pid, app: name, title: window.title ?? "", state: state, depth: window.id.flatMap { depth[$0] }))
+                let cgID = window.id
+                found.append(.init(
+                    id: id,
+                    pid: pid,
+                    app: name,
+                    title: window.title ?? "",
+                    state: state,
+                    depth: cgID.flatMap { depth[$0] },
+                    displayID: cgID.flatMap { displayByWindow[$0] }
+                ))
             }
             // macOS does not list windows on other desktops one by one, so the app stands for them.
             if own.isEmpty, QuitOnCloseService.hasWindowElsewhere(pid) {
@@ -131,7 +221,22 @@ final class WindowSwitcherService: ObservableObject {
             }
             if found.last?.pid == pid { icons[pid] = app.icon }
         }
-        entries = WindowList.sorted(found)
+        let filtered = WindowList.filtered(found, scope: scope, currentDisplayID: currentDisplayID)
+        entries = WindowList.sorted(filtered)
+    }
+
+    private static func displayID(for rect: CGRect, in displays: [(id: CGDirectDisplayID, bounds: CGRect)]) -> CGDirectDisplayID? {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        if let exact = displays.first(where: { $0.bounds.contains(center) }) {
+            return exact.id
+        }
+        return displays.max { lhs, rhs in
+            let a = lhs.bounds.intersection(rect)
+            let b = rhs.bounds.intersection(rect)
+            let areaA = a.isNull ? 0 : a.width * a.height
+            let areaB = b.isNull ? 0 : b.width * b.height
+            return areaA < areaB
+        }?.id
     }
 }
 
@@ -159,8 +264,10 @@ private final class SwitcherPanel: NSPanel {
         let switcher = WindowSwitcherService.shared
         switch event.keyCode {
         case 48: switcher.move(by: event.modifierFlags.contains(.shift) ? -1 : 1)  // Tab
-        case 125, 124: switcher.move(by: 1)  // down, right
-        case 126, 123: switcher.move(by: -1)  // up, left
+        case 124: switcher.move(by: 1)  // right
+        case 123: switcher.move(by: -1)  // left
+        case 125: switcher.move(by: max(1, switcher.gridColumns))  // down
+        case 126: switcher.move(by: -max(1, switcher.gridColumns))  // up
         case 36, 76: switcher.choose()  // Return, Enter
         case 53: switcher.close()  // Esc
         default: break
