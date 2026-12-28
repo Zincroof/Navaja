@@ -179,6 +179,7 @@ targets:
       - path: Crisp/Services/DisplayDownscaleCore.swift
       - path: Crisp/Services/AudioRouterCore.swift
       - path: Crisp/Services/PermissionsCore.swift
+      - path: Crisp/Services/PodcastCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

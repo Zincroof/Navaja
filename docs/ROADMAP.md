@@ -161,7 +161,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [ ] **Battery Charge Limiter (AlDente / `mole.fit` Battery Care)** (60%–95% cap + resume threshold + wattage curve — requires signed privileged SMC helper daemon)
 - [x] **Auto Calculator on Highlighted Numbers** (highlight `125 * 1.13` or a list of numbers → instant floating result/sum)
 - [x] **On-Device Private Translation** (Apple native `Translation` framework — 100% offline, zero cloud)
-- [ ] **Lightweight Podcast Manager & Player** (free/open-source Pocket Casts alternative — pure native Swift, zero deps, zero accounts, dormant when off)
+- [x] **Lightweight Podcast Manager & Player** (free/open-source Pocket Casts alternative — pure native Swift, zero deps, zero accounts, dormant when off)
   - OPML import/export (`XMLParser`) & conditional RSS 2.0/iTunes sync (`URLSession` ETag/`If-Modified-Since`)
   - Instant streaming + lightweight local downloads (`AVPlayer`), per-show auto-download, auto-delete played episodes, and disk cache cap
   - Variable speed (`0.5×–3×`), skip silence, per-show skip intro/outro, ±15s/30s jumps, and sleep timer

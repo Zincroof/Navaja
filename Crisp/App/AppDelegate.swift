@@ -368,6 +368,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         GameFPSOverlayService.shared.restoreOnQuit()
         TypeSwapService.shared.stop()
         AudioRouterService.shared.restoreOnQuit()
+        PodcastService.shared.stopOnQuit()
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()

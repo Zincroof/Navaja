@@ -162,6 +162,7 @@ struct ToolRow: View {
         case "type-swap": TypeSwapService.shared.isEnabled
         case "display-downscale": !MirroredModeService.shared.activePhysicalIDs.isEmpty
         case "audio-router": AudioRouterService.shared.config.alertsToBuiltIn || !AudioRouterService.shared.config.routes.isEmpty
+        case "podcasts": PodcastService.shared.isPlaying || !PodcastService.shared.library.shows.isEmpty
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -212,6 +213,7 @@ struct ToolRow: View {
         case "type-swap": TypeSwapRow()
         case "display-downscale": DisplayDownscaleRow()
         case "audio-router": AudioRouterRow()
+        case "podcasts": PodcastRow()
         case "keystroke-visualizer": KeystrokeVisualizerRow()
         case "family-dns": FamilyDNSRow()
         case "tracker-zapper": TrackerZapperRow()
@@ -517,6 +519,21 @@ private struct AudioRouterRow: View {
     var body: some View {
         CenteredRow(title: "Output per App", detail: Text(AudioRouterCore.statusSummary(routeCount: audioRouter.config.routes.count, alertsToBuiltIn: audioRouter.config.alertsToBuiltIn))) {
             Button(audioRouter.config.alertsToBuiltIn || !audioRouter.config.routes.isEmpty ? "Configure…" : "Open…") { ToolWindow.shared.open("audio-router") }
+        }
+    }
+}
+
+private struct PodcastRow: View {
+    @ObservedObject private var podcasts = PodcastService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Podcasts",
+            detail: Text(podcasts.isPlaying
+                ? (podcasts.currentEpisode?.title ?? "Playing")
+                : (podcasts.library.shows.isEmpty ? "Import OPML or add an RSS feed" : "\(podcasts.library.shows.count) shows"))
+        ) {
+            Button(podcasts.library.shows.isEmpty ? "Open…" : "Manage…") { ToolWindow.shared.open("podcasts") }
         }
     }
 }
@@ -1015,6 +1032,7 @@ struct ToolSheet: View {
         case "type-swap": TypeSwapView()
         case "display-downscale": DisplayDownscaleView()
         case "audio-router": AudioRouterView()
+        case "podcasts": PodcastView()
         case "auto-calculator": AutoCalculatorView()
         case "quit-apps": QuitAppsView()
         case "workspaces": WorkspacesView()
