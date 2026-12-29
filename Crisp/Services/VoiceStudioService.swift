@@ -72,6 +72,7 @@ final class VoiceStudioService: ObservableObject {
     private var reverbNode: AVAudioUnitReverb?
     private var gateState: RealtimeGateState?
     private var meterTask: Task<Void, Never>?
+    private var configObserver: NSObjectProtocol?
     private var pendingStart: Bool = false
 
     private init() {
@@ -142,6 +143,10 @@ final class VoiceStudioService: ObservableObject {
         pendingStart = false
         meterTask?.cancel()
         meterTask = nil
+        if let obs = configObserver {
+            NotificationCenter.default.removeObserver(obs)
+            configObserver = nil
+        }
         if let engine {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
@@ -262,6 +267,17 @@ final class VoiceStudioService: ObservableObject {
 
         do {
             try engine.start()
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: engine,
+                queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.isRunning else { return }
+                    self.stop()
+                    self.lastStatus = String(localized: "Audio device changed — Voice Studio stopped. Click Start to reconnect.")
+                }
+            }
             isRunning = true
             startMeterLoop()
             lastStatus = routingWarning ?? String(localized: "Voice Studio live (\(config.preset.label)).")
@@ -281,16 +297,19 @@ final class VoiceStudioService: ObservableObject {
 
         if let eq = eqNode {
             let presetParams = VoiceStudioCore.params(for: config.preset)
+            let sampleRate = Float(engine?.inputNode.outputFormat(forBus: 0).sampleRate ?? 48_000)
+            let maxFreq = max(1200, sampleRate * 0.45)
+
             // Band 0: High-pass rumble cut
             let hp = eq.bands[0]
             hp.filterType = .highPass
-            hp.frequency = min(max(config.lowCutHz, 60), 400)
+            hp.frequency = min(min(max(config.lowCutHz, 60), 400), maxFreq)
             hp.bypass = false
 
             // Band 1: Vocal presence peaking filter
             let mid = eq.bands[1]
             mid.filterType = .parametric
-            mid.frequency = 2800
+            mid.frequency = min(2800, maxFreq)
             mid.bandwidth = 1.1
             mid.gain = min(max(config.presenceGainDB, -6), 10)
             mid.bypass = false
@@ -298,15 +317,15 @@ final class VoiceStudioService: ObservableObject {
             // Band 2: Air / de-ess high shelf
             let air = eq.bands[2]
             air.filterType = .highShelf
-            air.frequency = 8500
+            air.frequency = min(8500, maxFreq)
             air.gain = min(max(config.airGainDB, -8), 6)
             air.bypass = false
 
             // Band 3: Low-pass for radio/robot character
             let lp = eq.bands[3]
             lp.filterType = .lowPass
-            lp.frequency = presetParams.highCutHz
-            lp.bypass = presetParams.highCutHz >= 15000
+            lp.frequency = min(presetParams.highCutHz, maxFreq)
+            lp.bypass = presetParams.highCutHz >= min(15000, maxFreq)
         }
 
         if let pitch = pitchNode {

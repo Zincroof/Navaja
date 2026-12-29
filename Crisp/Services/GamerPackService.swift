@@ -89,6 +89,12 @@ final class GamerPackService: ObservableObject {
 
     private func teardownAll() {
         Self.exitGuardConfigLock.withLock { $0 = GamerPackCore.ExitGuardConfig() }
+        GCController.shouldMonitorBackgroundEvents = false
+        for gc in GCController.controllers() {
+            if let pad = gc.extendedGamepad {
+                clearHandlers(on: pad)
+            }
+        }
         removeControllerObservers()
         resetDualSenseTriggers()
         controllers = []
@@ -126,9 +132,11 @@ final class GamerPackService: ObservableObject {
 
     func refreshControllers() {
         guard config.isEnabled else {
+            GCController.shouldMonitorBackgroundEvents = false
             controllers = []
             return
         }
+        GCController.shouldMonitorBackgroundEvents = config.couchMediaMode || config.remaps.values.contains { $0 != .none }
         let live = GCController.controllers()
         if live.isEmpty {
             stopHapticEngine()
@@ -230,6 +238,7 @@ final class GamerPackService: ObservableObject {
             lastStatus = String(localized: "Could not start controller haptics.")
             return
         }
+        hapticEngine = engine
         do {
             try engine.start()
             let intensity = CHHapticEventParameter(parameterID: .hapticIntensity, value: Float(min(max(config.rumbleIntensity, 0.05), 1.0)))
@@ -237,7 +246,6 @@ final class GamerPackService: ObservableObject {
             let event = CHHapticEvent(eventType: .hapticContinuous, parameters: [intensity, sharpness], relativeTime: 0, duration: 0.28)
             let pattern = try CHHapticPattern(events: [event], parameters: [])
             let player = try engine.makePlayer(with: pattern)
-            hapticEngine = engine
             try player.start(atTime: CHHapticTimeImmediate)
             hapticStopTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(500))

@@ -83,7 +83,12 @@ final class TypeSwapService: ObservableObject {
     }
 
     func refreshAccessibility() {
-        hasAccessibility = AXIsProcessTrusted()
+        let trusted = AXIsProcessTrusted()
+        let wasTrusted = hasAccessibility
+        hasAccessibility = trusted
+        if trusted && !wasTrusted && isEnabled && hotKeyRef == nil {
+            start()
+        }
     }
 
     func requestAccessibility() {
@@ -205,6 +210,10 @@ final class TypeSwapService: ObservableObject {
             hotKeyRef = ref
             statusMessage = nil
         } else {
+            if let handlerRef {
+                RemoveEventHandler(handlerRef)
+                self.handlerRef = nil
+            }
             statusMessage = String(localized: "Another app already uses \(config.activeShortcutTitle).")
         }
     }

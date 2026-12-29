@@ -275,9 +275,8 @@ final class BrewService: ObservableObject {
     /// A small file that Terminal opens and runs. The names in it were checked before.
     func openInTerminal() {
         guard !forTerminal.isEmpty, let brew = Self.brew else { return }
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Homebrew.command")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Navaja-Homebrew-\(UUID().uuidString).command")
         let text = "#!/bin/zsh\nrm -f \"$0\"\n" + forTerminal.map { "\(brew.path) \($0.joined(separator: " "))\n" }.joined()
-        try? FileManager.default.removeItem(at: file)
         guard FileManager.default.createFile(atPath: file.path, contents: Data(text.utf8), attributes: [.posixPermissions: 0o700]) else { return }
         NSWorkspace.shared.open(file)
         forTerminal = []

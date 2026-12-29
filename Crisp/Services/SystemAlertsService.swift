@@ -95,8 +95,10 @@ final class SystemAlertsService: ObservableObject {
 
     /// Someone is at the Mac, and there is no call, film or game to disturb.
     static var canTell: Bool {
-        guard let anyInput = CGEventType(rawValue: ~0) else { return false }
-        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: anyInput) < 120
+        let recentInput = [CGEventType.keyDown, .mouseMoved, .leftMouseDown, .rightMouseDown, .scrollWheel].contains {
+            CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: $0) < 120
+        }
+        return recentInput
             && !WarmPulse.isFullScreenAppInFront && !MicCameraMonitorService.isMicrophoneRunning()
             && !TypingFlowShieldService.shared.shouldSuppressInterruptions
     }

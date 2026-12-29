@@ -118,8 +118,9 @@ final class PrivacyHardeningService: ObservableObject {
             if hardened {
                 ok = Self.writeDefault(domain: item.domain, key: item.key, type: item.valueType, value: item.privateValue)
             } else {
-                _ = Self.runDefaults(["delete", item.domain, item.key])
-                ok = true
+                let res = Self.runDefaults(["delete", item.domain, item.key])
+                // defaults delete exits 1 if the key was already absent; verify actual state.
+                ok = (res.status == 0) || !Self.readIsHardened(item)
             }
             let actual = Self.readIsHardened(item)
             await MainActor.run {

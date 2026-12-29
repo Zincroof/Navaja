@@ -246,8 +246,8 @@ final class PodcastService: ObservableObject {
         updateNowPlaying()
     }
 
-    func stop() {
-        persistPosition()
+    func stop(persist: Bool = true) {
+        if persist { persistPosition() }
         teardownPlayer()
         currentShowID = nil
         currentEpisodeID = nil
@@ -327,7 +327,7 @@ final class PodcastService: ObservableObject {
            let next = show.episodes.dropFirst(index + 1).first(where: { !$0.isPlayed }) {
             play(episode: next, in: show)
         } else {
-            stop()
+            stop(persist: false)
         }
         // Delete after switching/stopping so AVPlayer has released the file handle.
         removeIfAutoDelete(episodeID: episodeID, showID: showID)
@@ -425,8 +425,35 @@ final class PodcastService: ObservableObject {
         artwork = nil
         Task {
             guard let (data, _) = try? await URLSession.shared.data(from: url), let image = NSImage(data: data), self.currentShowID == show.id else { return }
-            self.artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            self.artwork = Self.makeArtwork(image)
             self.updateNowPlaying()
+        }
+    }
+
+    private nonisolated static func makeArtwork(_ image: NSImage) -> MPMediaItemArtwork {
+        let size = image.size
+        let tiff = image.tiffRepresentation
+        return MPMediaItemArtwork(boundsSize: size) { _ in
+            if let tiff, let copy = NSImage(data: tiff) { return copy }
+            return NSImage(size: size)
+        }
+    }
+
+    private nonisolated static func makeCommandHandler(
+        _ action: @escaping @MainActor @Sendable (PodcastService) -> Void
+    ) -> @Sendable (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+        { _ in
+            Task { @MainActor in action(PodcastService.shared) }
+            return .success
+        }
+    }
+
+    private nonisolated static func makeSeekHandler() -> @Sendable (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+        { event in
+            guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            let position = event.positionTime
+            Task { @MainActor in PodcastService.shared.seek(to: position) }
+            return .success
         }
     }
 
@@ -434,22 +461,14 @@ final class PodcastService: ObservableObject {
         guard !commandsInstalled else { return }
         commandsInstalled = true
         let center = MPRemoteCommandCenter.shared()
-        func run(_ action: @escaping @MainActor (PodcastService) -> Void) -> (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
-            { _ in Task { @MainActor in action(PodcastService.shared) }; return .success }
-        }
-        center.playCommand.addTarget(handler: run { $0.resume() })
-        center.pauseCommand.addTarget(handler: run { $0.pause() })
-        center.togglePlayPauseCommand.addTarget(handler: run { $0.togglePlayPause() })
+        center.playCommand.addTarget(handler: Self.makeCommandHandler { $0.resume() })
+        center.pauseCommand.addTarget(handler: Self.makeCommandHandler { $0.pause() })
+        center.togglePlayPauseCommand.addTarget(handler: Self.makeCommandHandler { $0.togglePlayPause() })
         center.skipForwardCommand.preferredIntervals = [30]
-        center.skipForwardCommand.addTarget(handler: run { $0.skip(by: 30) })
+        center.skipForwardCommand.addTarget(handler: Self.makeCommandHandler { $0.skip(by: 30) })
         center.skipBackwardCommand.preferredIntervals = [15]
-        center.skipBackwardCommand.addTarget(handler: run { $0.skip(by: -15) })
-        center.changePlaybackPositionCommand.addTarget { event in
-            guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-            let position = event.positionTime
-            Task { @MainActor in PodcastService.shared.seek(to: position) }
-            return .success
-        }
+        center.skipBackwardCommand.addTarget(handler: Self.makeCommandHandler { $0.skip(by: -15) })
+        center.changePlaybackPositionCommand.addTarget(handler: Self.makeSeekHandler())
     }
 
     private func removeCommands() {

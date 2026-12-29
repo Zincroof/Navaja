@@ -1034,8 +1034,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // it's online again; after a press on the item on another screen, that
         // screen. The menu bar mirrors across displays, so mirror the status
         // item's offset from the right edge onto that screen.
-        let target = preferOrigin
-            ? NSScreen.screens.first { displayUUID(for: $0.displayID) == panelOriginDisplayUUID }
+        let target: NSScreen? = preferOrigin
+            ? panelOriginDisplayUUID.flatMap { uuid in NSScreen.screens.first { displayUUID(for: $0.displayID) == uuid } }
             : Self.pressedScreen
         if let origin = target, let bs = btnScreen, origin != bs {
             screen = origin

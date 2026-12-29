@@ -458,15 +458,21 @@ final class SpaceScenarioService: ObservableObject {
     }
 
     private func scheduleTopologyCheck() {
+        guard !isApplying else { return }
         settleTask?.cancel()
         settleTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled, let self else { return }
+            guard !Task.isCancelled, let self, !self.isApplying else { return }
             let key = self.currentTopologyKey()
             guard key != self.lastAppliedTopology else { return }
-            self.lastAppliedTopology = key
             if let match = SpaceScenarioCore.matchingAutoScenario(for: key, in: self.config) {
-                await self.applyScenario(id: match.id)
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    await self.applyScenario(id: match.id)
+                    self.lastAppliedTopology = self.currentTopologyKey()
+                }
+            } else {
+                self.lastAppliedTopology = key
             }
         }
     }
