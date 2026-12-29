@@ -472,9 +472,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // carrying the same symbol, which a fixed length cannot follow.
         let length = SystemLook.isMacOS27OrLater ? NSStatusItem.variableLength : NSStatusItem.squareLength
         let item = NSStatusBar.system.statusItem(withLength: length)
-        // Not "display": that's the native Displays module icon, two identical
-        // icons in the menu bar is confusing. Screen-with-sparkles keeps the vibe.
-        item.button?.image = MenuBarIcon.symbol("sparkles.tv", description: "Navaja")
+        item.button?.image = MenuBarIcon.navaja(description: "Navaja") ?? MenuBarIcon.symbol("sparkles.tv", description: "Navaja")
         // Action stays wired for accessibility (AXPress); real clicks are
         // intercepted below and never reach the button.
         item.button?.target = self

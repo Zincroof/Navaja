@@ -101,12 +101,16 @@ private func fail(_ message: String, code: Int32) -> Never {
 /// Crisp.app/Contents/MacOS/crispctl, so the app's Info.plist is two levels up from
 /// the executable once the /usr/local/bin link is resolved.
 private func bundledVersion() -> String {
-    guard let executable = Bundle.main.executableURL?.resolvingSymlinksInPath() else { return "unknown" }
+    let rawURL = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
+    let executable = rawURL.standardizedFileURL.resolvingSymlinksInPath()
     let plist = executable.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Info.plist")
-    guard let info = NSDictionary(contentsOf: plist), let version = info["CFBundleShortVersionString"] as? String else {
-        return "unknown (not inside Navaja.app)"
+    if let info = NSDictionary(contentsOf: plist), let version = info["CFBundleShortVersionString"] as? String {
+        return version
     }
-    return version
+    if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+        return version
+    }
+    return "unknown (not inside Navaja.app)"
 }
 let request: CrispControlRequest
 switch CrispControlCLIModel.parse(arguments: CommandLine.arguments.dropFirst().filter { $0 != "--json" }) {

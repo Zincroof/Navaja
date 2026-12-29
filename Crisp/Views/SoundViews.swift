@@ -136,7 +136,10 @@ private extension SoundService {
 
 private struct SoundAccessRow: View {
     var body: some View {
-        CenteredRow(title: "macOS Is Not Sharing App Sound", detail: Text("Allow Navaja under System Audio Recording Only")) {
+        CenteredRow(
+            title: "macOS Is Not Sharing App Sound",
+            detail: Text("Allow Navaja under System Audio Recording Only. If Navaja isn’t listed yet, click + at the bottom of that list, add Navaja.app, and relaunch. (Also appears if nothing is playing sound yet.)")
+        ) {
             Button("Open System Settings") { SoundService.openPrivacySettings() }
         }
     }

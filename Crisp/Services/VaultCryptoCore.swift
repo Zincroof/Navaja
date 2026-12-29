@@ -306,7 +306,7 @@ struct VaultPayload: Codable, Equatable, Sendable {
 
 struct VaultEnvelope: Codable, Equatable, Sendable {
     static let currentVersion = 1
-    static let defaultRounds: UInt32 = 300_000
+    static let defaultRounds: UInt32 = 150_000
     static let minimumRounds: UInt32 = 100_000
     static let maximumRounds: UInt32 = 2_000_000
     static let saltLength = 32

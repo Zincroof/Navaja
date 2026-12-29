@@ -83,8 +83,11 @@ struct LocalVaultView: View {
             }
 
             HStack {
+                if service.isBusy {
+                    ProgressView().controlSize(.small)
+                }
                 Spacer()
-                Button("Create Encrypted Vault") {
+                Button(service.isBusy ? "Encrypting…" : "Create Encrypted Vault") {
                     guard passphrase == confirmPassphrase else {
                         service.errorMessage = "Passphrases do not match."
                         return
@@ -94,7 +97,7 @@ struct LocalVaultView: View {
                     confirmPassphrase = ""
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(passphrase.count < 8 || confirmPassphrase.isEmpty)
+                .disabled(service.isBusy || passphrase.count < 8 || confirmPassphrase.isEmpty)
             }
             Spacer()
         }
@@ -121,12 +124,16 @@ struct LocalVaultView: View {
                 }
 
             HStack(spacing: 10) {
-                Button("Unlock") {
+                Button(service.isBusy ? "Unlocking…" : "Unlock") {
                     service.unlock(passphrase: passphrase)
                     passphrase = ""
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(passphrase.isEmpty)
+                .disabled(service.isBusy || passphrase.isEmpty)
+
+                if service.isBusy {
+                    ProgressView().controlSize(.small)
+                }
 
                 if service.touchIDEnabled && service.canUseBiometrics {
                     Button {

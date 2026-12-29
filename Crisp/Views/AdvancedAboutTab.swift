@@ -16,6 +16,7 @@ struct AdvancedAboutTab: View {
     @State private var copiedCoin: String?
 
     private static let repo = "https://github.com/Zincroof/Navaja"
+    private static let websiteURL = URL(string: "https://navaja.ca")!
     private static let supportURL = URL(string: "https://buymeacoffee.com/zincroof")!
     private static let cryptoWallets: [(symbol: String, address: String)] = [
         ("BTC", "bc1q6wtv7efs5j9p5gu693slp5xm5nn43dc44vjq6l"),
@@ -33,55 +34,43 @@ struct AdvancedAboutTab: View {
         VStack(spacing: 0) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: 80, height: 80)
+                .frame(width: 84, height: 84)
                 .accessibilityHidden(true)
+
             Text(verbatim: "Navaja")
                 .font(.title.bold())
-                .padding(.top, 8)
+                .padding(.top, 10)
+
             Text("Version \(AppInfo.version)")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
-            VStack(spacing: 2) {
-                Text("Mac tools for displays, sound, keyboard, mouse and menu bar.")
-                Text("Free and open source.")
-            }
-            .padding(.top, 14)
 
-            HStack(spacing: 8) {
-                Button(copied ? "Copied" : copying ? "Copying…" : "Copy Debug Info") { copyDebugInfo() }
-                    .disabled(copying)
-                Button(checkingUpdates ? "Checking…" : "Check for Updates") { checkForUpdates() }
-                    .disabled(checkingUpdates)
-                Link("Buy Me a Coffee", destination: Self.supportURL)
-                    .handCursor()
-                Button("Crypto") { showingCrypto.toggle() }
-                    .popover(isPresented: $showingCrypto) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Support Navaja with Crypto")
-                                .font(.headline)
-                            ForEach(Self.cryptoWallets, id: \.symbol) { wallet in
-                                HStack(spacing: 8) {
-                                    Text(verbatim: wallet.symbol)
-                                        .font(.caption.monospaced().bold())
-                                        .frame(width: 46, alignment: .leading)
-                                    Text(verbatim: wallet.address)
-                                        .font(.caption2.monospaced())
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
-                                        .truncationMode(.middle)
-                                        .textSelection(.enabled)
-                                    Button(copiedCoin == wallet.symbol ? "Copied" : "Copy") {
-                                        copyWallet(wallet.symbol, wallet.address)
-                                    }
-                                    .controlSize(.small)
-                                }
-                            }
-                        }
-                        .padding(14)
-                        .frame(width: 380)
-                    }
+            Text("All-in-one Mac tools for displays, sound, windows, privacy, and more. Only activate what you need—what you don't use doesn't run.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: 420)
+                .padding(.top, 12)
+
+            HStack(spacing: 10) {
+                Button {
+                    checkForUpdates()
+                } label: {
+                    Label(checkingUpdates ? "Checking…" : "Check for Updates", systemImage: "arrow.triangle.2.circlepath")
+                }
+                .disabled(checkingUpdates)
+
+                Button {
+                    copyDebugInfo()
+                } label: {
+                    Label(copied ? "Copied" : copying ? "Copying…" : "Copy Debug Info", systemImage: copied ? "checkmark" : "doc.on.doc")
+                }
+                .disabled(copying)
+                .help("For bug reports: copies app and macOS versions, displays, and the last 30 minutes of logs.")
             }
+            .buttonStyle(.bordered)
             .padding(.top, 18)
+
             if let updateStatus {
                 HStack(spacing: 6) {
                     Text(verbatim: updateStatus)
@@ -93,18 +82,57 @@ struct AdvancedAboutTab: View {
                             .font(.caption)
                     }
                 }
-                .padding(.top, 6)
+                .padding(.top, 8)
             }
-            Text("For bug reports. Copies app and macOS versions, your displays and Navaja's log of the last 30 minutes.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 6)
 
-            Text("Navaja works offline. The few features that go online ask you first.")
+            HStack(spacing: 10) {
+                Button {
+                    NSWorkspace.shared.open(Self.supportURL)
+                } label: {
+                    Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                }
+
+                Button {
+                    showingCrypto.toggle()
+                } label: {
+                    Label("Crypto", systemImage: "bitcoinsign.circle")
+                }
+                .popover(isPresented: $showingCrypto) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Support Navaja with Crypto")
+                            .font(.headline)
+                        ForEach(Self.cryptoWallets, id: \.symbol) { wallet in
+                            HStack(spacing: 8) {
+                                Text(verbatim: wallet.symbol)
+                                    .font(.caption.monospaced().bold())
+                                    .frame(width: 46, alignment: .leading)
+                                Text(verbatim: wallet.address)
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                    .textSelection(.enabled)
+                                Button(copiedCoin == wallet.symbol ? "Copied" : "Copy") {
+                                    copyWallet(wallet.symbol, wallet.address)
+                                }
+                                .controlSize(.small)
+                            }
+                        }
+                    }
+                    .padding(14)
+                    .frame(width: 380)
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .padding(.top, 10)
+
+            Text("Navaja works offline by default. The few features that go online ask you first.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .padding(.top, 14)
+                .padding(.top, 16)
                 .onAppear { wasAsked = OnlineNotice.hasAccepted }
+
             if wasAsked {
                 Button("Ask Me Again Before Going Online") {
                     OnlineNotice.askAgain()
@@ -114,20 +142,25 @@ struct AdvancedAboutTab: View {
                 .padding(.top, 6)
             }
 
-            HStack(spacing: 4) {
-                Text(verbatim: "© 2026 Didrik Galteland ·")
-                Link("MIT License", destination: URL(string: Self.repo + "/blob/main/LICENSE")!).handCursor()
+            Divider()
+                .frame(maxWidth: 360)
+                .padding(.top, 20)
+
+            HStack(spacing: 6) {
+                Text(verbatim: "© 2026 Zincroof")
+                Text(verbatim: "·")
+                Link("navaja.ca", destination: Self.websiteURL).handCursor()
+                Text(verbatim: "·")
+                Link("GitHub", destination: URL(string: Self.repo)!).handCursor()
+                Text(verbatim: "·")
+                Link("License", destination: URL(string: Self.repo + "/blob/main/LICENSE")!).handCursor()
                 Text(verbatim: "·")
                 Link("Acknowledgments", destination: URL(string: Self.repo + "/blob/main/ACKNOWLEDGMENTS.md")!).handCursor()
             }
             .font(.caption)
             .foregroundStyle(.secondary)
             .tint(.secondary)
-            .padding(.top, 26)
-            Link(destination: URL(string: Self.repo)!) { Text(verbatim: "github.com/Zincroof/Navaja") }
-                .handCursor()
-                .font(.caption)
-                .padding(.top, 4)
+            .padding(.top, 12)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

@@ -27,6 +27,7 @@ final class LocalVaultService: ObservableObject {
 
     @Published private(set) var hasVault: Bool = false
     @Published private(set) var isUnlocked: Bool = false
+    @Published private(set) var isBusy: Bool = false
     @Published private(set) var logins: [VaultLogin] = []
     @Published private(set) var totpAccounts: [TOTPAccount] = []
     @Published var errorMessage: String?
@@ -76,55 +77,81 @@ final class LocalVaultService: ObservableObject {
     // MARK: - Vault Lifecycle
 
     func createVault(passphrase: String, enableTouchID: Bool) {
+        guard !isBusy else { return }
         errorMessage = nil
         statusMessage = nil
         guard passphrase.count >= 8 else {
             errorMessage = "Use at least 8 characters for your master passphrase."
             return
         }
-        do {
-            let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
-            let rounds = VaultEnvelope.defaultRounds
-            let key = try VaultCrypto.deriveKey(passphrase: passphrase, salt: salt, rounds: rounds)
-            let empty = VaultPayload()
-            let encoded = try VaultCrypto.encryptVault(payload: empty, key: key, salt: salt, rounds: rounds)
-            try writeVaultFile(encoded)
-
-            activeKey = key
-            activeSalt = salt
-            activeRounds = rounds
-            logins = []
-            totpAccounts = []
-            hasVault = true
-            isUnlocked = true
-            resetIdleTimer()
-
-            if enableTouchID {
-                setTouchIDEnabled(true)
-            } else {
-                setTouchIDEnabled(false)
+        isBusy = true
+        let rounds = VaultEnvelope.defaultRounds
+        Task { [weak self] in
+            let result: Result<(SymmetricKey, Data, Data), Error> = await Task.detached(priority: .userInitiated) {
+                do {
+                    let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
+                    let key = try VaultCrypto.deriveKey(passphrase: passphrase, salt: salt, rounds: rounds)
+                    let encoded = try VaultCrypto.encryptVault(payload: VaultPayload(), key: key, salt: salt, rounds: rounds)
+                    return .success((key, salt, encoded))
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            guard let self else { return }
+            self.isBusy = false
+            switch result {
+            case let .success((key, salt, encoded)):
+                do {
+                    try self.writeVaultFile(encoded)
+                    self.activeKey = key
+                    self.activeSalt = salt
+                    self.activeRounds = rounds
+                    self.logins = []
+                    self.totpAccounts = []
+                    self.hasVault = true
+                    self.isUnlocked = true
+                    self.resetIdleTimer()
+                    self.setTouchIDEnabled(enableTouchID)
+                    self.statusMessage = "Vault created on this Mac."
+                } catch {
+                    self.errorMessage = error.localizedDescription
+                }
+            case let .failure(error):
+                self.errorMessage = error.localizedDescription
             }
-            statusMessage = "Vault created on this Mac."
-        } catch {
-            errorMessage = error.localizedDescription
         }
     }
 
     func unlock(passphrase: String) {
+        guard !isBusy else { return }
         errorMessage = nil
         statusMessage = nil
         guard !passphrase.isEmpty else {
             errorMessage = "Enter your master passphrase."
             return
         }
-        do {
-            let data = try Data(contentsOf: fileURL)
-            let envelope = try VaultCrypto.decodeEnvelope(data)
-            let key = try VaultCrypto.deriveKey(passphrase: passphrase, salt: envelope.salt, rounds: envelope.rounds)
-            let payload = try VaultCrypto.decryptVault(envelope: envelope, key: key)
-            finishUnlock(payload: payload, key: key, envelope: envelope)
-        } catch {
-            errorMessage = error.localizedDescription
+        isBusy = true
+        let url = fileURL
+        Task { [weak self] in
+            let result: Result<(VaultPayload, SymmetricKey, VaultEnvelope), Error> = await Task.detached(priority: .userInitiated) {
+                do {
+                    let data = try Data(contentsOf: url)
+                    let envelope = try VaultCrypto.decodeEnvelope(data)
+                    let key = try VaultCrypto.deriveKey(passphrase: passphrase, salt: envelope.salt, rounds: envelope.rounds)
+                    let payload = try VaultCrypto.decryptVault(envelope: envelope, key: key)
+                    return .success((payload, key, envelope))
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            guard let self else { return }
+            self.isBusy = false
+            switch result {
+            case let .success((payload, key, envelope)):
+                self.finishUnlock(payload: payload, key: key, envelope: envelope)
+            case let .failure(error):
+                self.errorMessage = error.localizedDescription
+            }
         }
     }
 
@@ -177,6 +204,7 @@ final class LocalVaultService: ObservableObject {
     }
 
     func changeMasterPassphrase(newPassphrase: String) {
+        guard !isBusy else { return }
         errorMessage = nil
         statusMessage = nil
         guard isUnlocked else {
@@ -187,30 +215,50 @@ final class LocalVaultService: ObservableObject {
             errorMessage = "Use at least 8 characters for your new passphrase."
             return
         }
-        do {
-            let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
-            let rounds = VaultEnvelope.defaultRounds
-            let newKey = try VaultCrypto.deriveKey(passphrase: newPassphrase, salt: salt, rounds: rounds)
-            let payload = VaultPayload(logins: logins, totpAccounts: totpAccounts)
-            let encoded = try VaultCrypto.encryptVault(payload: payload, key: newKey, salt: salt, rounds: rounds)
-            try writeVaultFile(encoded)
-
-            activeKey = newKey
-            activeSalt = salt
-            activeRounds = rounds
-            if touchIDEnabled {
-                let keyData = newKey.withUnsafeBytes { Data($0) }
-                if !saveKeychainData(keyData, account: KeychainAccount.vaultKey) {
-                    setTouchIDEnabled(false)
-                    errorMessage = "Master passphrase updated, but Touch ID key could not be updated and was turned off."
-                    resetIdleTimer()
-                    return
+        isBusy = true
+        let rounds = VaultEnvelope.defaultRounds
+        let payload = VaultPayload(logins: logins, totpAccounts: totpAccounts)
+        Task { [weak self] in
+            let result: Result<(SymmetricKey, Data, Data), Error> = await Task.detached(priority: .userInitiated) {
+                do {
+                    let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
+                    let newKey = try VaultCrypto.deriveKey(passphrase: newPassphrase, salt: salt, rounds: rounds)
+                    let encoded = try VaultCrypto.encryptVault(payload: payload, key: newKey, salt: salt, rounds: rounds)
+                    return .success((newKey, salt, encoded))
+                } catch {
+                    return .failure(error)
                 }
+            }.value
+            guard let self else { return }
+            self.isBusy = false
+            guard self.isUnlocked else {
+                self.errorMessage = "Vault locked before passphrase update finished."
+                return
             }
-            statusMessage = "Master passphrase updated."
-            resetIdleTimer()
-        } catch {
-            errorMessage = error.localizedDescription
+            switch result {
+            case let .success((newKey, salt, encoded)):
+                do {
+                    try self.writeVaultFile(encoded)
+                    self.activeKey = newKey
+                    self.activeSalt = salt
+                    self.activeRounds = rounds
+                    if self.touchIDEnabled {
+                        let keyData = newKey.withUnsafeBytes { Data($0) }
+                        if !self.saveKeychainData(keyData, account: KeychainAccount.vaultKey) {
+                            self.setTouchIDEnabled(false)
+                            self.errorMessage = "Master passphrase updated, but Touch ID key could not be updated and was turned off."
+                            self.resetIdleTimer()
+                            return
+                        }
+                    }
+                    self.statusMessage = "Master passphrase updated."
+                    self.resetIdleTimer()
+                } catch {
+                    self.errorMessage = error.localizedDescription
+                }
+            case let .failure(error):
+                self.errorMessage = error.localizedDescription
+            }
         }
     }
 
