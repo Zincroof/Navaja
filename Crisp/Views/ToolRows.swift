@@ -172,6 +172,7 @@ struct ToolRow: View {
         case "local-vault": LocalVaultService.shared.isUnlocked
         case "always-on-top": AlwaysOnTopService.shared.isActive
         case "ai-usage-tracker": AIUsageService.shared.config.isEnabled
+        case "screenshot-share": ScreenshotShareService.shared.config.isEnabled
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -243,6 +244,7 @@ struct ToolRow: View {
         case "local-vault": LocalVaultRow()
         case "always-on-top": AlwaysOnTopRow()
         case "ai-usage-tracker": AIUsageRow()
+        case "screenshot-share": ScreenshotShareRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -603,6 +605,19 @@ private struct AIUsageRow: View {
             detail: Text(AIUsageCore.statusSummary(summary: service.summary, config: service.config))
         ) {
             Button("Open…") { ToolWindow.shared.open("ai-usage-tracker") }
+        }
+    }
+}
+
+private struct ScreenshotShareRow: View {
+    @ObservedObject private var service = ScreenshotShareService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "Screenshot Share Links",
+            detail: Text(ScreenshotShareCore.statusSummary(config: service.config, historyCount: service.history.count))
+        ) {
+            Button("Configure…") { ToolWindow.shared.open("screenshot-share") }
         }
     }
 }
@@ -1178,6 +1193,7 @@ struct ToolSheet: View {
         case "local-vault": LocalVaultView()
         case "always-on-top": AlwaysOnTopView()
         case "ai-usage-tracker": AIUsageView()
+        case "screenshot-share": ScreenshotShareView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()

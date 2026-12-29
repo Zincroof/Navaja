@@ -71,7 +71,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Free online wallpapers, and one picture across all displays
    - [x] Scheduled cleaning, cleanup of files saved by chat apps
    - [x] More languages
-   - [ ] AI usage tracker, screenshot share links (both go online, so only when turned on)
+   - [x] AI usage tracker, screenshot share links (both go online, so only when turned on)
    - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [x] Adjustable voice isolation, voice changer (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView`)
 5. **Need a paid Apple developer account**
@@ -249,7 +249,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Free Online Wallpapers** (NASA and Wikimedia Commons, 4K or larger, very wide ones too, and one picture split across all displays; asks before going online)
 - [x] **Radial Menu** (up to eight apps, tools, files and websites; by shortcut or mouse button)
 - [x] **AI Usage Tracker** (`AIUsageCore` + `AIUsageService` + `AIUsageView` — local-first Claude Code `~/.claude` and Codex CLI `~/.codex` JSONL token & cost tracker, daily/monthly budgets, strictly opt-in Keychain-backed OpenAI API spend sync)
-- [ ] **Screenshot Share Links** (upload only when you press Share, with links that expire; use your own storage or a service you choose)
+- [x] **Screenshot Share Links** (`ScreenshotShareCore` + `ScreenshotShareService` + `ScreenshotShareView` + `ScreenshotAnnotatorView` Share Link button — uploads only on explicit click, expiring Litterbox links or BYO HTTPS endpoint with Keychain Bearer token, local link history)
 
 **Just for fun**
 - [ ] **Notch Pet** (a classic pocket-style virtual pet that lives in the notch: feed it, play with it, watch it grow)

@@ -191,6 +191,7 @@ targets:
       - path: Crisp/Services/VaultCryptoCore.swift
       - path: Crisp/Services/AlwaysOnTopCore.swift
       - path: Crisp/Services/AIUsageCore.swift
+      - path: Crisp/Services/ScreenshotShareCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

@@ -3,6 +3,7 @@ import SwiftUI
 struct ScreenshotAnnotatorView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var annotator = ScreenshotAnnotatorService.shared
+    @ObservedObject private var shareService = ScreenshotShareService.shared
     @State private var draftAnnotation: ScreenshotAnnotatorCore.Annotation?
 
     var body: some View {
@@ -236,6 +237,11 @@ struct ScreenshotAnnotatorView: View {
             .font(.caption)
             .foregroundStyle(.secondary)
             Spacer()
+            Button(shareService.isUploading ? "Uploading…" : "Share Link") {
+                annotator.shareRenderedImage()
+            }
+            .disabled(!annotator.hasImage || shareService.isUploading)
+            .help("Upload this screenshot and copy an expiring share link")
             Button("Save PNG…") {
                 annotator.saveRenderedImage()
             }

@@ -120,6 +120,32 @@ final class ScreenshotAnnotatorService: ObservableObject {
         }
     }
 
+    func shareRenderedImage() {
+        let shareService = ScreenshotShareService.shared
+        guard shareService.config.isEnabled else {
+            ToolWindow.shared.open("screenshot-share")
+            statusMessage = String(localized: "Enable Screenshot Share Links first.")
+            return
+        }
+        guard let png = renderedPNGData() else {
+            statusMessage = String(localized: "Nothing to share.")
+            return
+        }
+        let filename = ScreenshotAnnotatorCore.exportFilename()
+        statusMessage = String(localized: "Uploading share link…")
+        Task { [weak self] in
+            let url = await shareService.upload(pngData: png, filename: filename)
+            guard let self else { return }
+            if let url {
+                self.statusMessage = shareService.config.copyLinkAutomatically
+                    ? String(localized: "Share link copied: \(url)")
+                    : String(localized: "Uploaded: \(url)")
+            } else if let msg = shareService.statusMessage {
+                self.statusMessage = msg
+            }
+        }
+    }
+
     private func capture(arguments: [String]) {
         guard !isCapturing else { return }
         isCapturing = true
