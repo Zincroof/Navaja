@@ -192,6 +192,7 @@ targets:
       - path: Crisp/Services/AlwaysOnTopCore.swift
       - path: Crisp/Services/AIUsageCore.swift
       - path: Crisp/Services/ScreenshotShareCore.swift
+      - path: Crisp/Services/NotchStreamingCore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.crisp.tests

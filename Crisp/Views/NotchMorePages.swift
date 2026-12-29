@@ -17,36 +17,217 @@ struct SoundBarsView: View {
     }
 }
 
-/// Lyrics, or the next songs.
+private enum NotchMusicSubTab: String, CaseIterable {
+    case lyrics, queue, spotify, youtube
+}
+
+/// Lyrics, Up Next, and optional opt-in Spotify / YouTube tabs inside the Notch Music page.
 struct NotchMusicPage: View {
     @ObservedObject private var service = NotchService.shared
     @ObservedObject private var media = NowPlayingService.shared
-    @AppStorage("navaja.notch.showsQueue") private var prefersQueue = false
+    @AppStorage("navaja.notch.musicSubTab") private var selectedRaw = NotchMusicSubTab.lyrics.rawValue
 
-    private var showsQueue: Bool { service.showsQueue && (prefersQueue || !service.showsLyrics) }
+    private var availableTabs: [NotchMusicSubTab] {
+        var list: [NotchMusicSubTab] = []
+        if service.showsMedia && service.showsLyrics { list.append(.lyrics) }
+        if service.showsMedia && service.showsQueue { list.append(.queue) }
+        if service.showsSpotify { list.append(.spotify) }
+        if service.showsYouTube { list.append(.youtube) }
+        return list
+    }
+
+    private var activeTab: NotchMusicSubTab {
+        if let saved = NotchMusicSubTab(rawValue: selectedRaw), availableTabs.contains(saved) {
+            return saved
+        }
+        return availableTabs.first ?? .lyrics
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            if service.showsLyrics && service.showsQueue {
+            if availableTabs.count > 1 {
                 VStack(spacing: 6) {
-                    choice("quote.bubble", "Lyrics", false)
-                    choice("list.bullet", "Up Next", true)
+                    if availableTabs.contains(.lyrics) { choice("quote.bubble", "Lyrics", .lyrics) }
+                    if availableTabs.contains(.queue) { choice("list.bullet", "Up Next", .queue) }
+                    if availableTabs.contains(.spotify) { choice("music.note.list", "Spotify", .spotify) }
+                    if availableTabs.contains(.youtube) { choice("play.rectangle.fill", "YouTube", .youtube) }
                 }
                 .padding(.top, 10)
             }
             Group {
-                if media.item == nil { NotchNote(text: "Nothing is playing.") } else if showsQueue { NotchQueueView() } else { NotchLyricsView() }
+                switch activeTab {
+                case .lyrics:
+                    if media.item == nil { NotchNote(text: "Nothing is playing.") } else { NotchLyricsView() }
+                case .queue:
+                    if media.item == nil { NotchNote(text: "Nothing is playing.") } else { NotchQueueView() }
+                case .spotify:
+                    NotchSpotifyView()
+                case .youtube:
+                    NotchYouTubeView()
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
-    private func choice(_ symbol: String, _ name: LocalizedStringKey, _ queue: Bool) -> some View {
-        Button { prefersQueue = queue } label: {
+    private func choice(_ symbol: String, _ name: LocalizedStringKey, _ tab: NotchMusicSubTab) -> some View {
+        let selected = activeTab == tab
+        return Button { selectedRaw = tab.rawValue } label: {
             Image(systemName: symbol).font(.system(size: 12, weight: .medium)).frame(width: 28, height: 28)
-                .foregroundStyle(showsQueue == queue ? .black : .white).background(.white.opacity(showsQueue == queue ? 1 : 0.12), in: Circle())
+                .foregroundStyle(selected ? .black : .white).background(.white.opacity(selected ? 1 : 0.12), in: Circle())
         }
-        .buttonStyle(.plain).help(Text(name)).accessibilityLabel(Text(name)).accessibilityAddTraits(showsQueue == queue ? .isSelected : [])
+        .buttonStyle(.plain).help(Text(name)).accessibilityLabel(Text(name)).accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private struct NotchSpotifyView: View {
+    @ObservedObject private var streaming = NotchStreamingService.shared
+    @State private var query = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !streaming.isSpotifySignedIn {
+                Text("Spotify in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                TextField("Spotify Client ID (redirect: navaja://oauth-callback)", text: $streaming.spotifyClientID)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.caption)
+                HStack {
+                    Button("Sign in with Spotify") { Task { await streaming.signInSpotify() } }
+                        .buttonStyle(.borderedProminent).controlSize(.small)
+                    if let status = streaming.spotifyStatus {
+                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    TextField("Search Spotify tracks…", text: $query)
+                        .textFieldStyle(.roundedBorder).font(.caption)
+                        .onSubmit { Task { await streaming.searchSpotify(query) } }
+                    if streaming.spotifyCurrent != nil {
+                        Button { Task { await streaming.toggleSpotifyLike() } } label: {
+                            Image(systemName: streaming.spotifyIsLiked ? "heart.fill" : "heart")
+                                .foregroundStyle(streaming.spotifyIsLiked ? .green : .white)
+                        }
+                        .buttonStyle(.plain).help(streaming.spotifyIsLiked ? "Unlike current song" : "Like current song")
+                    }
+                    Button { Task { await streaming.refreshSpotify() } } label: {
+                        Image(systemName: "arrow.clockwise").foregroundStyle(.white.opacity(0.8))
+                    }
+                    .buttonStyle(.plain).help("Refresh")
+                    Button { streaming.signOutSpotify() } label: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right").foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.plain).help("Sign out")
+                }
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !streaming.spotifySearchResults.isEmpty {
+                            Text("Search").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.spotifySearchResults) { track in
+                                spotifyButton(title: track.title, subtitle: track.artist, uri: track.uri)
+                            }
+                        }
+                        if !streaming.spotifyQueue.isEmpty {
+                            Text("Real Queue").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.spotifyQueue.prefix(6)) { track in
+                                spotifyButton(title: track.title, subtitle: track.artist, uri: track.uri)
+                            }
+                        }
+                        if !streaming.spotifyPlaylists.isEmpty {
+                            Text("Playlists").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.spotifyPlaylists.prefix(8)) { pl in
+                                spotifyButton(title: pl.name, subtitle: "\(pl.trackCount) tracks", uri: pl.uri)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .task { if streaming.isSpotifySignedIn && streaming.spotifyPlaylists.isEmpty { await streaming.refreshSpotify() } }
+    }
+
+    private func spotifyButton(title: String, subtitle: String, uri: String) -> some View {
+        Button { Task { await streaming.playSpotifyURI(uri) } } label: {
+            HStack {
+                Text(verbatim: title).font(.caption).foregroundStyle(.white).lineLimit(1)
+                Spacer(minLength: 6)
+                Text(verbatim: subtitle).font(.caption2).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+            }
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct NotchYouTubeView: View {
+    @ObservedObject private var streaming = NotchStreamingService.shared
+    @State private var query = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !streaming.isYouTubeSignedIn {
+                Text("YouTube in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                TextField("Google OAuth Client ID (redirect: navaja://oauth-callback)", text: $streaming.youtubeClientID)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.caption)
+                HStack {
+                    Button("Sign in with Google") { Task { await streaming.signInYouTube() } }
+                        .buttonStyle(.borderedProminent).controlSize(.small)
+                    if let status = streaming.youtubeStatus {
+                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                    }
+                }
+            } else {
+                HStack(spacing: 6) {
+                    TextField("Search YouTube…", text: $query)
+                        .textFieldStyle(.roundedBorder).font(.caption)
+                        .onSubmit { Task { await streaming.searchYouTube(query) } }
+                    Button { Task { await streaming.refreshYouTube() } } label: {
+                        Image(systemName: "arrow.clockwise").foregroundStyle(.white.opacity(0.8))
+                    }
+                    .buttonStyle(.plain).help("Refresh")
+                    Button { streaming.signOutYouTube() } label: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right").foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.plain).help("Sign out")
+                }
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !streaming.youtubeSearchResults.isEmpty {
+                            Text("Search").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.youtubeSearchResults) { item in youtubeRow(item) }
+                        }
+                        if !streaming.youtubeSubscriptions.isEmpty {
+                            Text("Subscriptions").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.youtubeSubscriptions.prefix(8)) { item in youtubeRow(item) }
+                        }
+                        if !streaming.youtubePlaylists.isEmpty {
+                            Text("Playlists").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
+                            ForEach(streaming.youtubePlaylists.prefix(8)) { item in youtubeRow(item) }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .task { if streaming.isYouTubeSignedIn && streaming.youtubeSubscriptions.isEmpty { await streaming.refreshYouTube() } }
+    }
+
+    private func youtubeRow(_ item: YouTubeItem) -> some View {
+        Button { NSWorkspace.shared.open(item.webURL) } label: {
+            HStack {
+                Text(verbatim: item.title).font(.caption).foregroundStyle(.white).lineLimit(1)
+                Spacer(minLength: 6)
+                Text(verbatim: item.subtitle).font(.caption2).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+            }
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -336,6 +336,8 @@ struct AdvancedNotchTab: View {
                         if on { Task { service.showsLyrics = OnlineNotice.lyrics.accept() } } else { service.showsLyrics = false }
                     }))
                     CenteredToggle(title: "Up Next", detail: Text("Lists the next songs. Some players do not share them."), isOn: $service.showsQueue)
+                    CenteredToggle(title: "Spotify in the Notch", detail: Text("Like songs, pick playlists, search, and see the real Spotify queue. Goes online only after sign-in."), isOn: $service.showsSpotify)
+                    CenteredToggle(title: "YouTube in the Notch", detail: Text("Browse subscriptions, playlists, and search YouTube from the notch. Goes online only after sign-in."), isOn: $service.showsYouTube)
                 }
                 if media.isBlocked {
                     Text("macOS does not share what is playing, so the controls stay empty.").foregroundStyle(.orange)

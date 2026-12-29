@@ -17,6 +17,8 @@ final class NotchService: ObservableObject {
         static let notifications = "crisp.notch.notifications", watch = "crisp.notch.watch"
         static let hidesSystemBanner = "navaja.notch.hidesSystemBanner"
         static let pet = "navaja.notch.pet"
+        static let spotify = "navaja.notch.spotify"
+        static let youtube = "navaja.notch.youtube"
     }
 
     private static func saved(_ key: String, _ standard: Bool) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? standard }
@@ -42,6 +44,8 @@ final class NotchService: ObservableObject {
     @Published var showsBars = saved(Keys.bars, false) { didSet { changed(Keys.bars, showsBars) } }
     @Published var showsLyrics = saved(Keys.lyrics, false) { didSet { changed(Keys.lyrics, showsLyrics) } }
     @Published var showsQueue = saved(Keys.queue, false) { didSet { changed(Keys.queue, showsQueue) } }
+    @Published var showsSpotify = saved(Keys.spotify, false) { didSet { changed(Keys.spotify, showsSpotify) } }
+    @Published var showsYouTube = saved(Keys.youtube, false) { didSet { changed(Keys.youtube, showsYouTube) } }
     @Published var showsNotifications = saved(Keys.notifications, false) { didSet { changed(Keys.notifications, showsNotifications) } }
     @Published var hidesSystemBanner = saved(Keys.hidesSystemBanner, false) { didSet { changed(Keys.hidesSystemBanner, hidesSystemBanner) } }
     @Published var showsWatch = saved(Keys.watch, false) { didSet { changed(Keys.watch, showsWatch) } }
@@ -55,7 +59,7 @@ final class NotchService: ObservableObject {
         NotchPage.allCases.filter { page in
             switch page {
             case .home: showsMedia || showsShelf
-            case .music: showsMedia && (showsLyrics || showsQueue)
+            case .music: (showsMedia && (showsLyrics || showsQueue)) || showsSpotify || showsYouTube
             case .calendar: showsCalendar
             case .timers: showsTimers
             case .downloads: showsDownloads

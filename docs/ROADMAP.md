@@ -80,8 +80,8 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [ ] Phone remote, then one keyboard and mouse across Mac, Windows and Linux
    - [x] Always on Top (live ScreenCaptureKit floating window PIP with opacity/border/click-through + Accessibility focus-raise fallback, zero private APIs)
 7. **Just for fun**
-   - [ ] Spotify in the notch: like a song, pick a playlist, search and see the real queue (needs a Spotify sign-in and goes online, only when turned on). Playing, skipping and lyrics already come through macOS.
-   - [ ] YouTube in the notch: subscriptions, playlists and search (needs a Google sign-in and goes online, only when turned on). Videos playing in a browser already come through macOS.
+   - [x] Spotify in the notch: like a song, pick a playlist, search and see the real queue (`NotchStreamingCore` + `NotchStreamingService` + `NotchMusicPage` — strictly opt-in OAuth 2.0 PKCE + Keychain).
+   - [x] YouTube in the notch: subscriptions, playlists and search (`NotchStreamingCore` + `NotchStreamingService` + `NotchMusicPage` — strictly opt-in Google OAuth 2.0 PKCE + Keychain).
    - [x] Notch pet (`NotchPetCore` + `NotchPetService` + `NotchPetView` — zero-background-CPU 8×8 pixel virtual pet living in the notch with 4 species, growth stages, feed/play/pat/nap)
 
 ## Shipped on `origin/main`
