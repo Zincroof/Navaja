@@ -116,20 +116,27 @@ final class PodcastService: ObservableObject {
         defer { isRefreshing = false }
         library.shows.append(contentsOf: entries.map { PodcastShow(id: $0.feedURL, title: $0.title, feedURL: $0.feedURL) })
         var failed = 0
-        await withTaskGroup(of: (String, Bool).self) { group in
+        await withTaskGroup(of: Bool.self) { group in
             // A few at a time, so a long list does not open hundreds of connections.
-            var iterator = entries.makeIterator()
-            var running = 0
-            func next(_ group: inout TaskGroup<(String, Bool)>) {
-                guard let entry = iterator.next() else { return }
-                running += 1
-                group.addTask { @MainActor [weak self] in (entry.feedURL, await self?.refresh(showID: entry.feedURL) != nil) }
+            let feedURLs = entries.map(\.feedURL)
+            var nextIndex = 0
+            let initialCount = min(4, feedURLs.count)
+            while nextIndex < initialCount {
+                let feedURL = feedURLs[nextIndex]
+                nextIndex += 1
+                group.addTask {
+                    await self.refresh(showID: feedURL) != nil
+                }
             }
-            for _ in 0..<4 { next(&group) }
-            for await (_, ok) in group {
-                running -= 1
+            for await ok in group {
                 if !ok { failed += 1 }
-                next(&group)
+                if nextIndex < feedURLs.count {
+                    let feedURL = feedURLs[nextIndex]
+                    nextIndex += 1
+                    group.addTask {
+                        await self.refresh(showID: feedURL) != nil
+                    }
+                }
             }
         }
         statusMessage = failed == 0 ? String(localized: "Imported \(entries.count) shows.") : String(localized: "Imported \(entries.count) shows. \(failed) could not be read yet.")
