@@ -248,7 +248,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Wallpaper Picker** (any folder, each display on its own)
 - [x] **Free Online Wallpapers** (NASA and Wikimedia Commons, 4K or larger, very wide ones too, and one picture split across all displays; asks before going online)
 - [x] **Radial Menu** (up to eight apps, tools, files and websites; by shortcut or mouse button)
-- [ ] **AI Usage Tracker** (plan limits and tokens for AI coding tools, in the notch or menu bar; reads what is on the Mac first and goes online only if allowed)
+- [x] **AI Usage Tracker** (`AIUsageCore` + `AIUsageService` + `AIUsageView` — local-first Claude Code `~/.claude` and Codex CLI `~/.codex` JSONL token & cost tracker, daily/monthly budgets, strictly opt-in Keychain-backed OpenAI API spend sync)
 - [ ] **Screenshot Share Links** (upload only when you press Share, with links that expire; use your own storage or a service you choose)
 
 **Just for fun**

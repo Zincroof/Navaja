@@ -171,6 +171,7 @@ struct ToolRow: View {
         case "voice-studio": VoiceStudioService.shared.isRunning
         case "local-vault": LocalVaultService.shared.isUnlocked
         case "always-on-top": AlwaysOnTopService.shared.isActive
+        case "ai-usage-tracker": AIUsageService.shared.config.isEnabled
         case "keystroke-visualizer": KeystrokeVisualizerService.shared.isEnabled
         case "family-dns": FamilyModeService.shared.isActive
         case "grayscale": GrayscaleService.shared.isEnabled
@@ -241,6 +242,7 @@ struct ToolRow: View {
         case "voice-studio": VoiceStudioRow()
         case "local-vault": LocalVaultRow()
         case "always-on-top": AlwaysOnTopRow()
+        case "ai-usage-tracker": AIUsageRow()
         case "app-usage": AppUsageRow()
         case "text-snippets": SnippetsRow()
         case "dock-clicks", "dock-previews": DockRows(tool: id)
@@ -588,6 +590,19 @@ private struct AlwaysOnTopRow: View {
             detail: Text(AlwaysOnTopCore.statusSummary(pinnedCount: service.pinned.count, mode: service.config.mode))
         ) {
             Button(service.isActive ? "Manage…" : "Pin Window…") { ToolWindow.shared.open("always-on-top") }
+        }
+    }
+}
+
+private struct AIUsageRow: View {
+    @ObservedObject private var service = AIUsageService.shared
+
+    var body: some View {
+        CenteredRow(
+            title: "AI Usage Tracker",
+            detail: Text(AIUsageCore.statusSummary(summary: service.summary, config: service.config))
+        ) {
+            Button("Open…") { ToolWindow.shared.open("ai-usage-tracker") }
         }
     }
 }
@@ -1162,6 +1177,7 @@ struct ToolSheet: View {
         case "voice-studio": VoiceStudioView()
         case "local-vault": LocalVaultView()
         case "always-on-top": AlwaysOnTopView()
+        case "ai-usage-tracker": AIUsageView()
         case "app-usage": AppUsageView()
         case "text-snippets": SnippetsView()
         case "all-shortcuts": AllShortcutsView()

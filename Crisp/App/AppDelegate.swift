@@ -186,6 +186,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         DiskImageService.startIfEnabled()
         CleaningService.startIfEnabled()
         FloatingNotesService.startIfEnabled()
+        AIUsageService.startIfEnabled()
         QuitOnCloseService.shared.update()
         BluetoothSleepService.shared.start()
         quitOnSignals()
@@ -381,6 +382,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         VoiceStudioService.shared.stopOnQuit()
         LocalVaultService.shared.lock()
         AlwaysOnTopService.shared.unpinAll()
+        AIUsageService.shared.stop()
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()
