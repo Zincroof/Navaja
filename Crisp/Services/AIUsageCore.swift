@@ -114,9 +114,10 @@ enum AIUsageCore {
         return input + output + cacheRead + cacheWrite
     }
 
-    /// Parses Claude Code local JSONL lines (`~/.claude/projects/**/*.jsonl`).
+    /// Parses Claude Code local JSONL lines (`~/.claude/projects/**/*.jsonl`), deduplicating streaming chunks by message ID.
     static func parseClaudeJSONL(_ text: String, fallbackDate: Date = Date()) -> [AIUsageRecord] {
-        var records: [AIUsageRecord] = []
+        var deduped: [String: AIUsageRecord] = [:]
+        var unkeyed: [AIUsageRecord] = []
         let isoFrac = ISO8601DateFormatter()
         isoFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let isoPlain = ISO8601DateFormatter()
@@ -142,7 +143,7 @@ enum AIUsageCore {
             let tsString = obj["timestamp"] as? String
             let ts = tsString.flatMap { isoFrac.date(from: $0) ?? isoPlain.date(from: $0) } ?? fallbackDate
 
-            records.append(AIUsageRecord(
+            let record = AIUsageRecord(
                 provider: .claudeCode,
                 model: model,
                 timestamp: ts,
@@ -150,9 +151,22 @@ enum AIUsageCore {
                 outputTokens: output,
                 cacheReadTokens: cacheRead,
                 cacheWriteTokens: cacheWrite
-            ))
+            )
+
+            let msgID = (message?["id"] as? String) ?? ""
+            let reqID = (obj["requestId"] as? String) ?? ""
+            let dedupeKey = !msgID.isEmpty ? "\(msgID)|\(reqID)" : (!reqID.isEmpty ? reqID : "")
+            if dedupeKey.isEmpty {
+                unkeyed.append(record)
+            } else if let existing = deduped[dedupeKey] {
+                if record.outputTokens >= existing.outputTokens {
+                    deduped[dedupeKey] = record
+                }
+            } else {
+                deduped[dedupeKey] = record
+            }
         }
-        return records
+        return Array(deduped.values) + unkeyed
     }
 
     /// Parses Codex CLI local JSONL lines (`~/.codex/sessions/**/*.jsonl`).

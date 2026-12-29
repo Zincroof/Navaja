@@ -337,7 +337,13 @@ struct AdvancedNotchTab: View {
                     }))
                     CenteredToggle(title: "Up Next", detail: Text("Lists the next songs. Some players do not share them."), isOn: $service.showsQueue)
                     CenteredToggle(title: "Spotify in the Notch", detail: Text("Like songs, pick playlists, search, and see the real Spotify queue. Goes online only after sign-in."), isOn: $service.showsSpotify)
+                    if service.showsSpotify {
+                        NotchSpotifyAccountRow()
+                    }
                     CenteredToggle(title: "YouTube in the Notch", detail: Text("Browse subscriptions, playlists, and search YouTube from the notch. Goes online only after sign-in."), isOn: $service.showsYouTube)
+                    if service.showsYouTube {
+                        NotchYouTubeAccountRow()
+                    }
                 }
                 if media.isBlocked {
                     Text("macOS does not share what is playing, so the controls stay empty.").foregroundStyle(.orange)
@@ -381,5 +387,53 @@ struct AdvancedNotchTab: View {
         }
         .formStyle(.grouped)
         .scrollDisabled(true)  // the window's scroll view scrolls
+    }
+}
+
+private struct NotchSpotifyAccountRow: View {
+    @ObservedObject private var streaming = NotchStreamingService.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                TextField("Spotify Client ID (redirect: navaja://oauth-callback)", text: $streaming.spotifyClientID)
+                    .textFieldStyle(.roundedBorder)
+                if streaming.isSpotifySignedIn {
+                    Button("Sign Out", role: .destructive) { streaming.signOutSpotify() }
+                } else {
+                    Button("Sign In") { Task { await streaming.signInSpotify() } }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(streaming.spotifyClientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            if let status = streaming.spotifyStatus {
+                Text(verbatim: status).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.leading, 16)
+    }
+}
+
+private struct NotchYouTubeAccountRow: View {
+    @ObservedObject private var streaming = NotchStreamingService.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                TextField("Google OAuth Client ID (redirect: navaja://oauth-callback)", text: $streaming.youtubeClientID)
+                    .textFieldStyle(.roundedBorder)
+                if streaming.isYouTubeSignedIn {
+                    Button("Sign Out", role: .destructive) { streaming.signOutYouTube() }
+                } else {
+                    Button("Sign In") { Task { await streaming.signInYouTube() } }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(streaming.youtubeClientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            if let status = streaming.youtubeStatus {
+                Text(verbatim: status).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.leading, 16)
     }
 }

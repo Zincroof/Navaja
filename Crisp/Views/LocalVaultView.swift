@@ -408,10 +408,10 @@ private struct VaultPasswordsTab: View {
             }
         }
         .sheet(isPresented: $showingNew) {
-            EditLoginSheet(login: nil, onSave: { service.saveLogin($0) })
+            EditLoginSheet(login: nil, onActivity: { service.noteUserActivity() }, onSave: { service.saveLogin($0) })
         }
         .sheet(item: $editing) { item in
-            EditLoginSheet(login: item, onSave: { service.saveLogin($0) })
+            EditLoginSheet(login: item, onActivity: { service.noteUserActivity() }, onSave: { service.saveLogin($0) })
         }
         .confirmationDialog(
             "Delete this login?",
@@ -504,7 +504,8 @@ private struct VaultPasswordsTab: View {
 
 private struct EditLoginSheet: View {
     let login: VaultLogin?
-    let onSave: (VaultLogin) -> Void
+    let onActivity: () -> Void
+    let onSave: (VaultLogin) -> Bool
     @Environment(\.dismiss) private var dismiss
 
     @State private var title = ""
@@ -553,8 +554,9 @@ private struct EditLoginSheet: View {
                     item.password = password
                     item.url = url.trimmingCharacters(in: .whitespaces)
                     item.notes = notes
-                    onSave(item)
-                    dismiss()
+                    if onSave(item) {
+                        dismiss()
+                    }
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || password.isEmpty)
@@ -562,6 +564,10 @@ private struct EditLoginSheet: View {
         }
         .padding(18)
         .frame(width: 440)
+        .onChange(of: title) { _, _ in onActivity() }
+        .onChange(of: username) { _, _ in onActivity() }
+        .onChange(of: password) { _, _ in onActivity() }
+        .onChange(of: notes) { _, _ in onActivity() }
         .onAppear {
             if let login {
                 title = login.title

@@ -82,27 +82,23 @@ struct NotchMusicPage: View {
 
 private struct NotchSpotifyView: View {
     @ObservedObject private var streaming = NotchStreamingService.shared
-    @State private var query = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !streaming.isSpotifySignedIn {
-                Text("Spotify in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
-                TextField("Spotify Client ID (redirect: navaja://oauth-callback)", text: $streaming.spotifyClientID)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
-                HStack {
-                    Button("Sign in with Spotify") { Task { await streaming.signInSpotify() } }
-                        .buttonStyle(.borderedProminent).controlSize(.small)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Spotify in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    Text("Enter your Spotify Client ID and sign in under Settings → Notch.")
+                        .font(.caption2).foregroundStyle(.white.opacity(0.75))
                     if let status = streaming.spotifyStatus {
-                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
                     }
                 }
             } else {
-                HStack(spacing: 6) {
-                    TextField("Search Spotify tracks…", text: $query)
-                        .textFieldStyle(.roundedBorder).font(.caption)
-                        .onSubmit { Task { await streaming.searchSpotify(query) } }
+                HStack(spacing: 8) {
+                    Text(verbatim: streaming.spotifyCurrent?.title ?? "Spotify Connected")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                    Spacer(minLength: 4)
                     if streaming.spotifyCurrent != nil {
                         Button { Task { await streaming.toggleSpotifyLike() } } label: {
                             Image(systemName: streaming.spotifyIsLiked ? "heart.fill" : "heart")
@@ -122,15 +118,9 @@ private struct NotchSpotifyView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 4) {
-                        if !streaming.spotifySearchResults.isEmpty {
-                            Text("Search").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
-                            ForEach(streaming.spotifySearchResults) { track in
-                                spotifyButton(title: track.title, subtitle: track.artist, uri: track.uri)
-                            }
-                        }
                         if !streaming.spotifyQueue.isEmpty {
                             Text("Real Queue").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
-                            ForEach(streaming.spotifyQueue.prefix(6)) { track in
+                            ForEach(Array(streaming.spotifyQueue.prefix(6).enumerated()), id: \.offset) { _, track in
                                 spotifyButton(title: track.title, subtitle: track.artist, uri: track.uri)
                             }
                         }
@@ -164,27 +154,22 @@ private struct NotchSpotifyView: View {
 
 private struct NotchYouTubeView: View {
     @ObservedObject private var streaming = NotchStreamingService.shared
-    @State private var query = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !streaming.isYouTubeSignedIn {
-                Text("YouTube in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
-                TextField("Google OAuth Client ID (redirect: navaja://oauth-callback)", text: $streaming.youtubeClientID)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
-                HStack {
-                    Button("Sign in with Google") { Task { await streaming.signInYouTube() } }
-                        .buttonStyle(.borderedProminent).controlSize(.small)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("YouTube in the Notch").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    Text("Enter your Google OAuth Client ID and sign in under Settings → Notch.")
+                        .font(.caption2).foregroundStyle(.white.opacity(0.75))
                     if let status = streaming.youtubeStatus {
-                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
+                        Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
                     }
                 }
             } else {
-                HStack(spacing: 6) {
-                    TextField("Search YouTube…", text: $query)
-                        .textFieldStyle(.roundedBorder).font(.caption)
-                        .onSubmit { Task { await streaming.searchYouTube(query) } }
+                HStack(spacing: 8) {
+                    Text("YouTube").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    Spacer(minLength: 4)
                     Button { Task { await streaming.refreshYouTube() } } label: {
                         Image(systemName: "arrow.clockwise").foregroundStyle(.white.opacity(0.8))
                     }
@@ -197,10 +182,6 @@ private struct NotchYouTubeView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 4) {
-                        if !streaming.youtubeSearchResults.isEmpty {
-                            Text("Search").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
-                            ForEach(streaming.youtubeSearchResults) { item in youtubeRow(item) }
-                        }
                         if !streaming.youtubeSubscriptions.isEmpty {
                             Text("Subscriptions").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
                             ForEach(streaming.youtubeSubscriptions.prefix(8)) { item in youtubeRow(item) }

@@ -38,6 +38,8 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     @Published private(set) var youtubeStatus: String?
 
     private var authSession: ASWebAuthenticationSession?
+    private var spotifyGeneration = 0
+    private var youtubeGeneration = 0
 
     private override init() {
         super.init()
@@ -118,6 +120,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     func signOutSpotify() {
+        spotifyGeneration += 1
         deleteKeychain(Keychain.spotifyAccess)
         deleteKeychain(Keychain.spotifyRefresh)
         isSpotifySignedIn = false
@@ -131,18 +134,25 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
 
     func refreshSpotify() async {
         guard NotchService.shared.showsSpotify, isSpotifySignedIn else { return }
+        let gen = spotifyGeneration
         if let queueData = await spotifyRequest(path: "/v1/me/player/queue") {
+            guard gen == spotifyGeneration, isSpotifySignedIn else { return }
             let parsed = SpotifyParser.parseQueue(queueData)
+            if parsed.current?.id != spotifyCurrent?.id {
+                spotifyIsLiked = false
+            }
             spotifyCurrent = parsed.current
             spotifyQueue = Array(parsed.queue.prefix(15))
             if let cur = parsed.current,
                let likedData = await spotifyRequest(path: "/v1/me/tracks/contains?ids=\(cur.id)"),
+               gen == spotifyGeneration, isSpotifySignedIn,
                let arr = try? JSONSerialization.jsonObject(with: likedData) as? [Bool],
                let first = arr.first {
                 spotifyIsLiked = first
             }
         }
-        if let plData = await spotifyRequest(path: "/v1/me/playlists?limit=15") {
+        if let plData = await spotifyRequest(path: "/v1/me/playlists?limit=15"),
+           gen == spotifyGeneration, isSpotifySignedIn {
             spotifyPlaylists = SpotifyParser.parsePlaylists(plData)
         }
     }
@@ -212,6 +222,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     private func refreshSpotifyAccessToken() async -> Bool {
+        let gen = spotifyGeneration
         guard let refresh = readKeychain(Keychain.spotifyRefresh),
               let clientID = readKeychain(Keychain.spotifyClientID), !clientID.isEmpty else { return false }
         var req = URLRequest(url: URL(string: "https://accounts.spotify.com/api/token")!)
@@ -223,6 +234,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             ("client_id", clientID)
         ])
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              gen == spotifyGeneration, isSpotifySignedIn,
               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let newAccess = json["access_token"] as? String else { return false }
@@ -300,6 +312,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     func signOutYouTube() {
+        youtubeGeneration += 1
         deleteKeychain(Keychain.youtubeAccess)
         deleteKeychain(Keychain.youtubeRefresh)
         isYouTubeSignedIn = false
@@ -311,10 +324,13 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
 
     func refreshYouTube() async {
         guard NotchService.shared.showsYouTube, isYouTubeSignedIn else { return }
-        if let subData = await youtubeRequest(path: "/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=15") {
+        let gen = youtubeGeneration
+        if let subData = await youtubeRequest(path: "/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=15"),
+           gen == youtubeGeneration, isYouTubeSignedIn {
             youtubeSubscriptions = YouTubeParser.parseSubscriptions(subData)
         }
-        if let plData = await youtubeRequest(path: "/youtube/v3/playlists?part=snippet&mine=true&maxResults=15") {
+        if let plData = await youtubeRequest(path: "/youtube/v3/playlists?part=snippet&mine=true&maxResults=15"),
+           gen == youtubeGeneration, isYouTubeSignedIn {
             youtubePlaylists = YouTubeParser.parsePlaylists(plData)
         }
     }
@@ -358,6 +374,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     private func refreshYouTubeAccessToken() async -> Bool {
+        let gen = youtubeGeneration
         guard let refresh = readKeychain(Keychain.youtubeRefresh),
               let clientID = readKeychain(Keychain.youtubeClientID), !clientID.isEmpty else { return false }
         var req = URLRequest(url: URL(string: "https://oauth2.googleapis.com/token")!)
@@ -369,6 +386,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             ("client_id", clientID)
         ])
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              gen == youtubeGeneration, isYouTubeSignedIn,
               let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let newAccess = json["access_token"] as? String else { return false }

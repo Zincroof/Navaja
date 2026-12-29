@@ -5,7 +5,8 @@ final class AIUsageTests: XCTestCase {
     func testParseClaudeJSONL() {
         let jsonl = """
         {"type":"user","timestamp":"2026-12-28T10:00:00.000Z","message":{"role":"user","content":"hi"}}
-        {"type":"assistant","timestamp":"2026-12-28T10:00:05.500Z","message":{"model":"claude-sonnet-4-6","usage":{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":2000,"cache_creation_input_tokens":250}}}
+        {"type":"assistant","requestId":"req_1","timestamp":"2026-12-28T10:00:04.000Z","message":{"id":"msg_1","model":"claude-sonnet-4-6","usage":{"input_tokens":1000,"output_tokens":100,"cache_read_input_tokens":2000,"cache_creation_input_tokens":250}}}
+        {"type":"assistant","requestId":"req_1","timestamp":"2026-12-28T10:00:05.500Z","message":{"id":"msg_1","model":"claude-sonnet-4-6","usage":{"input_tokens":1000,"output_tokens":500,"cache_read_input_tokens":2000,"cache_creation_input_tokens":250}}}
         not json at all
         """
         let records = AIUsageCore.parseClaudeJSONL(jsonl)

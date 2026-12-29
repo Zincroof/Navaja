@@ -55,6 +55,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
 
     private func update() {
         if isEnabled { notes.filter(\.isOpen).forEach { show($0) } } else {
+            relockAll()
             save()
             closePanels()
         }
@@ -317,7 +318,16 @@ final class NotePanel: NSPanel {
         case ("z", [.command, .shift]): Selector(("redo:"))
         default: nil
         }
-        if let action { return NSApp.sendAction(action, to: nil, from: self) }
+        if let action {
+            let handled = NSApp.sendAction(action, to: nil, from: self)
+            if handled, (action == #selector(NSText.copy(_:)) || action == #selector(NSText.cut(_:))),
+               FloatingNotesService.shared.notes.first(where: { $0.id == note })?.isLocked == true {
+                let pb = NSPasteboard.general
+                pb.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+                pb.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.TransientType"))
+            }
+            return handled
+        }
         if keys == .command, event.charactersIgnoringModifiers == "w" {
             FloatingNotesService.shared.close(note)
             return true

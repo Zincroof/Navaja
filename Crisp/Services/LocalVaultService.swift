@@ -217,6 +217,7 @@ final class LocalVaultService: ObservableObject {
     func lock() {
         idleLockTask?.cancel()
         idleLockTask = nil
+        clearCopiedClipboardIfOwned()
         activeKey = nil
         activeSalt = nil
         logins = []
@@ -226,14 +227,28 @@ final class LocalVaultService: ObservableObject {
         statusMessage = nil
     }
 
+    func clearCopiedClipboardIfOwned() {
+        clipboardClearTask?.cancel()
+        clipboardClearTask = nil
+        clipboardClearRemaining = 0
+        if let owned = copiedChangeCount, owned == NSPasteboard.general.changeCount {
+            NSPasteboard.general.clearContents()
+        }
+        copiedChangeCount = nil
+    }
+
     func noteUserActivity() {
         if isUnlocked { resetIdleTimer() }
     }
 
     // MARK: - Logins CRUD
 
-    func saveLogin(_ login: VaultLogin) {
-        guard isUnlocked else { return }
+    @discardableResult
+    func saveLogin(_ login: VaultLogin) -> Bool {
+        guard isUnlocked else {
+            errorMessage = "Vault locked before saving. Unlock and try again."
+            return false
+        }
         var updated = login
         updated.updatedAt = Date()
         if let idx = logins.firstIndex(where: { $0.id == updated.id }) {
@@ -242,6 +257,7 @@ final class LocalVaultService: ObservableObject {
             logins.insert(updated, at: 0)
         }
         persistVault()
+        return true
     }
 
     func deleteLogin(_ id: UUID) {
@@ -346,12 +362,15 @@ final class LocalVaultService: ObservableObject {
     }
 
     /// Returns (or lazily creates) the 256-bit AES-GCM key for locked Floating Notes in macOS Keychain.
+    /// Never overwrites an existing key: only creates when Keychain explicitly returns `errSecItemNotFound`.
     func notesLockKey(createIfMissing: Bool) -> SymmetricKey? {
-        if let existing = readKeychainData(account: KeychainAccount.notesKey), existing.count == 32 {
+        let (existing, status) = readKeychainDataWithStatus(account: KeychainAccount.notesKey)
+        if status == errSecSuccess, let existing, existing.count == 32 {
             return SymmetricKey(data: existing)
         }
-        guard createIfMissing, let fresh = try? VaultCrypto.randomBytes(count: 32) else { return nil }
-        guard saveKeychainData(fresh, account: KeychainAccount.notesKey) else { return nil }
+        guard createIfMissing, status == errSecItemNotFound,
+              let fresh = try? VaultCrypto.randomBytes(count: 32) else { return nil }
+        guard addKeychainDataOnly(fresh, account: KeychainAccount.notesKey) else { return nil }
         return SymmetricKey(data: fresh)
     }
 
@@ -441,7 +460,23 @@ final class LocalVaultService: ObservableObject {
         return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
     }
 
+    private func addKeychainDataOnly(_ data: Data, account: String) -> Bool {
+        let addQuery: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: KeychainAccount.service,
+            kSecAttrAccount as String: account,
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
+    }
+
     private func readKeychainData(account: String) -> Data? {
+        let (data, status) = readKeychainDataWithStatus(account: account)
+        return status == errSecSuccess ? data : nil
+    }
+
+    private func readKeychainDataWithStatus(account: String) -> (Data?, OSStatus) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: KeychainAccount.service,
@@ -450,8 +485,9 @@ final class LocalVaultService: ObservableObject {
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
         var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess else { return nil }
-        return result as? Data
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status == errSecSuccess else { return (nil, status) }
+        return (result as? Data, status)
     }
 
     private func deleteKeychainItem(account: String) {

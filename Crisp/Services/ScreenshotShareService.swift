@@ -15,6 +15,7 @@ final class ScreenshotShareService: ObservableObject {
     private enum Keychain {
         static let service = "ca.navaja.screenshotshare"
         static let bearerToken = "custom.bearer.token"
+        static let bearerTokenHost = "custom.bearer.token.host"
     }
 
     @Published var config: ScreenshotShareConfig {
@@ -48,13 +49,16 @@ final class ScreenshotShareService: ObservableObject {
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             deleteKeychainItem(account: Keychain.bearerToken)
+            deleteKeychainItem(account: Keychain.bearerTokenHost)
             hasBearerToken = false
             statusMessage = "Removed upload token from Keychain."
-        } else if saveKeychainString(trimmed, account: Keychain.bearerToken) {
+        } else if let host = ScreenshotShareCore.validateEndpointURL(config.customEndpointURL)?.host?.lowercased(),
+                  saveKeychainString(trimmed, account: Keychain.bearerToken),
+                  saveKeychainString(host, account: Keychain.bearerTokenHost) {
             hasBearerToken = true
-            statusMessage = "Saved upload token to Keychain."
+            statusMessage = "Saved upload token to Keychain for \(host)."
         } else {
-            statusMessage = "Could not save token to Keychain."
+            statusMessage = "Enter a valid HTTPS endpoint URL before saving a token."
         }
     }
 
@@ -107,7 +111,11 @@ final class ScreenshotShareService: ObservableObject {
                 return nil
             }
             endpoint = validated
-            authHeader = readKeychainString(account: Keychain.bearerToken).map { "Bearer \($0)" }
+            let savedHost = readKeychainString(account: Keychain.bearerTokenHost)
+            if let host = validated.host?.lowercased(), savedHost == host,
+               let token = readKeychainString(account: Keychain.bearerToken) {
+                authHeader = "Bearer \(token)"
+            }
             body = ScreenshotShareCore.buildMultipartBody(
                 boundary: boundary,
                 fields: [

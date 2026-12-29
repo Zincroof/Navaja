@@ -308,6 +308,7 @@ struct VaultEnvelope: Codable, Equatable, Sendable {
     static let currentVersion = 1
     static let defaultRounds: UInt32 = 300_000
     static let minimumRounds: UInt32 = 100_000
+    static let maximumRounds: UInt32 = 2_000_000
     static let saltLength = 32
 
     var version: Int
@@ -361,7 +362,7 @@ enum VaultCrypto {
 
     /// RFC 2898 PBKDF2-HMAC-SHA256 deriving a 256-bit (32-byte) key using CryptoKit's hardware-accelerated HMAC<SHA256>.
     static func deriveKey(passphrase: String, salt: Data, rounds: UInt32 = VaultEnvelope.defaultRounds) throws -> SymmetricKey {
-        guard salt.count >= 16, rounds >= VaultEnvelope.minimumRounds else {
+        guard salt.count >= 16, rounds >= VaultEnvelope.minimumRounds, rounds <= VaultEnvelope.maximumRounds else {
             throw VaultCryptoError.weakKDFParameters
         }
         let derived = pbkdf2SHA256(password: Data(passphrase.utf8), salt: salt, rounds: rounds)
@@ -410,7 +411,7 @@ enum VaultCrypto {
     }
 
     static func encryptVault(payload: VaultPayload, key: SymmetricKey, salt: Data, rounds: UInt32 = VaultEnvelope.defaultRounds) throws -> Data {
-        guard salt.count >= 16, rounds >= VaultEnvelope.minimumRounds else {
+        guard salt.count >= 16, rounds >= VaultEnvelope.minimumRounds, rounds <= VaultEnvelope.maximumRounds else {
             throw VaultCryptoError.weakKDFParameters
         }
         let plaintext = try JSONEncoder().encode(payload)
@@ -429,7 +430,7 @@ enum VaultCrypto {
         guard envelope.version == VaultEnvelope.currentVersion else {
             throw VaultCryptoError.unsupportedVaultVersion(envelope.version)
         }
-        guard envelope.salt.count >= 16, envelope.rounds >= VaultEnvelope.minimumRounds else {
+        guard envelope.salt.count >= 16, envelope.rounds >= VaultEnvelope.minimumRounds, envelope.rounds <= VaultEnvelope.maximumRounds else {
             throw VaultCryptoError.weakKDFParameters
         }
         return envelope
