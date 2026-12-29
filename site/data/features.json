@@ -323,6 +323,15 @@
           "price": 0,
           "permission": "None",
           "defaultOn": false
+        },
+        {
+          "id": "skylight",
+          "name": "Windowless-Room Skylight",
+          "summary": "Follow a gentle daylight brightness and warmth arc across the day.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -397,6 +406,24 @@
           "id": "music-blocker",
           "name": "Stop Music Opening by Itself",
           "summary": "Close Music when a play key or headphones open it. Or open another player.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "voice-studio",
+          "name": "Voice Isolation & Voice Changer",
+          "summary": "Customizable noise gate, vocal EQ, and real-time on-device voice presets.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Microphone",
+          "defaultOn": false
+        },
+        {
+          "id": "podcasts",
+          "name": "Podcasts",
+          "summary": "Stream or download podcasts from OPML and RSS, with local stats and notch playback.",
           "tier": "free",
           "price": 0,
           "permission": "None",
@@ -478,6 +505,15 @@
           "tier": "free",
           "price": 0,
           "permission": "Bluetooth",
+          "defaultOn": false
+        },
+        {
+          "id": "typing-flow-shield",
+          "name": "Typing Flow Shield",
+          "summary": "Fade distracting overlays and pause alerts while you are typing fast.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Accessibility",
           "defaultOn": false
         }
       ]
@@ -926,6 +962,42 @@
           "price": 0,
           "permission": "Screen Recording",
           "defaultOn": false
+        },
+        {
+          "id": "always-on-top",
+          "name": "Always on Top",
+          "summary": "Pin any window above everything else with a live floating preview, opacity, and click-through.",
+          "tier": "free",
+          "price": 0,
+          "permission": "Screen Recording",
+          "defaultOn": false
+        },
+        {
+          "id": "ai-usage-tracker",
+          "name": "AI Usage Tracker",
+          "summary": "Track tokens and estimated spend across Claude Code, Codex CLI, and optional API sync.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "screenshot-share",
+          "name": "Screenshot Share Links",
+          "summary": "Upload screenshots on demand to expiring links or your own HTTPS storage.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "space-scenarios",
+          "name": "Named Spaces & Scenarios",
+          "summary": "Name Spaces and restore displays, audio, wallpapers, apps, and windows in one click.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
         }
       ]
     },
@@ -1000,6 +1072,15 @@
           "id": "hosts-file",
           "name": "Hosts File",
           "summary": "Block websites in every app, or point a web address to a different server.",
+          "tier": "free",
+          "price": 0,
+          "permission": "None",
+          "defaultOn": false
+        },
+        {
+          "id": "local-vault",
+          "name": "Password Vault & 2FA",
+          "summary": "Store passwords and 2FA codes encrypted on your Mac with zero cloud and an auto-clearing clipboard.",
           "tier": "free",
           "price": 0,
           "permission": "None",

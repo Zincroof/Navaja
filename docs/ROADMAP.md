@@ -281,7 +281,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
   - [x] **Workspaces** (one-click save & restore of app sets and window layouts)
   - [x] **Hosts File Editor** (GUI toggles & backups for `/etc/hosts`; admin prompt on save)
   - [x] **Always on Top** (`AlwaysOnTopCore` + `AlwaysOnTopService` + `AlwaysOnTopView` — zero-private-API ScreenCaptureKit live floating window PIP with opacity, accent border, all-spaces, click-through, double-click to focus, plus Accessibility raise fallback)
-- [ ] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story**
+- [x] **Pre-Release: `navaja.ca` "About / Why I Built Navaja" Story** (PowerToys-inspired origin story added to `site/index.html` and catalog synced via `scripts/build-site.py`)
   - Inspired by Windows PowerToys — born out of frustration with a cluttered menu bar, installing a dozen single-purpose apps, paying separate fees/subscriptions for each, and running background features you never asked for. One fast, offline, privacy-first app where you only turn on what you use.
 
 ## `navaja.ca` Starter Packs / Personas

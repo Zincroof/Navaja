@@ -15,7 +15,7 @@ CSS = "8"
 TOOLS = "2"  # tools.css and tools.js
 TOPICS = ["Choosing an app", "Displays", "Sound", "Power", "Menu bar", "Everyday", "Files", "Mouse", "Privacy"]
 # The day each page last really changed. Search engines stop trusting dates that move by themselves.
-DATES = {"/": "2026-12-23", "/build": "2026-12-23", "/tools": "2026-12-23"}
+DATES = {"/": "2026-12-28", "/build": "2026-12-28", "/tools": "2026-12-28"}
 esc = lambda text: html.escape(text, quote=True)
 apostrophes = lambda text: re.sub(r"(?<=\w)'(?=\w)|(?<=\ws)'(?=\s)", "’", text)
 
