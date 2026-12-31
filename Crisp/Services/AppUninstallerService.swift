@@ -177,7 +177,14 @@ final class AppUninstallerService: ObservableObject {
                 ))
             }
         }
-        return results
+        // Two copies of an app share their data, so removing one leaves it.
+        let copies = Dictionary(grouping: results, by: { $0.bundleID?.lowercased() ?? $0.id }).filter { $0.value.count > 1 }
+        guard !copies.isEmpty else { return results }
+        return results.map { app in
+            guard copies[app.bundleID?.lowercased() ?? app.id] != nil else { return app }
+            return InstalledApp(id: app.id, name: app.name, bundleID: app.bundleID, version: app.version, url: app.url, appSize: app.appSize,
+                                dateInstalled: app.dateInstalled, lastUsed: app.lastUsed, remnants: [], remnantsSize: 0)
+        }
     }
 
     nonisolated private static func lastUsedDate(for url: URL) -> Date? {
@@ -185,10 +192,19 @@ final class AppUninstallerService: ObservableObject {
         return MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date
     }
 
+    /// Folders of macOS in ~/Library. MobileSync holds the iPhone backups, AddressBook the contacts.
+    nonisolated private static let systemFolders: Set<String> = [
+        "accessibility", "addressbook", "animoji", "app store", "automator", "byhost", "callhistorydb", "callhistorytransactions",
+        "clouddocs", "contactsd", "controlcenter", "crashreporter", "diagnosticreports", "differentialprivacy", "diskimages", "dock",
+        "facetime", "familycircle", "fileprovider", "geoservices", "icloud", "icdd", "knowledge", "metadata", "mobiledevice", "mobilesync",
+        "networkserviceproxy", "stickersd", "syncservices", "videosubscriptionsd"
+    ]
+
     nonisolated private static func findRemnants(bundleID: String?, appName: String, in roots: [URL]) -> [URL] {
         let fm = FileManager.default
-        let loweredID = bundleID?.lowercased()
-        let loweredName = appName.lowercased()
+        // An app chooses its own name and ID, so one could claim folders that belong to macOS.
+        let loweredID = bundleID.map { $0.lowercased() }.flatMap { $0.hasPrefix("com.apple.") ? nil : $0 }
+        let loweredName = systemFolders.contains(appName.lowercased()) ? "" : appName.lowercased()
         var matches: [URL] = []
 
         for root in roots {

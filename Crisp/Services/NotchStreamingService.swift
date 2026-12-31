@@ -126,7 +126,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         ])
 
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await URLSession.unsaved.data(for: req)
             guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let access = json["access_token"] as? String else {
@@ -273,7 +273,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = body
         }
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+        guard let (data, resp) = try? await URLSession.unsaved.data(for: req),
               let http = resp as? HTTPURLResponse else { return (nil, 0) }
         if http.statusCode == 401 && allowRefresh {
             // Another request may have renewed the token while this one was on its way.
@@ -309,7 +309,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             ("refresh_token", refresh),
             ("client_id", clientID)
         ])
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+        guard let (data, resp) = try? await URLSession.unsaved.data(for: req),
               gen == spotifyGeneration, isSpotifySignedIn,
               let http = resp as? HTTPURLResponse else { return false }
         if http.statusCode == 400 || http.statusCode == 401 {
@@ -372,7 +372,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         ])
 
         do {
-            let (data, resp) = try await URLSession.shared.data(for: req)
+            let (data, resp) = try await URLSession.unsaved.data(for: req)
             guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
                   let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let access = json["access_token"] as? String else {
@@ -455,7 +455,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         var req = URLRequest(url: url)
         req.timeoutInterval = 12
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+        guard let (data, resp) = try? await URLSession.unsaved.data(for: req),
               let http = resp as? HTTPURLResponse else { return nil }
         if http.statusCode == 401 && allowRefresh {
             var renewed = readKeychain(Keychain.youtubeAccess) != token
@@ -490,7 +490,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             ("refresh_token", refresh),
             ("client_id", clientID)
         ])
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+        guard let (data, resp) = try? await URLSession.unsaved.data(for: req),
               gen == youtubeGeneration, isYouTubeSignedIn,
               let http = resp as? HTTPURLResponse else { return false }
         if http.statusCode == 400 || http.statusCode == 401 {

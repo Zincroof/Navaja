@@ -93,6 +93,7 @@ final class FamilyModeService: ObservableObject {
     private var volumeListenerBlock: AudioObjectPropertyListenerBlock?
     private var defaultDeviceListenerBlock: AudioObjectPropertyListenerBlock?
     private var failedPINAttempts = 0
+    private var pinLockouts = 0
     private var pinLockedUntil: Date?
 
     private init() {
@@ -129,17 +130,20 @@ final class FamilyModeService: ObservableObject {
     func verifyPIN(_ pin: String) -> Bool {
         guard let stored = defaults.string(forKey: Keys.pinHash) else { return true }
         if let pinLockedUntil, Date() < pinLockedUntil {
-            statusMessage = String(localized: "Too many wrong PINs. Wait a few seconds.")
+            statusMessage = String(localized: "Too many wrong PINs. Wait a while, then try again.")
             return false
         }
         let ok = FamilyModeCore.verifyPIN(pin, against: stored)
         if ok {
             failedPINAttempts = 0
+            pinLockouts = 0
             pinLockedUntil = nil
         } else {
             failedPINAttempts += 1
             if failedPINAttempts >= 5 {
-                pinLockedUntil = Date().addingTimeInterval(5)
+                // Half a minute, then twice as long each time: a short PIN must not be guessable.
+                pinLockedUntil = Date().addingTimeInterval(FamilyModeCore.pinWait(lockouts: pinLockouts))
+                pinLockouts += 1
                 failedPINAttempts = 0
             }
         }

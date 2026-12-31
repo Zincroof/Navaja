@@ -15,6 +15,12 @@ final class FamilyModeTests: XCTestCase {
         XCTAssertFalse(FamilyModeCore.verifyPIN("4321", against: "malformed"))
     }
 
+    func testWrongPINsWaitLongerEachTime() {
+        XCTAssertEqual(FamilyModeCore.pinWait(lockouts: 0), 30)
+        XCTAssertEqual(FamilyModeCore.pinWait(lockouts: 2), 120)
+        XCTAssertEqual(FamilyModeCore.pinWait(lockouts: 5000), 900)
+    }
+
     func testRandomSaltsProduceDifferentHashes() {
         let h1 = FamilyModeCore.hashPIN("2468")
         let h2 = FamilyModeCore.hashPIN("2468")

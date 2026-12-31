@@ -208,7 +208,7 @@ struct AdvancedAboutTab: View {
             defer { checkingUpdates = false }
             var request = URLRequest(url: Self.releasesAPI, timeoutInterval: 10)
             request.setValue("Navaja/\(AppInfo.version)", forHTTPHeaderField: "User-Agent")
-            guard let (data, response) = try? await URLSession.shared.data(for: request),
+            guard let (data, response) = try? await URLSession.unsaved.data(for: request),
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let newest = ReleaseVersion.newest(inReleases: data) else {
                 updateStatus = String(localized: "Could not check for updates.")

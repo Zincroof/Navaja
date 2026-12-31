@@ -222,7 +222,7 @@ final class PodcastService: ObservableObject {
 
     /// Loads a small file, giving up as soon as it passes `limit` bytes.
     private nonisolated static func fetch(_ request: URLRequest, limit: Int) async -> (Data, HTTPURLResponse)? {
-        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request),
+        guard let (bytes, response) = try? await URLSession.unsaved.bytes(for: request),
               let http = response as? HTTPURLResponse, response.expectedContentLength <= Int64(limit) else { return nil }
         var data = Data()
         var buffer: [UInt8] = []
@@ -442,7 +442,7 @@ final class PodcastService: ObservableObject {
               OnlineNotice.podcasts.accept() else { return }
         downloadingEpisodeIDs.insert(episode.id)
         defer { downloadingEpisodeIDs.remove(episode.id) }
-        guard let (temp, response) = try? await URLSession.shared.download(from: url), (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true else {
+        guard let (temp, response) = try? await URLSession.unsaved.download(from: url), (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true else {
             statusMessage = episode.audioURL.lowercased().hasPrefix("http:") ? Self.noSecureAddress : String(localized: "Download failed."); return
         }
         // The show may have been removed while it downloaded.

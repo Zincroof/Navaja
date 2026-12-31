@@ -185,7 +185,7 @@ final class AIUsageService: ObservableObject {
         request.timeoutInterval = 12
         request.setValue("Bearer \(adminKey)", forHTTPHeaderField: "Authorization")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await URLSession.unsaved.data(for: request)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
             throw NSError(domain: "AIUsageService", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])

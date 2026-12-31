@@ -151,7 +151,7 @@ final class ScreenshotShareService: ObservableObject {
         request.httpBody = body
 
         do {
-            let (bytes, response) = try await URLSession.shared.bytes(for: request, delegate: ShareRedirectGuard(endpoint: endpoint))
+            let (bytes, response) = try await URLSession.unsaved.bytes(for: request, delegate: ShareRedirectGuard(endpoint: endpoint))
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                 let code = (response as? HTTPURLResponse)?.statusCode ?? -1
                 statusMessage = "Upload failed (HTTP \(code))."

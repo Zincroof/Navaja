@@ -35,7 +35,7 @@ enum ProcessList {
             let parts = line.split(separator: " ", maxSplits: 5, omittingEmptySubsequences: true)
             guard parts.count == 6, let pid = Int32(parts[0]), let user = UInt32(parts[1]), let average = Double(parts[2]), let size = UInt64(parts[3]),
                   let time = seconds(String(parts[4])) else { return nil }
-            return One(pid: pid, user: user, average: average, memory: size * 1024, time: time, path: parts[5].trimmingCharacters(in: .whitespaces))
+            return One(pid: pid, user: user, average: average, memory: min(size, 1 << 50) * 1024, time: time, path: parts[5].trimmingCharacters(in: .whitespaces))
         }
     }
 

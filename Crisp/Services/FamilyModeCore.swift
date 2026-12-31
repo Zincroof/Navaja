@@ -109,6 +109,9 @@ enum FamilyModeCore {
         return nil
     }
 
+    /// Seconds to wait after another five wrong PINs: 30 at first, at most 15 minutes.
+    static func pinWait(lockouts: Int) -> Double { min(30 * pow(2, Double(max(lockouts, 0))), 900) }
+
     private static let pbkdf2Rounds: UInt32 = 100_000
 
     /// Generates a salted PBKDF2-HMAC-SHA256 hash stored as `<saltHex>:<digestHex>`.
