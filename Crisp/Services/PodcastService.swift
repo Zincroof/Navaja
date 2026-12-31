@@ -8,6 +8,8 @@ import MediaPlayer
 @MainActor
 final class PodcastService: ObservableObject {
     static let shared = PodcastService()
+    /// Lets quitting skip a player that was never used.
+    private(set) static var isLoaded = false
 
     @Published private(set) var library = PodcastLibrary()
     @Published private(set) var currentShowID: String?
@@ -23,6 +25,8 @@ final class PodcastService: ObservableObject {
     private var player: AVPlayer?
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
+    private var statusObserver: NSKeyValueObservation?
+    private var isLibraryBlocked = false
     private var lastTick: TimeInterval?
     private var sleepTimer: Timer?
     private var commandsInstalled = false
@@ -36,9 +40,15 @@ final class PodcastService: ObservableObject {
     private static var downloadsURL: URL { folder.appendingPathComponent("downloads", isDirectory: true) }
 
     private init() {
-        if let data = try? Data(contentsOf: Self.libraryURL), let saved = try? JSONDecoder().decode(PodcastLibrary.self, from: data) {
-            library = saved
+        let loaded = PodcastLibraryFile.load(from: Self.libraryURL)
+        library = loaded.library
+        isLibraryBlocked = loaded.isBlocked
+        if let copy = loaded.damagedCopy {
+            statusMessage = String(localized: "The podcast list was damaged. A copy is in \(copy.path).")
+        } else if loaded.isBlocked {
+            statusMessage = String(localized: "The podcast list could not be read, so changes are not saved.")
         }
+        Self.isLoaded = true
     }
 
     var currentShow: PodcastShow? { library.shows.first { $0.id == currentShowID } }
@@ -48,6 +58,7 @@ final class PodcastService: ObservableObject {
     // MARK: Library
 
     private func save(force: Bool = true) {
+        if isLibraryBlocked { return }
         if !force, Date().timeIntervalSince(lastSaved) < 15 { return }
         lastSaved = Date()
         try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
@@ -87,31 +98,45 @@ final class PodcastService: ObservableObject {
 
     // MARK: Feeds
 
+    private static let noSecureAddress = String(localized: "No secure (https) address answered. Navaja does not load plain http.")
+
     func addFeed(urlString: String) async {
-        let text = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let url = URL(string: text), ["http", "https"].contains(url.scheme?.lowercased() ?? ""), url.host?.isEmpty == false else {
+        let typed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let text = PodcastEngine.secureURL(typed)?.absoluteString else {
             statusMessage = String(localized: "That is not a web address."); return
         }
-        guard !library.shows.contains(where: { $0.feedURL.lowercased() == text.lowercased() }) else {
+        guard !isSubscribed(to: text) else {
             statusMessage = String(localized: "Already subscribed."); return
         }
+        guard OnlineNotice.podcasts.accept() else { return }
         isRefreshing = true
         defer { isRefreshing = false }
         let show = PodcastShow(id: text, title: text, feedURL: text)
         library.shows.append(show)
         if await refresh(showID: text) == nil {
             library.shows.removeAll { $0.id == text }
-            statusMessage = String(localized: "Could not read that feed.")
+            statusMessage = typed.lowercased().hasPrefix("http:") ? Self.noSecureAddress : String(localized: "Could not read that feed.")
         } else {
             statusMessage = nil
         }
         save()
     }
 
+    private func isSubscribed(to address: String) -> Bool {
+        library.shows.contains { PodcastEngine.secureURL($0.feedURL)?.absoluteString.lowercased() == address.lowercased() }
+    }
+
     func importOPML(from url: URL) async {
-        guard let data = try? Data(contentsOf: url) else { statusMessage = String(localized: "Could not open that file."); return }
-        let entries = PodcastOPML.parse(data: data).filter { entry in !library.shows.contains { $0.feedURL.lowercased() == entry.feedURL.lowercased() } }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize).flatMap { $0 } ?? 0
+        guard size <= 5_000_000, let data = try? Data(contentsOf: url) else { statusMessage = String(localized: "Could not open that file."); return }
+        var seen = Set<String>()
+        let entries = PodcastOPML.parse(data: data).compactMap { entry -> PodcastOPMLEntry? in
+            guard let address = PodcastEngine.secureURL(entry.feedURL)?.absoluteString,
+                  seen.insert(address.lowercased()).inserted, !isSubscribed(to: address) else { return nil }
+            return PodcastOPMLEntry(title: entry.title, feedURL: address)
+        }
         guard !entries.isEmpty else { statusMessage = String(localized: "No new shows in that file."); return }
+        guard OnlineNotice.podcasts.accept() else { return }
         isRefreshing = true
         defer { isRefreshing = false }
         library.shows.append(contentsOf: entries.map { PodcastShow(id: $0.feedURL, title: $0.title, feedURL: $0.feedURL) })
@@ -157,13 +182,17 @@ final class PodcastService: ObservableObject {
     }
 
     func refreshAll() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing, !library.shows.isEmpty, OnlineNotice.podcasts.accept() else { return }
         isRefreshing = true
         defer { isRefreshing = false }
         var fresh: [PodcastEpisode] = []
-        for show in library.shows { fresh += await refresh(showID: show.id) ?? [] }
+        var failed = 0
+        for show in library.shows {
+            if let new = await refresh(showID: show.id) { fresh += new } else { failed += 1 }
+        }
         save()
-        statusMessage = fresh.isEmpty ? String(localized: "Up to date.") : String(localized: "\(fresh.count) new episodes.")
+        statusMessage = failed > 0 ? String(localized: "\(fresh.count) new episodes. \(failed) feeds could not be read.")
+            : fresh.isEmpty ? String(localized: "Up to date.") : String(localized: "\(fresh.count) new episodes.")
         guard library.notifyNewEpisodes, !fresh.isEmpty else { return }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "New podcast episodes")
@@ -174,13 +203,14 @@ final class PodcastService: ObservableObject {
     /// Returns the new episodes, or nil if the feed could not be read. A 304 is an empty list.
     @discardableResult
     private func refresh(showID: String) async -> [PodcastEpisode]? {
-        guard let show = library.shows.first(where: { $0.id == showID }), let url = URL(string: show.feedURL) else { return nil }
+        guard OnlineNotice.podcasts.isAccepted,
+              let show = library.shows.first(where: { $0.id == showID }), let url = PodcastEngine.secureURL(show.feedURL) else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 20)
         if let etag = show.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         if let modified = show.lastModified { request.setValue(modified, forHTTPHeaderField: "If-Modified-Since") }
-        guard let (data, response) = try? await URLSession.shared.data(for: request), let http = response as? HTTPURLResponse else { return nil }
+        guard let (data, http) = await Self.fetch(request, limit: 30_000_000) else { return nil }
         if http.statusCode == 304 { return [] }
-        guard (200..<300).contains(http.statusCode), let parsed = PodcastRSSParser.parse(data: data, feedURL: show.feedURL) else { return nil }
+        guard (200..<300).contains(http.statusCode), let parsed = await Self.parse(data, feedURL: show.feedURL) else { return nil }
         // Match the freshest copy: the library may have changed while the request ran.
         guard let current = library.shows.first(where: { $0.id == showID }) else { return nil }
         var result = PodcastEngine.merge(existing: current, parsed: parsed)
@@ -190,35 +220,78 @@ final class PodcastService: ObservableObject {
         return result.newEpisodes
     }
 
+    /// Loads a small file, giving up as soon as it passes `limit` bytes.
+    private nonisolated static func fetch(_ request: URLRequest, limit: Int) async -> (Data, HTTPURLResponse)? {
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request),
+              let http = response as? HTTPURLResponse, response.expectedContentLength <= Int64(limit) else { return nil }
+        var data = Data()
+        var buffer: [UInt8] = []
+        buffer.reserveCapacity(65_536)
+        do {
+            for try await byte in bytes {
+                buffer.append(byte)
+                guard buffer.count == 65_536 else { continue }
+                data.append(contentsOf: buffer)
+                buffer.removeAll(keepingCapacity: true)
+                if data.count > limit { bytes.task.cancel(); return nil }
+            }
+        } catch { return nil }
+        data.append(contentsOf: buffer)
+        return data.count <= limit ? (data, http) : nil
+    }
+
+    private nonisolated static func parse(_ data: Data, feedURL: String) async -> ParsedPodcastFeed? {
+        PodcastRSSParser.parse(data: data, feedURL: feedURL)
+    }
+
     // MARK: Playback
 
-    func play(episode: PodcastEpisode, in show: PodcastShow) {
-        teardownPlayer()
-        let item: AVPlayerItem
+    /// `automatic` is the next episode starting by itself, which never asks to go online.
+    @discardableResult
+    func play(episode: PodcastEpisode, in show: PodcastShow, automatic: Bool = false) -> Bool {
+        let source: URL
+        var isStream = false
         if let name = episode.localFilename,
            let localURL = PodcastEngine.validatedDownloadURL(filename: name, in: Self.downloadsURL),
            FileManager.default.fileExists(atPath: localURL.path) {
-            item = AVPlayerItem(url: localURL)
-        } else if let url = PodcastEngine.validHTTPURL(episode.audioURL) {
-            item = AVPlayerItem(url: url)
-        } else { return }
+            source = localURL
+        } else if let url = PodcastEngine.secureURL(episode.audioURL) {
+            guard automatic ? OnlineNotice.podcasts.isAccepted : OnlineNotice.podcasts.accept() else { return false }
+            source = url
+            isStream = true
+        } else { return false }
+        teardownPlayer()
+        let item = AVPlayerItem(url: source)
+        let itemID = ObjectIdentifier(item)
         let player = AVPlayer(playerItem: item)
         self.player = player
         currentShowID = show.id
         currentEpisodeID = episode.id
-        currentTime = 0
         currentDuration = episode.duration
         lastTick = nil
         library.lastShowID = show.id
         library.lastEpisodeID = episode.id
         let start = episode.isPlayed ? 0 : (episode.position > 0 ? episode.position : TimeInterval(show.skipIntroSeconds))
+        // Set now, so pausing before the first tick does not save position zero.
+        currentTime = start
         if start > 0 { player.seek(to: CMTime(seconds: start, preferredTimescale: 600)) }
-        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 1, preferredTimescale: 1), queue: .main) { [weak self] time in
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 1, preferredTimescale: 1), queue: .main) { @Sendable [weak self] time in
             let seconds = time.seconds
-            Task { @MainActor [weak self] in self?.tick(seconds) }
+            MainActor.assumeIsolated {
+                guard let self, self.isCurrent(itemID) else { return }
+                self.tick(seconds)
+            }
         }
-        endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.finishCurrent() }
+        endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { @Sendable [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isCurrent(itemID) else { return }
+                self.finishCurrent()
+            }
+        }
+        let insecure = isStream && episode.audioURL.lowercased().hasPrefix("http:")
+        statusObserver = item.observe(\.status) { @Sendable [weak self] item, _ in
+            guard item.status == .failed else { return }
+            Task { @MainActor [weak self] in self?.playbackFailed(itemID, insecure: insecure) }
         }
         installCommands()
         player.rate = library.playbackRate
@@ -226,6 +299,17 @@ final class PodcastService: ObservableObject {
         loadArtwork(for: show)
         updateNowPlaying()
         save()
+        return true
+    }
+
+    private func isCurrent(_ item: ObjectIdentifier) -> Bool {
+        player?.currentItem.map(ObjectIdentifier.init) == item
+    }
+
+    private func playbackFailed(_ item: ObjectIdentifier, insecure: Bool) {
+        guard isCurrent(item) else { return }
+        stop(persist: false)
+        statusMessage = insecure ? Self.noSecureAddress : String(localized: "Could not play that episode.")
     }
 
     func togglePlayPause() { isPlaying ? pause() : resume() }
@@ -324,8 +408,8 @@ final class PodcastService: ObservableObject {
         // Play the next older unplayed episode of the show if there is one.
         if let show = library.shows.first(where: { $0.id == showID }),
            let index = show.episodes.firstIndex(where: { $0.id == episodeID }),
-           let next = show.episodes.dropFirst(index + 1).first(where: { !$0.isPlayed }) {
-            play(episode: next, in: show)
+           let next = show.episodes.dropFirst(index + 1).first(where: { !$0.isPlayed }),
+           play(episode: next, in: show, automatic: true) {
         } else {
             stop(persist: false)
         }
@@ -344,6 +428,8 @@ final class PodcastService: ObservableObject {
         timeObserver = nil
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = nil
+        statusObserver?.invalidate()
+        statusObserver = nil
         player?.pause()
         player = nil
         lastTick = nil
@@ -352,11 +438,16 @@ final class PodcastService: ObservableObject {
     // MARK: Downloads
 
     func download(episode: PodcastEpisode, showID: String) async {
-        guard episode.localFilename == nil, !downloadingEpisodeIDs.contains(episode.id), let url = PodcastEngine.validHTTPURL(episode.audioURL) else { return }
+        guard episode.localFilename == nil, !downloadingEpisodeIDs.contains(episode.id), let url = PodcastEngine.secureURL(episode.audioURL),
+              OnlineNotice.podcasts.accept() else { return }
         downloadingEpisodeIDs.insert(episode.id)
         defer { downloadingEpisodeIDs.remove(episode.id) }
         guard let (temp, response) = try? await URLSession.shared.download(from: url), (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true else {
-            statusMessage = String(localized: "Download failed."); return
+            statusMessage = episode.audioURL.lowercased().hasPrefix("http:") ? Self.noSecureAddress : String(localized: "Download failed."); return
+        }
+        // The show may have been removed while it downloaded.
+        guard library.shows.first(where: { $0.id == showID })?.episodes.contains(where: { $0.id == episode.id }) == true else {
+            try? FileManager.default.removeItem(at: temp); return
         }
         let name = PodcastEngine.safeDownloadFilename(episodeID: episode.id, audioURL: episode.audioURL, showID: showID)
         try? FileManager.default.createDirectory(at: Self.downloadsURL, withIntermediateDirectories: true)
@@ -420,11 +511,14 @@ final class PodcastService: ObservableObject {
     }
 
     private func loadArtwork(for show: PodcastShow) {
-        guard artworkShowID != show.id, let string = show.artworkURL, let url = URL(string: string) else { return }
-        artworkShowID = show.id
+        guard artworkShowID != show.id else { return }
         artwork = nil
+        artworkShowID = nil
+        guard OnlineNotice.podcasts.isAccepted, let string = show.artworkURL, let url = PodcastEngine.secureURL(string) else { return }
+        artworkShowID = show.id
         Task {
-            guard let (data, _) = try? await URLSession.shared.data(from: url), let image = NSImage(data: data), self.currentShowID == show.id else { return }
+            guard let (data, _) = await Self.fetch(URLRequest(url: url, timeoutInterval: 20), limit: 10_000_000),
+                  let image = NSImage(data: data), self.currentShowID == show.id else { return }
             self.artwork = Self.makeArtwork(image)
             self.updateNowPlaying()
         }

@@ -9,7 +9,7 @@ struct DiskAnalyzerView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Disk Analyzer")
+                    Text("Disk Space Analyzer")
                         .font(.title3.weight(.semibold))
                     Text(verbatim: analyzer.currentURL.path)
                         .font(.caption.monospaced())

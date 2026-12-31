@@ -33,6 +33,8 @@ final class LocalVaultService: ObservableObject {
     @Published var errorMessage: String?
     @Published private(set) var statusMessage: String?
     @Published private(set) var clipboardClearRemaining: Int = 0
+    /// Goes up with each lock: work started before one must not open the vault afterwards.
+    @Published private(set) var lockGeneration = 0
 
     @Published var autoLockTimeout: VaultAutoLockTimeout {
         didSet {
@@ -46,7 +48,7 @@ final class LocalVaultService: ObservableObject {
     private let fileURL: URL
     private var activeKey: SymmetricKey?
     private var activeSalt: Data?
-    private var activeRounds: UInt32 = VaultEnvelope.defaultRounds
+    private(set) var activeRounds: UInt32 = VaultEnvelope.defaultRounds
     private var idleLockTask: Task<Void, Never>?
     private var clipboardClearTask: Task<Void, Never>?
     private var copiedChangeCount: Int?
@@ -84,7 +86,9 @@ final class LocalVaultService: ObservableObject {
             errorMessage = "Use at least 8 characters for your master passphrase."
             return
         }
+        guard !refuseExistingVault() else { return }
         isBusy = true
+        let generation = lockGeneration
         let rounds = VaultEnvelope.defaultRounds
         Task { [weak self] in
             let result: Result<(SymmetricKey, Data, Data), Error> = await Task.detached(priority: .userInitiated) {
@@ -101,8 +105,15 @@ final class LocalVaultService: ObservableObject {
             self.isBusy = false
             switch result {
             case let .success((key, salt, encoded)):
+                guard !self.refuseExistingVault() else { return }
                 do {
                     try self.writeVaultFile(encoded)
+                    guard generation == self.lockGeneration else {
+                        self.hasVault = true
+                        self.setTouchIDEnabled(false)
+                        self.statusMessage = String(localized: "Vault created. Unlock it with your passphrase.")
+                        return
+                    }
                     self.activeKey = key
                     self.activeSalt = salt
                     self.activeRounds = rounds
@@ -132,6 +143,7 @@ final class LocalVaultService: ObservableObject {
         }
         isBusy = true
         let url = fileURL
+        let generation = lockGeneration
         Task { [weak self] in
             let result: Result<(VaultPayload, SymmetricKey, VaultEnvelope), Error> = await Task.detached(priority: .userInitiated) {
                 do {
@@ -146,6 +158,7 @@ final class LocalVaultService: ObservableObject {
             }.value
             guard let self else { return }
             self.isBusy = false
+            guard generation == self.lockGeneration else { return }
             switch result {
             case let .success((payload, key, envelope)):
                 self.finishUnlock(payload: payload, key: key, envelope: envelope)
@@ -162,7 +175,9 @@ final class LocalVaultService: ObservableObject {
             errorMessage = "Touch ID unlock is not enabled."
             return
         }
+        let generation = lockGeneration
         let authenticated = await authenticateDeviceOwner(reason: "Unlock your Navaja Vault")
+        guard generation == lockGeneration else { return }
         guard authenticated else {
             errorMessage = "Authentication cancelled."
             return
@@ -217,27 +232,29 @@ final class LocalVaultService: ObservableObject {
         }
         isBusy = true
         let rounds = VaultEnvelope.defaultRounds
-        let payload = VaultPayload(logins: logins, totpAccounts: totpAccounts)
+        let generation = lockGeneration
         Task { [weak self] in
-            let result: Result<(SymmetricKey, Data, Data), Error> = await Task.detached(priority: .userInitiated) {
+            let result: Result<(SymmetricKey, Data), Error> = await Task.detached(priority: .userInitiated) {
                 do {
                     let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
                     let newKey = try VaultCrypto.deriveKey(passphrase: newPassphrase, salt: salt, rounds: rounds)
-                    let encoded = try VaultCrypto.encryptVault(payload: payload, key: newKey, salt: salt, rounds: rounds)
-                    return .success((newKey, salt, encoded))
+                    return .success((newKey, salt))
                 } catch {
                     return .failure(error)
                 }
             }.value
             guard let self else { return }
             self.isBusy = false
-            guard self.isUnlocked else {
-                self.errorMessage = "Vault locked before passphrase update finished."
+            guard generation == self.lockGeneration, self.isUnlocked else {
+                self.errorMessage = String(localized: "Vault locked before the passphrase changed. Nothing was changed.")
                 return
             }
             switch result {
-            case let .success((newKey, salt, encoded)):
+            case let .success((newKey, salt)):
                 do {
+                    // Encrypted now, not before: entries saved during key derivation are included.
+                    let payload = VaultPayload(logins: self.logins, totpAccounts: self.totpAccounts)
+                    let encoded = try VaultCrypto.encryptVault(payload: payload, key: newKey, salt: salt, rounds: rounds)
                     try self.writeVaultFile(encoded)
                     self.activeKey = newKey
                     self.activeSalt = salt
@@ -263,6 +280,7 @@ final class LocalVaultService: ObservableObject {
     }
 
     func lock() {
+        lockGeneration += 1
         idleLockTask?.cancel()
         idleLockTask = nil
         clearCopiedClipboardIfOwned()
@@ -297,6 +315,8 @@ final class LocalVaultService: ObservableObject {
             errorMessage = "Vault locked before saving. Unlock and try again."
             return false
         }
+        errorMessage = nil
+        let before = logins
         var updated = login
         updated.updatedAt = Date()
         if let idx = logins.firstIndex(where: { $0.id == updated.id }) {
@@ -304,14 +324,24 @@ final class LocalVaultService: ObservableObject {
         } else {
             logins.insert(updated, at: 0)
         }
-        persistVault()
+        guard persistVault() else {
+            logins = before
+            return false
+        }
         return true
     }
 
-    func deleteLogin(_ id: UUID) {
-        guard isUnlocked else { return }
+    @discardableResult
+    func deleteLogin(_ id: UUID) -> Bool {
+        guard isUnlocked else { return false }
+        errorMessage = nil
+        let before = logins
         logins.removeAll { $0.id == id }
-        persistVault()
+        guard persistVault() else {
+            logins = before
+            return false
+        }
+        return true
     }
 
     // MARK: - 2FA / TOTP CRUD
@@ -322,7 +352,10 @@ final class LocalVaultService: ObservableObject {
         do {
             let account = try OTPAuthURI.parse(rawURI)
             totpAccounts.append(account)
-            persistVault()
+            guard persistVault() else {
+                totpAccounts.removeLast()
+                return false
+            }
             statusMessage = "Added 2FA for \(account.displayTitle)."
             return true
         } catch {
@@ -346,7 +379,10 @@ final class LocalVaultService: ObservableObject {
                 algorithm: algorithm
             )
             totpAccounts.append(item)
-            persistVault()
+            guard persistVault() else {
+                totpAccounts.removeLast()
+                return false
+            }
             statusMessage = "Added 2FA for \(item.displayTitle)."
             return true
         } catch {
@@ -355,10 +391,17 @@ final class LocalVaultService: ObservableObject {
         }
     }
 
-    func deleteTOTP(_ id: UUID) {
-        guard isUnlocked else { return }
+    @discardableResult
+    func deleteTOTP(_ id: UUID) -> Bool {
+        guard isUnlocked else { return false }
+        errorMessage = nil
+        let before = totpAccounts
         totpAccounts.removeAll { $0.id == id }
-        persistVault()
+        guard persistVault() else {
+            totpAccounts = before
+            return false
+        }
+        return true
     }
 
     // MARK: - Concealed Auto-Clearing Clipboard
@@ -403,7 +446,7 @@ final class LocalVaultService: ObservableObject {
             return false
         }
         return await withCheckedContinuation { continuation in
-            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, _ in
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { @Sendable success, _ in
                 continuation.resume(returning: success)
             }
         }
@@ -436,22 +479,33 @@ final class LocalVaultService: ObservableObject {
         resetIdleTimer()
     }
 
-    private func persistVault() {
-        guard isUnlocked, let key = activeKey, let salt = activeSalt else { return }
+    private func refuseExistingVault() -> Bool {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return false }
+        hasVault = true
+        errorMessage = String(localized: "A vault already exists on this Mac. Unlock it instead.")
+        return true
+    }
+
+    private func persistVault() -> Bool {
+        guard isUnlocked, let key = activeKey, let salt = activeSalt else { return false }
         do {
             let payload = VaultPayload(logins: logins, totpAccounts: totpAccounts)
             let encoded = try VaultCrypto.encryptVault(payload: payload, key: key, salt: salt, rounds: activeRounds)
             try writeVaultFile(encoded)
             resetIdleTimer()
+            return true
         } catch {
-            errorMessage = "Could not save vault: \(error.localizedDescription)"
+            statusMessage = nil
+            errorMessage = String(localized: "Could not save vault: \(error.localizedDescription)")
+            return false
         }
     }
 
     private func writeVaultFile(_ data: Data) throws {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: fileURL, options: .atomic)
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+        // The new contents are on disk by now, so a failure here must not be reported as a failed save.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
     }
 
     private func resetIdleTimer() {

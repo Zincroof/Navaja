@@ -64,6 +64,21 @@ final class VaultCryptoTests: XCTestCase {
         XCTAssertEqual(hex2, "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43")
     }
 
+    func testPBKDF2SHA256KnownVectors() {
+        func hex(_ data: Data) -> String { data.map { String(format: "%02x", $0) }.joined() }
+        // RFC 7914 section 11, first 32 of its 64 bytes.
+        XCTAssertEqual(hex(VaultCrypto.pbkdf2SHA256(password: Data("passwd".utf8), salt: Data("salt".utf8), rounds: 1)),
+                       "55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc")
+        XCTAssertEqual(hex(VaultCrypto.pbkdf2SHA256(password: Data("password".utf8), salt: Data("salt".utf8), rounds: 4096)),
+                       "c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a")
+    }
+
+    func testRoundLimitsKeepOldVaultsOpen() {
+        XCTAssertEqual(VaultEnvelope.defaultRounds, 600_000)
+        XCTAssertLessThanOrEqual(VaultEnvelope.minimumRounds, 150_000)
+        XCTAssertEqual(VaultEnvelope.maximumRounds, 2_000_000)
+    }
+
     func testVaultRoundTripAndTamperDetection() throws {
         let salt = try VaultCrypto.randomBytes(count: VaultEnvelope.saltLength)
         let rounds: UInt32 = 100_000 // minimum allowed for fast unit test

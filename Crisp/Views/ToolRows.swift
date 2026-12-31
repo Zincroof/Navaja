@@ -1134,11 +1134,11 @@ private struct OptimizeSection: View {
                                 }
                             }
                         }
-                        .frame(maxHeight: 220)
                     }
                 }
                 .padding(12)
-                .frame(width: 320)
+                // Opens before the scan ends, and a popover does not grow with its content.
+                .frame(width: 320, height: 260, alignment: .topLeading)
             }
             if let message = optimize.statusMessage {
                 Text(message)

@@ -24,9 +24,10 @@ struct OnAirLightView: View {
                     .foregroundStyle(service.isOnAir ? .red : .secondary)
                 }
                 Spacer()
-                Toggle("", isOn: $service.config.isEnabled)
+                Toggle("Keyboard \"ON AIR\" Light", isOn: $service.config.isEnabled)
                     .labelsHidden()
                     .toggleStyle(.switch)
+                SheetDoneButton()
             }
 
             Divider()
@@ -85,6 +86,8 @@ struct OnAirLightView: View {
                         }
                         .buttonStyle(.plain)
                         .help(preset.name)
+                        .accessibilityLabel(Text(verbatim: preset.name))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
             }

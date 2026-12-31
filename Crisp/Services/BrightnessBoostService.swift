@@ -59,6 +59,10 @@ final class BrightnessBoostService {
     /// Displays whose overlay factor is currently above identity; used to
     /// detect the first entry into the boost region (arms fastPollUntil).
     private var activeBoostDisplays: Set<CGDirectDisplayID> = []
+    /// Factor asked for while the calibration sheet is open; wins over the brightness slider.
+    private var calibrationPreview: [CGDirectDisplayID: Double] = [:]
+    /// The factor last put on screen, where turning off starts from.
+    private var appliedFactors: [CGDirectDisplayID: Double] = [:]
 
     /// 1 normally; glides to 0 while the Mac is hot, or in Low Power Mode if the user wants that.
     private var boostShare = 1.0
@@ -88,7 +92,8 @@ final class BrightnessBoostService {
                 // currently missing) so the debounced auto-disable below can
                 // resolve them; syncOverlay no-ops for them.
                 for display in DisplayManagerAccessor.shared.displays
-                where display.maxBrightness > 100 || self.isEnabled(for: display) {
+                where display.maxBrightness > 100 || self.isEnabled(for: display)
+                    || self.calibrationPreview[display.displayID] != nil {
                     anyBoosted = true
                     self.syncOverlay(for: display)
                     guard !display.isBuiltin else { continue }
@@ -138,19 +143,17 @@ final class BrightnessBoostService {
 
     func calibratedCeiling(for display: DisplayInfo) -> Double {
         guard let saved = UserDefaults.standard.object(forKey: calibrationKey(display.displayUUID)) as? Double else {
-            return BrightnessBoostMath.maxFullscreenEDRFactor
+            return BrightnessBoostMath.defaultCeiling(isBuiltin: display.isBuiltin)
         }
-        return BrightnessBoostMath.clampedCalibrationFactor(saved)
+        let range = BrightnessBoostMath.calibrationRange(isBuiltin: display.isBuiltin)
+        return min(max(saved, range.lowerBound), range.upperBound)
     }
 
+    /// Saves only; the sheet closing ends the preview, or enabling takes over from it.
     func setCalibratedCeiling(_ factor: Double, for display: DisplayInfo) {
-        let clamped = BrightnessBoostMath.clampedCalibrationFactor(factor)
-        UserDefaults.standard.set(clamped, forKey: calibrationKey(display.displayUUID))
-        if isEnabled(for: display) {
-            syncOverlay(for: display)
-        } else {
-            endCalibrationPreview(for: display)
-        }
+        let range = BrightnessBoostMath.calibrationRange(isBuiltin: display.isBuiltin)
+        UserDefaults.standard.set(min(max(factor, range.lowerBound), range.upperBound),
+                                  forKey: calibrationKey(display.displayUUID))
     }
 
     func resetCalibration(for display: DisplayInfo) {
@@ -159,23 +162,26 @@ final class BrightnessBoostService {
     }
 
     /// Live preview during Boost Calibration without committing the toggle yet.
+    /// Externals only preview while boost is on: they need HDR mode first.
     func previewCalibration(factor: Double, for display: DisplayInfo) {
-        let clamped = BrightnessBoostMath.clampedCalibrationFactor(factor)
-        if display.isBuiltin {
-            let headroom = currentHeadroom(for: display.displayID)
-            let effective = headroom > BrightnessBoostMath.hdrReadyThreshold ? min(clamped, headroom) : clamped
-            EDROverlayManager.shared.setFactor(effective, for: display.displayID)
-        } else {
-            let tableScale = pow(clamped, 1.0 / BrightnessBoostMath.externalDisplayGamma)
-            BrightnessService.shared.setBoostFactor(tableScale, for: display.displayID)
+        guard BoostNotice.brightness.isAccepted, display.isBuiltin || isEnabled(for: display) else { return }
+        if calibrationPreview.updateValue(factor, forKey: display.displayID) == nil {
+            fastPollUntil = Date().addingTimeInterval(3.0)
         }
+        syncOverlay(for: display)
+        startHeadroomPollIfNeeded()
     }
 
     /// Ends Boost Calibration preview and restores the display's real boost state.
     func endCalibrationPreview(for display: DisplayInfo) {
-        if isEnabled(for: display) {
+        guard calibrationPreview.removeValue(forKey: display.displayID) != nil else { return }
+        if isEnabled(for: display), display.maxBrightness > 100 {
             syncOverlay(for: display)
-        } else if display.isBuiltin {
+            return
+        }
+        appliedFactors.removeValue(forKey: display.displayID)
+        activeBoostDisplays.remove(display.displayID)
+        if display.isBuiltin {
             EDROverlayManager.shared.removeOverlay(for: display.displayID)
         } else {
             BrightnessService.shared.setBoostFactor(1.0, for: display.displayID)
@@ -278,6 +284,7 @@ final class BrightnessBoostService {
                 }
                 return false
             }
+            calibrationPreview.removeValue(forKey: display.displayID)
             UserDefaults.standard.set(true, forKey: enabledKey(uuid))
             if switchedHDRForThisAttempt != nil {
                 UserDefaults.standard.set(true, forKey: switchedHDRKey(uuid))
@@ -286,6 +293,7 @@ final class BrightnessBoostService {
             syncOverlay(for: display)
             return true
         } else {
+            calibrationPreview.removeValue(forKey: display.displayID)
             let switchedHDR = UserDefaults.standard.bool(forKey: switchedHDRKey(uuid))
             UserDefaults.standard.removeObject(forKey: switchedHDRKey(uuid))
             UserDefaults.standard.set(false, forKey: enabledKey(uuid))
@@ -313,6 +321,18 @@ final class BrightnessBoostService {
             return
         }
         collapsingDisplays.insert(displayID)
+        let ceiling = calibratedCeiling(for: display)
+        let ideal: (Double, BrightnessBoostService) -> Double = { [isBuiltin = display.isBuiltin] brightness, service in
+            isBuiltin
+                ? BrightnessBoostMath.overlayFactor(
+                    brightness: brightness, sliderMax: max0,
+                    currentEDR: service.currentHeadroom(for: displayID),
+                    potentialHeadroom: service.potentialHeadroom(for: displayID),
+                    maxFactor: ceiling)
+                : BrightnessBoostMath.externalBoostFactor(brightness: brightness, sliderMax: max0, ceiling: ceiling)
+        }
+        let idealStart = ideal(v0, self)
+        let startFactor = appliedFactors[displayID] ?? idealStart
         let animator = maxAnimators[displayID] ?? BrightnessAnimator()
         maxAnimators[displayID] = animator
         animator.animate(
@@ -332,17 +352,11 @@ final class BrightnessBoostService {
             let vEnd = min(v0, 100)
             display.brightness = vEnd + p * (v0 - vEnd)
             display.maxBrightness = 100 + p * (max0 - 100)
-            if display.isBuiltin {
-                let factor = BrightnessBoostMath.overlayFactor(
-                    brightness: display.brightness, sliderMax: max0,
-                    currentEDR: self.currentHeadroom(for: displayID),
-                    potentialHeadroom: self.potentialHeadroom(for: displayID)
-                )
-                EDROverlayManager.shared.setFactor(factor, for: displayID)
-            } else {
-                let factor = BrightnessBoostMath.externalBoostFactor(
-                    brightness: display.brightness, sliderMax: max0)
-                BrightnessService.shared.setBoostFactor(factor, for: displayID)
+            // A calibration opened mid-collapse owns the screen.
+            if self.calibrationPreview[displayID] == nil {
+                self.apply(BrightnessBoostMath.collapseFactor(
+                    start: startFactor, ideal: ideal(display.brightness, self), idealStart: idealStart
+                ), to: display)
             }
             if isLast {
                 self.collapsingDisplays.remove(displayID)
@@ -357,7 +371,8 @@ final class BrightnessBoostService {
         let displayID = display.displayID
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            guard !self.isEnabled(for: display) else { return }
+            guard !self.isEnabled(for: display), self.calibrationPreview[displayID] == nil else { return }
+            self.appliedFactors.removeValue(forKey: displayID)
             EDROverlayManager.shared.removeOverlay(for: displayID)
         }
     }
@@ -369,6 +384,14 @@ final class BrightnessBoostService {
     /// BrightnessBoostMath.overlayFactor and docs/brightness-notes.md for the
     /// ramp-in and auto-disable behavior this feeds).
     func syncOverlay(for display: DisplayInfo) {
+        if let requested = calibrationPreview[display.displayID] {
+            let target = display.isBuiltin
+                ? BrightnessBoostMath.previewFactor(
+                    requested: requested, currentEDR: currentHeadroom(for: display.displayID))
+                : BrightnessBoostMath.externalTableScale(requested)
+            apply(1 + boostShare * (target - 1), to: display)
+            return
+        }
         guard display.maxBrightness > 100 else { return }
         // The disable-collapse animation drives the overlay factor itself;
         // running concurrently (e.g. from the headroom poll) would fight it.
@@ -381,7 +404,7 @@ final class BrightnessBoostService {
                 potentialHeadroom: potentialHeadroom(for: display.displayID),
                 maxFactor: calibratedCeiling(for: display)
             ) - 1)
-            EDROverlayManager.shared.setFactor(factor, for: display.displayID)
+            apply(factor, to: display)
             // First entry into the boost region arms the fast-poll window: the
             // EDR ramp that follows is what the poll needs to track closely.
             if factor > 1.001 {
@@ -397,10 +420,20 @@ final class BrightnessBoostService {
             // unconditionally so the poll re-heals the table after an
             // ICC-restore clobber.
             let factor = 1 + boostShare * (BrightnessBoostMath.externalBoostFactor(
-                brightness: display.brightness, sliderMax: display.maxBrightness) - 1)
-            BrightnessService.shared.setBoostFactor(factor, for: display.displayID)
+                brightness: display.brightness, sliderMax: display.maxBrightness,
+                ceiling: calibratedCeiling(for: display)) - 1)
+            apply(factor, to: display)
         }
         if display.maxBrightness > 100 { startHeadroomPollIfNeeded() }
+    }
+
+    private func apply(_ factor: Double, to display: DisplayInfo) {
+        appliedFactors[display.displayID] = factor
+        if display.isBuiltin {
+            EDROverlayManager.shared.setFactor(factor, for: display.displayID)
+        } else {
+            BrightnessService.shared.setBoostFactor(factor, for: display.displayID)
+        }
     }
 
     // MARK: - Lifecycle
@@ -463,6 +496,11 @@ final class BrightnessBoostService {
         hdrRequestTokens.removeValue(forKey: displayID)
         collapsingDisplays.remove(displayID)
         hdrSupportCache.removeValue(forKey: displayID)
+        activeBoostDisplays.remove(displayID)
+        appliedFactors.removeValue(forKey: displayID)
+        if calibrationPreview.removeValue(forKey: displayID) != nil {
+            EDROverlayManager.shared.removeOverlay(for: displayID)
+        }
     }
 
     @objc private func screenParametersChanged() {

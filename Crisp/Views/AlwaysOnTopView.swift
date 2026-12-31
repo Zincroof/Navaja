@@ -15,7 +15,7 @@ struct AlwaysOnTopView: View {
             Picker("Mode", selection: $service.config.mode) {
                 ForEach(AlwaysOnTopMode.allCases, id: \.self) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.radioGroup)
 
             if service.config.mode == .livePIP {
                 VStack(alignment: .leading, spacing: 8) {

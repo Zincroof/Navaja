@@ -74,6 +74,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// click-through instead; isVisible stays true, so track shown-ness ourselves.
     private var isPanelShown = false
     private var signalSources: [DispatchSourceSignal] = []
+    private var sheetObserver: NSObjectProtocol?
     /// Mirrors external state changes (Control Center, brightness keys, other
     /// apps) into the sliders while the panel is open. Started by showPanel,
     /// cancelled by closePanel.
@@ -190,6 +191,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         QuitOnCloseService.shared.update()
         BluetoothSleepService.shared.start()
         quitOnSignals()
+        letSheetsQuit()
 
         // Register all global shortcuts (preset shortcuts + Toggle HiDPI, issue #61).
         // Carbon hotkey: needs no Accessibility grant, so no gating like above.
@@ -378,11 +380,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         TypingFlowShieldService.shared.stopOnQuit()
         SkylightService.shared.stopOnQuit()
         AudioRouterService.shared.restoreOnQuit()
-        PodcastService.shared.stopOnQuit()
+        if PodcastService.isLoaded { PodcastService.shared.stopOnQuit() }
         VoiceStudioService.shared.stopOnQuit()
         LocalVaultService.shared.lock()
         AlwaysOnTopService.shared.unpinAll()
-        AIUsageService.shared.stop()
+        if AIUsageService.isLoaded { AIUsageService.shared.stop() }
         if OutputSwitchService.shared.isOn { OutputSwitchService.shared.finishFade() }
         GoonModeService.shared.restoreOnQuit()
         BossKeyService.shared.dismiss()
@@ -399,6 +401,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         // a mirror of a display that just vanished.
         MirroredModeService.shared.teardownAll()
         VirtualDisplayService.shared.destroyAll()
+    }
+
+    /// macOS refuses to quit an app that has a sheet open, which would also hold up a
+    /// shutdown. Tool windows are sheets and none of them needs that.
+    private func letSheetsQuit() {
+        sheetObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willBeginSheetNotification, object: nil, queue: .main) { _ in
+            DispatchQueue.main.async {
+                for window in NSApp.windows where window.isSheet { window.preventsApplicationTerminationWhenModal = false }
+            }
+        }
     }
 
     /// `kill` and logout scripts quit like Cmd-Q, so the keyboard and screens are put back.

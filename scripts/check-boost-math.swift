@@ -50,4 +50,23 @@ assert(BrightnessBoostMath.externalBoostFactor(brightness: 250, sliderMax: 200) 
 // washed out on hardware (7.5x mid-tone luminance).
 assert(c < 2.0)
 
+// Calibration: externals default to 4.0 and can reach it; the built-in stays as before.
+typealias M = BrightnessBoostMath
+assert(M.defaultCeiling(isBuiltin: true) == 2.0)
+assert(M.defaultCeiling(isBuiltin: false) == 4.0)
+assert(M.calibrationRange(isBuiltin: false).upperBound == 4.0)
+assert(M.calibrationRange(isBuiltin: true).upperBound == M.maxCalibrationFactor)
+assert(abs(M.externalBoostFactor(brightness: 200, sliderMax: 200, ceiling: 2.0) - M.externalTableScale(2.0)) < 0.001)
+assert(M.externalBoostFactor(brightness: 200, sliderMax: 200, ceiling: 9) <= c + 0.001)
+
+// Preview: nudge before EDR ramps, then held to the headroom there is.
+assert(M.previewFactor(requested: 2.5, currentEDR: 1.0) == M.pendingHDRBrightnessFactor)
+assert(M.previewFactor(requested: 2.5, currentEDR: 1.6) == 1.6)
+assert(M.previewFactor(requested: 1.5, currentEDR: 4.0) == 1.5)
+
+// Collapse: starts at the factor on screen, ends at 1.
+assert(abs(M.collapseFactor(start: 1.4, ideal: 2.0, idealStart: 2.0) - 1.4) < 0.001)
+assert(M.collapseFactor(start: 1.4, ideal: 1.0, idealStart: 2.0) == 1.0)
+assert(M.collapseFactor(start: 1.0, ideal: 1.0, idealStart: 1.0) == 1.0)
+
 print("check-boost-math: all assertions passed")

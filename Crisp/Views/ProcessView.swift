@@ -19,7 +19,7 @@ struct ProcessView: View {
             .pickerStyle(.segmented).labelsHidden()
             TextField("Search", text: $search, prompt: Text(page == .ports ? "Port or name, such as 3000" : "Name")).textFieldStyle(.roundedBorder)
             if page == .ports {
-                ListenerRows(listeners: ports, stop: { stopping = $0 })
+                ListenerRows(listeners: ports, isFiltered: !search.isEmpty, stop: { stopping = $0 })
             } else {
                 ProcessRows(items: items, showsMemory: page == .memory, stop: { stopping = $0 }, quit: { service.stop($0.pids, path: $0.path, name: $0.name, isForced: false) })
             }
@@ -139,11 +139,12 @@ struct ProcessRows: View {
 
 struct ListenerRows: View {
     let listeners: [ProcessService.Listener]
+    let isFiltered: Bool
     let stop: (ProcessStop) -> Void
 
     var body: some View {
         if listeners.isEmpty {
-            Text("No ports in use").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text(!isFiltered ? "No ports in use" : "No results").foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
                 LazyVStack(spacing: 0) {

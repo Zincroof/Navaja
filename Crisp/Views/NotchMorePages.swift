@@ -116,6 +116,10 @@ private struct NotchSpotifyView: View {
                     .buttonStyle(.plain).help("Sign out")
                 }
 
+                if let status = streaming.spotifyStatus {
+                    Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                }
+
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 4) {
                         if !streaming.spotifyQueue.isEmpty {
@@ -127,7 +131,7 @@ private struct NotchSpotifyView: View {
                         if !streaming.spotifyPlaylists.isEmpty {
                             Text("Playlists").font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.6))
                             ForEach(streaming.spotifyPlaylists.prefix(8)) { pl in
-                                spotifyButton(title: pl.name, subtitle: "\(pl.trackCount) tracks", uri: pl.uri)
+                                spotifyButton(title: pl.name, subtitle: pl.trackCount.map { String(localized: "\($0) tracks") } ?? "", uri: pl.uri)
                             }
                         }
                     }
@@ -135,7 +139,10 @@ private struct NotchSpotifyView: View {
             }
         }
         .padding(.vertical, 6)
-        .task { if streaming.isSpotifySignedIn && streaming.spotifyPlaylists.isEmpty { await streaming.refreshSpotify() } }
+        .task {
+            streaming.loadSaved()
+            if streaming.isSpotifySignedIn && streaming.spotifyPlaylists.isEmpty { await streaming.refreshSpotify() }
+        }
     }
 
     private func spotifyButton(title: String, subtitle: String, uri: String) -> some View {
@@ -180,6 +187,10 @@ private struct NotchYouTubeView: View {
                     .buttonStyle(.plain).help("Sign out")
                 }
 
+                if let status = streaming.youtubeStatus {
+                    Text(verbatim: status).font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                }
+
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 4) {
                         if !streaming.youtubeSubscriptions.isEmpty {
@@ -195,7 +206,10 @@ private struct NotchYouTubeView: View {
             }
         }
         .padding(.vertical, 6)
-        .task { if streaming.isYouTubeSignedIn && streaming.youtubeSubscriptions.isEmpty { await streaming.refreshYouTube() } }
+        .task {
+            streaming.loadSaved()
+            if streaming.isYouTubeSignedIn && streaming.youtubeSubscriptions.isEmpty { await streaming.refreshYouTube() }
+        }
     }
 
     private func youtubeRow(_ item: YouTubeItem) -> some View {

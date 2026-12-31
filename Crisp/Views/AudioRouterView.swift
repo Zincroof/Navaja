@@ -49,6 +49,7 @@ struct AudioRouterView: View {
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
+            .fixedSize(horizontal: false, vertical: true)
 
             if showDualBTWarning {
                 HStack(spacing: 8) {

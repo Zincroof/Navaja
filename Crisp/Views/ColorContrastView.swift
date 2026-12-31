@@ -28,6 +28,7 @@ struct ColorContrastView: View {
                     Image(systemName: "arrow.left.arrow.right")
                 }
                 .help("Swap foreground and background")
+                .accessibilityLabel("Swap foreground and background")
                 .padding(.top, 16)
                 colorField(title: "Background", text: $service.backgroundHex, onPick: service.pickBackground)
             }
@@ -74,6 +75,7 @@ struct ColorContrastView: View {
                     Image(systemName: "eyedropper")
                 }
                 .help("Pick color from screen")
+                .accessibilityLabel("Pick color from screen")
             }
         }
     }
@@ -95,6 +97,8 @@ struct ColorContrastView: View {
     private func badge(_ label: String, pass: Bool) -> some View {
         Text(pass ? "\(label): Pass" : "\(label): Fail")
             .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background((pass ? Color.green : Color.red).opacity(0.16), in: Capsule())

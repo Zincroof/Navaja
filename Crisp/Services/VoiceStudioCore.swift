@@ -51,7 +51,7 @@ enum VoiceStudioCore {
         /// High-pass filter frequency in Hz to cut desk rumble / AC hum (60...240 Hz).
         var lowCutHz: Float = 100
         /// Vocal clarity boost around 2.8 kHz (-6...+10 dB).
-        var presenceGainDB: Float = 2.5
+        var presenceGainDB: Float = 2.0
         /// Air/de-ess shelf around 8.5 kHz (-8...+6 dB).
         var airGainDB: Float = 0.0
 

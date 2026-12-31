@@ -17,6 +17,7 @@ struct PodcastView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            SheetHeader(title: "Podcasts", detail: "Stream or download episodes. Your list stays on this Mac.").padding([.horizontal, .top], 14)
             if service.currentEpisode != nil { nowPlaying.padding(14); Divider() }
             Picker("", selection: $tab) {
                 ForEach(Tab.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
@@ -109,7 +110,7 @@ struct PodcastView: View {
                 }
                 ForEach(show.episodes) { episode in
                     HStack {
-                        Button { service.currentEpisodeID == episode.id ? service.togglePlayPause() : service.play(episode: episode, in: show) } label: {
+                        Button { if service.currentEpisodeID == episode.id { service.togglePlayPause() } else { service.play(episode: episode, in: show) } } label: {
                             Image(systemName: service.currentEpisodeID == episode.id && service.isPlaying ? "pause.circle.fill" : "play.circle.fill").font(.title2)
                         }
                         .buttonStyle(.borderless)

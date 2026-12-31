@@ -146,7 +146,6 @@ enum GamerPackCore {
     struct Config: Codable, Equatable, Sendable {
         var isEnabled: Bool = false
         var rumbleIntensity: Double = 0.85
-        var rumbleDisabled: Bool = false
         var lightbarMode: LightbarMode = .batteryLevel
         var lightbarColor: RGBColor = .cyan
         var triggerPreset: TriggerPreset = .off

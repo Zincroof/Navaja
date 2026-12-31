@@ -4,7 +4,7 @@ import Foundation
 import Security
 
 /// Strictly opt-in Spotify & YouTube OAuth 2.0 PKCE integration for the Notch Music page.
-/// Makes zero network requests unless the user explicitly enables the toggle and signs in.
+/// Nothing is read or sent unless the user turns the option on, agrees to go online and signs in.
 @MainActor
 final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticationPresentationContextProviding {
     static let shared = NotchStreamingService()
@@ -38,15 +38,43 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     @Published private(set) var youtubeStatus: String?
 
     private var authSession: ASWebAuthenticationSession?
+    private var authWaiting: OnceContinuation<URL?>?
+    private var spotifyAttempt = 0
+    private var youtubeAttempt = 0
     private var spotifyGeneration = 0
     private var youtubeGeneration = 0
+    private var spotifyRefreshing: Task<Bool, Never>?
+    private var youtubeRefreshing: Task<Bool, Never>?
+    private var loadedSpotify = false
+    private var loadedYouTube = false
+
+    private var spotifyBusy: String { String(localized: "Spotify is busy. Try again in a minute.") }
 
     private override init() {
         super.init()
-        spotifyClientID = readKeychain(Keychain.spotifyClientID) ?? ""
-        isSpotifySignedIn = readKeychain(Keychain.spotifyAccess) != nil
-        youtubeClientID = readKeychain(Keychain.youtubeClientID) ?? ""
-        isYouTubeSignedIn = readKeychain(Keychain.youtubeAccess) != nil
+        loadSaved()
+    }
+
+    /// Reads the Keychain only for the options that are on.
+    func loadSaved() {
+        if NotchService.shared.showsSpotify, !loadedSpotify {
+            loadedSpotify = true
+            spotifyClientID = readKeychain(Keychain.spotifyClientID) ?? ""
+            isSpotifySignedIn = readKeychain(Keychain.spotifyAccess) != nil
+        }
+        if NotchService.shared.showsYouTube, !loadedYouTube {
+            loadedYouTube = true
+            youtubeClientID = readKeychain(Keychain.youtubeClientID) ?? ""
+            isYouTubeSignedIn = readKeychain(Keychain.youtubeAccess) != nil
+        }
+    }
+
+    private var canUseSpotify: Bool {
+        NotchService.shared.showsSpotify && isSpotifySignedIn && OnlineNotice.spotify.isAccepted
+    }
+
+    private var canUseYouTube: Bool {
+        NotchService.shared.showsYouTube && isYouTubeSignedIn && OnlineNotice.youtube.isAccepted
     }
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
@@ -61,6 +89,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             spotifyStatus = "Enter your Spotify Client ID first."
             return
         }
+        guard OnlineNotice.spotify.accept() else { return }
         _ = saveKeychain(clientID, account: Keychain.spotifyClientID)
 
         guard let verifier = NotchStreamingCore.generatePKCEVerifier() else {
@@ -75,9 +104,13 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         }
 
         spotifyStatus = "Waiting for Spotify sign-in…"
-        guard let callback = await startWebAuth(url: url),
+        spotifyAttempt += 1
+        let attempt = spotifyAttempt
+        let callback = await startWebAuth(url: url, scheme: NotchStreamingCore.oauthCallbackScheme)
+        guard let callback,
               let code = NotchStreamingCore.extractOAuthCode(from: callback, expectedState: state) else {
-            spotifyStatus = "Spotify sign-in cancelled."
+            // A newer sign-in for the same account owns the status now.
+            if attempt == spotifyAttempt { spotifyStatus = "Spotify sign-in cancelled." }
             return
         }
 
@@ -121,6 +154,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
 
     func signOutSpotify() {
         spotifyGeneration += 1
+        spotifyRefreshing = nil
         deleteKeychain(Keychain.spotifyAccess)
         deleteKeychain(Keychain.spotifyRefresh)
         isSpotifySignedIn = false
@@ -133,10 +167,21 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     func refreshSpotify() async {
-        guard NotchService.shared.showsSpotify, isSpotifySignedIn else { return }
+        guard canUseSpotify else {
+            if NotchService.shared.showsSpotify, isSpotifySignedIn {
+                spotifyStatus = String(localized: "Sign out and sign in again to go online.")
+            }
+            return
+        }
         let gen = spotifyGeneration
-        if let queueData = await spotifyRequest(path: "/v1/me/player/queue") {
-            guard gen == spotifyGeneration, isSpotifySignedIn else { return }
+        let queue = await spotifyRequest(path: "/v1/me/player/queue")
+        guard gen == spotifyGeneration else { return }
+        if queue.status == 429 {
+            spotifyStatus = spotifyBusy
+            return
+        }
+        if let queueData = queue.data {
+            if spotifyStatus == spotifyBusy { spotifyStatus = nil }
             let parsed = SpotifyParser.parseQueue(queueData)
             if parsed.current?.id != spotifyCurrent?.id {
                 spotifyIsLiked = false
@@ -144,43 +189,56 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             spotifyCurrent = parsed.current
             spotifyQueue = Array(parsed.queue.prefix(15))
             if let cur = parsed.current,
-               let likedData = await spotifyRequest(path: "/v1/me/tracks/contains?ids=\(cur.id)"),
-               gen == spotifyGeneration, isSpotifySignedIn,
+               let path = NotchStreamingCore.spotifyLibraryPath(uris: [cur.uri], contains: true),
+               let likedData = await spotifyRequest(path: path).data,
+               gen == spotifyGeneration,
                let arr = try? JSONSerialization.jsonObject(with: likedData) as? [Bool],
                let first = arr.first {
                 spotifyIsLiked = first
             }
         }
-        if let plData = await spotifyRequest(path: "/v1/me/playlists?limit=15"),
-           gen == spotifyGeneration, isSpotifySignedIn {
-            spotifyPlaylists = SpotifyParser.parsePlaylists(plData)
+        let playlists = await spotifyRequest(path: "/v1/me/playlists?limit=15")
+        guard gen == spotifyGeneration else { return }
+        if playlists.status == 429 { spotifyStatus = spotifyBusy }
+        if let data = playlists.data {
+            spotifyPlaylists = SpotifyParser.parsePlaylists(data)
         }
     }
 
     func toggleSpotifyLike() async {
-        guard NotchService.shared.showsSpotify, isSpotifySignedIn, let cur = spotifyCurrent else { return }
-        let method = spotifyIsLiked ? "DELETE" : "PUT"
-        if await spotifyRequest(path: "/v1/me/tracks?ids=\(cur.id)", method: method) != nil {
-            spotifyIsLiked.toggle()
-            spotifyStatus = spotifyIsLiked ? "Saved to Liked Songs." : "Removed from Liked Songs."
+        guard canUseSpotify, let cur = spotifyCurrent,
+              let path = NotchStreamingCore.spotifyLibraryPath(uris: [cur.uri]) else { return }
+        let gen = spotifyGeneration
+        let like = !spotifyIsLiked
+        let reply = await spotifyRequest(path: path, method: like ? "PUT" : "DELETE")
+        guard gen == spotifyGeneration else { return }
+        if reply.data != nil {
+            if spotifyCurrent?.id == cur.id { spotifyIsLiked = like }
+            spotifyStatus = like ? "Saved to Liked Songs." : "Removed from Liked Songs."
+        } else {
+            spotifyStatus = reply.status == 429 ? spotifyBusy : String(localized: "Could not update Liked Songs.")
         }
     }
 
     func playSpotifyURI(_ uri: String) async {
-        guard NotchService.shared.showsSpotify, isSpotifySignedIn else { return }
-        let payload: [String: Any] = uri.contains(":track:") ? ["uris": [uri]] : ["context_uri": uri]
-        guard let body = try? JSONSerialization.data(withJSONObject: payload) else { return }
-        if await spotifyRequest(path: "/v1/me/player/play", method: "PUT", body: body) != nil {
+        guard canUseSpotify, let body = NotchStreamingCore.spotifyPlayBody(uri: uri) else { return }
+        let gen = spotifyGeneration
+        let reply = await spotifyRequest(path: "/v1/me/player/play", method: "PUT", body: body)
+        guard gen == spotifyGeneration else { return }
+        switch reply.status {
+        case 200...299:
             spotifyStatus = "Playing on Spotify."
             try? await Task.sleep(for: .milliseconds(350))
             await refreshSpotify()
-        } else {
-            spotifyStatus = "Open Spotify on this Mac to start playback."
+        case 403: spotifyStatus = String(localized: "Spotify Premium is needed to play from here.")
+        case 429: spotifyStatus = spotifyBusy
+        case 404: spotifyStatus = "Open Spotify on this Mac to start playback."
+        default: spotifyStatus = String(localized: "Could not reach Spotify.")
         }
     }
 
     func searchSpotify(_ query: String) async {
-        guard NotchService.shared.showsSpotify, isSpotifySignedIn else { return }
+        guard canUseSpotify else { return }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             spotifySearchResults = []
@@ -194,14 +252,19 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             URLQueryItem(name: "limit", value: "10")
         ]
         guard let pathWithQuery = comps.string else { return }
-        if let data = await spotifyRequest(path: pathWithQuery) {
+        let gen = spotifyGeneration
+        let reply = await spotifyRequest(path: pathWithQuery)
+        guard gen == spotifyGeneration else { return }
+        if reply.status == 429 { spotifyStatus = spotifyBusy }
+        if let data = reply.data {
             spotifySearchResults = SpotifyParser.parseSearchTracks(data)
         }
     }
 
-    private func spotifyRequest(path: String, method: String = "GET", body: Data? = nil, allowRefresh: Bool = true) async -> Data? {
-        guard let token = readKeychain(Keychain.spotifyAccess),
-              let url = URL(string: "https://api.spotify.com\(path)") else { return nil }
+    /// `data` is set only on success. `status` is 0 when nothing came back.
+    private func spotifyRequest(path: String, method: String = "GET", body: Data? = nil, allowRefresh: Bool = true) async -> (data: Data?, status: Int) {
+        guard canUseSpotify, let token = readKeychain(Keychain.spotifyAccess),
+              let url = URL(string: "https://api.spotify.com\(path)") else { return (nil, 0) }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.timeoutInterval = 12
@@ -211,17 +274,30 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
             req.httpBody = body
         }
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              let http = resp as? HTTPURLResponse else { return nil }
+              let http = resp as? HTTPURLResponse else { return (nil, 0) }
         if http.statusCode == 401 && allowRefresh {
-            if await refreshSpotifyAccessToken() {
+            // Another request may have renewed the token while this one was on its way.
+            var renewed = readKeychain(Keychain.spotifyAccess) != token
+            if !renewed { renewed = await refreshSpotifyAccessToken() }
+            if renewed {
                 return await spotifyRequest(path: path, method: method, body: body, allowRefresh: false)
             }
-            return nil
+            return (nil, 401)
         }
-        return (200...299).contains(http.statusCode) ? data : nil
+        return ((200...299).contains(http.statusCode) ? data : nil, http.statusCode)
     }
 
     private func refreshSpotifyAccessToken() async -> Bool {
+        if let spotifyRefreshing { return await spotifyRefreshing.value }
+        let gen = spotifyGeneration
+        let task = Task { await renewSpotifyToken() }
+        spotifyRefreshing = task
+        let renewed = await task.value
+        if gen == spotifyGeneration { spotifyRefreshing = nil }
+        return renewed
+    }
+
+    private func renewSpotifyToken() async -> Bool {
         let gen = spotifyGeneration
         guard let refresh = readKeychain(Keychain.spotifyRefresh),
               let clientID = readKeychain(Keychain.spotifyClientID), !clientID.isEmpty else { return false }
@@ -235,7 +311,13 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         ])
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               gen == spotifyGeneration, isSpotifySignedIn,
-              let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
+              let http = resp as? HTTPURLResponse else { return false }
+        if http.statusCode == 400 || http.statusCode == 401 {
+            signOutSpotify()
+            spotifyStatus = String(localized: "Sign in to Spotify again.")
+            return false
+        }
+        guard (200...299).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let newAccess = json["access_token"] as? String else { return false }
         guard saveKeychain(newAccess, account: Keychain.spotifyAccess) else { return false }
@@ -248,11 +330,12 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     // MARK: - YouTube OAuth & API
 
     func signInYouTube() async {
-        let clientID = youtubeClientID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clientID.isEmpty else {
-            youtubeStatus = "Enter your Google OAuth Client ID first."
+        guard let client = NotchStreamingCore.googleClient(youtubeClientID) else {
+            youtubeStatus = String(localized: "That is not a Google Client ID. It ends in .apps.googleusercontent.com.")
             return
         }
+        let clientID = client.id
+        guard OnlineNotice.youtube.accept() else { return }
         _ = saveKeychain(clientID, account: Keychain.youtubeClientID)
 
         guard let verifier = NotchStreamingCore.generatePKCEVerifier() else {
@@ -267,9 +350,13 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         }
 
         youtubeStatus = "Waiting for Google sign-in…"
-        guard let callback = await startWebAuth(url: url),
-              let code = NotchStreamingCore.extractOAuthCode(from: callback, expectedState: state) else {
-            youtubeStatus = "Google sign-in cancelled."
+        youtubeAttempt += 1
+        let attempt = youtubeAttempt
+        let callback = await startWebAuth(url: url, scheme: client.scheme)
+        guard let callback,
+              let code = NotchStreamingCore.extractOAuthCode(from: callback, expectedState: state, expectedScheme: client.scheme) else {
+            // A newer sign-in for the same account owns the status now.
+            if attempt == youtubeAttempt { youtubeStatus = "Google sign-in cancelled." }
             return
         }
 
@@ -279,7 +366,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         req.httpBody = NotchStreamingCore.formURLEncoded([
             ("grant_type", "authorization_code"),
             ("code", code),
-            ("redirect_uri", NotchStreamingCore.oauthRedirectURI),
+            ("redirect_uri", client.redirectURI),
             ("client_id", clientID),
             ("code_verifier", verifier)
         ])
@@ -313,6 +400,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
 
     func signOutYouTube() {
         youtubeGeneration += 1
+        youtubeRefreshing = nil
         deleteKeychain(Keychain.youtubeAccess)
         deleteKeychain(Keychain.youtubeRefresh)
         isYouTubeSignedIn = false
@@ -323,7 +411,12 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     func refreshYouTube() async {
-        guard NotchService.shared.showsYouTube, isYouTubeSignedIn else { return }
+        guard canUseYouTube else {
+            if NotchService.shared.showsYouTube, isYouTubeSignedIn {
+                youtubeStatus = String(localized: "Sign out and sign in again to go online.")
+            }
+            return
+        }
         let gen = youtubeGeneration
         if let subData = await youtubeRequest(path: "/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=15"),
            gen == youtubeGeneration, isYouTubeSignedIn {
@@ -336,7 +429,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     func searchYouTube(_ query: String) async {
-        guard NotchService.shared.showsYouTube, isYouTubeSignedIn else { return }
+        guard canUseYouTube else { return }
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             youtubeSearchResults = []
@@ -357,7 +450,7 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     private func youtubeRequest(path: String, allowRefresh: Bool = true) async -> Data? {
-        guard let token = readKeychain(Keychain.youtubeAccess),
+        guard canUseYouTube, let token = readKeychain(Keychain.youtubeAccess),
               let url = URL(string: "https://www.googleapis.com\(path)") else { return nil }
         var req = URLRequest(url: url)
         req.timeoutInterval = 12
@@ -365,7 +458,9 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               let http = resp as? HTTPURLResponse else { return nil }
         if http.statusCode == 401 && allowRefresh {
-            if await refreshYouTubeAccessToken() {
+            var renewed = readKeychain(Keychain.youtubeAccess) != token
+            if !renewed { renewed = await refreshYouTubeAccessToken() }
+            if renewed {
                 return await youtubeRequest(path: path, allowRefresh: false)
             }
             return nil
@@ -374,6 +469,16 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
     }
 
     private func refreshYouTubeAccessToken() async -> Bool {
+        if let youtubeRefreshing { return await youtubeRefreshing.value }
+        let gen = youtubeGeneration
+        let task = Task { await renewYouTubeToken() }
+        youtubeRefreshing = task
+        let renewed = await task.value
+        if gen == youtubeGeneration { youtubeRefreshing = nil }
+        return renewed
+    }
+
+    private func renewYouTubeToken() async -> Bool {
         let gen = youtubeGeneration
         guard let refresh = readKeychain(Keychain.youtubeRefresh),
               let clientID = readKeychain(Keychain.youtubeClientID), !clientID.isEmpty else { return false }
@@ -387,7 +492,13 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
         ])
         guard let (data, resp) = try? await URLSession.shared.data(for: req),
               gen == youtubeGeneration, isYouTubeSignedIn,
-              let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode),
+              let http = resp as? HTTPURLResponse else { return false }
+        if http.statusCode == 400 || http.statusCode == 401 {
+            signOutYouTube()
+            youtubeStatus = String(localized: "Sign in to YouTube again.")
+            return false
+        }
+        guard (200...299).contains(http.statusCode),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let newAccess = json["access_token"] as? String else { return false }
         return saveKeychain(newAccess, account: Keychain.youtubeAccess)
@@ -395,25 +506,34 @@ final class NotchStreamingService: NSObject, ObservableObject, ASWebAuthenticati
 
     // MARK: - ASWebAuthenticationSession & Keychain
 
-    private func startWebAuth(url: URL) async -> URL? {
-        await withCheckedContinuation { continuation in
+    private func startWebAuth(url: URL, scheme: String) async -> URL? {
+        // cancel() may not call the old handler, so end that wait here.
+        authSession?.cancel()
+        authWaiting?.resume(nil)
+        return await withCheckedContinuation { continuation in
+            let waiting = OnceContinuation<URL?>(continuation)
             let session = ASWebAuthenticationSession(
                 url: url,
-                callbackURLScheme: NotchStreamingCore.oauthCallbackScheme
-            ) { [weak self] callbackURL, _ in
-                Task { @MainActor in
-                    self?.authSession = nil
-                    continuation.resume(returning: callbackURL)
-                }
+                callbackURLScheme: scheme
+            ) { @Sendable [weak self] callbackURL, _ in
+                waiting.resume(callbackURL)
+                Task { @MainActor in self?.endWebAuth(waiting) }
             }
             session.presentationContextProvider = self
             session.prefersEphemeralWebBrowserSession = false
-            self.authSession = session
+            authSession = session
+            authWaiting = waiting
             if !session.start() {
-                self.authSession = nil
-                continuation.resume(returning: nil)
+                waiting.resume(nil)
+                endWebAuth(waiting)
             }
         }
+    }
+
+    private func endWebAuth(_ waiting: OnceContinuation<URL?>) {
+        guard authWaiting === waiting else { return }
+        authWaiting = nil
+        authSession = nil
     }
 
     private func saveKeychain(_ value: String, account: String) -> Bool {

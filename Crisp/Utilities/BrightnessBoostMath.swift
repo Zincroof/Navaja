@@ -31,6 +31,27 @@ enum BrightnessBoostMath {
         min(max(value, minCalibrationFactor), maxCalibrationFactor)
     }
 
+    /// Externals go higher than the built-in: their ceiling starts at externalBoostCeilingLuminance.
+    static func calibrationRange(isBuiltin: Bool) -> ClosedRange<Double> {
+        minCalibrationFactor...(isBuiltin ? maxCalibrationFactor : externalBoostCeilingLuminance)
+    }
+
+    static func defaultCeiling(isBuiltin: Bool) -> Double {
+        isBuiltin ? maxFullscreenEDRFactor : externalBoostCeilingLuminance
+    }
+
+    /// Overlay multiplier while calibrating: the asked-for factor, held to what the panel gives now.
+    static func previewFactor(requested: Double, currentEDR: Double) -> Double {
+        guard currentEDR > hdrReadyThreshold else { return pendingHDRBrightnessFactor }
+        return min(clampedCalibrationFactor(requested), currentEDR)
+    }
+
+    /// Eases the factor on screen (`start`) to 1 along the ideal curve, so turning off never jumps.
+    static func collapseFactor(start: Double, ideal: Double, idealStart: Double) -> Double {
+        guard idealStart > 1 else { return 1.0 }
+        return 1 + (start - 1) * min(max((ideal - 1) / (idealStart - 1), 0), 1)
+    }
+
     /// Overlay multiplier for brightness above 100: maps exponentially onto
     /// 1.0...min(currentEDR, calibratedCeiling), since perceived luminance
     /// is roughly logarithmic. Below hdrReadyThreshold, uses the pending nudge
@@ -61,11 +82,19 @@ enum BrightnessBoostMath {
     static let externalDisplayGamma = 2.2
 
     /// Exponential over the boost region like overlayFactor, but against the
-    /// fixed calibrated luminance ceiling, never live headroom. Returns the
+    /// calibrated luminance ceiling, never live headroom. Returns the
     /// encoded-domain table scale (k^2.2 relation, see docs/brightness-notes.md).
-    static func externalBoostFactor(brightness: Double, sliderMax: Double) -> Double {
+    static func externalBoostFactor(
+        brightness: Double, sliderMax: Double, ceiling: Double = externalBoostCeilingLuminance
+    ) -> Double {
         guard brightness > 100, sliderMax > 100 else { return 1.0 }
         let t = min(1.0, (brightness - 100) / (sliderMax - 100))
-        return pow(pow(externalBoostCeilingLuminance, 1.0 / externalDisplayGamma), t)
+        return pow(externalTableScale(ceiling), t)
+    }
+
+    /// The table scale that gives a linear luminance factor.
+    static func externalTableScale(_ luminance: Double) -> Double {
+        let range = calibrationRange(isBuiltin: false)
+        return pow(min(max(luminance, range.lowerBound), range.upperBound), 1.0 / externalDisplayGamma)
     }
 }

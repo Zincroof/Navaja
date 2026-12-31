@@ -22,9 +22,10 @@ struct SkylightView: View {
                         .foregroundStyle(service.config.isEnabled ? Color.orange : Color.secondary)
                 }
                 Spacer()
-                Toggle("", isOn: $service.config.isEnabled)
+                Toggle("Windowless-Room Skylight", isOn: $service.config.isEnabled)
                     .labelsHidden()
                     .toggleStyle(.switch)
+                SheetDoneButton()
             }
 
             // 24-hour solar arc visualization

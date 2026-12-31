@@ -28,7 +28,8 @@ final class NotchNotificationsService: ObservableObject {
     private var isWanted = false
     private var observer: AXObserver?
     private var watching: [AnyCancellable] = []
-    private var ended: AnyCancellable?
+    private var ended: DispatchSourceProcess?
+    private var restart: Task<Void, Never>?
     private var reading: Task<Void, Never>?
     private var dismissTask: Task<Void, Never>?
 
@@ -102,12 +103,20 @@ final class NotchNotificationsService: ObservableObject {
         CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(new), .commonModes)
         observer = new
         // macOS starts it again when it ends.
-        ended = center.publisher(for: \.isTerminated).filter { $0 }.delay(for: 3, scheduler: DispatchQueue.main).sink { [weak self] _ in
+        // Watched by number: observing the NSRunningApplication crashes once nothing else holds it.
+        let source = DispatchSource.makeProcessSource(identifier: center.processIdentifier, eventMask: .exit, queue: .main)
+        source.setEventHandler { [weak self] in
             MainActor.assumeIsolated {
                 self?.detach()
-                self?.attach()
+                self?.restart = Task {
+                    try? await Task.sleep(for: .seconds(3))
+                    guard !Task.isCancelled else { return }
+                    self?.attach()
+                }
             }
         }
+        source.resume()
+        ended = source
         readSoon()
     }
 
@@ -116,6 +125,9 @@ final class NotchNotificationsService: ObservableObject {
         reading = nil
         dismissTask?.cancel()
         dismissTask = nil
+        restart?.cancel()
+        restart = nil
+        ended?.cancel()
         if let observer { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes) }
         (observer, ended, seen) = (nil, nil, [])
     }

@@ -111,6 +111,8 @@ final class SoundService: ObservableObject {
     func stop() {
         pending?.cancel()
         proving?.cancel()
+        proving = nil
+        seemsBlocked = false
         routes = [:]
         listen(false)
     }
@@ -306,7 +308,7 @@ final class SoundService: ObservableObject {
         guard isNeeded else { return stop() }
         listen(true)
         readOutputs()
-        guard let current, let device = devices[current.id] else { routes = [:]; return }
+        guard let current, let device = devices[current.id] else { routes = [:]; seemsBlocked = false; return }
         if watchedDevice != device {
             watch(watchedDevice, device, kAudioDevicePropertyNominalSampleRate)
             watchedDevice = device
@@ -353,6 +355,7 @@ final class SoundService: ObservableObject {
             tune(route, key)
             routes[key] = route
         }
+        if routes.isEmpty { seemsBlocked = false }
         if !isProven, !routes.isEmpty { prove() }
         // Ends what only waits out its pause.
         let resting = Set(lastPlayed.filter { now.timeIntervalSince($0.value) < grace }.keys).subtracting(playing).subtracting(others ? [""] : [])
@@ -400,7 +403,10 @@ final class SoundService: ObservableObject {
                 }
                 try? await Task.sleep(nanoseconds: waited < 100 ? 100_000_000 : 1_000_000_000)
             }
-            self?.proving = nil
+            // A cancelled run was already cleared by stop(), and may have a successor.
+            guard !Task.isCancelled, let self else { return }
+            if self.routes.isEmpty { self.seemsBlocked = false }
+            self.proving = nil
         }
     }
 

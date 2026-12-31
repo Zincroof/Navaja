@@ -18,8 +18,11 @@ final class AlwaysOnTopService: ObservableObject {
 
     @Published var config: AlwaysOnTopConfig {
         didSet {
-            config.opacity = AlwaysOnTopCore.clampedOpacity(config.opacity)
-            config.fps = AlwaysOnTopCore.clampedFPS(config.fps)
+            // Set again only when something changed: this runs again for every set, without end otherwise.
+            var valid = config
+            valid.opacity = AlwaysOnTopCore.clampedOpacity(valid.opacity)
+            valid.fps = AlwaysOnTopCore.clampedFPS(valid.fps)
+            if valid != config { config = valid }
             if let data = try? JSONEncoder().encode(config) {
                 UserDefaults.standard.set(data, forKey: Keys.config)
             }
@@ -32,10 +35,14 @@ final class AlwaysOnTopService: ObservableObject {
     }
 
     @Published private(set) var candidates: [PinnedWindowTarget] = []
-    @Published private(set) var pinned: [PinnedWindowTarget] = []
+    @Published private(set) var pinned: [PinnedWindowTarget] = [] {
+        didSet { updateMonitoring() }
+    }
     @Published private(set) var statusMessage: String?
 
     private var panels: [CGWindowID: PinnedWindowPanel] = [:]
+    private var monitor: Task<Void, Never>?
+    private var terminationObserver: NSObjectProtocol?
 
     private init() {
         if let data = UserDefaults.standard.data(forKey: Keys.config),
@@ -93,25 +100,13 @@ final class AlwaysOnTopService: ObservableObject {
         switch config.mode {
         case .livePIP:
             guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
-                statusMessage = "Grant Screen Recording in System Settings for Live Floating Preview, or switch to Focus Raise mode."
+                config.mode = .focusRaise
+                pin(target)
+                statusMessage = Self.noRecordingMessage
                 return
             }
-            let screen = NSScreen.main?.visibleFrame ?? NSScreen.screens.first?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
-            let frame = AlwaysOnTopCore.panelFrame(for: target.bounds.size, visibleScreen: screen, existingCount: panels.count)
-            let panel = PinnedWindowPanel(
-                target: target,
-                initialFrame: frame,
-                config: config,
-                onFocusSource: { [weak self] in self?.focusSourceWindow(target) },
-                onClose: { [weak self] in
-                    self?.panels.removeValue(forKey: target.windowID)
-                    self?.pinned.removeAll { $0.windowID == target.windowID }
-                }
-            )
-            panels[target.windowID] = panel
             pinned.append(target)
-            panel.orderFrontRegardless()
-            panel.refreshCapture()
+            openPanel(for: target)
             statusMessage = "Pinned \(target.displayLabel) on top."
 
         case .focusRaise:
@@ -121,9 +116,34 @@ final class AlwaysOnTopService: ObservableObject {
         }
     }
 
+    private static var noRecordingMessage: String {
+        String(localized: "Screen Recording is off, so Focus Raise is used. Allow it in System Settings for live previews.")
+    }
+
+    private func openPanel(for target: PinnedWindowTarget) {
+        let screen = NSScreen.main?.visibleFrame ?? NSScreen.screens.first?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
+        let frame = AlwaysOnTopCore.panelFrame(for: target.bounds.size, visibleScreen: screen, existingCount: panels.count)
+        let panel = PinnedWindowPanel(
+            target: target,
+            initialFrame: frame,
+            config: config,
+            onFocusSource: { [weak self] in self?.focusSourceWindow(target) },
+            onClose: { [weak self] failed in
+                self?.panels.removeValue(forKey: target.windowID)
+                self?.pinned.removeAll { $0.windowID == target.windowID }
+                if failed {
+                    self?.statusMessage = String(localized: "The preview of \(target.displayLabel) stopped, so it was unpinned.")
+                }
+            }
+        )
+        panels[target.windowID] = panel
+        panel.orderFrontRegardless()
+        panel.refreshCapture()
+    }
+
     func unpin(_ windowID: CGWindowID) {
         if let panel = panels.removeValue(forKey: windowID) {
-            panel.close()
+            panel.closeWithoutCallback()
         }
         pinned.removeAll { $0.windowID == windowID }
     }
@@ -132,7 +152,7 @@ final class AlwaysOnTopService: ObservableObject {
         let allPanels = Array(panels.values)
         panels.removeAll()
         pinned.removeAll()
-        allPanels.forEach { $0.close() }
+        allPanels.forEach { $0.closeWithoutCallback() }
     }
 
     func raiseAllPinned() {
@@ -201,27 +221,55 @@ final class AlwaysOnTopService: ObservableObject {
         case .livePIP:
             guard !pinned.isEmpty else { return }
             guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
-                statusMessage = "Grant Screen Recording in System Settings to show live floating previews."
+                config.mode = .focusRaise
+                statusMessage = Self.noRecordingMessage
                 return
             }
-            let screen = NSScreen.main?.visibleFrame ?? NSScreen.screens.first?.visibleFrame ?? CGRect(x: 0, y: 0, width: 1280, height: 800)
             for target in pinned where panels[target.windowID] == nil {
-                let frame = AlwaysOnTopCore.panelFrame(for: target.bounds.size, visibleScreen: screen, existingCount: panels.count)
-                let panel = PinnedWindowPanel(
-                    target: target,
-                    initialFrame: frame,
-                    config: config,
-                    onFocusSource: { [weak self] in self?.focusSourceWindow(target) },
-                    onClose: { [weak self] in
-                        self?.panels.removeValue(forKey: target.windowID)
-                        self?.pinned.removeAll { $0.windowID == target.windowID }
-                    }
-                )
-                panels[target.windowID] = panel
-                panel.orderFrontRegardless()
-                panel.refreshCapture()
+                openPanel(for: target)
             }
             statusMessage = "Opened live floating previews for \(pinned.count) pinned \(pinned.count == 1 ? "window" : "windows")."
+        }
+    }
+
+    // Runs only while something is pinned.
+    private func updateMonitoring() {
+        let center = NSWorkspace.shared.notificationCenter
+        if pinned.isEmpty {
+            monitor?.cancel()
+            monitor = nil
+            if let terminationObserver { center.removeObserver(terminationObserver) }
+            terminationObserver = nil
+            return
+        }
+        guard monitor == nil else { return }
+        terminationObserver = center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            guard let pid = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier else { return }
+            MainActor.assumeIsolated { self?.unpinWindows(ofPID: pid) }
+        }
+        monitor = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled, let self else { return }
+                self.unpinClosedWindows()
+            }
+        }
+    }
+
+    private func unpinWindows(ofPID pid: pid_t) {
+        for target in pinned where target.ownerPID == pid {
+            unpin(target.windowID)
+            statusMessage = String(localized: "Unpinned \(target.displayLabel): its app quit.")
+        }
+    }
+
+    private func unpinClosedWindows() {
+        // All windows, so minimised ones and those on other desktops still count.
+        let info = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]] ?? []
+        let existing = Set(info.compactMap { $0[kCGWindowNumber as String] as? CGWindowID })
+        for target in AlwaysOnTopCore.closedWindows(pinned: pinned, existing: existing) {
+            unpin(target.windowID)
+            statusMessage = String(localized: "Unpinned \(target.displayLabel): its window closed.")
         }
     }
 
@@ -279,7 +327,8 @@ private final class PinnedWindowContentView: NSView {
 
 private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
     private let target: PinnedWindowTarget
-    private let onClose: () -> Void
+    private let onClose: (_ failed: Bool) -> Void
+    private var failed = false
     private var suppressCloseCallback = false
     private var receiver: WindowFrameReceiver?
     private var stream: SCStream?
@@ -291,7 +340,7 @@ private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
         initialFrame: CGRect,
         config: AlwaysOnTopConfig,
         onFocusSource: @escaping () -> Void,
-        onClose: @escaping () -> Void
+        onClose: @escaping (_ failed: Bool) -> Void
     ) {
         self.target = target
         self.onClose = onClose
@@ -315,7 +364,7 @@ private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
         contentMinSize = CGSize(width: 160, height: max(100, 160 * aspect.height / aspect.width))
         delegate = self
 
-        let receiver = WindowFrameReceiver { [weak self] in self?.close() }
+        let receiver = WindowFrameReceiver { [weak self] in self?.closeFailed() }
         self.receiver = receiver
         let view = PinnedWindowContentView(frame: CGRect(origin: .zero, size: initialFrame.size))
         view.layer = receiver.layer
@@ -362,15 +411,17 @@ private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
                 }
             } catch {
                 Logger(subsystem: "com.crisp.app", category: "always-on-top").error("Window capture failed: \(error.localizedDescription, privacy: .public)")
-                if wanted { close() }
+                if wanted { closeFailed() }
             }
         }
     }
 
     private func begin() async throws {
         let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: false)
-        guard isVisible, let receiver, let scWindow = content.windows.first(where: { $0.windowID == target.windowID }) else {
-            return close()
+        // Closed or hidden meanwhile: nothing to capture for.
+        guard isVisible, !suppressCloseCallback, let receiver else { return }
+        guard let scWindow = content.windows.first(where: { $0.windowID == target.windowID }) else {
+            return closeFailed()
         }
         let filter = SCContentFilter(desktopIndependentWindow: scWindow)
         let stream = SCStream(filter: filter, configuration: configuration(), delegate: receiver)
@@ -394,6 +445,12 @@ private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
     func windowDidEndLiveResize(_ notification: Notification) { refreshCapture() }
     func windowDidChangeBackingProperties(_ notification: Notification) { refreshCapture() }
 
+    private func closeFailed() {
+        guard !suppressCloseCallback else { return }
+        failed = true
+        close()
+    }
+
     func closeWithoutCallback() {
         suppressCloseCallback = true
         close()
@@ -413,7 +470,9 @@ private final class PinnedWindowPanel: NSPanel, NSWindowDelegate {
             self.receiver = nil
         }
         if !suppressCloseCallback {
-            onClose()
+            // Once only: a late second close must not remove a newer pin of the same window.
+            suppressCloseCallback = true
+            onClose(failed)
         }
     }
 }

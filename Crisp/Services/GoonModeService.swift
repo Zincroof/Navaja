@@ -23,7 +23,9 @@ final class GoonModeService: ObservableObject {
     @Published private(set) var alertMessage: String?
     @Published var config: GoonModeCore.Config {
         didSet {
-            config.targetDimLevel = GoonModeCore.clampDimLevel(config.targetDimLevel)
+            // Set again only when something changed: this runs again for every set, without end otherwise.
+            let level = GoonModeCore.clampDimLevel(config.targetDimLevel)
+            if level != config.targetDimLevel { config.targetDimLevel = level }
             saveConfig()
             syncAutoDetectTimer()
             if isActive && oldValue.targetDimLevel != config.targetDimLevel {

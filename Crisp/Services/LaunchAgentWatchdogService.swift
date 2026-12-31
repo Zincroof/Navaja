@@ -86,7 +86,7 @@ final class LaunchAgentWatchdogService: ObservableObject {
         let src = DispatchSource.makeFileSystemObjectSource(
             fileDescriptor: fd,
             eventMask: [.write, .rename, .extend],
-            queue: DispatchQueue.global(qos: .utility)
+            queue: .main  // the handlers below belong to the main actor
         )
         src.setEventHandler { [weak self] in
             Task { @MainActor in

@@ -45,6 +45,11 @@ final class GamerPackService: ObservableObject {
     @Published private(set) var lastStatus: String?
 
     private var controllerObservers: [NSObjectProtocol] = []
+    private var screenObserver: NSObjectProtocol?
+    private var accessObserver: NSObjectProtocol?
+    private var batteryTask: Task<Void, Never>?
+    /// Lightbar colors from before, put back when this is turned off.
+    private var originalLights: [ObjectIdentifier: GCColor] = [:]
     private var whisperedControllers: Set<String> = []
     private var crosshairWindow: NSWindow?
     private var exitGuardTap: CFMachPort?
@@ -69,6 +74,7 @@ final class GamerPackService: ObservableObject {
     }
 
     func stopOnQuit() {
+        guard config.isEnabled else { return }
         teardownAll()
     }
 
@@ -82,6 +88,8 @@ final class GamerPackService: ObservableObject {
             return
         }
         installControllerObserversIfNeeded()
+        installSystemObserversIfNeeded()
+        startBatteryWatchIfNeeded()
         refreshControllers()
         updateCrosshairWindow()
         updateExitGuardTap()
@@ -96,7 +104,14 @@ final class GamerPackService: ObservableObject {
             }
         }
         removeControllerObservers()
+        removeSystemObservers()
+        batteryTask?.cancel()
+        batteryTask = nil
         resetDualSenseTriggers()
+        for gc in GCController.controllers() {
+            if let color = originalLights[ObjectIdentifier(gc)] { gc.light?.color = color }
+        }
+        originalLights = [:]
         controllers = []
         whisperedControllers = []
         stopHapticEngine()
@@ -128,6 +143,44 @@ final class GamerPackService: ObservableObject {
     private func removeControllerObservers() {
         controllerObservers.forEach { NotificationCenter.default.removeObserver($0) }
         controllerObservers.removeAll()
+    }
+
+    /// GameController posts nothing when a battery drains, so look once a minute.
+    private func startBatteryWatchIfNeeded() {
+        guard batteryTask == nil else { return }
+        batteryTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled, let self else { return }
+                if !self.controllers.isEmpty { self.refreshControllers() }
+            }
+        }
+    }
+
+    /// The crosshair follows screen changes; the exit guard starts when Accessibility is allowed later.
+    private func installSystemObserversIfNeeded() {
+        guard screenObserver == nil else { return }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateCrosshairWindow() }
+        }
+        accessObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"), object: nil, queue: .main
+        ) { [weak self] _ in
+            // The new answer is not there yet when the notification arrives.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                self?.updateExitGuardTap()
+            }
+        }
+    }
+
+    private func removeSystemObservers() {
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        if let accessObserver { DistributedNotificationCenter.default().removeObserver(accessObserver) }
+        screenObserver = nil
+        accessObserver = nil
     }
 
     func refreshControllers() {
@@ -183,6 +236,8 @@ final class GamerPackService: ObservableObject {
 
     private func applyLightbar(to controller: GCController, batteryLevel: Float?) {
         guard let light = controller.light else { return }
+        let id = ObjectIdentifier(controller)
+        if originalLights[id] == nil { originalLights[id] = light.color }
         let rgb: GamerPackCore.RGBColor
         switch config.lightbarMode {
         case .off:
@@ -224,10 +279,6 @@ final class GamerPackService: ObservableObject {
 
     func testHaptics() {
         guard config.isEnabled else { return }
-        guard !config.rumbleDisabled else {
-            lastStatus = String(localized: "Rumble is muted in settings.")
-            return
-        }
         guard let gc = GCController.controllers().first,
               let haptics = gc.haptics else {
             lastStatus = String(localized: "No haptic-capable controller connected.")

@@ -42,11 +42,21 @@ struct AIUsageView: View {
                 )
             }
 
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Costs are estimates at API prices (December 2026). Subscription plans aren't billed this way.")
+                if !service.summary.unknownModels.isEmpty {
+                    Text("Cost unknown for: \(service.summary.unknownModels.joined(separator: ", "))")
+                        .lineLimit(2)
+                }
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+
             VStack(alignment: .leading, spacing: 6) {
                 Text("By Tool (30 Days)")
                     .font(.subheadline.weight(.semibold))
                 if service.summary.byProvider.isEmpty {
-                    Text("No local AI session logs found yet. Click Refresh after using Claude Code or Codex CLI.")
+                    Text(service.isRefreshing ? "Reading your logs…" : "No local AI session logs found yet. Click Refresh after using Claude Code or Codex CLI.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(10)
@@ -65,7 +75,7 @@ struct AIUsageView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text(AIUsageCore.formatUSD(item.estimatedCostUSD))
+                            Text(item.hasKnownCost ? AIUsageCore.formatUSD(item.estimatedCostUSD) : "-")
                                 .font(.subheadline.monospacedDigit().weight(.semibold))
                         }
                         .padding(.horizontal, 10)
@@ -83,21 +93,23 @@ struct AIUsageView: View {
                     HStack {
                         Text("Daily budget ($)")
                         Spacer()
-                        TextField("10", value: $service.config.dailyBudgetUSD, format: .number)
+                        TextField("", value: $service.config.dailyBudgetUSD, format: .number, prompt: Text(verbatim: "10"))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 80)
                     }
                     HStack {
                         Text("Monthly budget ($)")
                         Spacer()
-                        TextField("100", value: $service.config.monthlyBudgetUSD, format: .number)
+                        TextField("", value: $service.config.monthlyBudgetUSD, format: .number, prompt: Text(verbatim: "100"))
+                            .labelsHidden()
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 80)
                     }
                 }
 
                 Section("Optional Online API Sync") {
-                    Toggle("Allow online API spend sync (off by default)", isOn: $service.config.allowOnlineSync)
+                    Toggle("Allow online API spend sync (off by default)", isOn: Binding(get: { service.config.allowOnlineSync }, set: { service.setOnlineSync($0) }))
                     if service.config.allowOnlineSync {
                         HStack {
                             SecureField(service.hasOpenAIKey ? "OpenAI Admin Key saved in Keychain" : "OpenAI Admin API Key (optional)", text: $openAIKeyInput)
@@ -125,7 +137,7 @@ struct AIUsageView: View {
         .padding(18)
         .frame(width: 540, height: 560)
         .onAppear {
-            if service.summary.updatedAt == nil {
+            if service.summary.updatedAt == nil && !service.isRefreshing {
                 service.refreshNow()
             }
         }

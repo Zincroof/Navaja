@@ -72,7 +72,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Scheduled cleaning, cleanup of files saved by chat apps
    - [x] More languages
    - [x] AI usage tracker, screenshot share links (both go online, so only when turned on)
-   - [ ] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
+   - [x] Full command palette, Named Spaces, podcast player, Gamer & Controller Pack
    - [x] Adjustable voice isolation, voice changer (`VoiceStudioCore` + `VoiceStudioService` + `VoiceStudioView`)
 5. **Need a paid Apple developer account**
    - [ ] Fan control, battery charge limit, virtual camera, outbound firewall, VPN
@@ -81,6 +81,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
    - [x] Always on Top (live ScreenCaptureKit floating window PIP with opacity/border/click-through + Accessibility focus-raise fallback, zero private APIs)
 7. **Just for fun**
    - [x] Spotify in the notch: like a song, pick a playlist, search and see the real queue (`NotchStreamingCore` + `NotchStreamingService` + `NotchMusicPage` — strictly opt-in OAuth 2.0 PKCE + Keychain).
+   - [ ] Spotify sign-in without a developer ID: one Sign In button with Navaja's own Client ID. Needs Spotify's Business tier (registered business, identity check). The free Personal tier allows 5 users.
    - [x] YouTube in the notch: subscriptions, playlists and search (`NotchStreamingCore` + `NotchStreamingService` + `NotchMusicPage` — strictly opt-in Google OAuth 2.0 PKCE + Keychain).
    - [x] Notch pet (`NotchPetCore` + `NotchPetService` + `NotchPetView` — zero-background-CPU 8×8 pixel virtual pet living in the notch with 4 species, growth stages, feed/play/pat/nap)
 
@@ -114,7 +115,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
 - [x] **Apple Telemetry & Privacy Hardening** (`PrivacyHardeningService` + `PrivacyHardeningView` — reversible toggles for Apple Ads, Siri analytics, Look Up web suggestions, CrashReporter dialog, plus 1-click System Settings links)
 - [x] **Private DNS Picker & Speed Test** (`DNSPickerService` + `DNSPickerView` — Cloudflare/Security/Family, Quad9, Canadian Shield Private/Protected/Family, AdGuard, Mullvad, NextDNS custom profile ID, on-demand TCP/53 latency test)
 - [x] **Stretch Battery Estimator** (estimate remaining time & suggest quick savings)
-- [ ] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
+- [x] **Hardware Black Box Log** (local-only disconnect/sleep/brightness event log for debugging weird monitors)
 - [x] **Audio Anti-Embarrassment Fade** (smooth fade-in/out when switching audio outputs)
 - [x] **Typing Flow Shield** (auto-hide distracting overlays while typing fast)
 - [x] **Corner Dial** (optional corner gesture for brightness/volume/output right under pointer)
@@ -177,7 +178,7 @@ Work goes from top to bottom. Tick an item here and in its section below when it
   - Auto Game Profile (native refresh rate, Night Shift/True Tone/tint off, headset switch, mouse accel off, auto-restore on exit)
   - Accidental exit guard (block `Cmd+Q`, `Cmd+H`, `Cmd+Tab`, hot corners in fullscreen games)
   - Click-through crosshair overlay, mini thermals/power HUD, quiet polling mode, and game shader/launcher cache cleaner (Steam/Epic/CrossOver)
-- [ ] **Offline Command Palette (Raycast-style Core — zero AI/backend cost)** (opt-in hotkey launcher tying Navaja together, 100% offline)
+- [x] **Offline Command Palette (Raycast-style Core — zero AI/backend cost)** (opt-in hotkey launcher tying Navaja together, 100% offline)
   - Fuzzy app & file search with quick actions, aliases, global hotkeys, and optional Caps Lock Hyper Key
   - Built-in access to Navaja toggles, unlimited local Clipboard History (optional encrypted export), Window Snapping/Layouts, Color Dropper, DNS Picker, and System Commands (lock, sleep, trash, Dark Mode, Bluetooth, eject, quit all)
   - Snippets / text expansion with dynamic placeholders (`{date}`, `{clipboard}`, `{cursor}`) and import/export
@@ -234,8 +235,8 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 **Notch**
 - [x] **Calendar, Timers & Downloads**, **Accessory Batteries**
 - [x] **Swipe Gestures** (open, close and change tracks)
-- [ ] **Notifications**, **Lyrics & Up Next**, **Bars That Follow the Music**
-- [ ] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
+- [x] **Notifications**, **Lyrics & Up Next**, **Bars That Follow the Music**
+- [x] **Watch an Area** (follow any part of a window and hear when it changes or finishes)
 
 **Bigger tools**
 - [x] **Screen Recording** (area, window or display, with trimming and GIF export; uses our Click Rings and Keystroke Visualizer)
@@ -252,7 +253,7 @@ Each one is off until turned on. We want all of them. Matching what people alrea
 - [x] **Screenshot Share Links** (`ScreenshotShareCore` + `ScreenshotShareService` + `ScreenshotShareView` + `ScreenshotAnnotatorView` Share Link button — uploads only on explicit click, expiring Litterbox links or BYO HTTPS endpoint with Keychain Bearer token, local link history)
 
 **Just for fun**
-- [ ] **Notch Pet** (a classic pocket-style virtual pet that lives in the notch: feed it, play with it, watch it grow)
+- [x] **Notch Pet** (a classic pocket-style virtual pet that lives in the notch: feed it, play with it, watch it grow)
 
 ## Back Burner (Future Separate / Signed Releases)
 

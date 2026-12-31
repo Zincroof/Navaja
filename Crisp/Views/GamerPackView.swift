@@ -113,19 +113,17 @@ struct GamerPackView: View {
                 // Haptics & DualSense
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Toggle("Mute Rumble / Vibration", isOn: $service.config.rumbleDisabled)
+                        Text("Vibration Test").font(.caption)
                         Spacer()
-                        Button("Test Haptics") { service.testHaptics() }
+                        Button("Test") { service.testHaptics() }
                             .controlSize(.small)
-                            .disabled(service.config.rumbleDisabled)
                     }
 
                     HStack {
-                        Text("Rumble Intensity")
+                        Text("Test Strength")
                             .font(.caption)
                             .frame(width: 110, alignment: .leading)
                         Slider(value: $service.config.rumbleIntensity, in: 0.1...1.0)
-                            .disabled(service.config.rumbleDisabled)
                         Text("\(Int((service.config.rumbleIntensity * 100).rounded()))%")
                             .font(.caption.monospacedDigit())
                             .frame(width: 38, alignment: .trailing)
@@ -170,31 +168,8 @@ struct GamerPackView: View {
 
                 Divider()
 
-                // Stick Tuning & Couch Media
+                // Couch Media
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Stick Deadzone (Drift Fix)")
-                            .font(.caption)
-                            .frame(width: 155, alignment: .leading)
-                        Slider(value: $service.config.leftStick.deadzone, in: 0.0...0.35)
-                        Text("\(Int((service.config.leftStick.deadzone * 100).rounded()))%")
-                            .font(.caption.monospacedDigit())
-                            .frame(width: 36, alignment: .trailing)
-                    }
-
-                    HStack {
-                        Text("Response Curve")
-                            .font(.caption)
-                            .frame(width: 155, alignment: .leading)
-                        Picker("", selection: $service.config.leftStick.curve) {
-                            ForEach(GamerPackCore.CurveKind.allCases) { curve in
-                                Text(curve.label).tag(curve)
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(width: 160)
-                    }
-
                     Toggle("Low-Battery Whisper (< 15%)", isOn: $service.config.lowBatteryWhisper)
                     Toggle("Couch Media Mode (A: Play/Pause · L1/R1 & D-Pad: Volume)", isOn: $service.config.couchMediaMode)
                 }

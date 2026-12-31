@@ -306,7 +306,7 @@ struct VaultPayload: Codable, Equatable, Sendable {
 
 struct VaultEnvelope: Codable, Equatable, Sendable {
     static let currentVersion = 1
-    static let defaultRounds: UInt32 = 150_000
+    static let defaultRounds: UInt32 = 600_000
     static let minimumRounds: UInt32 = 100_000
     static let maximumRounds: UInt32 = 2_000_000
     static let saltLength = 32
@@ -371,22 +371,22 @@ enum VaultCrypto {
 
     /// Raw single-block (32-byte) RFC 2898 PBKDF2-HMAC-SHA256 helper (exposed internally for RFC test vectors).
     static func pbkdf2SHA256(password: Data, salt: Data, rounds: UInt32) -> Data {
-        let prfKey = SymmetricKey(data: password)
-        var saltBlock = salt
-        var blockIndex = UInt32(1).bigEndian
-        withUnsafeBytes(of: &blockIndex) { saltBlock.append(contentsOf: $0) }
-
-        var u = Array(HMAC<SHA256>.authenticationCode(for: saltBlock, using: prfKey))
-        var result = u
-        if rounds > 1 {
-            for _ in 2...rounds {
-                u = Array(HMAC<SHA256>.authenticationCode(for: u, using: prfKey))
-                for i in 0..<32 {
-                    result[i] ^= u[i]
-                }
-            }
+        // Copying the keyed state skips the key setup each round, and nothing is allocated in the loop.
+        let keyed = HMAC<SHA256>(key: SymmetricKey(data: password))
+        var first = keyed
+        first.update(data: salt)
+        first.update(data: [0, 0, 0, 1] as [UInt8])
+        var u = first.finalize()
+        var result = u.withUnsafeBytes { $0.loadUnaligned(as: SIMD4<UInt64>.self) }
+        var done: UInt32 = 1
+        while done < rounds {
+            var mac = keyed
+            u.withUnsafeBytes { mac.update(data: $0) }
+            u = mac.finalize()
+            result ^= u.withUnsafeBytes { $0.loadUnaligned(as: SIMD4<UInt64>.self) }
+            done += 1
         }
-        return Data(result)
+        return withUnsafeBytes(of: result) { Data($0) }
     }
 
     static func seal(_ plaintext: Data, using key: SymmetricKey, authenticating aad: Data = Data()) throws -> Data {

@@ -4,8 +4,8 @@ import XCTest
 final class ScreenshotShareTests: XCTestCase {
     func testValidateEndpointURL() {
         XCTAssertNotNil(ScreenshotShareCore.validateEndpointURL("https://uploads.example.com/v1/upload"))
-        XCTAssertNotNil(ScreenshotShareCore.validateEndpointURL("http://localhost:8787/upload"))
-        XCTAssertNotNil(ScreenshotShareCore.validateEndpointURL("http://127.0.0.1:8080/up"))
+        XCTAssertNil(ScreenshotShareCore.validateEndpointURL("http://localhost:8787/upload"))
+        XCTAssertNil(ScreenshotShareCore.validateEndpointURL("http://127.0.0.1:8080/up"))
         XCTAssertNil(ScreenshotShareCore.validateEndpointURL("http://example.com/upload"))
         XCTAssertNil(ScreenshotShareCore.validateEndpointURL("file:///etc/passwd"))
         XCTAssertNil(ScreenshotShareCore.validateEndpointURL(""))
@@ -36,5 +36,22 @@ final class ScreenshotShareTests: XCTestCase {
 
         let bad = Data(#"{"url":"javascript:alert(1)"}"#.utf8)
         XCTAssertNil(ScreenshotShareCore.extractLink(from: bad, jsonKeyPath: "url"))
+    }
+
+    func testReturnedLinkMustBeHTTPSOnTheExpectedHost() {
+        let host = ScreenshotShareCore.litterboxLinkHost
+        XCTAssertNil(ScreenshotShareCore.extractLink(from: Data("http://litter.catbox.moe/a.png".utf8), requiredHost: host))
+        XCTAssertNil(ScreenshotShareCore.extractLink(from: Data("https://evil.example/a.png".utf8), requiredHost: host))
+        XCTAssertNil(ScreenshotShareCore.extractLink(from: Data("https://litter.catbox.moe.evil.example/a.png".utf8), requiredHost: host))
+        XCTAssertNil(ScreenshotShareCore.extractLink(from: Data("https://litter.catbox.moe/a.png\nrm -rf".utf8), requiredHost: host))
+        XCTAssertNotNil(ScreenshotShareCore.extractLink(from: Data("https://litter.catbox.moe/a.png".utf8), requiredHost: host))
+    }
+
+    func testRedirectsStayOnTheSameHost() {
+        let from = URL(string: "https://uploads.example.com/upload")!
+        XCTAssertTrue(ScreenshotShareCore.allowsRedirect(from: from, to: URL(string: "https://uploads.example.com/done")!))
+        XCTAssertFalse(ScreenshotShareCore.allowsRedirect(from: from, to: URL(string: "https://other.example.com/upload")!))
+        XCTAssertFalse(ScreenshotShareCore.allowsRedirect(from: from, to: URL(string: "http://uploads.example.com/upload")!))
+        XCTAssertFalse(ScreenshotShareCore.allowsRedirect(from: from, to: URL(string: "https://uploads.example.com:8443/upload")!))
     }
 }

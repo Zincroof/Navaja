@@ -79,6 +79,12 @@ enum AlwaysOnTopCore {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// Pinned windows that no longer exist. An empty list means the query failed, so nothing is dropped.
+    static func closedWindows(pinned: [PinnedWindowTarget], existing: Set<CGWindowID>) -> [PinnedWindowTarget] {
+        guard !existing.isEmpty else { return [] }
+        return pinned.filter { !existing.contains($0.windowID) }
+    }
+
     static func statusSummary(pinnedCount: Int, mode: AlwaysOnTopMode) -> String {
         if pinnedCount == 0 {
             return "No pinned windows · \(mode == .livePIP ? "Live PIP" : "Focus Raise")"

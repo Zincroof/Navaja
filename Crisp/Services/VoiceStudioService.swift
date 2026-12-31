@@ -73,6 +73,8 @@ final class VoiceStudioService: ObservableObject {
     private var gateState: RealtimeGateState?
     private var meterTask: Task<Void, Never>?
     private var configObserver: NSObjectProtocol?
+    /// Loading a factory preset resets the unit, so only on a change of voice.
+    private var loadedPreset: VoiceStudioCore.VoicePreset?
     private var pendingStart: Bool = false
 
     private init() {
@@ -157,6 +159,7 @@ final class VoiceStudioService: ObservableObject {
         distortionNode = nil
         reverbNode = nil
         gateState = nil
+        loadedPreset = nil
         isRunning = false
         inputLevelDB = -80
         isGateOpen = false
@@ -232,7 +235,47 @@ final class VoiceStudioService: ObservableObject {
             outputGain: config.outputGain
         ))
 
-        input.installTap(onBus: 0, bufferSize: 512, format: inputFormat) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 512, format: inputFormat,
+                         block: Self.meterTap(gateState))
+
+        self.engine = engine
+        self.eqNode = eq
+        self.pitchNode = pitch
+        self.distortionNode = distortion
+        self.reverbNode = reverb
+        self.gateState = gateState
+
+        syncParameters()
+
+        do {
+            try engine.start()
+            let engineID = ObjectIdentifier(engine)
+            configObserver = NotificationCenter.default.addObserver(
+                forName: .AVAudioEngineConfigurationChange,
+                object: engine,
+                queue: nil
+            ) { [weak self] _ in
+                // Later, not inside the notification: releasing the engine there can deadlock.
+                Task { @MainActor in
+                    guard let self, self.isRunning, self.engine.map(ObjectIdentifier.init) == engineID else { return }
+                    self.stop()
+                    self.lastStatus = String(localized: "Audio device changed — Voice Studio stopped. Click Start to reconnect.")
+                }
+            }
+            isRunning = true
+            startMeterLoop()
+            lastStatus = routingWarning ?? String(localized: "Voice Studio live (\(config.preset.label)).")
+        } catch {
+            stop()
+            lastStatus = String(localized: "Could not start Voice Studio: \(error.localizedDescription)")
+        }
+    }
+
+    /// Built outside the main actor: audio calls it on a realtime thread.
+    private nonisolated static func meterTap(
+        _ gateState: RealtimeGateState
+    ) -> @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void {
+        { buffer, _ in
             guard let channelData = buffer.floatChannelData else { return }
             let frameCount = Int(buffer.frameLength)
             guard frameCount > 0 else { return }
@@ -254,36 +297,6 @@ final class VoiceStudioService: ObservableObject {
             let smoothed = gateState.stepEnvelope(target: target)
             let desiredGain = min(max(smoothed * params.outputGain, 0), 2.0)
             gateState.recordMeter(db: db, open: db >= params.thresholdDB, gain: desiredGain)
-        }
-
-        self.engine = engine
-        self.eqNode = eq
-        self.pitchNode = pitch
-        self.distortionNode = distortion
-        self.reverbNode = reverb
-        self.gateState = gateState
-
-        syncParameters()
-
-        do {
-            try engine.start()
-            configObserver = NotificationCenter.default.addObserver(
-                forName: .AVAudioEngineConfigurationChange,
-                object: engine,
-                queue: .main
-            ) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, self.isRunning else { return }
-                    self.stop()
-                    self.lastStatus = String(localized: "Audio device changed — Voice Studio stopped. Click Start to reconnect.")
-                }
-            }
-            isRunning = true
-            startMeterLoop()
-            lastStatus = routingWarning ?? String(localized: "Voice Studio live (\(config.preset.label)).")
-        } catch {
-            stop()
-            lastStatus = String(localized: "Could not start Voice Studio: \(error.localizedDescription)")
         }
     }
 
@@ -333,14 +346,17 @@ final class VoiceStudioService: ObservableObject {
             pitch.overlap = 8
         }
 
+        let presetChanged = loadedPreset != config.preset
+        if distortionNode != nil { loadedPreset = config.preset }
+
         if let distortion = distortionNode {
-            distortion.loadFactoryPreset(config.preset == .radio ? .speechRadioTower : .speechCosmicInterference)
+            if presetChanged { distortion.loadFactoryPreset(config.preset == .radio ? .speechRadioTower : .speechCosmicInterference) }
             distortion.wetDryMix = min(max(config.distortionWet, 0), 60)
             distortion.bypass = config.distortionWet < 1
         }
 
         if let reverb = reverbNode {
-            reverb.loadFactoryPreset(config.preset == .cave ? .cathedral : .mediumRoom)
+            if presetChanged { reverb.loadFactoryPreset(config.preset == .cave ? .cathedral : .mediumRoom) }
             reverb.wetDryMix = min(max(config.reverbWet, 0), 80)
             reverb.bypass = config.reverbWet < 1
         }

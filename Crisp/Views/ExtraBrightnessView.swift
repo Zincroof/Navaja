@@ -10,91 +10,95 @@ struct ExtraBrightnessView: View {
     /// Plain form switch for Advanced Settings instead of the panel row.
     var inForm = false
     @State private var isOn: Bool = false
-    /// Guards the onChange handler while we set isOn programmatically
+    /// Tells onChange that a new value is ours, not a click
     /// (initial sync, revert on failure), so those writes do not re-trigger
     /// the service.
-    @State private var isProgrammaticChange = false
+    @State private var programmaticValue: Bool?
     @State private var showingCalibration = false
     @State private var enableAfterCalibration = false
 
     var body: some View {
         if BrightnessBoostService.shared.isEligible(display) {
-            Group {
-                SettingSwitchRow(inForm: inForm, icon: "sun.max.fill", color: .yellow,
-                                 label: "Extra Brightness", isOn: $isOn)
-                if inForm {
-                    CenteredRow(
-                        title: "Boost Calibration",
-                        detail: Text(calibrationSummary)
-                    ) {
-                        Button("Calibrate…") {
-                            enableAfterCalibration = false
-                            showingCalibration = true
-                        }
-                    }
-                }
-            }
-            .onChange(of: isOn) { _, newValue in
-                guard !isProgrammaticChange else { return }
-                if newValue, inForm, !BrightnessBoostService.shared.hasCalibrated(for: display) {
+            // Modifiers sit on the switch row alone: on a group, each row would get its own copy.
+            SettingSwitchRow(inForm: inForm, icon: "sun.max.fill", color: .yellow,
+                             label: "Extra Brightness", isOn: $isOn)
+                .onChange(of: isOn) { _, newValue in
+                    // Runs after setSwitch has returned, so a plain flag would be too late.
+                    if programmaticValue == newValue { programmaticValue = nil; return }
+                    programmaticValue = nil
                     // Guide first-time users through calibration before engaging boost.
-                    enableAfterCalibration = true
-                    showingCalibration = true
-                    return
-                }
-                Task { @MainActor in
-                    let ok = await BrightnessBoostService.shared.setEnabled(newValue, for: display)
-                    if !ok {
+                    // Not for externals, which can only calibrate once boost is on.
+                    if newValue, inForm, display.isBuiltin,
+                       !BrightnessBoostService.shared.hasCalibrated(for: display) {
+                        openCalibration(enabling: true)
+                        return
+                    }
+                    Task { @MainActor in
+                        let ok = await BrightnessBoostService.shared.setEnabled(newValue, for: display)
                         // Quiet revert, per the spec: no dialogs.
-                        isProgrammaticChange = true
-                        isOn = false
-                        isProgrammaticChange = false
+                        if !ok { setSwitch(false) }
                     }
                 }
-            }
-            .sheet(isPresented: $showingCalibration) {
-                BoostCalibrationSheet(
-                    display: display,
-                    enablingBoost: enableAfterCalibration
-                ) { saved in
-                    if enableAfterCalibration {
-                        if saved {
-                            Task { @MainActor in
-                                let ok = await BrightnessBoostService.shared.setEnabled(true, for: display)
-                                if !ok {
-                                    isProgrammaticChange = true
-                                    isOn = false
-                                    isProgrammaticChange = false
-                                }
+                .sheet(isPresented: $showingCalibration) {
+                    BoostCalibrationSheet(
+                        display: display,
+                        enablingBoost: enableAfterCalibration
+                    ) { saved in
+                        guard enableAfterCalibration else { return }
+                        guard saved else {
+                            setSwitch(false)
+                            return
+                        }
+                        Task { @MainActor in
+                            let ok = await BrightnessBoostService.shared.setEnabled(true, for: display)
+                            if !ok {
+                                BrightnessBoostService.shared.endCalibrationPreview(for: display)
+                                setSwitch(false)
                             }
-                        } else {
-                            isProgrammaticChange = true
-                            isOn = false
-                            isProgrammaticChange = false
                         }
                     }
                 }
+                .onAppear {
+                    setSwitch(BrightnessBoostService.shared.isEnabled(for: display))
+                }
+                // The service can silently disable boost (BrightnessBoostService.headroomLossPolls).
+                // Re-read on every panel open so the toggle doesn't go stale.
+                .onReceive(NotificationCenter.default.publisher(for: .crispPanelDidOpen)) { _ in
+                    setSwitch(BrightnessBoostService.shared.isEnabled(for: display))
+                }
+                // Catches the same auto-disable while the panel stays open, once
+                // maxBrightness collapses back to 100.
+                .onChange(of: display.maxBrightness) { _, newValue in
+                    guard isOn, newValue <= 100.5, !BrightnessBoostService.shared.isEnabled(for: display) else { return }
+                    setSwitch(false)
+                }
+            if inForm {
+                CenteredRow(
+                    title: "Boost Calibration",
+                    detail: Text(calibrationSummary)
+                ) {
+                    Button("Calibrate…") { openCalibration(enabling: false) }
+                        .disabled(!display.isBuiltin && !isOn)
+                }
             }
-            .onAppear {
-                isProgrammaticChange = true
-                isOn = BrightnessBoostService.shared.isEnabled(for: display)
-                isProgrammaticChange = false
+        }
+    }
+
+    private func setSwitch(_ on: Bool) {
+        guard isOn != on else { return }
+        programmaticValue = on
+        isOn = on
+    }
+
+    /// The preview goes past the normal limit, so the warning comes before the sheet.
+    private func openCalibration(enabling: Bool) {
+        Task { @MainActor in
+            guard BoostNotice.brightness.accept() else {
+                if enabling { setSwitch(false) }
+                return
             }
-            // The service can silently disable boost (BrightnessBoostService.headroomLossPolls).
-            // Re-read on every panel open so the toggle doesn't go stale.
-            .onReceive(NotificationCenter.default.publisher(for: .crispPanelDidOpen)) { _ in
-                isProgrammaticChange = true
-                isOn = BrightnessBoostService.shared.isEnabled(for: display)
-                isProgrammaticChange = false
-            }
-            // Catches the same auto-disable while the panel stays open, once
-            // maxBrightness collapses back to 100.
-            .onChange(of: display.maxBrightness) { _, newValue in
-                guard isOn, newValue <= 100.5, !BrightnessBoostService.shared.isEnabled(for: display) else { return }
-                isProgrammaticChange = true
-                isOn = false
-                isProgrammaticChange = false
-            }
+            enableAfterCalibration = enabling
+            showingCalibration = true
         }
     }
 
@@ -166,7 +170,7 @@ private struct BoostCalibrationSheet: View {
                 }
                 Slider(
                     value: $factor,
-                    in: BrightnessBoostMath.minCalibrationFactor...BrightnessBoostMath.maxCalibrationFactor,
+                    in: BrightnessBoostMath.calibrationRange(isBuiltin: display.isBuiltin),
                     step: 0.05
                 )
                 .onChange(of: factor) { _, newValue in
@@ -181,8 +185,8 @@ private struct BoostCalibrationSheet: View {
             .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             HStack {
-                Button("Reset (2.0×)") {
-                    factor = BrightnessBoostMath.maxFullscreenEDRFactor
+                Button("Reset (\(String(format: "%.1f", BrightnessBoostMath.defaultCeiling(isBuiltin: display.isBuiltin)))×)") {
+                    factor = BrightnessBoostMath.defaultCeiling(isBuiltin: display.isBuiltin)
                     BrightnessBoostService.shared.previewCalibration(factor: factor, for: display)
                 }
                 Spacer()
@@ -209,6 +213,11 @@ private struct BoostCalibrationSheet: View {
                 BrightnessBoostService.shared.endCalibrationPreview(for: display)
             }
             onComplete(saved)
+        }
+        // Closing the Settings window tears the view down without a promised onDisappear.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { note in
+            guard (note.object as? NSWindow)?.attachedSheet != nil else { return }
+            BrightnessBoostService.shared.endCalibrationPreview(for: display)
         }
     }
 

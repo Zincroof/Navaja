@@ -37,6 +37,7 @@ struct FloatingNoteWindow: View {
                 note: note,
                 isUnlocked: service.isUnlocked(id),
                 displayedText: service.displayedText(for: note),
+                isUnsaved: service.unsaved.contains(id),
                 change: { service.change(id, $0) },
                 updateLockedText: { service.updateUnlockedText(id, text: $0) },
                 lockNote: { service.lockNote(id) },
@@ -55,6 +56,7 @@ struct FloatingNoteCard: View {
     let note: FloatingNote
     let isUnlocked: Bool
     let displayedText: String
+    let isUnsaved: Bool
     let change: ((inout FloatingNote) -> Void) -> Void
     let updateLockedText: (String) -> Void
     let lockNote: () -> Void
@@ -149,6 +151,10 @@ struct FloatingNoteCard: View {
                 ))
                 .font(.system(size: note.size.rawValue)).scrollContentBackground(.hidden).focused($isTyping)
                 .padding(.horizontal, 8).padding(.vertical, 8)
+                if isUnsaved {
+                    Text("Not saved: the Keychain can't be read.")
+                        .font(.caption).foregroundStyle(.orange).padding(.horizontal, 12).padding(.bottom, 8)
+                }
             }
         }
         .background(note.tint.color.opacity(0.22))
@@ -185,7 +191,7 @@ struct FloatingNotesView: View {
     }
 
     private var shown: [FloatingNote] {
-        service.notes.filter { !$0.isEmpty && (search.isEmpty || $0.text.localizedStandardContains(search)) }.sorted { $0.edited > $1.edited }
+        service.notes.filter { !$0.isEmpty && (search.isEmpty || (!$0.isLocked && $0.text.localizedStandardContains(search))) }.sorted { $0.edited > $1.edited }
     }
 }
 

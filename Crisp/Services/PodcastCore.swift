@@ -91,6 +91,25 @@ struct PodcastLibrary: Codable, Equatable, Sendable {
     var lastEpisodeID: String?
 }
 
+enum PodcastLibraryFile {
+    struct Loaded: Sendable {
+        var library = PodcastLibrary()
+        var damagedCopy: URL?
+        /// Set when the file is there but could not be read or moved: it must not be written over.
+        var isBlocked = false
+    }
+
+    static func load(from url: URL, now: Date = Date()) -> Loaded {
+        guard let data = try? Data(contentsOf: url) else {
+            return Loaded(isBlocked: FileManager.default.fileExists(atPath: url.path))
+        }
+        if let library = try? JSONDecoder().decode(PodcastLibrary.self, from: data) { return Loaded(library: library) }
+        let copy = url.deletingLastPathComponent().appendingPathComponent("library-damaged-\(Int(now.timeIntervalSince1970)).json")
+        do { try FileManager.default.moveItem(at: url, to: copy) } catch { return Loaded(isBlocked: true) }
+        return Loaded(damagedCopy: copy)
+    }
+}
+
 struct ParsedPodcastFeed: Equatable, Sendable {
     var title: String
     var author: String
@@ -317,6 +336,16 @@ enum PodcastEngine {
               let scheme = url.scheme?.lowercased(), (scheme == "http" || scheme == "https"),
               let host = url.host, !host.isEmpty else { return nil }
         return url
+    }
+
+    /// The https form of a web address. Plain http is never loaded.
+    static func secureURL(_ raw: String) -> URL? {
+        guard let url = validHTTPURL(raw), var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        if parts.scheme?.lowercased() == "http" {
+            parts.scheme = "https"
+            if parts.port == 80 { parts.port = nil }
+        }
+        return parts.url
     }
 
     static func validatedDownloadURL(filename: String, in downloadsDir: URL) -> URL? {

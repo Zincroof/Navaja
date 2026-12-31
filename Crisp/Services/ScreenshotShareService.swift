@@ -41,8 +41,12 @@ final class ScreenshotShareService: ObservableObject {
         } else {
             self.config = ScreenshotShareConfig()
         }
-        self.hasBearerToken = readKeychainString(account: Keychain.bearerToken) != nil
         loadHistory()
+    }
+
+    /// Read when the settings open, so the Keychain is left alone while the feature is off.
+    func loadTokenState() {
+        hasBearerToken = readKeychainString(account: Keychain.bearerToken) != nil
     }
 
     func saveBearerToken(_ token: String) {
@@ -80,6 +84,14 @@ final class ScreenshotShareService: ObservableObject {
             return nil
         }
         guard !isUploading else { return nil }
+        if config.provider == .customHTTPS, ScreenshotShareCore.validateEndpointURL(config.customEndpointURL) == nil {
+            statusMessage = "Enter a valid HTTPS upload endpoint URL in Share Links settings."
+            return nil
+        }
+        guard OnlineNotice.screenshotShare.accept() else {
+            statusMessage = String(localized: "Upload cancelled.")
+            return nil
+        }
         isUploading = true
         statusMessage = "Uploading screenshot…"
         defer { isUploading = false }
@@ -139,13 +151,26 @@ final class ScreenshotShareService: ObservableObject {
         request.httpBody = body
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (bytes, response) = try await URLSession.shared.bytes(for: request, delegate: ShareRedirectGuard(endpoint: endpoint))
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
                 let code = (response as? HTTPURLResponse)?.statusCode ?? -1
                 statusMessage = "Upload failed (HTTP \(code))."
                 return nil
             }
-            guard let shareURL = ScreenshotShareCore.extractLink(from: data, jsonKeyPath: currentConfig.customResponseKeyPath) else {
+            var data = Data()
+            for try await byte in bytes {
+                data.append(byte)
+                if data.count > ScreenshotShareCore.maxResponseBytes {
+                    bytes.task.cancel()
+                    statusMessage = String(localized: "Upload failed. The server's reply was too large.")
+                    return nil
+                }
+            }
+            guard let shareURL = ScreenshotShareCore.extractLink(
+                from: data,
+                jsonKeyPath: currentConfig.customResponseKeyPath,
+                requiredHost: currentConfig.provider == .tempExpiring ? ScreenshotShareCore.litterboxLinkHost : nil
+            ) else {
                 statusMessage = "Upload succeeded, but no valid URL was found in the response."
                 return nil
             }
@@ -238,5 +263,17 @@ final class ScreenshotShareService: ObservableObject {
             kSecAttrAccount as String: account
         ]
         SecItemDelete(query as CFDictionary)
+    }
+}
+
+private final class ShareRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+    let endpoint: URL
+
+    init(endpoint: URL) { self.endpoint = endpoint }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let next = request.url, ScreenshotShareCore.allowsRedirect(from: endpoint, to: next) else { return nil }
+        return request
     }
 }

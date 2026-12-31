@@ -61,6 +61,11 @@ struct LocalVaultView: View {
         }
         .padding(18)
         .frame(width: 540, height: 520)
+        .onChange(of: service.lockGeneration) { _, _ in
+            passphrase = ""
+            confirmPassphrase = ""
+            search = ""
+        }
     }
 
     // MARK: - Setup View
@@ -89,7 +94,7 @@ struct LocalVaultView: View {
                 Spacer()
                 Button(service.isBusy ? "Encrypting…" : "Create Encrypted Vault") {
                     guard passphrase == confirmPassphrase else {
-                        service.errorMessage = "Passphrases do not match."
+                        service.errorMessage = String(localized: "Passphrases do not match.")
                         return
                     }
                     service.createVault(passphrase: passphrase, enableTouchID: enableTouchIDOnCreate && service.canUseBiometrics)
@@ -370,6 +375,9 @@ private struct AddTOTPSheet: View {
         }
         .padding(18)
         .frame(width: 420)
+        .onChange(of: service.isUnlocked) { _, unlocked in
+            if !unlocked { dismiss() }
+        }
     }
 }
 
@@ -521,6 +529,8 @@ private struct EditLoginSheet: View {
     @State private var url = ""
     @State private var notes = ""
     @State private var genOptions = PasswordGenerator.Options()
+    @State private var saveError: String?
+    @ObservedObject private var service = LocalVaultService.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -551,6 +561,10 @@ private struct EditLoginSheet: View {
             TextField("Website URL (optional)", text: $url).textFieldStyle(.roundedBorder)
             TextField("Notes (optional)", text: $notes).textFieldStyle(.roundedBorder)
 
+            if let saveError {
+                Text(verbatim: saveError).font(.caption).foregroundStyle(.red)
+            }
+
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }
@@ -563,6 +577,8 @@ private struct EditLoginSheet: View {
                     item.notes = notes
                     if onSave(item) {
                         dismiss()
+                    } else {
+                        saveError = service.errorMessage
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -571,6 +587,9 @@ private struct EditLoginSheet: View {
         }
         .padding(18)
         .frame(width: 440)
+        .onChange(of: service.isUnlocked) { _, unlocked in
+            if !unlocked { dismiss() }
+        }
         .onChange(of: title) { _, _ in onActivity() }
         .onChange(of: username) { _, _ in onActivity() }
         .onChange(of: password) { _, _ in onActivity() }
@@ -620,7 +639,7 @@ private struct VaultSecurityTab: View {
                 SecureField("Confirm new passphrase", text: $confirmPassphrase)
                 Button("Update Master Passphrase") {
                     guard newPassphrase == confirmPassphrase else {
-                        service.errorMessage = "Passphrases do not match."
+                        service.errorMessage = String(localized: "Passphrases do not match.")
                         return
                     }
                     service.changeMasterPassphrase(newPassphrase: newPassphrase)
@@ -631,7 +650,8 @@ private struct VaultSecurityTab: View {
             }
 
             Section("Storage") {
-                Text("Encrypted with AES-256-GCM and PBKDF2-HMAC-SHA256 (300,000 rounds). Stored only in ~/Library/Application Support/Navaja/vault.enc with 0600 permissions.")
+                Text("Encrypted with AES-256 and saved only on this Mac.")
+                Text("PBKDF2-HMAC-SHA256, \(Int(service.activeRounds).formatted()) rounds. File: ~/Library/Application Support/Navaja/vault.enc")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

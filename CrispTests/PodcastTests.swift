@@ -124,4 +124,25 @@ final class PodcastTests: XCTestCase {
         XCTAssertNil(PodcastEngine.validHTTPURL("file:///etc/passwd"))
         XCTAssertNil(PodcastEngine.validHTTPURL("https://"))
     }
+
+    func testDamagedLibraryIsMovedAside() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("library.json")
+        XCTAssertNil(PodcastLibraryFile.load(from: file).damagedCopy)
+        XCTAssertFalse(PodcastLibraryFile.load(from: file).isBlocked)
+        try Data("{broken".utf8).write(to: file)
+        let loaded = PodcastLibraryFile.load(from: file, now: Date(timeIntervalSince1970: 5))
+        XCTAssertEqual(loaded.damagedCopy?.lastPathComponent, "library-damaged-5.json")
+        XCTAssertEqual(try String(contentsOf: XCTUnwrap(loaded.damagedCopy), encoding: .utf8), "{broken")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertTrue(loaded.library.shows.isEmpty)
+    }
+
+    func testSecureURL() {
+        XCTAssertEqual(PodcastEngine.secureURL("http://a.example:80/f?x=1")?.absoluteString, "https://a.example/f?x=1")
+        XCTAssertEqual(PodcastEngine.secureURL("https://a.example/f")?.absoluteString, "https://a.example/f")
+        XCTAssertNil(PodcastEngine.secureURL("file:///etc/passwd"))
+    }
 }

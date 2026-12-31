@@ -168,6 +168,7 @@ private struct AppVolumeRow: View {
                         Image(systemName: sound.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill").frame(width: 18)
                     }
                     .buttonStyle(.borderless)
+                    .disabled(service.seemsBlocked)
                     .accessibilityLabel(sound.isMuted ? "Unmute" : "Mute")
                     Slider(value: Binding(get: { sound.level }, set: { level in
                         // 100% holds on a little, so that it is easy to find again.
@@ -177,6 +178,7 @@ private struct AppVolumeRow: View {
                     .tint(sound.level > 1 ? .red : nil)
                     .labelsHidden()
                     .accessibilityLabel(Text(verbatim: app.name))
+                    .disabled(service.seemsBlocked)
                     if showsOutput {
                         Picker("Output", selection: Binding(get: { sound.output }, set: { output in change { $0.output = output } })) {
                             Text("Mac's Output").tag(String?.none)
@@ -185,10 +187,12 @@ private struct AppVolumeRow: View {
                         }
                         .labelsHidden()
                         .frame(width: 170)
+                        .disabled(service.seemsBlocked)
                     }
                 }
             }
         }
+        .help(service.seemsBlocked ? Text("macOS is not sharing app sound yet.") : Text(verbatim: ""))
     }
 
     private func change(_ edit: (inout AppSound) -> Void) {

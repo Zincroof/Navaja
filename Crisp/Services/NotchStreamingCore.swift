@@ -32,6 +32,36 @@ enum NotchStreamingCore {
             .replacingOccurrences(of: "=", with: "")
     }
 
+    /// Google accepts only the reversed client ID as a custom scheme, and only for this form of ID.
+    static func googleClient(_ raw: String) -> (id: String, scheme: String, redirectURI: String)? {
+        let id = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard id.allSatisfy(\.isASCII),
+              id.wholeMatch(of: /[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com/) != nil else { return nil }
+        let scheme = "com.googleusercontent.apps." + id.dropLast(".apps.googleusercontent.com".count)
+        return (id, scheme, scheme + ":/oauth2redirect")
+    }
+
+    // MARK: - Spotify URIs and paths
+
+    static func isValidSpotifyURI(_ uri: String) -> Bool {
+        uri.wholeMatch(of: /spotify:(track|playlist|album|episode):[A-Za-z0-9]+/) != nil
+    }
+
+    /// The library endpoints take up to 40 URIs in the query.
+    static func spotifyLibraryPath(uris: [String], contains: Bool = false) -> String? {
+        guard (1...40).contains(uris.count), uris.allSatisfy(isValidSpotifyURI),
+              let list = uris.joined(separator: ",").addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return nil }
+        return "/v1/me/library\(contains ? "/contains" : "")?uris=\(list)"
+    }
+
+    /// Single songs go in `uris`; playlists and albums are a context.
+    static func spotifyPlayBody(uri: String) -> Data? {
+        guard isValidSpotifyURI(uri) else { return nil }
+        let single = uri.hasPrefix("spotify:track:") || uri.hasPrefix("spotify:episode:")
+        let payload: [String: Any] = single ? ["uris": [uri]] : ["context_uri": uri]
+        return try? JSONSerialization.data(withJSONObject: payload)
+    }
+
     static func spotifyAuthorizeURL(clientID: String, challenge: String, state: String) -> URL? {
         let cleanID = clientID.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanID.isEmpty else { return nil }
@@ -49,13 +79,12 @@ enum NotchStreamingCore {
     }
 
     static func youtubeAuthorizeURL(clientID: String, challenge: String, state: String) -> URL? {
-        let cleanID = clientID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanID.isEmpty else { return nil }
+        guard let client = googleClient(clientID) else { return nil }
         var comps = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")
         comps?.queryItems = [
             URLQueryItem(name: "response_type", value: "code"),
-            URLQueryItem(name: "client_id", value: cleanID),
-            URLQueryItem(name: "redirect_uri", value: oauthRedirectURI),
+            URLQueryItem(name: "client_id", value: client.id),
+            URLQueryItem(name: "redirect_uri", value: client.redirectURI),
             URLQueryItem(name: "code_challenge_method", value: "S256"),
             URLQueryItem(name: "code_challenge", value: challenge),
             URLQueryItem(name: "state", value: state),
@@ -66,9 +95,10 @@ enum NotchStreamingCore {
         return comps?.url
     }
 
-    /// Validates OAuth state (CSRF protection) and extracts the authorization code from the callback URL.
-    static func extractOAuthCode(from callbackURL: URL, expectedState: String) -> String? {
-        guard let comps = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false),
+    /// Validates the scheme and OAuth state (CSRF protection) and extracts the authorization code from the callback URL.
+    static func extractOAuthCode(from callbackURL: URL, expectedState: String, expectedScheme: String = oauthCallbackScheme) -> String? {
+        guard callbackURL.scheme?.lowercased() == expectedScheme.lowercased(),
+              let comps = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false),
               let items = comps.queryItems else {
             return nil
         }
@@ -91,6 +121,22 @@ enum NotchStreamingCore {
     }
 }
 
+/// The sign-in sheet can report a failed start twice; resuming a continuation twice crashes.
+final class OnceContinuation<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, Never>?
+
+    init(_ continuation: CheckedContinuation<Value, Never>) { self.continuation = continuation }
+
+    func resume(_ value: Value) {
+        lock.lock()
+        let waiting = continuation
+        continuation = nil
+        lock.unlock()
+        waiting?.resume(returning: value)
+    }
+}
+
 // MARK: - Spotify Models & Parser
 
 struct SpotifyTrack: Identifiable, Equatable, Sendable {
@@ -104,7 +150,8 @@ struct SpotifyPlaylist: Identifiable, Equatable, Sendable {
     let id: String
     let uri: String
     let name: String
-    let trackCount: Int
+    /// Spotify leaves it out for some playlists the user does not own.
+    let trackCount: Int?
 }
 
 enum SpotifyParser {
@@ -120,15 +167,16 @@ enum SpotifyParser {
 
     static func parsePlaylists(_ data: Data) -> [SpotifyPlaylist] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let items = root["items"] as? [[String: Any]] else {
+              let items = root["items"] as? [Any] else {
             return []
         }
-        return items.compactMap { item in
+        // Spotify sends null for playlists that are gone.
+        return items.compactMap { $0 as? [String: Any] }.compactMap { item in
             guard let id = item["id"] as? String,
                   let uri = item["uri"] as? String,
                   let name = item["name"] as? String else { return nil }
-            let tracks = item["tracks"] as? [String: Any]
-            let count = (tracks?["total"] as? Int) ?? 0
+            let count = (item["items"] as? [String: Any])?["total"] as? Int
+                ?? (item["tracks"] as? [String: Any])?["total"] as? Int
             return SpotifyPlaylist(id: id, uri: uri, name: name, trackCount: count)
         }
     }
@@ -136,10 +184,10 @@ enum SpotifyParser {
     static func parseSearchTracks(_ data: Data) -> [SpotifyTrack] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tracks = root["tracks"] as? [String: Any],
-              let items = tracks["items"] as? [[String: Any]] else {
+              let items = tracks["items"] as? [Any] else {
             return []
         }
-        return items.compactMap(parseTrack)
+        return items.compactMap { $0 as? [String: Any] }.compactMap(parseTrack)
     }
 
     private static func parseTrack(_ dict: [String: Any]) -> SpotifyTrack? {

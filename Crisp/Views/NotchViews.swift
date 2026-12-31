@@ -336,14 +336,14 @@ struct AdvancedNotchTab: View {
                         if on { Task { service.showsLyrics = OnlineNotice.lyrics.accept() } } else { service.showsLyrics = false }
                     }))
                     CenteredToggle(title: "Up Next", detail: Text("Lists the next songs. Some players do not share them."), isOn: $service.showsQueue)
-                    CenteredToggle(title: "Spotify in the Notch", detail: Text("Like songs, pick playlists, search, and see the real Spotify queue. Goes online only after sign-in."), isOn: $service.showsSpotify)
-                    if service.showsSpotify {
-                        NotchSpotifyAccountRow()
-                    }
-                    CenteredToggle(title: "YouTube in the Notch", detail: Text("Browse subscriptions, playlists, and search YouTube from the notch. Goes online only after sign-in."), isOn: $service.showsYouTube)
-                    if service.showsYouTube {
-                        NotchYouTubeAccountRow()
-                    }
+                }
+                CenteredToggle(title: "Spotify in the Notch", detail: Text("Like songs, pick playlists and see the real Spotify queue. Goes online only after sign-in."), isOn: $service.showsSpotify)
+                if service.showsSpotify {
+                    NotchSpotifyAccountRow()
+                }
+                CenteredToggle(title: "YouTube in the Notch", detail: Text("Browse your subscriptions and playlists from the notch. Goes online only after sign-in."), isOn: $service.showsYouTube)
+                if service.showsYouTube {
+                    NotchYouTubeAccountRow()
                 }
                 if media.isBlocked {
                     Text("macOS does not share what is playing, so the controls stay empty.").foregroundStyle(.orange)
@@ -411,6 +411,7 @@ private struct NotchSpotifyAccountRow: View {
             }
         }
         .padding(.leading, 16)
+        .onAppear { streaming.loadSaved() }
     }
 }
 
@@ -420,7 +421,7 @@ private struct NotchYouTubeAccountRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                TextField("Google OAuth Client ID (redirect: navaja://oauth-callback)", text: $streaming.youtubeClientID)
+                TextField("Google Client ID (create it as an iOS app)", text: $streaming.youtubeClientID)
                     .textFieldStyle(.roundedBorder)
                 if streaming.isYouTubeSignedIn {
                     Button("Sign Out", role: .destructive) { streaming.signOutYouTube() }
@@ -435,5 +436,6 @@ private struct NotchYouTubeAccountRow: View {
             }
         }
         .padding(.leading, 16)
+        .onAppear { streaming.loadSaved() }
     }
 }

@@ -63,7 +63,10 @@ struct SharedLinkRecord: Codable, Identifiable, Equatable, Sendable {
 enum ScreenshotShareCore {
     static let litterboxEndpoint = URL(string: "https://litterbox.catbox.moe/resources/internals/api.php")!
 
-    /// Validates an upload endpoint URL. Enforces `https://` except for explicit loopback (`localhost` / `127.0.0.1`).
+    static let litterboxLinkHost = "litter.catbox.moe"
+    static let maxResponseBytes = 64 * 1024
+
+    /// Validates an upload endpoint URL. Only `https://`.
     static func validateEndpointURL(_ raw: String) -> URL? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
@@ -73,13 +76,14 @@ enum ScreenshotShareCore {
               !host.isEmpty else {
             return nil
         }
-        if scheme == "https" {
-            return components.url
-        }
-        if scheme == "http" && (host == "localhost" || host == "127.0.0.1") {
-            return components.url
-        }
-        return nil
+        return scheme == "https" ? components.url : nil
+    }
+
+    /// A redirect may not take the picture or the token anywhere else.
+    static func allowsRedirect(from original: URL, to next: URL) -> Bool {
+        next.scheme?.lowercased() == "https"
+            && next.host?.lowercased() == original.host?.lowercased()
+            && (next.port ?? 443) == (original.port ?? 443)
     }
 
     static func sanitizedFilename(_ raw: String) -> String {
@@ -115,15 +119,16 @@ enum ScreenshotShareCore {
         return body
     }
 
-    /// Extracts a shareable `http(s)://` URL from either a plain-text body or a JSON object via dot key path.
-    static func extractLink(from data: Data, jsonKeyPath: String = "url") -> String? {
+    /// Extracts a shareable `https://` URL from either a plain-text body or a JSON object via dot key path.
+    static func extractLink(from data: Data, jsonKeyPath: String = "url", requiredHost: String? = nil) -> String? {
+        func accepts(_ link: String) -> Bool { isValidShareURL(link, requiredHost: requiredHost) }
         if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             let path = jsonKeyPath.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !path.isEmpty, let found = lookupKeyPath(path, in: json), isValidShareURL(found) {
+            if !path.isEmpty, let found = lookupKeyPath(path, in: json), accepts(found) {
                 return found
             }
             for fallback in ["url", "link", "data.url", "data.link"] {
-                if let found = lookupKeyPath(fallback, in: json), isValidShareURL(found) {
+                if let found = lookupKeyPath(fallback, in: json), accepts(found) {
                     return found
                 }
             }
@@ -132,20 +137,21 @@ enum ScreenshotShareCore {
 
         if let text = String(data: data, encoding: .utf8)?
             .trimmingCharacters(in: .whitespacesAndNewlines),
-           isValidShareURL(text) {
+           accepts(text) {
             return text
         }
         return nil
     }
 
-    static func isValidShareURL(_ raw: String) -> Bool {
-        guard let components = URLComponents(string: raw),
-              let scheme = components.scheme?.lowercased(),
-              (scheme == "https" || scheme == "http"),
-              let host = components.host, !host.isEmpty else {
+    static func isValidShareURL(_ raw: String, requiredHost: String? = nil) -> Bool {
+        guard !raw.unicodeScalars.contains(where: { $0.properties.isWhitespace || $0.value < 32 || $0.value == 127 }),
+              let components = URLComponents(string: raw),
+              components.scheme?.lowercased() == "https",
+              components.user == nil, components.password == nil,
+              let host = components.host?.lowercased(), !host.isEmpty else {
             return false
         }
-        return true
+        return requiredHost == nil || host == requiredHost
     }
 
     private static func lookupKeyPath(_ keyPath: String, in root: [String: Any]) -> String? {

@@ -14,7 +14,7 @@ struct PermissionsView: View {
                 Button("Refresh") { service.refresh() }
             }
             if !summary.missingForActiveTools.isEmpty {
-                group("Needed by Tools That Are On", summary.missingForActiveTools, tint: .orange, symbol: "exclamationmark.triangle.fill", button: "Open System Settings", note: nil)
+                group("Needed by Your Tools", summary.missingForActiveTools, tint: .orange, symbol: "exclamationmark.triangle.fill", button: "Open System Settings", note: nil)
             }
             if !summary.grantedButUnused.isEmpty {
                 group("Allowed, but Not Used", summary.grantedButUnused, tint: .blue, symbol: "minus.circle.fill", button: "Take Back in System Settings",

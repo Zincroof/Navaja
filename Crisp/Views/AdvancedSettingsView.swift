@@ -168,7 +168,7 @@ struct AdvancedGeneralTab: View {
             }
             if CrispctlInstaller.isAvailable {
                 Section("Automation") {
-                    CenteredToggle(title: "Command Line Tool", detail: Text("Lets you use crispctl in Terminal"), isOn: Binding(
+                    CenteredToggle(title: "Command Line Tool", detail: Text("Control Navaja from Terminal"), isOn: Binding(
                         get: { cliInstalled },
                         set: { newValue in
                             Task {

@@ -23,6 +23,10 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
     @Published private(set) var notes: [FloatingNote] = []
     @Published private(set) var unlockedTexts: [UUID: String] = [:]
     @Published private(set) var message: String?
+    /// Notes whose latest text could not be encrypted. It is only in memory.
+    @Published private(set) var unsaved: Set<UUID> = []
+    /// Goes up with each relock: an unlock asked for before it is dropped.
+    private var relocks = 0
 
     private let file: URL
     private var panels: [UUID: NotePanel] = [:]
@@ -102,7 +106,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
     /// Off the screen, and still in the list. An empty one goes away.
     func close(_ id: UUID) {
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
-        unlockedTexts.removeValue(forKey: id)
+        relockNote(id)
         panels.removeValue(forKey: id)?.orderOut(nil)
         if notes[index].isEmpty { notes.remove(at: index) } else { notes[index].isOpen = false }
         saveSoon()
@@ -110,6 +114,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
 
     func delete(_ id: UUID) {
         unlockedTexts.removeValue(forKey: id)
+        unsaved.remove(id)
         panels.removeValue(forKey: id)?.orderOut(nil)
         notes.removeAll { $0.id == id }
         saveSoon()
@@ -125,9 +130,9 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
 
     func lockNote(_ id: UUID) {
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
-        let plain = notes[index].isLocked ? (unlockedTexts[id] ?? "") : notes[index].text
-        guard let key = LocalVaultService.shared.notesLockKey(createIfMissing: true),
-              let sealed = try? VaultCrypto.seal(Data(plain.utf8), using: key, authenticating: Data(id.uuidString.utf8)) else {
+        // Locked and closed: there is no text here, and sealing "" would replace the real one.
+        if notes[index].isLocked { return relockNote(id) }
+        guard let sealed = seal(notes[index].text, for: id, createKey: true) else {
             message = String(localized: "Could not encrypt note with Keychain.")
             return
         }
@@ -139,12 +144,12 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     func unlockNote(_ id: UUID) async {
-        guard let initialIndex = notes.firstIndex(where: { $0.id == id }), notes[initialIndex].isLocked else { return }
+        guard unlockedTexts[id] == nil, let initialIndex = notes.firstIndex(where: { $0.id == id }), notes[initialIndex].isLocked else { return }
+        let before = relocks
         let ok = await LocalVaultService.shared.authenticateDeviceOwner(reason: "Unlock Secure Sticky Note")
-        guard ok else { return }
-        guard let currentIndex = notes.firstIndex(where: { $0.id == id }),
-              notes[currentIndex].isLocked,
-              let sealed = notes[currentIndex].encryptedText,
+        guard ok, before == relocks, unlockedTexts[id] == nil else { return }
+        guard let currentIndex = notes.firstIndex(where: { $0.id == id }), notes[currentIndex].isOpen, notes[currentIndex].isLocked else { return }
+        guard let sealed = notes[currentIndex].encryptedText,
               let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
               let plainData = try? VaultCrypto.open(sealed, using: key, authenticating: Data(id.uuidString.utf8)),
               let plain = String(data: plainData, encoding: .utf8) else {
@@ -155,20 +160,37 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     func relockNote(_ id: UUID) {
-        if let plain = unlockedTexts[id], let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked,
-           let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
-           let sealed = try? VaultCrypto.seal(Data(plain.utf8), using: key, authenticating: Data(id.uuidString.utf8)) {
-            notes[index].encryptedText = sealed
-            notes[index].text = ""
+        if let plain = unlockedTexts[id], let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked {
+            // Stays unlocked if it can't be encrypted, so the edits are not thrown away.
+            guard store(plain, at: index) else { return save() }
         }
         unlockedTexts.removeValue(forKey: id)
         save()
     }
 
     func relockAll() {
+        relocks += 1
         for id in Array(unlockedTexts.keys) {
             relockNote(id)
         }
+    }
+
+    private func seal(_ text: String, for id: UUID, createKey: Bool) -> Data? {
+        guard let key = LocalVaultService.shared.notesLockKey(createIfMissing: createKey) else { return nil }
+        return try? VaultCrypto.seal(Data(text.utf8), using: key, authenticating: Data(id.uuidString.utf8))
+    }
+
+    private func store(_ text: String, at index: Int) -> Bool {
+        let id = notes[index].id
+        guard let sealed = seal(text, for: id, createKey: false) else {
+            unsaved.insert(id)
+            message = String(localized: "Could not encrypt note with Keychain.")
+            return false
+        }
+        notes[index].encryptedText = sealed
+        notes[index].text = ""
+        unsaved.remove(id)
+        return true
     }
 
     func removeLock(_ id: UUID) async {
@@ -181,16 +203,15 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
         notes[currentIndex].isLocked = false
         notes[currentIndex].encryptedText = nil
         unlockedTexts.removeValue(forKey: id)
+        unsaved.remove(id)
         save()
     }
 
     func updateUnlockedText(_ id: UUID, text: String) {
-        guard let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked else { return }
+        // A late edit from a closed editor must not overwrite the sealed text.
+        guard unlockedTexts[id] != nil, let index = notes.firstIndex(where: { $0.id == id }), notes[index].isLocked else { return }
         unlockedTexts[id] = text
-        if let key = LocalVaultService.shared.notesLockKey(createIfMissing: false),
-           let sealed = try? VaultCrypto.seal(Data(text.utf8), using: key, authenticating: Data(id.uuidString.utf8)) {
-            notes[index].encryptedText = sealed
-            notes[index].text = ""
+        if store(text, at: index) {
             notes[index].edited = Date()
             saveSoon()
         }
@@ -200,6 +221,7 @@ final class FloatingNotesService: NSObject, ObservableObject, NSWindowDelegate {
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
         let before = notes[index].text
         edit(&notes[index])
+        if notes[index].isLocked { notes[index].text = "" }
         if notes[index].text != before { notes[index].edited = Date() }
         panels[id]?.level = notes[index].staysOnTop ? .floating : .normal
         saveSoon()
@@ -294,6 +316,7 @@ final class NotePanel: NSPanel {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 260, height: 220), styleMask: [.titled, .resizable, .fullSizeContentView, .nonactivatingPanel], backing: .buffered, defer: false)
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] { standardWindowButton(button)?.isHidden = true }
         isMovableByWindowBackground = true
         isReleasedWhenClosed = false
         hidesOnDeactivate = false

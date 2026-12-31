@@ -16,6 +16,12 @@ final class AlwaysOnTopTests: XCTestCase {
         XCTAssertEqual(filtered[0].displayLabel, "Safari — Docs")
     }
 
+    func testClosedWindows() {
+        let pinned = [1, 2].map { PinnedWindowTarget(windowID: CGWindowID($0), ownerPID: 1, appName: "A", title: "", bounds: .zero) }
+        XCTAssertEqual(AlwaysOnTopCore.closedWindows(pinned: pinned, existing: [2, 9]).map(\.windowID), [1])
+        XCTAssertTrue(AlwaysOnTopCore.closedWindows(pinned: pinned, existing: []).isEmpty)
+    }
+
     func testPanelFramePreservesBoundsAndStaggers() {
         let screen = CGRect(x: 0, y: 0, width: 1920, height: 1080)
         let first = AlwaysOnTopCore.panelFrame(for: CGSize(width: 1600, height: 900), visibleScreen: screen, existingCount: 0)

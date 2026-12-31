@@ -27,7 +27,10 @@ struct ScreenshotShareView: View {
 
                 if service.config.provider == .customHTTPS {
                     Section("Custom HTTPS Endpoint (Your Own Storage / Worker)") {
-                        TextField("https://uploads.example.com/upload", text: $service.config.customEndpointURL)
+                        TextField("Upload address", text: $service.config.customEndpointURL, prompt: Text(verbatim: "https://uploads.example.com/upload"))
+                        if !service.config.customEndpointURL.isEmpty, ScreenshotShareCore.validateEndpointURL(service.config.customEndpointURL) == nil {
+                            Text("The address has to start with https://").font(.caption).foregroundStyle(.orange)
+                        }
                         TextField("Multipart file field (default: file)", text: $service.config.customFormField)
                         TextField("JSON URL key path (default: url)", text: $service.config.customResponseKeyPath)
                         HStack {
@@ -90,7 +93,8 @@ struct ScreenshotShareView: View {
                                 }
                                 .controlSize(.small)
                                 Button {
-                                    if let url = URL(string: item.url) { NSWorkspace.shared.open(url) }
+                                    // Older history may hold a plain http link.
+                                    if ScreenshotShareCore.isValidShareURL(item.url), let url = URL(string: item.url) { NSWorkspace.shared.open(url) }
                                 } label: {
                                     Image(systemName: "arrow.up.right.square")
                                 }
@@ -120,5 +124,6 @@ struct ScreenshotShareView: View {
         }
         .padding(18)
         .frame(width: 540, height: 560)
+        .onAppear { service.loadTokenState() }
     }
 }

@@ -41,11 +41,13 @@ struct ShortcutCheatSheetView: View {
                 Button("Refresh") { loadSelected() }
                     .controlSize(.small)
                 Button("Done") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
                     .controlSize(.small)
             }
 
             HStack(spacing: 8) {
                 Picker("App", selection: $selectedPID) {
+                    if selectedPID == 0 { Text(verbatim: "").tag(pid_t(0)) }
                     ForEach(availableApps, id: \.processIdentifier) { app in
                         Text(app.localizedName ?? "App").tag(app.processIdentifier)
                     }
@@ -89,6 +91,7 @@ struct ShortcutCheatSheetView: View {
                         }
                     }
                     .padding(.vertical, 2)
+                    .padding(.trailing, 14)  // clear of the scroll bar
                 }
                 .frame(minHeight: 220, maxHeight: 360)
             }

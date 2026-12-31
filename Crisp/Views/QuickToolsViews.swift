@@ -78,6 +78,12 @@ struct SheetHeader: View {
     }
 }
 
+/// For sheets whose header is not a `SheetHeader`. Without one, a sheet cannot be closed with the mouse.
+struct SheetDoneButton: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction) }
+}
+
 struct FileUsageView: View {
     @ObservedObject private var service = FileUsageService.shared
 

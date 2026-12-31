@@ -22,9 +22,10 @@ struct TypingFlowShieldView: View {
                     .foregroundStyle(service.isShieldActive ? Color.accentColor : Color.secondary)
                 }
                 Spacer()
-                Toggle("", isOn: $service.config.isEnabled)
+                Toggle("Typing Flow Shield", isOn: $service.config.isEnabled)
                     .labelsHidden()
                     .toggleStyle(.switch)
+                SheetDoneButton()
             }
 
             if !service.hasPermission {

@@ -6,6 +6,8 @@ import Security
 @MainActor
 final class AIUsageService: ObservableObject {
     static let shared = AIUsageService()
+    /// Lets quitting skip a service that was never used.
+    private(set) static var isLoaded = false
 
     private enum Keys {
         static let config = "navaja.aiUsage.config"
@@ -18,18 +20,30 @@ final class AIUsageService: ObservableObject {
 
     @Published var config: AIUsageConfig {
         didSet {
-            config.dailyBudgetUSD = max(0, config.dailyBudgetUSD)
-            config.monthlyBudgetUSD = max(0, config.monthlyBudgetUSD)
-            config.refreshMinutes = min(max(config.refreshMinutes, 5), 120)
+            // Set again only when something changed: this runs again for every set, without end otherwise.
+            var valid = config
+            valid.dailyBudgetUSD = max(0, valid.dailyBudgetUSD)
+            valid.monthlyBudgetUSD = max(0, valid.monthlyBudgetUSD)
+            valid.refreshMinutes = min(max(valid.refreshMinutes, 5), 120)
+            if valid.allowOnlineSync && !OnlineNotice.aiUsage.isAccepted {
+                valid.allowOnlineSync = false
+            }
+            if valid != config { config = valid }
             if let data = try? JSONEncoder().encode(config) {
                 UserDefaults.standard.set(data, forKey: Keys.config)
             }
             if config.isEnabled != oldValue.isEnabled || config.refreshMinutes != oldValue.refreshMinutes {
                 rescheduleTimer()
             }
+            if oldValue.isEnabled && !config.isEnabled {
+                stop()
+            }
             if !config.allowOnlineSync && oldValue.allowOnlineSync {
                 refreshTask?.cancel()
                 isRefreshing = false
+            }
+            if config.allowOnlineSync && !oldValue.allowOnlineSync {
+                hasOpenAIKey = readKeychainString(account: Keychain.openAIAdminKey) != nil
             }
         }
     }
@@ -41,22 +55,26 @@ final class AIUsageService: ObservableObject {
 
     private var refreshTask: Task<Void, Never>?
     private var timerTask: Task<Void, Never>?
+    private var scanner: AIUsageScanner?
 
     private init() {
-        if let data = UserDefaults.standard.data(forKey: Keys.config),
-           let decoded = try? JSONDecoder().decode(AIUsageConfig.self, from: data) {
-            self.config = decoded
-        } else {
-            self.config = AIUsageConfig()
+        var saved = Self.savedConfig() ?? AIUsageConfig()
+        if !OnlineNotice.aiUsage.isAccepted { saved.allowOnlineSync = false }
+        self.config = saved
+        if saved.allowOnlineSync {
+            self.hasOpenAIKey = readKeychainString(account: Keychain.openAIAdminKey) != nil
         }
-        self.hasOpenAIKey = readKeychainString(account: Keychain.openAIAdminKey) != nil
+        Self.isLoaded = true
+    }
+
+    private static func savedConfig() -> AIUsageConfig? {
+        UserDefaults.standard.data(forKey: Keys.config).flatMap { try? JSONDecoder().decode(AIUsageConfig.self, from: $0) }
     }
 
     static func startIfEnabled() {
-        if shared.config.isEnabled {
-            shared.rescheduleTimer()
-            shared.refreshNow()
-        }
+        guard savedConfig()?.isEnabled == true else { return }
+        shared.rescheduleTimer()
+        shared.refreshNow()
     }
 
     func stop() {
@@ -64,6 +82,14 @@ final class AIUsageService: ObservableObject {
         timerTask = nil
         refreshTask?.cancel()
         refreshTask = nil
+        isRefreshing = false
+        scanner = nil
+    }
+
+    /// Turning sync on asks first.
+    func setOnlineSync(_ on: Bool) {
+        guard !on || OnlineNotice.aiUsage.accept() else { return }
+        config.allowOnlineSync = on
     }
 
     func saveOpenAIKey(_ key: String) {
@@ -86,13 +112,14 @@ final class AIUsageService: ObservableObject {
         isRefreshing = true
         statusMessage = nil
 
-        refreshTask = Task { [weak self] in
-            let localResult = await Task.detached(priority: .utility) {
-                Self.scanLocalLogs(
-                    scanClaude: currentConfig.scanClaudeLocal,
-                    scanCodex: currentConfig.scanCodexLocal
-                )
-            }.value
+        let scanner = self.scanner ?? AIUsageScanner()
+        self.scanner = scanner
+
+        refreshTask = Task(priority: .utility) { [weak self] in
+            let localResult = await scanner.scan(
+                scanClaude: currentConfig.scanClaudeLocal,
+                scanCodex: currentConfig.scanCodexLocal
+            )
 
             guard !Task.isCancelled, let self else { return }
 
@@ -100,7 +127,7 @@ final class AIUsageService: ObservableObject {
             var onlineNote: String?
 
             // Re-check live opt-in toggle immediately before any network call.
-            if self.config.allowOnlineSync,
+            if self.config.allowOnlineSync, OnlineNotice.aiUsage.isAccepted,
                let apiKey = self.readKeychainString(account: Keychain.openAIAdminKey),
                !apiKey.isEmpty {
                 do {
@@ -145,73 +172,6 @@ final class AIUsageService: ObservableObject {
                 self.refreshNow()
             }
         }
-    }
-
-    // MARK: - Local JSONL Scanner
-
-    private nonisolated static func scanLocalLogs(scanClaude: Bool, scanCodex: Bool) -> (records: [AIUsageRecord], fileCount: Int) {
-        let fm = FileManager.default
-        let home = fm.homeDirectoryForCurrentUser
-        let cutoff = Calendar.current.date(byAdding: .day, value: -31, to: Date()) ?? Date.distantPast
-        let maxFilesPerProvider = 150
-        let maxEntriesEnumerated = 2_000
-        let maxFileBytes = 8 * 1024 * 1024 // 8 MB per file
-        let maxTotalBytesPerProvider = 32 * 1024 * 1024 // 32 MB aggregate cap per provider
-
-        var records: [AIUsageRecord] = []
-        var fileCount = 0
-
-        func collectJSONL(under root: URL) -> [(url: URL, modDate: Date, bytes: Int)] {
-            guard let enumerator = fm.enumerator(
-                at: root,
-                includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey],
-                options: [.skipsHiddenFiles]
-            ) else { return [] }
-
-            var found: [(URL, Date, Int)] = []
-            var visited = 0
-            for case let url as URL in enumerator {
-                visited += 1
-                if visited > maxEntriesEnumerated { break }
-                guard url.pathExtension.lowercased() == "jsonl" else { continue }
-                guard let vals = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]),
-                      vals.isRegularFile == true,
-                      let mod = vals.contentModificationDate, mod >= cutoff,
-                      let bytes = vals.fileSize, bytes <= maxFileBytes else {
-                    continue
-                }
-                found.append((url, mod, bytes))
-            }
-            return found.sorted { $0.1 > $1.1 }.prefix(maxFilesPerProvider).map { $0 }
-        }
-
-        if scanClaude {
-            let claudeDir = home.appendingPathComponent(".claude/projects", isDirectory: true)
-            var bytesRead = 0
-            for item in collectJSONL(under: claudeDir) {
-                guard bytesRead + item.bytes <= maxTotalBytesPerProvider else { break }
-                bytesRead += item.bytes
-                fileCount += 1
-                if let text = try? String(contentsOf: item.url, encoding: .utf8) {
-                    records.append(contentsOf: AIUsageCore.parseClaudeJSONL(text, fallbackDate: item.modDate))
-                }
-            }
-        }
-
-        if scanCodex {
-            let codexDir = home.appendingPathComponent(".codex/sessions", isDirectory: true)
-            var bytesRead = 0
-            for item in collectJSONL(under: codexDir) {
-                guard bytesRead + item.bytes <= maxTotalBytesPerProvider else { break }
-                bytesRead += item.bytes
-                fileCount += 1
-                if let text = try? String(contentsOf: item.url, encoding: .utf8) {
-                    records.append(contentsOf: AIUsageCore.parseCodexJSONL(text, fallbackDate: item.modDate))
-                }
-            }
-        }
-
-        return (records, fileCount)
     }
 
     // MARK: - Opt-In Online OpenAI Organization Costs
@@ -290,5 +250,51 @@ final class AIUsageService: ObservableObject {
             kSecAttrAccount as String: account
         ]
         SecItemDelete(query as CFDictionary)
+    }
+}
+
+// MARK: - Local JSONL Scanner
+
+/// Reads the local logs off the main thread and remembers what it has read.
+private actor AIUsageScanner {
+    private var cache: [String: AIUsageFileScan] = [:]
+
+    func scan(scanClaude: Bool, scanCodex: Bool) -> (records: [AIUsageRecord], fileCount: Int) {
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let cutoff = Calendar.current.date(byAdding: .day, value: -31, to: Date()) ?? Date.distantPast
+        var records: [AIUsageRecord] = []
+        var seen: [String: AIUsageFileScan] = [:]
+        var roots: [(AIProviderKind, String)] = []
+        if scanClaude { roots.append((.claudeCode, ".claude/projects")) }
+        if scanCodex { roots.append((.codexCLI, ".codex/sessions")) }
+
+        for (provider, folder) in roots {
+            let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
+            guard let enumerator = FileManager.default.enumerator(
+                at: home.appendingPathComponent(folder, isDirectory: true),
+                includingPropertiesForKeys: Array(keys),
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+
+            while let url = enumerator.nextObject() as? URL {
+                if Task.isCancelled { return ([], 0) }
+                autoreleasepool {
+                    guard url.pathExtension.lowercased() == "jsonl",
+                          let values = try? url.resourceValues(forKeys: keys),
+                          values.isRegularFile == true,
+                          let modified = values.contentModificationDate, modified >= cutoff,
+                          let size = values.fileSize,
+                          let scan = try? AIUsageFileScan.read(url, provider: provider, size: size, modified: modified, previous: cache[url.path])
+                    else { return }
+                    cache[url.path] = scan
+                    seen[url.path] = scan
+                    records.append(contentsOf: scan.records)
+                }
+            }
+        }
+
+        if Task.isCancelled { return ([], 0) }
+        cache = seen
+        return (records, seen.count)
     }
 }
