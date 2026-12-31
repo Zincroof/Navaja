@@ -408,7 +408,8 @@ final class LocalVaultService: ObservableObject {
 
     func copySecret(_ secret: String, label: String = "Secret") {
         let pb = NSPasteboard.general
-        pb.clearContents()
+        // Stays on this Mac: Universal Clipboard would offer it to the user's other devices.
+        pb.prepareForNewContents(with: .currentHostOnly)
         pb.setString(secret, forType: .string)
         // Standard pasteboard markers so clipboard managers (including Navaja's own) skip recording this secret.
         pb.setData(Data(), forType: Self.concealedType)

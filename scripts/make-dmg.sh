@@ -23,7 +23,8 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$OUT"
 
-SIGN=(--force)
+# The hardened runtime keeps other programs from loading code into Navaja.
+SIGN=(--force --options runtime)
 [ -z "${KEYCHAIN:-}" ] || SIGN+=(--keychain "$KEYCHAIN")
 CERT=$(security find-certificate -c "Navaja Release" -Z ${KEYCHAIN:+"$KEYCHAIN"} 2>/dev/null | awk '/^SHA-1/{print $NF; exit}' || true)
 if [ -n "$CERT" ]; then
@@ -46,6 +47,7 @@ codesign --verify --deep --strict "$INNER"
 if codesign -dvv "$INNER" 2>&1 | grep '^Authority=' | grep -q '@'; then
     echo "The signature contains an email address. Stopped." >&2; exit 1
 fi
+codesign -dvv "$INNER" 2>&1 | grep -q 'flags=.*runtime' || { echo "The hardened runtime is off." >&2; exit 1; }
 REQUIREMENT=$(codesign -d -r- "$INNER" 2>/dev/null | sed -n 's/^#* *designated => //p')
 [ -n "$REQUIREMENT" ] || { echo "No signing requirement found." >&2; exit 1; }
 ln -s /Applications "$STAGE/Applications"

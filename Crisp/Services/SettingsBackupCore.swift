@@ -32,6 +32,8 @@ enum SettingsBackupCore {
         "crisp.acceptedNotice.",
         // Protected by a PIN, which a file must neither carry nor get around.
         "navaja.family.",
+        // Where screenshots are uploaded to: a file from someone else must not change that.
+        "navaja.screenshotShare.",
         "navaja.goonMode."
     ]
 

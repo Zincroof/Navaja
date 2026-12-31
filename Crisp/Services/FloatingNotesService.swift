@@ -344,10 +344,9 @@ final class NotePanel: NSPanel {
         if let action {
             let handled = NSApp.sendAction(action, to: nil, from: self)
             if handled, (action == #selector(NSText.copy(_:)) || action == #selector(NSText.cut(_:))),
-               FloatingNotesService.shared.notes.first(where: { $0.id == note })?.isLocked == true {
-                let pb = NSPasteboard.general
-                pb.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
-                pb.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.TransientType"))
+               FloatingNotesService.shared.notes.first(where: { $0.id == note })?.isLocked == true,
+               let text = NSPasteboard.general.string(forType: .string) {
+                LocalVaultService.shared.copySecret(text, label: String(localized: "Locked note"))
             }
             return handled
         }

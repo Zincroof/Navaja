@@ -66,6 +66,12 @@ final class ModuleStore: ObservableObject {
         persist()
     }
 
+    /// The tools a setup link turns on. Any website can open one, so the user is asked with this first.
+    static func toolNames(inConfigureURL url: URL) -> [String]? {
+        guard let request = FeatureCatalog.parseConfigureURL(url) else { return nil }
+        return Set(request.enabledIDs).compactMap { FeatureCatalog.featuresByID[$0]?.name }.sorted()
+    }
+
     /// Applies a `navaja://configure?enable=...` (or `?suite=...`) link.
     /// Returns a human-readable summary if valid, or `nil` if the URL was unrelated.
     @discardableResult

@@ -4506,6 +4506,52 @@
         }
       }
     },
+    "A link wants to show only these tools (%lld):\n%@\n\nContinue only if you opened this link yourself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Link möchte nur diese Werkzeuge anzeigen (%1$lld):\n%2$@\n\nFahre nur fort, wenn du den Link selbst geöffnet hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace quiere mostrar solo estas herramientas (%1$lld):\n%2$@\n\nContinúa solo si abriste este enlace tú mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un lien veut afficher uniquement ces outils (%1$lld) :\n%2$@\n\nContinuez uniquement si vous avez ouvert ce lien vous-même."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクが次のツールだけを表示しようとしています（%1$lld個）：\n%2$@\n\n自分でこのリンクを開いた場合だけ続けてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um link quer mostrar somente estas ferramentas (%1$lld):\n%2$@\n\nContinue somente se você mesmo abriu este link."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个链接想只显示这些工具（%1$lld 个）：\n%2$@\n\n仅当你自己打开了此链接时才继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個連結想只顯示這些工具（%1$lld 個）：\n%2$@\n\n只有在你自己開啟此連結時才繼續。"
+          }
+        }
+      }
+    },
     "A newer version of Navaja made this file. Update Navaja first." : {
       "localizations" : {
         "de" : {
@@ -15502,6 +15548,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「系統設定」中更改"
+          }
+        }
+      }
+    },
+    "Change Tools" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeuge ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar herramientas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les outils"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツールを変更"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar ferramentas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改工具"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改工具"
+          }
+        }
+      }
+    },
+    "Change Your Navaja Tools?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Navaja-Werkzeuge ändern?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambiar tus herramientas de Navaja?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier vos outils Navaja ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navajaのツールを変更しますか？"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterar suas ferramentas do Navaja?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改你的 Navaja 工具？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改你的 Navaja 工具？"
           }
         }
       }

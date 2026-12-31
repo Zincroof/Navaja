@@ -13,6 +13,7 @@ final class SettingsBackupTests: XCTestCase {
         XCTAssertEqual(Set(backup.settings.keys), ["crisp.menuWidth", "navaja.quitGuard.quit", "crisp.dayNight"])
         XCTAssertEqual(backup.presets, Data("[]".utf8))
         XCTAssertTrue(Core.isSetting("crisp.brightnessKeySelectedDisplays"))
+        XCTAssertFalse(Core.isSetting("navaja.screenshotShare.config"), "a file must not redirect uploads")
     }
 
     func testOtherFilesAreRefused() throws {

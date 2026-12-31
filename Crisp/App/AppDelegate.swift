@@ -353,9 +353,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         BrightnessKeyService.shared.startIfTrusted()
     }
 
+    private func acceptsSetupLink(_ tools: [String]) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Change Your Navaja Tools?")
+        let shown = tools.prefix(12).joined(separator: ", ") + (tools.count > 12 ? "…" : "")
+        alert.informativeText = String(localized: "A link wants to show only these tools (\(tools.count)):\n\(shown)\n\nContinue only if you opened this link yourself.")
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Change Tools"))
+        NSApp.activate()
+        return alert.runModal() == .alertSecondButtonReturn
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            guard let summary = ModuleStore.shared.applyConfigureURL(url) else { continue }
+            guard let tools = ModuleStore.toolNames(inConfigureURL: url) else { continue }
+            guard tools.isEmpty || acceptsSetupLink(tools),
+                  let summary = ModuleStore.shared.applyConfigureURL(url) else { continue }
             let alert = NSAlert()
             alert.messageText = String(localized: "Navaja Setup Applied")
             alert.informativeText = summary

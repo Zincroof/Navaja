@@ -110,8 +110,9 @@ PLIST
 plutil -lint -s "$APP/Contents/Info.plist"
 
 xattr -cr "$APP"
-codesign --force --sign "$SIGN_ID" "$APP/Contents/Frameworks/NowPlayingHelper.dylib"
-codesign --force --sign "$SIGN_ID" "$APP/Contents/MacOS/crispctl"
-codesign --force --sign "$SIGN_ID" --entitlements Crisp/Crisp.entitlements "$APP"
+# The hardened runtime keeps other programs from loading code into Navaja and using its permissions.
+codesign --force --options runtime --sign "$SIGN_ID" "$APP/Contents/Frameworks/NowPlayingHelper.dylib"
+codesign --force --options runtime --sign "$SIGN_ID" "$APP/Contents/MacOS/crispctl"
+codesign --force --options runtime --sign "$SIGN_ID" --entitlements Crisp/Crisp.entitlements "$APP"
 codesign --verify --deep --strict "$APP"
 echo "==> Built $APP ($VERSION)"
