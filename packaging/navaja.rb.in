@@ -1,0 +1,29 @@
+cask "navaja" do
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  url "@BASE_URL@/Navaja-#{version}.dmg"
+  name "Navaja"
+  desc "Menu bar tools for displays, sound, windows, keyboard and mouse"
+  homepage "https://navaja.ca/"
+
+  depends_on arch: :arm64
+  depends_on macos: ">= :sonoma"
+
+  app "Navaja.app"
+  binary "#{appdir}/Navaja.app/Contents/MacOS/crispctl"
+
+  uninstall quit: "com.navajaapp.navaja"
+
+  zap trash: [
+    "~/Library/Application Support/Navaja",
+    "~/Library/Preferences/com.navajaapp.navaja.plist",
+  ]
+
+  caveats <<~EOS
+    Navaja is not notarized by Apple, so macOS blocks the first launch:
+      1. Open Navaja and close the message.
+      2. Go to System Settings > Privacy & Security.
+      3. Scroll down and click Open Anyway.
+  EOS
+end

@@ -2,6 +2,7 @@
 #
 #   make build      build/<name>.app from scratch (Command Line Tools are enough)
 #   make run        build, then quit a running copy and open the new one
+#   make install    build, then copy it to /Applications
 #   make test       unit tests (real XCTest with Xcode, a small stand-in without)
 #   make check      lint + tests + x86_64 typecheck + localization keys
 #   make clean      remove build artifacts
@@ -18,7 +19,7 @@ endif
 SWIFT_SOURCES := Crisp/App/*.swift Crisp/Models/*.swift Crisp/Services/*.swift \
                  Crisp/Views/*.swift Crisp/Utilities/*.swift
 .DEFAULT_GOAL := help
-.PHONY: help build run test lint loc-check typecheck-x86 check clean
+.PHONY: help build run install test lint loc-check typecheck-x86 check clean
 
 help:
 	@sed -n 's/^#   make/  make/p' Makefile
@@ -29,6 +30,13 @@ build:
 run: build
 	@pkill -TERM -x Navaja && while pgrep -xq Navaja; do sleep 0.1; done; true
 	open "build/Navaja.app"
+
+# A Mac shows no warning for an app it built itself.
+install: build
+	@pkill -TERM -x Navaja && while pgrep -xq Navaja; do sleep 0.1; done; true
+	rm -rf /Applications/Navaja.app
+	ditto build/Navaja.app /Applications/Navaja.app
+	open /Applications/Navaja.app
 
 test:
 	./scripts/test.sh

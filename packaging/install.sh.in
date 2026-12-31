@@ -1,0 +1,48 @@
+#!/bin/bash
+# Installs Navaja @VERSION@ in your Applications folder, or updates it. No admin password.
+# It downloads one file from GitHub, checks it, and copies the app. macOS shows no
+# warning for apps installed this way, so run this only if you trust Navaja.
+set -euo pipefail
+
+main() {
+    local url='@BASE_URL@/Navaja-@VERSION@.dmg'
+    local sha='@SHA256@'
+    local requirement='@REQUIREMENT@'
+    local folder="${NAVAJA_FOLDER:-/Applications}"
+    local app="$folder/Navaja.app"
+
+    [ "$(uname -s)" = Darwin ] || stop "Navaja is a Mac app."
+    [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ] || stop "Navaja needs a Mac with Apple silicon (M1 or later)."
+    [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || stop "Navaja needs macOS 14 or later."
+    [ -d "$folder" ] && [ -w "$folder" ] || stop "You can't add apps to $folder. Use the DMG instead."
+    if pgrep -f "^$app/Contents/MacOS/Navaja" >/dev/null; then stop "Navaja is open. Quit it, then run this again."; fi
+    if [ -e "$app" ] && ! codesign --verify -R="$requirement" "$app" 2>/dev/null; then
+        echo "Your current Navaja has a different signature, so macOS will ask for its permissions again."
+    fi
+
+    work=$(mktemp -d)
+    trap cleanup EXIT
+    echo "Downloading Navaja @VERSION@..."
+    curl --fail --silent --show-error --location --output "$work/Navaja.dmg" "$url"
+    [ "$(shasum -a 256 "$work/Navaja.dmg" | cut -d' ' -f1)" = "$sha" ] || stop "The download doesn't match its checksum. Nothing was installed."
+    mkdir "$work/disk"
+    hdiutil attach -quiet -nobrowse -readonly -noautoopen -mountpoint "$work/disk" "$work/Navaja.dmg"
+    codesign --verify --deep --strict -R="$requirement" "$work/disk/Navaja.app" 2>/dev/null || stop "The app's signature is wrong. Nothing was installed."
+
+    # Copied next to the old one first, so a failed copy leaves the old one alone.
+    new="$folder/.Navaja-new.$$"
+    ditto "$work/disk/Navaja.app" "$new"
+    if [ -e "$app" ]; then mv "$app" "$work/old.app"; fi
+    mv "$new" "$app"
+    echo "Navaja @VERSION@ is installed. Open it from Applications; its icon appears in the menu bar."
+}
+
+stop() { echo "$1" >&2; exit 1; }
+
+cleanup() {
+    hdiutil detach -quiet "$work/disk" 2>/dev/null || true
+    rm -rf "$work" "${new:-$work}"
+}
+
+work="" new=""
+main "$@"

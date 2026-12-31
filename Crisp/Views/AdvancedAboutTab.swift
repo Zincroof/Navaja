@@ -28,7 +28,7 @@ struct AdvancedAboutTab: View {
         ("DOGE", "DP7YSU4cn9DNQZf7rit3aoDFTQe16L4VDz"),
         ("APTOS", "0x9b634e2f1f4ac53331ae295a9483a4454b66f5cb7f4eef47a68bf6d3653f06b4")
     ]
-    private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/Zincroof/Navaja/releases/latest")!
+    private static let releasesAPI = URL(string: "https://api.github.com/repos/Zincroof/Navaja/releases?per_page=20")!
 
     var body: some View {
         VStack(spacing: 0) {
@@ -206,21 +206,18 @@ struct AdvancedAboutTab: View {
         latestReleaseURL = nil
         Task {
             defer { checkingUpdates = false }
-            var request = URLRequest(url: Self.latestReleaseAPI, timeoutInterval: 10)
+            var request = URLRequest(url: Self.releasesAPI, timeoutInterval: 10)
             request.setValue("Navaja/\(AppInfo.version)", forHTTPHeaderField: "User-Agent")
             guard let (data, response) = try? await URLSession.shared.data(for: request),
                   (response as? HTTPURLResponse)?.statusCode == 200,
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let tag = json["tag_name"] as? String else {
+                  let newest = ReleaseVersion.newest(inReleases: data) else {
                 updateStatus = String(localized: "Could not check for updates.")
                 return
             }
-            let latest = ReleaseVersion.number(fromTag: tag)
-            if ReleaseVersion.isNewer(tag: tag, than: AppInfo.version) {
+            let latest = ReleaseVersion.number(fromTag: newest.tag)
+            if ReleaseVersion.isNewer(tag: newest.tag, than: AppInfo.version) {
                 updateStatus = String(localized: "Version \(latest) is available.")
-                if let urlString = json["html_url"] as? String, let url = URL(string: urlString), url.scheme == "https" {
-                    latestReleaseURL = url
-                }
+                latestReleaseURL = newest.page
             } else {
                 updateStatus = String(localized: "You're up to date (\(AppInfo.version)).")
             }

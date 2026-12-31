@@ -99,6 +99,20 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return true
     }
 
+    /// macOS forgets permissions given to a copy that runs from the disk image or, before it
+    /// was moved, from a hidden temporary folder.
+    private func askToMoveToApplications() {
+        let path = Bundle.main.bundlePath
+        guard path.contains("/AppTranslocation/") || path.hasPrefix("/Volumes/Navaja") else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Move Navaja to Applications")
+        alert.informativeText = String(localized: "Quit Navaja, drag it to your Applications folder, and open it from there. Otherwise macOS forgets the permissions you give it.")
+        alert.addButton(withTitle: String(localized: "Quit"))
+        alert.addButton(withTitle: String(localized: "Not Now"))
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn { exit(0) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Prevent duplicate launch via an exclusive file lock. Unlike consulting
         // NSWorkspace (whose entries linger during teardown and race with fast
@@ -109,6 +123,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             exit(0)
         }
         // The descriptor stays open for the app's lifetime to hold the lock.
+
+        askToMoveToApplications()
 
         do {
             try controlServer.start()

@@ -57255,6 +57255,52 @@
         }
       }
     },
+    "Move Navaja to Applications" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navaja in den Ordner „Programme“ bewegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mueve Navaja a Aplicaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez Navaja dans Applications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navajaを「アプリケーション」に移動してください"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mova o Navaja para Aplicativos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 Navaja 移到“应用程序”"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將 Navaja 移到「應用程式」"
+          }
+        }
+      }
+    },
     "Move Them to the Trash" : {
       "localizations" : {
         "de" : {
@@ -74093,6 +74139,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束 Navaja"
+          }
+        }
+      }
+    },
+    "Quit Navaja, drag it to your Applications folder, and open it from there. Otherwise macOS forgets the permissions you give it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende Navaja, ziehe es in den Ordner „Programme“ und öffne es dort. Sonst vergisst macOS die Berechtigungen, die du erteilst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sal de Navaja, arrástrala a la carpeta Aplicaciones y ábrela desde ahí. Si no, macOS olvidará los permisos que le des."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quittez Navaja, faites-la glisser dans le dossier Applications et ouvrez-la à partir de là. Sinon, macOS oubliera les autorisations que vous lui donnez."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navajaを終了し、「アプリケーション」フォルダにドラッグしてから、そこから開いてください。そうしないと、許可した内容がmacOSに保存されません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerre o Navaja, arraste-o para a pasta Aplicativos e abra-o de lá. Caso contrário, o macOS esquecerá as permissões que você conceder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Navaja，将它拖到“应用程序”文件夹，然后从那里打开。否则 macOS 会忘记你授予的权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束 Navaja，將它拖到「應用程式」檔案夾，然後從那裡打開。否則 macOS 會忘記你授予的權限。"
           }
         }
       }

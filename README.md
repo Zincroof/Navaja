@@ -109,7 +109,7 @@ make build
 open build/Navaja.app
 ```
 
-The first build takes several minutes. [docs/BUILDING.md](docs/BUILDING.md) explains how to sign your build so macOS keeps its permissions.
+The first build takes several minutes. `make install` also puts Navaja in Applications. [docs/INSTALL.md](docs/INSTALL.md) covers the other ways to install it once the alpha is out. [docs/BUILDING.md](docs/BUILDING.md) explains how to sign your build so macOS keeps its permissions.
 
 Some features need a newer macOS or certain hardware. Navaja also uses private macOS interfaces where Apple offers no public ones, and a macOS update can break those.
 
