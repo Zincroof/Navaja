@@ -15,13 +15,13 @@ assert(BrightnessBoostMath.overlayFactor(brightness: 50, sliderMax: 200, current
 assert(BrightnessBoostMath.overlayFactor(brightness: 100, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) == 1.0)
 // t=0 (bottom of the boost region) -> 1.0.
 assert(abs(BrightnessBoostMath.overlayFactor(brightness: 100.001, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) - 1.0) < 0.001)
-// Exponential mapping: t=0.5 -> sqrt(headroom), t=1 -> the full live headroom.
-assert(abs(BrightnessBoostMath.overlayFactor(brightness: 150, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) - 2.0) < 0.001)
-assert(abs(BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) - 4.0) < 0.001)
+// Exponential mapping: t=0.5 -> sqrt(min(headroom, 2.0)), t=1 -> min(headroom, 2.0).
+assert(abs(BrightnessBoostMath.overlayFactor(brightness: 150, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) - sqrt(2.0)) < 0.001)
+assert(abs(BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0) - 2.0) < 0.001)
 // The factor never exceeds the live headroom, whatever the slider says.
 assert(BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 1.3, potentialHeadroom: 16.0) <= 1.3 + 0.001)
 // Headroom sagging (ABL/thermals) eases the same slider position down.
-assert(BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 2.5, potentialHeadroom: 16.0) <
+assert(BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 1.5, potentialHeadroom: 16.0) <
        BrightnessBoostMath.overlayFactor(brightness: 200, sliderMax: 200, currentEDR: 4.0, potentialHeadroom: 16.0))
 
 // HDR-not-ready gate (currentEDR <= 1.05): a flat pending nudge, never the

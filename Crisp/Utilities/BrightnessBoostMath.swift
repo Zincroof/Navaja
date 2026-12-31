@@ -19,16 +19,35 @@ enum BrightnessBoostMath {
         return (100 * min(potentialHeadroom, 2.0)).rounded()
     }
 
+    /// Sustained fullscreen XDR ceiling (~1000 nits over 500–600 nit SDR).
+    /// Apple's `currentEDR` reports small-window peak headroom (up to 4x–5x when
+    /// ramping or dimmed); multiplying a fullscreen desktop above ~2x hits ABL
+    /// on whites while lifting dark grays into a washed-out milky veil.
+    static let maxFullscreenEDRFactor = 2.0
+    static let minCalibrationFactor = 1.2
+    static let maxCalibrationFactor = 3.0
+
+    static func clampedCalibrationFactor(_ value: Double) -> Double {
+        min(max(value, minCalibrationFactor), maxCalibrationFactor)
+    }
+
     /// Overlay multiplier for brightness above 100: maps exponentially onto
-    /// 1.0...currentEDR, since perceived luminance is roughly logarithmic. Below
-    /// hdrReadyThreshold, uses the pending nudge instead of clipping before EDR
-    /// ramps. See docs/brightness-notes.md (BrightnessBoostMath).
-    static func overlayFactor(brightness: Double, sliderMax: Double, currentEDR: Double, potentialHeadroom: Double) -> Double {
+    /// 1.0...min(currentEDR, calibratedCeiling), since perceived luminance
+    /// is roughly logarithmic. Below hdrReadyThreshold, uses the pending nudge
+    /// instead of clipping before EDR ramps.
+    static func overlayFactor(
+        brightness: Double,
+        sliderMax: Double,
+        currentEDR: Double,
+        potentialHeadroom: Double,
+        maxFactor: Double = maxFullscreenEDRFactor
+    ) -> Double {
         guard brightness > 100, sliderMax > 100 else { return 1.0 }
         guard potentialHeadroom > hdrReadyThreshold else { return 1.0 }
         guard currentEDR > hdrReadyThreshold else { return pendingHDRBrightnessFactor }
+        let ceiling = min(currentEDR, clampedCalibrationFactor(maxFactor))
         let t = min(1.0, (brightness - 100) / (sliderMax - 100))
-        return pow(currentEDR, t)
+        return pow(ceiling, t)
     }
 
     // ponytail: one fixed ceiling and gamma for all externals; make them

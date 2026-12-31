@@ -123,12 +123,67 @@ final class BrightnessBoostService {
     // MARK: - Persistence (displayUUID keyed, survives displayID reassignment)
 
     private func enabledKey(_ uuid: String) -> String { "crisp.BoostEnabled.\(uuid)" }
+    private func calibrationKey(_ uuid: String) -> String { "navaja.boostCalibration.\(uuid)" }
     /// Set when boost itself switched an external into HDR mode, so disabling
     /// can revert it; untouched when the user already had HDR on.
     private func switchedHDRKey(_ uuid: String) -> String { "crisp.BoostSwitchedHDR.\(uuid)" }
 
     func isEnabled(for display: DisplayInfo) -> Bool {
         UserDefaults.standard.bool(forKey: enabledKey(display.displayUUID))
+    }
+
+    func hasCalibrated(for display: DisplayInfo) -> Bool {
+        UserDefaults.standard.object(forKey: calibrationKey(display.displayUUID)) != nil
+    }
+
+    func calibratedCeiling(for display: DisplayInfo) -> Double {
+        guard let saved = UserDefaults.standard.object(forKey: calibrationKey(display.displayUUID)) as? Double else {
+            return BrightnessBoostMath.maxFullscreenEDRFactor
+        }
+        return BrightnessBoostMath.clampedCalibrationFactor(saved)
+    }
+
+    func setCalibratedCeiling(_ factor: Double, for display: DisplayInfo) {
+        let clamped = BrightnessBoostMath.clampedCalibrationFactor(factor)
+        UserDefaults.standard.set(clamped, forKey: calibrationKey(display.displayUUID))
+        if isEnabled(for: display) {
+            syncOverlay(for: display)
+        } else {
+            endCalibrationPreview(for: display)
+        }
+    }
+
+    func resetCalibration(for display: DisplayInfo) {
+        UserDefaults.standard.removeObject(forKey: calibrationKey(display.displayUUID))
+        syncOverlay(for: display)
+    }
+
+    /// Live preview during Boost Calibration without committing the toggle yet.
+    func previewCalibration(factor: Double, for display: DisplayInfo) {
+        let clamped = BrightnessBoostMath.clampedCalibrationFactor(factor)
+        if display.isBuiltin {
+            let headroom = currentHeadroom(for: display.displayID)
+            let effective = headroom > BrightnessBoostMath.hdrReadyThreshold ? min(clamped, headroom) : clamped
+            EDROverlayManager.shared.setFactor(effective, for: display.displayID)
+        } else {
+            let tableScale = pow(clamped, 1.0 / BrightnessBoostMath.externalDisplayGamma)
+            BrightnessService.shared.setBoostFactor(tableScale, for: display.displayID)
+        }
+    }
+
+    /// Ends Boost Calibration preview and restores the display's real boost state.
+    func endCalibrationPreview(for display: DisplayInfo) {
+        if isEnabled(for: display) {
+            syncOverlay(for: display)
+        } else if display.isBuiltin {
+            EDROverlayManager.shared.removeOverlay(for: display.displayID)
+        } else {
+            BrightnessService.shared.setBoostFactor(1.0, for: display.displayID)
+        }
+    }
+
+    func reportedCurrentHeadroom(for display: DisplayInfo) -> Double {
+        currentHeadroom(for: display.displayID)
     }
 
     // MARK: - Screen and headroom helpers
@@ -323,7 +378,8 @@ final class BrightnessBoostService {
                 brightness: display.brightness,
                 sliderMax: display.maxBrightness,
                 currentEDR: currentHeadroom(for: display.displayID),
-                potentialHeadroom: potentialHeadroom(for: display.displayID)
+                potentialHeadroom: potentialHeadroom(for: display.displayID),
+                maxFactor: calibratedCeiling(for: display)
             ) - 1)
             EDROverlayManager.shared.setFactor(factor, for: display.displayID)
             // First entry into the boost region arms the fast-poll window: the
