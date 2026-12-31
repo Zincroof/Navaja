@@ -125,6 +125,7 @@ struct SystemColorView: View {
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Copy")
             }
         }
     }

@@ -21,7 +21,7 @@ struct AudioRouterView: View {
                 Spacer()
                 Button("Refresh") { service.refresh() }
                     .controlSize(.small)
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             Form {
@@ -156,6 +156,7 @@ struct AudioRouterView: View {
                         Image(systemName: route.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                             .foregroundStyle(route.isMuted ? .red : .secondary)
                     }
+                    .accessibilityLabel(route.isMuted ? "Unmute" : "Mute")
                     .buttonStyle(.plain)
 
                     Slider(

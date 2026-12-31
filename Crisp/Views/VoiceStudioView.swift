@@ -20,7 +20,7 @@ struct VoiceStudioView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(service.isRunning ? .red : .accentColor)
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             // Live level meter & gate indicator

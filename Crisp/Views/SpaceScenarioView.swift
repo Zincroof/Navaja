@@ -21,7 +21,7 @@ struct SpaceScenarioView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             // Capture bar
@@ -171,6 +171,7 @@ struct SpaceScenarioView: View {
                 Image(systemName: "ellipsis.circle")
                     .font(.caption)
             }
+            .accessibilityLabel("More")
             .menuStyle(.borderlessButton)
             .fixedSize()
         }
@@ -231,7 +232,7 @@ struct SpaceScenarioView: View {
                     Image(systemName: isExpanded ? "chevron.up" : "slider.horizontal.3")
                 }
                 .buttonStyle(.borderless)
-                .help("Configure layers")
+                .help("Configure layers").accessibilityLabel("Configure layers")
             }
 
             if isExpanded {

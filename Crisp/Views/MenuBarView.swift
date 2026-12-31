@@ -285,9 +285,9 @@ struct SettingSwitchRow: View {
                 Text(label)
                     .font(.body)
                 Spacer()
-                Toggle("", isOn: $isOn)
+                Toggle(label, isOn: $isOn)
+                    .labelHidden { isOn.toggle() }
                     .toggleStyle(.switch)
-                    .labelsHidden()
                     .controlSize(.small)
                     .disabled(disabled)
             }
@@ -638,7 +638,7 @@ struct DisplayRowView: View {
         Toggle(isOn: Binding(get: { !busy }, set: { if !$0 { disconnect() } })) {
             Text(verbatim: display.name)
         }
-        .labelsHidden()
+        .labelHidden { if !busy { disconnect() } }
         .toggleStyle(.switch)
         .controlSize(.regular)
         .disabled(busy)

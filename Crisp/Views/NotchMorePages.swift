@@ -104,16 +104,16 @@ private struct NotchSpotifyView: View {
                             Image(systemName: streaming.spotifyIsLiked ? "heart.fill" : "heart")
                                 .foregroundStyle(streaming.spotifyIsLiked ? .green : .white)
                         }
-                        .buttonStyle(.plain).help(streaming.spotifyIsLiked ? "Unlike current song" : "Like current song")
+                        .buttonStyle(.plain).help(streaming.spotifyIsLiked ? "Unlike current song" : "Like current song").accessibilityLabel(streaming.spotifyIsLiked ? "Unlike current song" : "Like current song")
                     }
                     Button { Task { await streaming.refreshSpotify() } } label: {
                         Image(systemName: "arrow.clockwise").foregroundStyle(.white.opacity(0.8))
                     }
-                    .buttonStyle(.plain).help("Refresh")
+                    .buttonStyle(.plain).help("Refresh").accessibilityLabel("Refresh")
                     Button { streaming.signOutSpotify() } label: {
                         Image(systemName: "rectangle.portrait.and.arrow.right").foregroundStyle(.white.opacity(0.6))
                     }
-                    .buttonStyle(.plain).help("Sign out")
+                    .buttonStyle(.plain).help("Sign out").accessibilityLabel("Sign out")
                 }
 
                 if let status = streaming.spotifyStatus {
@@ -180,11 +180,11 @@ private struct NotchYouTubeView: View {
                     Button { Task { await streaming.refreshYouTube() } } label: {
                         Image(systemName: "arrow.clockwise").foregroundStyle(.white.opacity(0.8))
                     }
-                    .buttonStyle(.plain).help("Refresh")
+                    .buttonStyle(.plain).help("Refresh").accessibilityLabel("Refresh")
                     Button { streaming.signOutYouTube() } label: {
                         Image(systemName: "rectangle.portrait.and.arrow.right").foregroundStyle(.white.opacity(0.6))
                     }
-                    .buttonStyle(.plain).help("Sign out")
+                    .buttonStyle(.plain).help("Sign out").accessibilityLabel("Sign out")
                 }
 
                 if let status = streaming.youtubeStatus {

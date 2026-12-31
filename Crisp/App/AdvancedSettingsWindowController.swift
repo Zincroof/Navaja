@@ -145,7 +145,7 @@ final class AdvancedSettingsWindowController: NSWindowController, NSWindowDelega
         host.sizingOptions = [.minSize]
         let window = AdvancedSettingsWindow(contentViewController: host)
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
-        window.title = String(localized: "Settings")
+        window.title = String(localized: String.LocalizationValue(navigation.page.name))
         window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
         // fullScreenAuxiliary: the panel needed it to show over a full-screen app.
@@ -300,6 +300,7 @@ struct SettingsWindowView: View {
         case "permissions": navigation.page = .permissions
         case "toggle-low-power": QuickTogglesService.shared.setLowPowerMode(!QuickTogglesService.shared.lowPowerModeEnabled)
         case "empty-trash": confirmEmptyTrash()
+        case _ where !CommandPaletteEngine.builtInTools.contains { $0.id == id } && ToolPlaces.page(of: id) != nil: show(id)
         default:
             Task {
                 // The palette's own window has to close first.

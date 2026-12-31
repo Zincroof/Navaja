@@ -53,6 +53,14 @@ struct DNSPickerView: View {
                             HStack(spacing: 6) {
                                 Text(provider.name)
                                     .font(.body.weight(.medium))
+                                if isInUse(provider) {
+                                    Text("In Use")
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 1)
+                                        .background(Color.accentColor.opacity(0.18), in: Capsule())
+                                        .foregroundStyle(.tint)
+                                }
                                 if dns.fastestProviderID == provider.id {
                                     Text("Fastest")
                                         .font(.caption2.weight(.semibold))
@@ -74,7 +82,7 @@ struct DNSPickerView: View {
                         }
 
                         if provider.dohURL != nil || (provider.isNextDNS && dns.nextDNSDoHURL != nil) {
-                            Button("DoH") {
+                            Button("Copy Address") {
                                 dns.copyDoHURL(for: provider)
                             }
                             .controlSize(.small)
@@ -85,7 +93,7 @@ struct DNSPickerView: View {
                             dns.apply(provider)
                         }
                         .controlSize(.small)
-                        .disabled(dns.isApplying || (provider.isNextDNS && dns.nextDNSProfileURL == nil))
+                        .disabled(dns.isApplying || isInUse(provider) || (provider.isNextDNS && dns.nextDNSProfileURL == nil))
                     }
 
                     if provider.isNextDNS {
@@ -130,6 +138,10 @@ struct DNSPickerView: View {
         .onAppear {
             dns.refreshServices()
         }
+    }
+
+    private func isInUse(_ provider: DNSPickerService.Provider) -> Bool {
+        !provider.isNextDNS && Set(provider.ipv4) == Set(dns.currentServers)
     }
 
     @ViewBuilder private func latencyBadge(_ result: DNSPickerService.LatencyResult) -> some View {

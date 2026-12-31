@@ -210,7 +210,7 @@ struct DisconnectedSwitchRow: View {
                 Toggle(isOn: Binding(get: { busy }, set: { if $0 { reconnect() } })) {
                     Text(verbatim: record.name)
                 }
-                .labelsHidden()
+                .labelHidden { if !busy { reconnect() } }
                 .toggleStyle(.switch)
                 .controlSize(.regular)
                 .disabled(busy)

@@ -66,6 +66,7 @@ struct ShortcutCheatSheetView: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
+                if filteredEntries.isEmpty { Text("No results").foregroundStyle(.secondary) }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
                         ForEach(groupedMenus, id: \.menu) { group in

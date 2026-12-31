@@ -25,7 +25,7 @@ struct OnAirLightView: View {
                 }
                 Spacer()
                 Toggle("Keyboard \"ON AIR\" Light", isOn: $service.config.isEnabled)
-                    .labelsHidden()
+                    .labelHidden { service.config.isEnabled.toggle() }
                     .toggleStyle(.switch)
                 SheetDoneButton()
             }

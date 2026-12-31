@@ -48,6 +48,8 @@ final class SystemStatsModel: ObservableObject {
 struct SystemTiles: View {
     @ObservedObject var model: SystemStatsModel
     var columns = 2
+    /// Kept free while the first readings load, so buttons below do not jump away from the pointer.
+    var room: CGFloat = 120
 
     var body: some View {
         if let sample = model.sample {
@@ -93,7 +95,7 @@ struct SystemTiles: View {
             }
             .monospacedDigit()
         } else {
-            ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: 120)
+            ProgressView().controlSize(.small).frame(maxWidth: .infinity, minHeight: room)
         }
     }
 }
@@ -334,7 +336,7 @@ struct AdvancedSystemTab: View {
 
     private var readings: some View {
         VStack(spacing: 10) {
-            SystemTiles(model: model, columns: 3)
+            SystemTiles(model: model, columns: 3, room: 440)
             Text("Updates every two seconds. 100% means one processor core is fully used.")
                 .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
         }

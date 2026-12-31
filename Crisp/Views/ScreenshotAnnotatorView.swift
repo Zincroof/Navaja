@@ -77,7 +77,7 @@ struct ScreenshotAnnotatorView: View {
                     Image(systemName: tool.symbol)
                         .frame(width: 24, height: 22)
                 }
-                .help(tool.title)
+                .help(tool.title).accessibilityLabel(tool.title)
                 .buttonStyle(.bordered)
                 .tint(annotator.selectedTool == tool ? .accentColor : .secondary)
             }

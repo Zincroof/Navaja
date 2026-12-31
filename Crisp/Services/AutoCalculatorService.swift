@@ -97,6 +97,7 @@ enum AutoCalculatorService {
         for symbol in ["$", "€", "£", "¥"] {
             s = s.replacingOccurrences(of: symbol, with: "")
         }
+        s = s.replacingOccurrences(of: #"%\s*of\s+"#, with: "%*", options: [.regularExpression, .caseInsensitive])
         // Handle trailing "=" gracefully (e.g. "125 * 1.13 =")
         while s.hasSuffix("=") || s.hasSuffix(" ") {
             s.removeLast()
@@ -117,6 +118,8 @@ enum AutoCalculatorService {
         var sawNumber: Bool = false
         var depth: Int = 0
         private let maxDepth: Int = 64
+        /// The part just read is a plain percentage, such as 15%.
+        private var isPercent = false
 
         init(input: String) {
             self.chars = Array(input)
@@ -153,7 +156,9 @@ enum AutoCalculatorService {
                 guard let op = peek(), op == "+" || op == "-" else { break }
                 _ = consume()
                 guard let rhs = parseTerm() else { return nil }
-                lhs = (op == "+") ? (lhs + rhs) : (lhs - rhs)
+                // As on any calculator, 80 + 15% adds 15% of the 80.
+                let change = isPercent ? lhs * rhs : rhs
+                lhs = (op == "+") ? (lhs + change) : (lhs - change)
             }
             return lhs
         }
@@ -171,6 +176,7 @@ enum AutoCalculatorService {
                 } else {
                     lhs *= rhs
                 }
+                isPercent = false
             }
             return lhs
         }
@@ -184,6 +190,7 @@ enum AutoCalculatorService {
             if peek() == "^" {
                 _ = consume()
                 guard let exponent = parsePower() else { return nil }
+                isPercent = false
                 return pow(base, exponent)
             }
             return base
@@ -204,11 +211,13 @@ enum AutoCalculatorService {
 
         private mutating func parsePostfix() -> Double? {
             guard var value = parsePrimary() else { return nil }
+            isPercent = false
             while true {
                 skipWhitespace()
                 if peek() == "%" {
                     _ = consume()
                     value /= 100.0
+                    isPercent = true
                 } else {
                     break
                 }

@@ -196,6 +196,12 @@ enum CommandPaletteEngine {
             ))
         }
 
+        // Every other tool too. Those open on their page in Settings.
+        let known = Set(matchedTools.map(\.id))
+        for tool in ToolPlaces.search(query) where !known.contains(tool.id) && tool.id != "command-palette" {
+            results.append(SearchResult(id: "tool::\(tool.id)", title: tool.name, subtitle: tool.summary, symbol: "gearshape", kind: .tool(id: tool.id)))
+        }
+
         let matchedSnippets = query.isEmpty ? snippets : snippets.filter { snippet in
             snippet.title.lowercased().contains(lower) ||
             snippet.trigger.lowercased().contains(lower) ||

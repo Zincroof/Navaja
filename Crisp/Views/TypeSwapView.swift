@@ -15,7 +15,7 @@ struct TypeSwapView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             if !service.hasAccessibility {

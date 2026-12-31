@@ -21,7 +21,7 @@ struct ProcessView: View {
             if page == .ports {
                 ListenerRows(listeners: ports, isFiltered: !search.isEmpty, stop: { stopping = $0 })
             } else {
-                ProcessRows(items: items, showsMemory: page == .memory, stop: { stopping = $0 }, quit: { service.stop($0.pids, path: $0.path, name: $0.name, isForced: false) })
+                ProcessRows(items: items, isFiltered: !search.isEmpty, showsMemory: page == .memory, stop: { stopping = $0 }, quit: { service.stop($0.pids, path: $0.path, name: $0.name, isForced: false) })
             }
             if let message = service.message { Text(verbatim: message).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
             Text(page == .ports ? "Shows your own programs. macOS hides the ones of other users." : page == .processor ? "100% is one core fully busy, as in Activity Monitor." : "An app and all its helpers count together.")
@@ -90,6 +90,7 @@ private struct ProtectedLabel: View {
 
 struct ProcessRows: View {
     let items: [ProcessList.Item]
+    let isFiltered: Bool
     let showsMemory: Bool
     let stop: (ProcessStop) -> Void
     let quit: (ProcessList.Item) -> Void
@@ -134,6 +135,7 @@ struct ProcessRows: View {
             }
         }
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay { if items.isEmpty { Text(isFiltered ? "No results" : "Loading…").foregroundStyle(.secondary) } }
     }
 }
 

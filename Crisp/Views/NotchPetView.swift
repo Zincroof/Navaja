@@ -89,6 +89,7 @@ struct NotchPetView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
+                    .accessibilityLabel("More")
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                 }

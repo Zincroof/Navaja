@@ -29,8 +29,8 @@ struct AutoBrightnessView: View {
                     get: { service.isEnabled },
                     set: { newValue in withAnimation(.panelResize) { service.isEnabled = newValue } }
                 ))
+                    .labelHidden { withAnimation(.panelResize) { service.isEnabled.toggle() } }
                     .toggleStyle(.switch)
-                    .labelsHidden()
                     .controlSize(.small)
                     .disabled(builtinUnavailable && !service.isEnabled)  // can always be turned off
                     .accessibilityLabel("Auto Brightness")
@@ -52,9 +52,9 @@ struct AutoBrightnessView: View {
                         .foregroundColor(.secondary)
                 }
                 Spacer()
-                Toggle("", isOn: $service.relativeMode)
+                Toggle("Keep differences", isOn: $service.relativeMode)
+                    .labelHidden { service.relativeMode.toggle() }
                     .toggleStyle(.switch)
-                    .labelsHidden()
                     .controlSize(.small)
             }
             .padding(.vertical, 3)

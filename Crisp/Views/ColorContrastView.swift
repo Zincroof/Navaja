@@ -39,6 +39,7 @@ struct ColorContrastView: View {
                 HStack(spacing: 10) {
                     Text(verbatim: result.formattedRatio)
                         .font(.system(size: 28, weight: .semibold).monospacedDigit())
+                        .fixedSize()
                     Spacer()
                     badge("AA", pass: result.aaNormal)
                     badge("AA Large", pass: result.aaLarge)

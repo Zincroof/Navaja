@@ -290,6 +290,7 @@ private struct HeadphonePicker: View {
             TextField("Search Headphones", text: $search).textFieldStyle(.roundedBorder)
             List(found, id: \.self, selection: $selection) { Text(verbatim: $0) }
                 .frame(height: 320)
+                .overlay { if found.isEmpty, !search.isEmpty { Text("No results").foregroundStyle(.secondary) } }
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)

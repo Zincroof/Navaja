@@ -24,7 +24,7 @@ struct AutoCalculatorView: View {
                     }
                 }
                 .controlSize(.small)
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
                     .controlSize(.small)
             }
 
@@ -70,6 +70,7 @@ struct AutoCalculatorView: View {
                     Spacer()
                 }
             }
+            .frame(minHeight: 40)
             .padding(10)
             .background(Color.secondary.opacity(0.08))
             .clipShape(RoundedRectangle(cornerRadius: 8))

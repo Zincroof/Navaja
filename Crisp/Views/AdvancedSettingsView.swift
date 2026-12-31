@@ -905,7 +905,7 @@ struct CenteredToggle: View {
 
     var body: some View {
         CenteredRow(title: title, detail: detail) {
-            Toggle(title, isOn: $isOn).labelsHidden()
+            Toggle(title, isOn: $isOn).labelHidden { isOn.toggle() }
         }
     }
 }

@@ -23,7 +23,7 @@ struct DisplayDownscaleView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             if let errorMessage {

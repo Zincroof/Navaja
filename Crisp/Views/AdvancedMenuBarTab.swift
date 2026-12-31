@@ -119,7 +119,11 @@ struct AdvancedMenuBarTab: View {
                 Text("macOS did not allow hiding icons.").foregroundStyle(.orange)
             }
             if hiding.icons.isEmpty {
-                Text("Allow Accessibility in the menu bar panel to list your icons.").foregroundStyle(.secondary)
+                if AXIsProcessTrusted() {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text("Allow Accessibility in the menu bar panel to list your icons.").foregroundStyle(.secondary)
+                }
             }
             ForEach(hiding.icons) { icon in
                 Toggle(isOn: Binding(get: { hiding.hidden[icon.id] == nil }, set: { hiding.set(icon, hidden: !$0) })) {

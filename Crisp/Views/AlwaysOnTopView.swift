@@ -80,7 +80,7 @@ struct AlwaysOnTopView: View {
             }
 
             if filteredCandidates.isEmpty {
-                Text("No open windows found. Click Refresh to scan.")
+                Text(search.isEmpty ? "No open windows found. Click Refresh to scan." : "No results")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {

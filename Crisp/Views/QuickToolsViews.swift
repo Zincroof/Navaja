@@ -225,7 +225,7 @@ struct WatchToolRows: View {
             CenteredRow(title: "Hardware Log", detail: Text("Keeps a log of display, sleep and charger changes")) {
                 HStack {
                     Button("Show…") { ToolWindow.shared.open("hardware-log") }
-                    Toggle("Hardware Log", isOn: $hardware.isEnabled).labelsHidden()
+                    Toggle("Hardware Log", isOn: $hardware.isEnabled).labelHidden { hardware.isEnabled.toggle() }
                 }
             }
         }

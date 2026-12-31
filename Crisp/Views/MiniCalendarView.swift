@@ -20,10 +20,10 @@ struct MiniCalendarView: View {
                 Button {
                     shiftMonth(by: -1)
                 } label: {
-                    Image(systemName: "chevron.left")
+                    Image(systemName: "chevron.left").frame(width: 24, height: 24).contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .help("Previous month")
+                .help("Previous month").accessibilityLabel("Previous month")
 
                 Button("Today") {
                     displayedMonth = startOfMonth(for: Date())
@@ -33,10 +33,10 @@ struct MiniCalendarView: View {
                 Button {
                     shiftMonth(by: 1)
                 } label: {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.right").frame(width: 24, height: 24).contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .help("Next month")
+                .help("Next month").accessibilityLabel("Next month")
             }
 
             HStack(spacing: 4) {
@@ -46,7 +46,7 @@ struct MiniCalendarView: View {
                         .foregroundStyle(.tertiary)
                         .frame(width: 24)
                 }
-                ForEach(weekdaySymbols, id: \.self) { symbol in
+                ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -78,6 +78,9 @@ struct MiniCalendarView: View {
                 }
             }
 
+            // Every month takes six rows, so the arrows stay under the pointer.
+            .frame(height: 6 * 24 + 5 * 4, alignment: .top)
+
             Divider()
 
             HStack {
@@ -86,7 +89,7 @@ struct MiniCalendarView: View {
                     .font(.caption)
                 Spacer()
                 Button("Done") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.cancelAction)
             }
         }
         .padding(16)

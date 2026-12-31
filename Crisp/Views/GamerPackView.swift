@@ -27,9 +27,9 @@ struct GamerPackView: View {
                 }
                 Spacer()
                 Toggle("Enabled", isOn: $service.config.isEnabled)
+                    .labelHidden { service.config.isEnabled.toggle() }
                     .toggleStyle(.switch)
-                    .labelsHidden()
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
 
             Picker("", selection: $tab) {

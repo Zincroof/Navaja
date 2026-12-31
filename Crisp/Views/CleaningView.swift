@@ -172,8 +172,8 @@ private struct CleaningList: View {
             }
             Spacer(minLength: 8)
             Text(verbatim: item.bytes.formatted(.byteCount(style: .file, spellsOutZero: false))).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-            Button { NSWorkspace.shared.activateFileViewerSelecting([item.url]) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(.borderless).help("Show in Finder")
-            Button { Task { await CleaningService.shared.moveToTrash([item]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).help("Move to Trash")
+            Button { NSWorkspace.shared.activateFileViewerSelecting([item.url]) } label: { Image(systemName: "magnifyingglass") }.buttonStyle(.borderless).help("Show in Finder").accessibilityLabel("Show in Finder")
+            Button { Task { await CleaningService.shared.moveToTrash([item]) } } label: { Image(systemName: "trash") }.buttonStyle(.borderless).help("Move to Trash").accessibilityLabel("Move to Trash")
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
     }

@@ -280,7 +280,7 @@ private struct VaultTOTPTab: View {
                 Image(systemName: "doc.on.doc")
             }
             .buttonStyle(.bordered)
-            .help("Copy code (clears clipboard in 30s)")
+            .help("Copy code (clears clipboard in 30s)").accessibilityLabel("Copy code (clears clipboard in 30s)")
 
             Button {
                 deleting = account
@@ -483,7 +483,7 @@ private struct VaultPasswordsTab: View {
                     Image(systemName: isRevealed ? "eye.slash" : "eye")
                 }
                 .buttonStyle(.borderless)
-                .help(isRevealed ? "Hide password" : "Reveal password")
+                .help(isRevealed ? "Hide password" : "Reveal password").accessibilityLabel(isRevealed ? "Hide password" : "Reveal password")
 
                 Button {
                     editing = login
@@ -491,7 +491,7 @@ private struct VaultPasswordsTab: View {
                     Image(systemName: "pencil")
                 }
                 .buttonStyle(.borderless)
-                .help("Edit")
+                .help("Edit").accessibilityLabel("Edit")
 
                 Button {
                     deleting = login
@@ -500,7 +500,7 @@ private struct VaultPasswordsTab: View {
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
-                .help("Delete")
+                .help("Delete").accessibilityLabel("Delete")
             }
             if isRevealed {
                 Text(verbatim: login.password)

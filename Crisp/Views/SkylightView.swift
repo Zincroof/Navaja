@@ -23,7 +23,7 @@ struct SkylightView: View {
                 }
                 Spacer()
                 Toggle("Windowless-Room Skylight", isOn: $service.config.isEnabled)
-                    .labelsHidden()
+                    .labelHidden { service.config.isEnabled.toggle() }
                     .toggleStyle(.switch)
                 SheetDoneButton()
             }

@@ -23,7 +23,7 @@ struct TypingFlowShieldView: View {
                 }
                 Spacer()
                 Toggle("Typing Flow Shield", isOn: $service.config.isEnabled)
-                    .labelsHidden()
+                    .labelHidden { service.config.isEnabled.toggle() }
                     .toggleStyle(.switch)
                 SheetDoneButton()
             }

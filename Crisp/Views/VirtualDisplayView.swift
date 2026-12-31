@@ -91,8 +91,8 @@ private struct VirtualDisplaySwitchRow: View {
                 ProgressView().controlSize(.small)
             } else {
                 Toggle("", isOn: Binding(get: { isOn }, set: { setOn($0) }))
+                    .labelHidden { setOn(!isOn) }
                     .toggleStyle(.switch)
-                    .labelsHidden()
                     .controlSize(.small)
                     .accessibilityLabel(config.name)
             }

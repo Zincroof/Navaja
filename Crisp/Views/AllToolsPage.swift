@@ -64,7 +64,7 @@ struct AllToolsPage: View {
             if isOn { Button("Show") { show(tool.id) } }
             if isExtra {
                 Toggle(LocalizedStringKey(tool.name), isOn: Binding(get: { store.isEnabled(tool.id) }, set: { store.setEnabled($0, for: tool.id) }))
-                    .labelsHidden()
+                    .labelHidden { store.setEnabled(!store.isEnabled(tool.id), for: tool.id) }
             }
         }
     }

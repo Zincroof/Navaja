@@ -98,12 +98,14 @@ struct ScreenshotShareView: View {
                                 } label: {
                                     Image(systemName: "arrow.up.right.square")
                                 }
+                                .accessibilityLabel("Open")
                                 .buttonStyle(.borderless)
                                 Button {
                                     service.removeRecord(item.id)
                                 } label: {
                                     Image(systemName: "trash")
                                 }
+                                .accessibilityLabel("Remove")
                                 .buttonStyle(.borderless)
                                 .foregroundStyle(.secondary)
                             }

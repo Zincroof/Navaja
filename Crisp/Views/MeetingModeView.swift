@@ -18,6 +18,7 @@ struct MeetingModeView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
+                .keyboardShortcut(.cancelAction)
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
             }

@@ -85,7 +85,7 @@ struct CommandPaletteView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-                Button("Done") { dismiss() }
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
                     .controlSize(.small)
             }
 
@@ -105,7 +105,8 @@ struct CommandPaletteView: View {
             }
         }
         .padding(16)
-        .frame(width: 520)
+        // Always the same size, so nothing moves while typing.
+        .frame(width: 520, height: 460, alignment: .top)
     }
 
     private var searchContent: some View {
@@ -148,7 +149,10 @@ struct CommandPaletteView: View {
                     }
                 }
             }
-            .frame(minHeight: 240, maxHeight: 340)
+            .frame(maxHeight: .infinity)
+            .overlay {
+                if results.isEmpty { Text("No results").foregroundStyle(.secondary) }
+            }
         }
     }
 
@@ -214,7 +218,7 @@ struct CommandPaletteView: View {
                         }
                     }
                 }
-                .frame(minHeight: 110, maxHeight: 180)
+                .frame(maxHeight: .infinity)
             }
         }
     }
@@ -223,7 +227,7 @@ struct CommandPaletteView: View {
         VStack(alignment: .leading, spacing: 8) {
             TextEditor(text: $store.scratchpad)
                 .font(.system(.body, design: .monospaced))
-                .frame(minHeight: 230, maxHeight: 320)
+                .frame(maxHeight: .infinity)
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(Color.secondary.opacity(0.25))

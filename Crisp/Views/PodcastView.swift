@@ -43,10 +43,10 @@ struct PodcastView: View {
             Text(verbatim: service.currentEpisode?.title ?? "").font(.headline).lineLimit(1)
             Text(verbatim: service.currentShow?.title ?? "").font(.caption).foregroundStyle(.secondary)
             HStack(spacing: 12) {
-                Button { service.skip(by: -15) } label: { Image(systemName: "gobackward.15") }
-                Button { service.togglePlayPause() } label: { Image(systemName: service.isPlaying ? "pause.fill" : "play.fill") }
+                Button { service.skip(by: -15) } label: { Image(systemName: "gobackward.15") }.accessibilityLabel("Back 15 Seconds")
+                Button { service.togglePlayPause() } label: { Image(systemName: service.isPlaying ? "pause.fill" : "play.fill") }.accessibilityLabel(service.isPlaying ? "Pause" : "Play")
                     .keyboardShortcut(.space, modifiers: [])
-                Button { service.skip(by: 30) } label: { Image(systemName: "goforward.30") }
+                Button { service.skip(by: 30) } label: { Image(systemName: "goforward.30") }.accessibilityLabel("Forward 30 Seconds")
                 Text(verbatim: Self.clock(service.currentTime)).font(.caption.monospacedDigit())
                 Slider(value: Binding(get: { service.currentTime }, set: { service.seek(to: $0) }), in: 0...max(service.currentDuration, 1))
                 Text(verbatim: Self.clock(service.currentDuration)).font(.caption.monospacedDigit())
@@ -80,7 +80,7 @@ struct PodcastView: View {
                 Button("Import OPML…", action: importOPML)
                 Button("Export OPML…", action: exportOPML).disabled(service.library.shows.isEmpty)
                 Button { Task { await service.refreshAll() } } label: { Image(systemName: "arrow.clockwise") }
-                    .help("Check for new episodes").disabled(service.isRefreshing)
+                    .help("Check for new episodes").accessibilityLabel("Check for new episodes").disabled(service.isRefreshing)
             }
             .padding(.horizontal, 12).padding(.bottom, 8)
             if service.isRefreshing { ProgressView().controlSize(.small).padding(.bottom, 6) }
@@ -113,6 +113,7 @@ struct PodcastView: View {
                         Button { if service.currentEpisodeID == episode.id { service.togglePlayPause() } else { service.play(episode: episode, in: show) } } label: {
                             Image(systemName: service.currentEpisodeID == episode.id && service.isPlaying ? "pause.circle.fill" : "play.circle.fill").font(.title2)
                         }
+                        .accessibilityLabel(service.currentEpisodeID == episode.id && service.isPlaying ? "Pause" : "Play")
                         .buttonStyle(.borderless)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: episode.title).lineLimit(2).foregroundStyle(episode.isPlayed ? .secondary : .primary)
@@ -123,15 +124,15 @@ struct PodcastView: View {
                             ProgressView().controlSize(.small)
                         } else if episode.localFilename != nil {
                             Button { service.deleteDownload(episodeID: episode.id, showID: show.id) } label: { Image(systemName: "arrow.down.circle.fill") }
-                                .buttonStyle(.borderless).help("Downloaded. Click to delete.")
+                                .buttonStyle(.borderless).help("Downloaded. Click to delete.").accessibilityLabel("Downloaded. Click to delete.")
                         } else {
                             Button { Task { await service.download(episode: episode, showID: show.id) } } label: { Image(systemName: "arrow.down.circle") }
-                                .buttonStyle(.borderless).help("Download")
+                                .buttonStyle(.borderless).help("Download").accessibilityLabel("Download")
                         }
                         Button { service.markPlayed(!episode.isPlayed, episodeID: episode.id, showID: show.id) } label: {
                             Image(systemName: episode.isPlayed ? "checkmark.circle.fill" : "checkmark.circle")
                         }
-                        .buttonStyle(.borderless).help(episode.isPlayed ? "Mark as not played" : "Mark as played")
+                        .buttonStyle(.borderless).help(episode.isPlayed ? "Mark as not played" : "Mark as played").accessibilityLabel(episode.isPlayed ? "Mark as not played" : "Mark as played")
                     }
                 }
             }

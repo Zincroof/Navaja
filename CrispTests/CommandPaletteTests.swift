@@ -20,6 +20,15 @@ final class CommandPaletteTests: XCTestCase {
         }))
     }
 
+    func testFindsEveryTool() {
+        for tool in FeatureCatalog.features where tool.shipped && tool.id != "command-palette" {
+            let ids = CommandPaletteEngine.search(query: tool.name, snippets: []).map(\.kind)
+            let other = ["disk-cleaner": "mole-tools"][tool.id]
+            XCTAssertTrue(ids.contains(.tool(id: tool.id)) || other.map { ids.contains(.tool(id: $0)) } == true, tool.name)
+        }
+        XCTAssertTrue(CommandPaletteEngine.search(query: "dim", snippets: []).contains { $0.kind == .tool(id: "extra-dim") })
+    }
+
     func testEmojiSearch() {
         let results = CommandPaletteEngine.search(query: "rocket", snippets: [])
         XCTAssertTrue(results.contains(where: {

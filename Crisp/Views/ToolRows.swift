@@ -578,7 +578,7 @@ private struct LocalVaultRow: View {
 
     var body: some View {
         CenteredRow(title: "Password Vault & 2FA", detail: Text(service.statusSummary)) {
-            Button(service.isUnlocked ? "Open…" : "Unlock…") { ToolWindow.shared.open("local-vault") }
+            Button(service.isUnlocked ? "Open…" : service.hasVault ? "Unlock…" : "Set Up…") { ToolWindow.shared.open("local-vault") }
         }
     }
 }
@@ -984,8 +984,10 @@ private struct ColorSection: View {
         } header: {
             Text("Color Dropper")
         } footer: {
-            Text(colorDropper.recent.isEmpty ? "" : "Click a color to copy it again.")
-                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            if !colorDropper.recent.isEmpty {
+                Text("Click a color to copy it again.")
+                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 }
