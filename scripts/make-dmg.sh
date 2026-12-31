@@ -44,10 +44,13 @@ codesign "${SIGN[@]}" "$INNER/Contents/Frameworks/NowPlayingHelper.dylib"
 codesign "${SIGN[@]}" "$INNER/Contents/MacOS/crispctl"
 codesign "${SIGN[@]}" --entitlements Crisp/Crisp.entitlements "$INNER"
 codesign --verify --deep --strict "$INNER"
-if codesign -dvv "$INNER" 2>&1 | grep '^Authority=' | grep -q '@'; then
+AUTHORITY=$(codesign -dvv "$INNER" 2>&1 | grep '^Authority=' || true)
+if [[ "$AUTHORITY" == *@* ]]; then
     echo "The signature contains an email address. Stopped." >&2; exit 1
 fi
-codesign -dvv "$INNER" 2>&1 | grep -q 'flags=.*runtime' || { echo "The hardened runtime is off." >&2; exit 1; }
+# Read whole first: with pipefail, a pipe that grep -q closes early counts as a failure.
+DETAILS=$(codesign -dvv "$INNER" 2>&1)
+grep -q 'flags=.*runtime' <<< "$DETAILS" || { echo "The hardened runtime is off." >&2; exit 1; }
 REQUIREMENT=$(codesign -d -r- "$INNER" 2>/dev/null | sed -n 's/^#* *designated => //p')
 [ -n "$REQUIREMENT" ] || { echo "No signing requirement found." >&2; exit 1; }
 ln -s /Applications "$STAGE/Applications"
